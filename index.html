@@ -64,13 +64,13 @@
       <div class="settings-scroll">
         <div class="field">
           <label for="method">출력방식</label>
-          <select id="method"><option value="FDM">FDM · 필라멘트 적층</option></select>
-          <small class="field-help">현재 Bambu Lab P2S 기준으로 FDM 견적을 지원합니다.</small>
+          <select id="method"><option value="FDM">FDM · 필라멘트 적층</option><option value="SLA">SLA · 레진 광경화 (별도문의)</option></select>
+          <small class="field-help">FDM은 자동 견적을 지원합니다. SLA는 장비·레진 조건에 따라 별도 문의가 필요합니다.</small>
         </div>
         <div class="field">
           <label for="material">소재선택</label>
           <select id="material">
-            <option value="PLA">PLA (가장 많은 선택)</option><option value="PLA-CF">PLA-CF</option><option value="PETG">PETG</option><option value="ABS">ABS</option>
+            <option value="PLA">PLA (가장 많은 선택)</option><option value="PETG">PETG</option><option value="TPU">TPU</option><option value="PLA-CF">PLA-CF (카본)</option><option value="ABS">ABS</option>
           </select>
         </div>
         <div class="field">
@@ -118,12 +118,12 @@
         </div>
         <div class="field">
           <label for="support">서포트</label>
-          <select id="support"><option value="auto" selected>자동 생성</option><option value="none">사용 안 함</option><option value="everywhere">전체 생성</option></select>
+          <select id="support"><option value="auto" selected>자동 생성</option></select>
         </div>
         <div class="field">
           <label for="supportHandling">서포트 제거</label>
           <select id="supportHandling"><option value="remove" selected>제거 후 발송</option><option value="keep">제거하지 않음</option></select>
-          <small class="field-help">미제거 선택 시 생성된 서포트가 부착된 상태로 제공됩니다.</small>
+          <small class="field-help">제거 작업에는 추가 비용이 발생하며, 형상과 제거 난이도에 따라 달라집니다.</small>
         </div>
         <div class="field">
           <label for="quantity">수량</label>
@@ -134,7 +134,8 @@
             <summary>견적 단가 설정 <span>관리자용 · 수정 가능</span></summary>
             <div class="rate-grid">
               <label>PLA <span><input id="ratePLA" type="number" min="0" step="1" value="40"> 원/g</span></label>
-              <label>PLA-CF <span><input id="ratePLACF" type="number" min="0" step="1" value="80"> 원/g</span></label>
+              <label>TPU <span><input id="rateTPU" type="number" min="0" step="1" value="100"> 원/g</span></label>
+              <label>PLA-CF (카본) <span><input id="ratePLACF" type="number" min="0" step="1" value="120"> 원/g</span></label>
               <label>PETG <span><input id="ratePETG" type="number" min="0" step="1" value="45"> 원/g</span></label>
               <label>ABS <span><input id="rateABS" type="number" min="0" step="1" value="45"> 원/g</span></label>
               <label>장비 사용료 <span><input id="machineRate" type="number" min="0" step="100" value="3000"> 원/시간</span></label>
