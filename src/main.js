@@ -33,6 +33,7 @@ themeButtons.forEach(button => button.addEventListener('click', () => applyTheme
 
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
 let session = null;
+let viewerOverlay;
 let engineReady = false;
 let busy = false;
 let parts = [];
@@ -159,6 +160,7 @@ function initViewer() {
   orbitControls.target.set(0, 0, 5);
   orbitControls.update();
 
+  createViewerOverlay();
   const resize = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
@@ -451,20 +453,10 @@ function toBinarySTL(geometry) {
   return new Uint8Array(buffer);
 }
 
-function fitCamera(geometry) {
-  const { size } = geometryBounds(geometry);
-  const machine = getMachineConfig();
-  const framing = Math.max(size.x, size.y, size.z, machine.bedX, machine.bedY, 1) * 1.35;
-  const target = new THREE.Vector3(0, 0, Math.max(size.z / 2, 0.5));
-  camera.up.set(0, 0, 1);
-  camera.position.set(target.x + framing * 1.45, target.y - framing * 1.65, target.z + framing * 1.15);
-  camera.near = Math.max(0.01, framing / 1000);
-  camera.far = framing * 100;
-  camera.updateProjectionMatrix();
-  orbitControls.target.copy(target);
-  orbitControls.minDistance = Math.max(2, framing * 0.08);
-  orbitControls.maxDistance = framing * 18;
-  orbitControls.update();
+function fitCamera() {
+ const m=getMachineConfig(),d=Math.max(m.bedX,m.bedY,m.bedZ)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.8)*1.18;
+ const target=new THREE.Vector3(0,0,m.bedZ/2),dir=new THREE.Vector3(1.45,-1.65,1.15).normalize();
+ camera.up.set(0,0,1);camera.position.copy(target).addScaledVector(dir,d);camera.near=Math.max(.01,d/1000);camera.far=d*100;camera.updateProjectionMatrix();orbitControls.target.copy(target);orbitControls.minDistance=Math.max(2,d*.12);orbitControls.maxDistance=d*8;orbitControls.update();
 }
 function getSelectedPart() {
   return parts.find(part => part.id === activePartId) || null;
@@ -493,7 +485,8 @@ function renderActivePart() {
   );
   scene.add(activeMesh);
   activeMesh.rotation.set(0, 0, 0);
-  fitCamera(part.geometry);
+  fitCamera();
+  updateViewerOverlay();
 
   const { size } = geometryBounds(part.geometry);
   const machine = getMachineConfig();
@@ -574,7 +567,9 @@ function invalidateQuotes() {
 }
 
 function updateQuoteButton() {
-  quoteButton.disabled = busy || !engineReady || parts.length === 0;
+  const oversized=parts.some(p=>!isWithinBuildVolume(p.geometry));
+  quoteButton.disabled=busy||!engineReady||parts.length===0||oversized;
+  if(oversized&&!busy)setStatus('출력 영역 초과 모델이 있습니다. 크기를 축소하거나 분할해 주세요.','error');
   quoteButton.textContent = busy ? '견적 산출 중…' : '견적 확인';
 }
 
@@ -719,6 +714,7 @@ function removePart(id) {
   if (index < 0) return;
   const [removed] = parts.splice(index, 1);
   removed.geometry.dispose();
+  removed.baseGeometry.dispose();
   removed.originalGeometry.dispose();
   if (activePartId === id) activePartId = parts[0]?.id ?? null;
   renderActivePart();
@@ -735,21 +731,22 @@ function updateFileMeta() {
 
 function setPartOrientation(part, mode, axis = null, angle = 0) {
   if (mode === 'auto') {
-    part.geometry.dispose();
-    part.geometry = autoOrientGeometry(part.originalGeometry);
+    part.baseGeometry.dispose();
+    part.baseGeometry = autoOrientGeometry(part.originalGeometry);
     part.orientationMode = 'auto';
   } else {
-    const geometry = part.geometry.clone();
+    const geometry = part.baseGeometry.clone();
     const radians = THREE.MathUtils.degToRad(angle);
     const axisVector = axis === 'x' ? new THREE.Vector3(1, 0, 0)
       : axis === 'y' ? new THREE.Vector3(0, 1, 0)
       : new THREE.Vector3(0, 0, 1);
     geometry.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(axisVector, radians));
     normalizeOnBed(geometry);
-    part.geometry.dispose();
-    part.geometry = geometry;
+    part.baseGeometry.dispose();
+    part.baseGeometry = geometry;
     part.orientationMode = 'manual';
   }
+  applyScaleToPart(part,false);
   part.thumbnail = makeThumbnail(part.geometry);
   part.volume = calculateVolume(part.geometry);
   part.surfaceArea = calculateSurfaceArea(part.geometry);
@@ -807,6 +804,8 @@ async function addFiles(fileList) {
           filePartCount,
           name,
           originalGeometry: sourceGeometry,
+          baseGeometry: autoGeometry.clone(),
+          scalePercent: {x:100,y:100,z:100}, uniformScale: true,
           geometry: autoGeometry,
           orientationMode: 'auto',
           thumbnail: makeThumbnail(autoGeometry),
@@ -1130,6 +1129,7 @@ function calculatePrice(metrics, options, rates) {
 
 async function createQuote() {
   if (!parts.length || busy || !engineReady) return;
+  if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
   updateQuoteButton();
   setStatus('OrcaSlicer로 모델별 실제 소재 사용량과 출력시간을 분석하고 있습니다…');
@@ -1194,6 +1194,7 @@ quoteButton.addEventListener('click', createQuote);
 document.querySelector('#reset').addEventListener('click', () => {
   for (const part of parts) {
     part.geometry.dispose();
+    part.baseGeometry.dispose();
     part.originalGeometry.dispose();
   }
   parts = [];
