@@ -458,6 +458,36 @@ function fitCamera() {
  const target=new THREE.Vector3(0,0,m.bedZ/2),dir=new THREE.Vector3(1.45,-1.65,1.15).normalize();
  camera.up.set(0,0,1);camera.position.copy(target).addScaledVector(dir,d);camera.near=Math.max(.01,d/1000);camera.far=d*100;camera.updateProjectionMatrix();orbitControls.target.copy(target);orbitControls.minDistance=Math.max(2,d*.12);orbitControls.maxDistance=d*8;orbitControls.update();
 }
+
+function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
+function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
+function createViewerOverlay(){
+ viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
+ const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
+ const actions=document.createElement('div');actions.className='viewer-actions';
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='크기 조정';actions.append(toggle);viewerOverlay.append(actions);
+ const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
+ panel.innerHTML='<div class="viewer-scale-head"><b>모델 크기 조정</b><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
+ viewerOverlay.append(panel);
+ const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
+ stage.append(viewerOverlay);
+ toggle.onclick=()=>panel.classList.toggle('open');panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
+ panel.querySelector('#uniformScale').onchange=e=>{const p=getSelectedPart();if(p)p.uniformScale=e.target.checked;};
+ for(const a of ['X','Y','Z']){panel.querySelector('#scale'+a).onchange=e=>changeScale(a,e.target.value,false);panel.querySelector('#size'+a).onchange=e=>changeScale(a,e.target.value,true);}
+ updateViewerOverlay();
+}
+function changeScale(axis,value,isSize){const p=getSelectedPart();if(!p)return;const k=axis.toLowerCase(),n=Math.max(.01,Number(value)||1),base=geometryBounds(p.baseGeometry).size,current=geometryBounds(p.geometry).size;const percent=isSize?n/base[k]*100:n;if(isSize&&p.uniformScale){const ratio=n/current[k];for(const a of ['x','y','z'])p.scalePercent[a]=(p.scalePercent[a]||100)*ratio;}else if(p.uniformScale){for(const a of ['x','y','z'])p.scalePercent[a]=percent;}else p.scalePercent[k]=percent;applyScaleToPart(p);}
+function updateViewerOverlay(){
+ if(!viewerOverlay)return;const list=viewerOverlay.querySelector('#viewerModelList');list.replaceChildren();
+ for(const p of parts){const b=document.createElement('button');b.type='button';b.className='viewer-model-chip'+(p.id===activePartId?' active':'');const im=document.createElement('img');im.src=p.thumbnail;im.alt='';const n=document.createElement('span');n.textContent=p.name;b.append(im,n);b.onclick=()=>{activePartId=p.id;renderActivePart();renderQuoteList();};list.append(b);}
+ const p=getSelectedPart(),warn=viewerOverlay.querySelector('#viewerFitWarning');if(!p){warn.hidden=true;return;}
+ const sz=geometryBounds(p.geometry).size,m=getMachineConfig(),bad=!isWithinBuildVolume(p.geometry);
+ for(const a of ['X','Y','Z']){const k=a.toLowerCase();viewerOverlay.querySelector('#scale'+a).value=(p.scalePercent[k]||100).toFixed(1);viewerOverlay.querySelector('#size'+a).value=sz[k].toFixed(2);}
+ viewerOverlay.querySelector('#uniformScale').checked=!!p.uniformScale;warn.hidden=false;warn.classList.toggle('overflow',bad);
+ warn.textContent=bad?'출력 가능 크기 초과 · '+sz.x.toFixed(1)+' × '+sz.y.toFixed(1)+' × '+sz.z.toFixed(1)+' mm / 장비 '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm. 모델을 축소하거나 분할해 견적을 의뢰하세요.':'출력 가능 영역 내 · '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm';
+ updateQuoteButton();
+}
+
 function getSelectedPart() {
   return parts.find(part => part.id === activePartId) || null;
 }
