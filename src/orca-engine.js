@@ -39,8 +39,7 @@ async function create() {
     mainScriptUrlOrBlob: SCRIPT_URL,
   };
   const api = await window.OneSlicerEngine.createEngine({runtime});
-  const session = await api.createSession();
-  return {api, session, dispose: async () => { await session.dispose(); await api.dispose(); }};
+  return {api, dispose: async () => { await api.dispose(); }};
 }
 
 export const OrcaSlicerEngine = {
