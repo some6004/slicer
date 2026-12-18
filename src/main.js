@@ -7,7 +7,6 @@ const stage = document.querySelector('#stage');
 const fileInput = document.querySelector('#file');
 const fileMeta = document.querySelector('#fileMeta');
 const modelInfo = document.querySelector('#modelInfo');
-const engineStatus = document.querySelector('#engineStatus');
 const quoteButton = document.querySelector('#quoteButton');
 const quoteStatus = document.querySelector('#quoteStatus');
 const quoteItems = document.querySelector('#quoteItems');
@@ -47,11 +46,6 @@ const rateStorageKey = 'slicer.quote.rates.v1';
 const machineStorageKey = 'slicer.quote.machine.v1';
 const machineFieldIds = ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'];
 
-function setEngineState(label, state = 'loading') {
-  engineStatus.querySelector('b').textContent = label;
-  engineStatus.dataset.state = state;
-}
-
 function setStatus(message, kind = '') {
   quoteStatus.textContent = message;
   quoteStatus.className = 'quote-status' + (kind ? ' ' + kind : '');
@@ -59,8 +53,9 @@ function setStatus(message, kind = '') {
 
 let quoteLoadingOverlay;
 let quoteLoadingMessage;
+let quoteLoadingTitle;
 
-function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…') {
+function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…', title = '견적을 확인하고 있습니다') {
   if (!quoteLoadingOverlay) {
     quoteLoadingOverlay = document.createElement('div');
     quoteLoadingOverlay.className = 'quote-loading-overlay';
@@ -70,14 +65,16 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
     quoteLoadingOverlay.innerHTML = `
       <div class="quote-loading-dialog">
         <div class="quote-loading-spinner" aria-hidden="true"></div>
-        <strong>견적을 확인하고 있습니다</strong>
+        <strong class="quote-loading-title">견적을 확인하고 있습니다</strong>
         <span class="quote-loading-message"></span>
         <div class="quote-loading-track"><i></i></div>
         <small>분석이 완료될 때까지 페이지를 유지해 주세요.</small>
       </div>`;
     document.body.appendChild(quoteLoadingOverlay);
     quoteLoadingMessage = quoteLoadingOverlay.querySelector('.quote-loading-message');
+    quoteLoadingTitle = quoteLoadingOverlay.querySelector('.quote-loading-title');
   }
+  quoteLoadingTitle.textContent = title;
   quoteLoadingMessage.textContent = message;
   quoteLoadingOverlay.classList.add('visible');
   document.body.classList.add('quote-calculating');
@@ -1339,20 +1336,21 @@ document.querySelector('#reset').addEventListener('click', () => {
 });
 
 async function connectEngine() {
-  setEngineState('견적 엔진 연결 중…', 'loading');
+  engineReady = false;
+  showQuoteLoading('견적 프로그램을 처음 실행하고 있습니다. 엔진을 불러오는 동안 잠시 기다려 주세요.', '견적 프로그램을 로딩중입니다');
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
     if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
-      throw new Error('브라우저의 COOP/COEP 격리 설정을 사용할 수 없습니다.');
+      throw new Error('브라우저의 보안 격리 설정을 사용할 수 없습니다.');
     }
     session = await OrcaSlicerEngine.create();
     engineReady = true;
-    setEngineState('견적 엔진 연결 완료', 'ready');
-    setStatus('견적 엔진이 준비되었습니다. STL 파일을 추가하세요.', 'success');
+    setStatus('STL 파일을 추가하고 견적을 확인할 수 있습니다.');
   } catch (error) {
     engineReady = false;
-    setEngineState('엔진 연결 실패', 'error');
-    setStatus('견적 엔진 연결 실패: ' + (error?.message || String(error)), 'error');
+    setStatus('견적 프로그램을 불러오지 못했습니다: ' + (error?.message || String(error)), 'error');
   } finally {
+    hideQuoteLoading();
     updateQuoteButton();
   }
 }
