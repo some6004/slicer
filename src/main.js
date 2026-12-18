@@ -436,16 +436,20 @@ function toBinarySTL(geometry) {
 }
 
 function fitCamera(geometry) {
-  const { box, size } = geometryBounds(geometry);
-  const maxSize = Math.max(size.x, size.y, size.z, 1);
-  const target = new THREE.Vector3(0, 0, size.z / 2);
-  camera.position.set(maxSize * 1.65, maxSize * 1.35, maxSize * 1.8);
-  camera.lookAt(target);
-  camera.near = Math.max(0.01, maxSize / 1000);
-  camera.far = maxSize * 100;
+  const { size } = geometryBounds(geometry);
+  const machine = getMachineConfig();
+  const framing = Math.max(size.x, size.y, size.z, machine.bedX, machine.bedY, 1) * 1.35;
+  const target = new THREE.Vector3(0, 0, Math.max(size.z / 2, 0.5));
+  camera.up.set(0, 0, 1);
+  camera.position.set(target.x + framing * 1.45, target.y - framing * 1.65, target.z + framing * 1.15);
+  camera.near = Math.max(0.01, framing / 1000);
+  camera.far = framing * 100;
   camera.updateProjectionMatrix();
+  orbitControls.target.copy(target);
+  orbitControls.minDistance = Math.max(2, framing * 0.08);
+  orbitControls.maxDistance = framing * 18;
+  orbitControls.update();
 }
-
 function getSelectedPart() {
   return parts.find(part => part.id === activePartId) || null;
 }
