@@ -921,7 +921,7 @@ function createQuoteItem(part) {
   chips.className = 'item-options';
   const editHint = document.createElement('small');
   editHint.className = 'option-edit-hint';
-  editHint.textContent = '옵션을 누르면 개별 변경';
+  editHint.textContent = '모델별 수량·옵션을 목록에서 개별 변경할 수 있습니다.';
   chips.append(editHint);
   const optionDefs = [
     ['method', options.method, '출력방식', false],
