@@ -399,3 +399,45 @@ html,body{background:#fff!important;color:#171717}
 .pricing-section .footer-meta{color:#625b6c!important}
 .pricing-section .footer-brand small{color:#625b6c!important}
 .pricing-section .footer-brand b{color:#21163c!important}
+
+
+/* Clear visual separation between Basic and Premium pricing cards */
+.pricing-section .pricing-cards{align-items:stretch}
+.pricing-section .price-card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%;
+  min-height:100%;
+  border:1px solid #d9d1e8!important;
+  border-radius:14px!important;
+  background:#f7f5fb!important;
+  color:#21163c!important;
+  box-shadow:0 8px 24px rgba(39,24,68,.08)!important;
+}
+.pricing-section .price-card:not(.premium-card){
+  background:#f3effb!important;
+  border-color:#d8ccef!important;
+}
+.pricing-section .premium-card{
+  background:#2b1b49!important;
+  border:2px solid #7954d8!important;
+  color:#fff!important;
+  box-shadow:0 12px 30px rgba(39,24,68,.18)!important;
+}
+.pricing-section .premium-card .plan-name,
+.pricing-section .premium-card .plan-caption,
+.pricing-section .premium-card .plan-price span,
+.pricing-section .premium-card .plan-summary,
+.pricing-section .premium-card .price-card li,
+.pricing-section .premium-card li{color:#f0eafa!important}
+.pricing-section .premium-card .plan-price strong,
+.pricing-section .premium-card .plan-summary del,
+.pricing-section .premium-card .price-card li b{color:#fff!important}
+.pricing-section .premium-card .plan-name{color:#cbb8ff!important}
+.pricing-section .premium-card .price-card ul,
+.pricing-section .premium-card ul{border-color:#594675!important}
+.pricing-section .premium-card li:before{color:#cbb8ff!important}
+.pricing-section .price-card ul{flex:1 1 auto}
+.pricing-section .price-card>.button{margin-top:auto;flex:0 0 auto}
+.pricing-section .premium-card .button-primary{background:#7954d8!important;color:#fff!important}
+.pricing-section .premium-ribbon{background:#cbb8ff!important;color:#21163c!important}
