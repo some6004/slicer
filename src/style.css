@@ -226,3 +226,10 @@ input[type=file]{display:none}
   .viewer-panel { flex-basis:38%; min-height:205px; }
   .quote-panel { min-height:170px; }
 }
+
+/* Visible quotation-processing status */
+.quote-status.loading{display:flex;align-items:center;gap:9px;min-height:32px;padding:7px 10px;margin-top:6px;border:1px solid #5369a0;border-radius:7px;background:linear-gradient(90deg,#182746,#111c30);color:#dbe6ff;font-size:10px;font-weight:600}
+.quote-status.loading::before{content:"";width:13px;height:13px;flex:0 0 13px;border:2px solid #6479ad;border-top-color:#dbe6ff;border-radius:50%;animation:quote-spin .8s linear infinite}
+.quote-status.loading::after{content:"";height:3px;flex:1;min-width:28px;max-width:90px;border-radius:5px;background:linear-gradient(90deg,#7189d2 0 35%,#2a3b5c 35% 100%);background-size:200% 100%;animation:quote-progress 1.2s ease-in-out infinite}
+@keyframes quote-spin{to{transform:rotate(360deg)}}
+@keyframes quote-progress{to{background-position:-200% 0}}
