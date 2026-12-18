@@ -127,6 +127,10 @@ function createBuildPlate() {
   bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: '#3a4964', transparent: true, opacity: 0.6 })));
   const border = [new THREE.Vector3(-halfX,-halfY,-0.2),new THREE.Vector3(halfX,-halfY,-0.2),new THREE.Vector3(halfX,halfY,-0.2),new THREE.Vector3(-halfX,halfY,-0.2),new THREE.Vector3(-halfX,-halfY,-0.2)];
   bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#9bacd1', transparent: true, opacity: 0.95 })));
+  const z=getMachineConfig().bedZ;
+  const corners=[[-halfX,-halfY],[halfX,-halfY],[halfX,halfY],[-halfX,halfY]], cage=[];
+  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(b[0],b[1],0));cage.push(new THREE.Vector3(a[0],a[1],z),new THREE.Vector3(b[0],b[1],z));cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(a[0],a[1],z));}
+  bedGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cage),new THREE.LineBasicMaterial({color:'#65b9ed',transparent:true,opacity:.8})));
   scene.add(bedGroup);
 }
 function initViewer() {
