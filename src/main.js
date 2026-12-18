@@ -52,7 +52,9 @@ function formatNumber(value, digits = 1) {
 
 function getMachineConfig() {
   const read = (id, fallback, min, max) => {
-    const value = Number(document.getElementById(id)?.value);
+    const raw = document.getElementById(id)?.value;
+    if (raw === '' || raw == null) return fallback;
+    const value = Number(raw);
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
   return {
@@ -890,6 +892,8 @@ function syncColorPicker(name, hex) {
   trigger.setAttribute('aria-expanded', 'false');
   menu.hidden = true;
 }
+
+syncColorPicker('화이트', '#f4f4ef');
 
 function chooseColor(name, hex) {
   const select = document.querySelector('#color');
