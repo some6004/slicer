@@ -481,3 +481,13 @@ html,body{background:#fff!important;color:#171717}
 .pricing-section .premium-ribbon{background:#cbb8ee!important;color:#21163c!important}
 .pricing-section .premium-card .button-primary{background:#7954d8!important;color:#fff!important}
 .pricing-section .price-card .button-outline{background:#fff!important;color:#54358e!important;border-color:#8e78b5!important}
+
+
+/* Basic plan regular price: explicit solid black for clear visibility */
+.pricing-section .price-card:not(.premium-card) .plan-summary del{
+  color:#000000!important;
+  opacity:1!important;
+  visibility:visible!important;
+  font-weight:900!important;
+  text-decoration-color:#000000!important;
+}
