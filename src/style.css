@@ -999,3 +999,33 @@ body.quote-calculating { overflow:hidden; }
   .help-layer-labels span {padding:5px 2px;font-size:9px;}
   .help-layer-labels b {font-size:12px;}
 }
+
+/* Updated option-help photo comparisons: 4 density levels, 3 layer heights, crisp support captions. */
+.help-density-image{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:9px}
+.help-density-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
+.help-density-labels span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;border-radius:8px;background:#fff;color:#344054;text-align:center;font-size:12px;line-height:1.3}
+.help-density-labels span b{font-size:16px;color:#263b80}
+.help-density-labels span small{font-size:10px;color:#667085}
+.help-density-labels span.recommended{background:#f0eaff;outline:1px solid #c8b5ff}
+.help-density-labels span.recommended b{color:#6941c6}
+.help-layer-layout>img{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:9px;background:#e5e7eb}
+.help-layer-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.help-layer-labels span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:8px;background:#fff;color:#475467;text-align:center;font-size:11px;line-height:1.4}
+.help-layer-labels b{font-size:13px;color:#263b80}
+.help-removal-layout{width:100%;min-width:0}
+.help-removal-layout>img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:9px;background:#e5e7eb;clip-path:inset(0 0 17% 0);margin-bottom:-17%}
+.help-removal-captions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.help-removal-captions span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:8px;background:#fff;color:#475467;text-align:center;font-size:11px;line-height:1.35}
+.help-removal-captions b{font-size:13px;color:#263b80}
+@media(max-width:420px){
+ .help-density-labels{gap:4px}
+ .help-density-labels span{padding:6px 2px;font-size:10px}
+ .help-density-labels span b{font-size:14px}
+ .help-density-labels span small{font-size:9px}
+ .help-layer-labels{gap:4px}
+ .help-layer-labels span{padding:6px 2px;font-size:9px}
+ .help-layer-labels b{font-size:11px}
+ .help-removal-captions{gap:5px}
+ .help-removal-captions span{font-size:9px;padding:6px 2px}
+ .help-removal-captions b{font-size:11px}
+}
