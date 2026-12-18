@@ -957,3 +957,45 @@ body.quote-calculating { overflow:hidden; }
   .help-removal-grid img {height:100px;}
   .help-removal-grid figcaption {font-size:10px;}
 }
+
+
+/* Single-canvas photo comparisons keep layer and removal panels aligned. */
+.help-layer-layout,
+.help-removal-layout { width:100%; min-width:0; }
+.help-layer-layout > img,
+.help-removal-layout > img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:9px;
+  background:#e5e7eb;
+}
+.help-layer-labels {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin-top:7px;
+}
+.help-layer-labels span {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  min-width:0;
+  padding:7px 3px;
+  border-radius:8px;
+  background:#fff;
+  color:#475467;
+  text-align:center;
+  font-size:11px;
+  line-height:1.35;
+}
+.help-layer-labels b {color:#263b80;font-size:14px;}
+.help-removal-layout > img {max-height:205px;}
+@media (max-width:420px) {
+  .help-layer-labels {gap:4px;}
+  .help-layer-labels span {padding:5px 2px;font-size:9px;}
+  .help-layer-labels b {font-size:12px;}
+}
