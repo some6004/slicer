@@ -834,7 +834,10 @@ function editPartOption(part, key, chip, requiresSlice) {
     input.value = String(current.quantity || 1);
     input.className = 'option-inline-input';
     chip.replaceWith(input); input.focus(); input.select();
+    let applied = false;
     const apply = () => {
+      if (applied) return;
+      applied = true;
       const next = Math.max(1, Math.min(999, Number(input.value) || 1));
       input.replaceWith(chip);
       part.options = { ...current, quantity: next };
@@ -860,7 +863,10 @@ function editPartOption(part, key, chip, requiresSlice) {
   }
   chip.replaceWith(select);
   select.focus();
+  let finished = false;
   const finish = () => {
+    if (finished) return;
+    finished = true;
     const nextValue = key === 'density' || key === 'layer' ? Number(select.value) : select.value;
     select.replaceWith(chip);
     if (nextValue === current[key]) return;
@@ -887,8 +893,8 @@ function editPartOption(part, key, chip, requiresSlice) {
 
 function createQuoteItem(part) {
   const { size } = geometryBounds(part.geometry);
-  const options = readOptions();
   const quote = part.quote;
+  const options = part.options || quote?.options || readOptions();
   const item = document.createElement('div');
   item.className = 'quote-item' + (part.id === activePartId ? ' selected' : '') + (part.quoteError ? ' unquotable' : '');
   item.dataset.id = String(part.id);
@@ -994,7 +1000,8 @@ function renderQuoteList() {
   const total = quotedParts.reduce((sum, part) => sum + part.quote.total, 0);
   const failedCount = parts.filter(part => part.quoteError).length;
 
-  if (allQuoted) grandTotal.textContent = formatMoney(total);
+  if (parts.some(part => !part.quote && !part.quoteError)) grandTotal.textContent = '재견적 필요';
+  else if (allQuoted) grandTotal.textContent = formatMoney(total);
   else if (failedCount) grandTotal.textContent = '산출불가모델 제외 · ' + formatMoney(total);
   else if (quotedParts.length) grandTotal.textContent = formatMoney(total);
   else grandTotal.textContent = '산출 전';
