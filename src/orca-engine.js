@@ -1,7 +1,7 @@
 // OrcaWasm browser runtime adapter.
 // The release is immutable; JS and WASM are loaded from the same GitHub release.
 const RELEASE = 'wasm-v2.4.2-multithreaded';
-const BASE = `https://github.com/Hiosdra/OrcaWasm/releases/download/${RELEASE}/`;
+const BASE = '/engine/';
 const SCRIPT_URL = BASE + 'slicer-mt.js';
 const WASM_URL = BASE + 'slicer-mt.wasm';
 let enginePromise;
