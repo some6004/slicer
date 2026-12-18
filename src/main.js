@@ -1356,12 +1356,152 @@ function formatDuration(seconds) {
   return [hours ? hours + '시간' : '', minutes ? minutes + '분' : '', (!hours && !minutes) || remain ? remain + '초' : ''].filter(Boolean).join(' ');
 }
 
+// Official OrcaSlicer system-profile values for Bambu Lab P2S, 0.4 mm nozzle.
+// Source profiles: Bambu Lab P2S 0.4 nozzle + 0.20mm Standard @BBL P2S.
+// Array-valued profile settings below use the first variant: Direct Drive Standard.
+const P2S_04_PROCESS = {
+  printer_model: 'Bambu Lab P2S',
+  printer_settings_id: 'Bambu Lab P2S 0.4 nozzle',
+  print_settings_id: '0.20mm Standard @BBL P2S',
+  nozzle_diameter: '0.4',
+  bed_size_x: '256',
+  bed_size_y: '256',
+  printable_height: '256',
+  machine_max_acceleration_travel: '10000',
+  machine_max_acceleration_extruding: '20000',
+  machine_max_acceleration_retracting: '5000',
+  machine_max_acceleration_x: '20000',
+  machine_max_acceleration_y: '20000',
+  machine_max_acceleration_z: '500',
+  machine_max_speed_x: '1000',
+  machine_max_speed_y: '1000',
+  machine_max_speed_z: '20',
+  machine_max_speed_e: '30',
+  machine_max_jerk_x: '9',
+  machine_max_jerk_y: '9',
+  machine_max_jerk_z: '3',
+  machine_max_jerk_e: '2.5',
+  default_acceleration: '10000',
+  initial_layer_acceleration: '500',
+  initial_layer_travel_acceleration: '6000',
+  outer_wall_speed: '200',
+  inner_wall_speed: '300',
+  sparse_infill_speed: '270',
+  internal_solid_infill_speed: '250',
+  initial_layer_speed: '50',
+  initial_layer_infill_speed: '105',
+  top_surface_speed: '200',
+  gap_infill_speed: '250',
+  bridge_speed: '50',
+  support_speed: '150',
+  support_interface_speed: '80',
+  travel_speed: '1000',
+  travel_acceleration: '10000',
+  travel_short_distance_acceleration: '250',
+  outer_wall_acceleration: '6000',
+  top_surface_acceleration: '2000',
+  small_perimeter_speed: '50%',
+  vertical_shell_speed: '80%',
+  enable_overhang_speed: '1',
+  overhang_2_4_speed: '50',
+  overhang_3_4_speed: '30',
+  overhang_4_4_speed: '10',
+  wall_loops: '2',
+  top_shell_layers: '5',
+  bottom_shell_layers: '5',
+  sparse_infill_pattern: 'gyroid',
+  support_type: 'tree(auto)',
+  support_threshold_angle: '30',
+  support_top_z_distance: '0.2',
+  support_bottom_z_distance: '0.2',
+  support_interface_top_layers: '2',
+  support_interface_bottom_layers: '2',
+  support_interface_spacing: '0.5',
+  support_object_xy_distance: '0.35',
+  filament_type: 'PLA',
+  filament_colour: '#FFFFFF',
+  filament_flow_ratio: '0.98',
+  filament_max_volumetric_speed: '21',
+  nozzle_temperature: '220',
+  nozzle_temperature_initial_layer: '220',
+  bed_temperature: '55',
+  bed_temperature_initial_layer: '55',
+  eng_plate_temp: '55',
+  eng_plate_temp_initial_layer: '55',
+  slow_down_min_speed: '20',
+};
+
+const P2S_04_FILAMENTS = {
+  PLA: {
+    filament_settings_id: 'Bambu PLA Basic @BBL P2S',
+    filament_type: 'PLA',
+    filament_max_volumetric_speed: '21',
+    filament_flow_ratio: '0.98',
+    nozzle_temperature: '220',
+    nozzle_temperature_initial_layer: '220',
+    bed_temperature: '55',
+    bed_temperature_initial_layer: '55',
+    eng_plate_temp: '55',
+    eng_plate_temp_initial_layer: '55',
+  },
+  PETG: {
+    filament_settings_id: 'Bambu PETG HF @BBL P2S 0.4 nozzle',
+    filament_type: 'PETG',
+    filament_max_volumetric_speed: '21',
+    filament_flow_ratio: '1',
+    nozzle_temperature: '245',
+    nozzle_temperature_initial_layer: '230',
+    bed_temperature: '70',
+    bed_temperature_initial_layer: '70',
+    eng_plate_temp: '60',
+    eng_plate_temp_initial_layer: '60',
+    fan_min_speed: '30',
+    fan_max_speed: '60',
+  },
+  ABS: {
+    filament_settings_id: 'Bambu ABS @BBL P2S',
+    filament_type: 'ABS',
+    filament_max_volumetric_speed: '16',
+    filament_flow_ratio: '1',
+    nozzle_temperature: '270',
+    nozzle_temperature_initial_layer: '260',
+    bed_temperature: '100',
+    bed_temperature_initial_layer: '100',
+    chamber_temperatures: '65',
+    fan_max_speed: '60',
+  },
+  TPU: {
+    filament_settings_id: 'Bambu TPU 95A @BBL P2S',
+    filament_type: 'TPU',
+    filament_max_volumetric_speed: '3.6',
+    filament_flow_ratio: '1',
+    nozzle_temperature: '230',
+    nozzle_temperature_initial_layer: '230',
+    bed_temperature: '35',
+    bed_temperature_initial_layer: '35',
+    eng_plate_temp: '35',
+    eng_plate_temp_initial_layer: '35',
+  },
+  'PLA-CF': {
+    filament_settings_id: 'Bambu PLA-CF @BBL P2S 0.4 nozzle',
+    filament_type: 'PLA-CF',
+    filament_max_volumetric_speed: '15',
+    filament_flow_ratio: '0.98',
+    nozzle_temperature: '230',
+    nozzle_temperature_initial_layer: '230',
+    bed_temperature: '55',
+    bed_temperature_initial_layer: '55',
+    eng_plate_temp: '55',
+    eng_plate_temp_initial_layer: '55',
+  },
+};
+
 function buildSlicerConfig(options) {
   const material = options.material;
   const machine = getMachineConfig();
   const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : material === 'TPU' ? '230' : '220';
   const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : material === 'TPU' ? '45' : '55';
-  return {
+  const base = {
     printer_model: machine.name,
     bed_size_x: String(machine.bedX),
     bed_size_y: String(machine.bedY),
@@ -1381,6 +1521,31 @@ function buildSlicerConfig(options) {
     bed_temperature: bedTemp,
     enable_support: options.support === 'none' ? '0' : '1',
     support_type: options.support === 'everywhere' ? 'normal' : 'tree(auto)',
+  };
+
+  // Apply the actual P2S system profile only when the selected machine/nozzle
+  // matches it. Do not silently use P2S speeds for a different printer.
+  const isP2S04 = /bambu\\s*lab\\s*p2s/i.test(machine.name) && Math.abs(machine.nozzle - 0.4) < 0.001;
+  if (!isP2S04) return base;
+
+  const filament = P2S_04_FILAMENTS[material] || P2S_04_FILAMENTS.PLA;
+  return {
+    ...P2S_04_PROCESS,
+    ...filament,
+    ...base,
+    // Preserve the user's selected layer, density, support and color while
+    // keeping P2S machine/process/filament constraints active.
+    printer_model: 'Bambu Lab P2S',
+    nozzle_diameter: '0.4',
+    bed_size_x: String(machine.bedX),
+    bed_size_y: String(machine.bedY),
+    printable_height: String(machine.bedZ),
+    layer_height: String(options.layer),
+    initial_layer_print_height: String(options.layer),
+    sparse_infill_density: options.density + '%',
+    enable_support: options.support === 'none' ? '0' : '1',
+    support_type: options.support === 'everywhere' ? 'normal' : 'tree(auto)',
+    filament_colour: options.colorHex || '#FFFFFF',
   };
 }
 
