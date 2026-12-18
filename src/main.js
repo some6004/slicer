@@ -83,9 +83,10 @@ sliceButton.addEventListener('click', async () => {
   try {
     if (!session) {
       engine = await OrcaSlicerEngine.create();
-      session = engine.session;
       setEngineState('OrcaSlicer 엔진 준비 완료','ready');
     }
+    if (session) { await session.dispose(); session = null; }
+    session = await engine.api.createSession();
     const settings = {
       bed_size_x: 256, bed_size_y: 256, printable_height: 256,
       nozzle_diameter: Number(document.querySelector('#nozzle').value.replace(' mm','')),
