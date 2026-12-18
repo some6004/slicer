@@ -1,31 +1,149 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827"><title>Slicer | 3D Print Quote</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>SLICER | 3D 프린팅 자동견적</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark">S</span><span>SLICER<small>FDM PRINT WORKSPACE</small></span></div><div class="top-right"><span class="status"><i></i> BROWSER WORKSPACE</span><button id="reset" class="ghost">초기화</button></div></header>
+<header class="top">
+  <div class="brand"><span class="mark">S</span><span>SLICER<small>3D PRINTING QUOTE</small></span></div>
+  <div class="top-right">
+    <div class="engine" id="engineStatus" data-state="loading"><i class="engine-dot"></i><span><b>견적 엔진 연결 중</b><small>브라우저 내 WebAssembly · Bambu Lab P2S</small></span></div>
+    <button id="reset" class="ghost">초기화</button>
+  </div>
+</header>
+
 <main>
-<section class="intro"><div><p class="eyebrow">LOCAL 3D PRINT PREPARATION</p><h1>3D 프린팅 견적 작업실</h1><p class="sub">모델을 업로드하고 출력 조건을 설정하세요. 파일은 브라우저에서 처리하는 구조로 설계됩니다.</p></div><div class="engine" id="engineStatus" data-state="loading"><span class="engine-dot"></span><div><b>OrcaWasm 엔진 연결 대기</b><small>브라우저 내 WebAssembly · P2S 기본 설정</small></div></div></section>
-<section class="workspace">
-<div class="viewer panel"><div class="panel-head"><div><b>3D 미리보기</b><small id="fileMeta">STL 파일을 불러오세요</small></div><label class="upload" for="file">파일 선택</label><input id="file" type="file" accept=".stl,.obj,.3mf"></div><div id="stage"><div class="empty"><div class="cube">◇</div><b>3D 모델을 여기에 추가하세요</b><span>STL 우선 지원 · OBJ / 3MF는 엔진 연동 후 활성화</span><label class="upload large" for="file">파일 업로드</label></div></div><div class="viewer-foot"><span id="modelInfo">모델 없음</span><span>마우스 드래그 회전 · 휠 확대</span></div></div>
-<aside class="settings panel"><div class="panel-head"><div><b>출력 설정</b><small>파일별 설정</small></div></div>
-<div class="field"><label>프린터</label><select id="printer"><option value="p2s">Bambu Lab P2S</option><option value="generic">일반 FDM (설정 예정)</option></select></div>
-<div class="field"><label>노즐 직경</label><select id="nozzle"><option>0.4 mm</option><option>0.2 mm</option><option>0.6 mm</option><option>0.8 mm</option></select></div>
-<div class="field"><label>소재</label><select id="material"><option>PLA</option><option>PLA-CF</option><option>PETG</option><option>ABS</option></select></div>
-<div class="field"><label>레이어 높이</label><select id="layer"><option>0.20 mm</option><option>0.15 mm</option><option>0.10 mm</option></select></div>
-<div class="field"><label>인필 밀도 <b id="infillValue">15%</b></label><input id="infill" type="range" min="0" max="100" value="15" step="5"></div>
-<div class="field"><label>서포트</label><select id="support"><option value="auto">자동</option><option value="none">사용 안 함</option><option value="everywhere">전체</option></select></div>
-<div class="field"><label>출력 수량</label><input id="quantity" type="number" min="1" max="999" value="1"></div>
-<div class="notice"><b>실제 슬라이싱 결과만 견적에 사용합니다.</b><p>현재 화면은 업로드와 미리보기 단계입니다. 실제 OrcaWasm 엔진에서 생성한 G-code 및 통계만 표시합니다. 현재 P2S 기본 기계 설정값을 사용하며, 공식 프린터·필라멘트 프로파일과 대조 검증 전에는 결과를 확정 견적으로 사용하지 마세요.</p></div>
-<button id="slice" class="primary" disabled>STL 업로드 후 슬라이싱 시작</button>
-<div id="result" class="result">슬라이싱 결과가 아직 없습니다.</div>
-</aside>
-</section>
-<footer> SLICER <span>브라우저 기반 FDM 슬라이싱 · 실제 엔진 결과 연동 예정</span></footer>
+  <section class="intro">
+    <div><p class="eyebrow">INSTANT FDM QUOTATION</p><h1>3D 프린팅 자동견적</h1><p class="sub">STL 파일을 올리고 출력 조건을 선택하면 예상 제작비를 확인할 수 있습니다.</p></div>
+    <div class="intro-hint"><span class="hint-dot"></span>파일은 서버에 업로드하지 않고 브라우저에서 분석합니다.</div>
+  </section>
+
+  <section class="workspace">
+    <div class="preview-column">
+      <section class="panel viewer-panel">
+        <div class="panel-head">
+          <div><b>3D 모델 미리보기</b><small id="fileMeta">STL 파일을 드래그하거나 선택하세요</small></div>
+          <div class="head-actions">
+            <label class="upload" for="file">파일 추가</label>
+            <input id="file" type="file" accept=".stl,model/stl" multiple>
+          </div>
+        </div>
+        <div id="stage" class="drop-zone">
+          <div class="empty">
+            <div class="cube">◇</div><b>STL 파일을 여기에 놓으세요</b>
+            <span>여러 파일을 한 번에 추가할 수 있습니다.</span>
+            <label class="upload large" for="file">STL 파일 선택</label>
+          </div>
+          <div id="dropOverlay" class="drop-overlay"><b>여기에 STL 파일을 놓으세요</b></div>
+        </div>
+        <div class="viewer-toolbar">
+          <span id="modelInfo">모델 없음</span>
+          <div class="orientation-tools">
+            <button id="autoOrient" class="tool-button active" type="button" disabled>자동 바닥 배치</button>
+            <span class="tool-divider"></span>
+            <button class="tool-button rotate-button" data-axis="x" data-angle="90" type="button" disabled>X +90°</button>
+            <button class="tool-button rotate-button" data-axis="y" data-angle="90" type="button" disabled>Y +90°</button>
+            <button class="tool-button rotate-button" data-axis="z" data-angle="90" type="button" disabled>Z +90°</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quote-panel">
+        <div class="quote-head">
+          <div><b>견적 내역</b><small id="quoteCount">견적 확인 전</small></div>
+          <div class="quote-total"><small>예상 합계</small><strong id="grandTotal">- 원</strong></div>
+        </div>
+        <div id="quoteItems" class="quote-items">
+          <div class="empty-quote"><span class="empty-icon">₩</span><b>견적 내역이 여기에 표시됩니다.</b><small>STL 업로드 후 출력 옵션을 선택하고 ‘견적 확인’을 눌러주세요.</small></div>
+        </div>
+        <div id="multiNotice" class="multi-notice" hidden>
+          <b>여러 모델이 포함된 STL 파일입니다.</b>
+          <span>이 STL 파일에는 여러 개의 모델이 들어 있어 각각 분리하여 견적을 제공합니다. 견적이 필요하지 않은 모델은 목록에서 삭제해 주세요.</span>
+        </div>
+        <div class="quote-foot"><span id="quoteFootNote">예상 견적은 선택한 출력 조건을 기준으로 계산됩니다.</span><span id="quoteTimestamp"></span></div>
+      </section>
+    </div>
+
+    <aside class="panel settings-panel">
+      <div class="panel-head"><div><b>출력 옵션</b><small>견적에 적용할 조건을 선택하세요</small></div><span class="step">01</span></div>
+      <div class="settings-scroll">
+        <div class="field">
+          <label for="method">출력방식</label>
+          <select id="method"><option value="FDM">FDM · 필라멘트 적층</option></select>
+          <small class="field-help">현재 Bambu Lab P2S 기준으로 FDM 견적을 지원합니다.</small>
+        </div>
+        <div class="field">
+          <label for="material">소재선택</label>
+          <select id="material">
+            <option value="PLA">PLA</option><option value="PLA-CF">PLA-CF</option><option value="PETG">PETG</option><option value="ABS">ABS</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="color">색상선택</label>
+          <select id="color">
+            <option value="화이트" data-hex="#f4f4ef">화이트</option>
+            <option value="블랙" data-hex="#24262b">블랙</option>
+            <option value="그레이" data-hex="#8d929a">그레이</option>
+            <option value="레드" data-hex="#df4d55">레드</option>
+            <option value="블루" data-hex="#397bd8">블루</option>
+            <option value="옐로우" data-hex="#edc84b">옐로우</option>
+            <option value="기타" data-hex="#8b9cf6">기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="density">밀도선택</label>
+          <select id="density">
+            <option value="10">10%</option><option value="15" selected>15%</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="layer">레이어 높이</label>
+          <select id="layer"><option value="0.20" selected>0.20 mm · 표준</option><option value="0.15">0.15 mm · 고품질</option><option value="0.10">0.10 mm · 정밀</option></select>
+        </div>
+        <div class="field">
+          <label for="support">서포트</label>
+          <select id="support"><option value="auto" selected>자동 생성</option><option value="none">사용 안 함</option><option value="everywhere">전체 생성</option></select>
+        </div>
+        <div class="field">
+          <label for="supportHandling">서포트 제거</label>
+          <select id="supportHandling"><option value="remove" selected>제거 후 발송</option><option value="keep">제거하지 않음</option></select>
+          <small class="field-help">미제거 선택 시 생성된 서포트가 부착된 상태로 제공됩니다.</small>
+        </div>
+        <div class="field">
+          <label for="quantity">수량</label>
+          <div class="quantity-control"><button id="qtyMinus" type="button" aria-label="수량 감소">−</button><input id="quantity" type="number" min="1" max="999" value="1"><button id="qtyPlus" type="button" aria-label="수량 증가">＋</button></div>
+        </div>
+        <div class="pricing-config">
+          <details>
+            <summary>견적 단가 설정 <span>관리자용 · 수정 가능</span></summary>
+            <div class="rate-grid">
+              <label>PLA <span><input id="ratePLA" type="number" min="0" step="1" value="40"> 원/g</span></label>
+              <label>PLA-CF <span><input id="ratePLACF" type="number" min="0" step="1" value="80"> 원/g</span></label>
+              <label>PETG <span><input id="ratePETG" type="number" min="0" step="1" value="45"> 원/g</span></label>
+              <label>ABS <span><input id="rateABS" type="number" min="0" step="1" value="45"> 원/g</span></label>
+              <label>장비 사용료 <span><input id="machineRate" type="number" min="0" step="100" value="3000"> 원/시간</span></label>
+              <label>기본 작업비 <span><input id="setupFee" type="number" min="0" step="100" value="1000"> 원/모델</span></label>
+              <label>서포트 제거비 <span><input id="supportFee" type="number" min="0" step="100" value="500"> 원/개</span></label>
+              <label>최소 견적 <span><input id="minimumFee" type="number" min="0" step="100" value="3000"> 원/개</span></label>
+            </div>
+            <p>초기 예시 단가입니다. 실제 판매 단가에 맞게 조정하세요. 변경값은 이 브라우저에 저장됩니다.</p>
+          </details>
+        </div>
+      </div>
+      <div class="settings-bottom">
+        <button id="quoteButton" class="primary" type="button" disabled>견적 확인</button>
+        <div id="quoteStatus" class="quote-status">STL 파일을 추가하면 견적을 확인할 수 있습니다.</div>
+      </div>
+    </aside>
+  </section>
 </main>
 <script type="module" src="/src/main.js"></script>
-</body></html>
+</body>
+</html>
