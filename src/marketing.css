@@ -278,3 +278,39 @@ html,body{background:#fff!important;color:#171717}
 .trial-event em{font-style:normal;color:#7954d8}
 .trial-event p{margin:5px 0 0;font-size:12px;color:#625a70}
 @media(max-width:760px){.trial-event{margin:10px auto 6px;padding:10px 12px}.trial-event p{font-size:9px}.trial-event>b{font-size:9px}.trial-event>strong{font-size:15px}}
+
+/* Unified typography for all main section titles */
+.process-section .section-heading > .eyebrow,
+.features-section .features-intro > .eyebrow,
+.faq-section .faq-heading > .eyebrow,
+.pricing-section .pricing-heading > .eyebrow{display:none!important}
+.process-section .section-heading h2,
+.features-section .features-intro h2,
+.faq-section .faq-heading h2,
+.pricing-section .pricing-heading h2{
+  margin:14px 0!important;
+  font-size:clamp(30px,3.6vw,48px)!important;
+  line-height:1.23!important;
+  letter-spacing:-2px!important;
+  font-weight:900!important;
+}
+.process-section .section-heading h2,
+.features-section .features-intro h2,
+.faq-section .faq-heading h2{color:#21163c!important}
+.pricing-section .pricing-heading h2{color:#fff!important}
+.process-section .section-heading h2 em,
+.features-section .features-intro h2 em,
+.faq-section .faq-heading h2 em{color:#7954e8!important;font-style:normal}
+.pricing-section .pricing-heading h2 em{color:#c7b4ff!important;font-style:normal}
+@media(max-width:760px){
+  .process-section .section-heading h2,
+  .features-section .features-intro h2,
+  .faq-section .faq-heading h2,
+  .pricing-section .pricing-heading h2{
+    margin:8px 0!important;
+    font-size:clamp(29px,7.5vw,36px)!important;
+    line-height:1.23!important;
+    letter-spacing:-1.3px!important;
+    font-weight:900!important;
+  }
+}
