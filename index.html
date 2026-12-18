@@ -9,7 +9,7 @@
 <body>
 <header class="top"><div class="brand"><span class="mark">S</span><span>SLICER<small>FDM PRINT WORKSPACE</small></span></div><div class="top-right"><span class="status"><i></i> BROWSER WORKSPACE</span><button id="reset" class="ghost">초기화</button></div></header>
 <main>
-<section class="intro"><div><p class="eyebrow">LOCAL 3D PRINT PREPARATION</p><h1>3D 프린팅 견적 작업실</h1><p class="sub">모델을 업로드하고 출력 조건을 설정하세요. 파일은 브라우저에서 처리하는 구조로 설계됩니다.</p></div><div class="engine"><span class="engine-dot"></span><div><b>슬라이서 엔진 연결 준비</b><small>OrcaWasm · WebAssembly</small></div></div></section>
+<section class="intro"><div><p class="eyebrow">LOCAL 3D PRINT PREPARATION</p><h1>3D 프린팅 견적 작업실</h1><p class="sub">모델을 업로드하고 출력 조건을 설정하세요. 파일은 브라우저에서 처리하는 구조로 설계됩니다.</p></div><div class="engine" id="engineStatus" data-state="loading"><span class="engine-dot"></span><div><b>OrcaWasm 엔진 연결 대기</b><small>브라우저 내 WebAssembly · P2S 기본 설정</small></div></div></section>
 <section class="workspace">
 <div class="viewer panel"><div class="panel-head"><div><b>3D 미리보기</b><small id="fileMeta">STL 파일을 불러오세요</small></div><label class="upload" for="file">파일 선택</label><input id="file" type="file" accept=".stl,.obj,.3mf"></div><div id="stage"><div class="empty"><div class="cube">◇</div><b>3D 모델을 여기에 추가하세요</b><span>STL 우선 지원 · OBJ / 3MF는 엔진 연동 후 활성화</span><label class="upload large" for="file">파일 업로드</label></div></div><div class="viewer-foot"><span id="modelInfo">모델 없음</span><span>마우스 드래그 회전 · 휠 확대</span></div></div>
 <aside class="settings panel"><div class="panel-head"><div><b>출력 설정</b><small>파일별 설정</small></div></div>
@@ -20,8 +20,8 @@
 <div class="field"><label>인필 밀도 <b id="infillValue">15%</b></label><input id="infill" type="range" min="0" max="100" value="15" step="5"></div>
 <div class="field"><label>서포트</label><select id="support"><option value="auto">자동</option><option value="none">사용 안 함</option><option value="everywhere">전체</option></select></div>
 <div class="field"><label>출력 수량</label><input id="quantity" type="number" min="1" max="999" value="1"></div>
-<div class="notice"><b>실제 슬라이싱 결과만 견적에 사용합니다.</b><p>현재 화면은 업로드와 미리보기 단계입니다. OrcaWasm 엔진 및 P2S 프로파일 연결 전에는 무게·출력시간을 추정하거나 견적 금액을 표시하지 않습니다.</p></div>
-<button id="slice" class="primary" disabled>실제 슬라이싱 시작 · 엔진 연결 대기</button>
+<div class="notice"><b>실제 슬라이싱 결과만 견적에 사용합니다.</b><p>현재 화면은 업로드와 미리보기 단계입니다. 실제 OrcaWasm 엔진에서 생성한 G-code 및 통계만 표시합니다. 현재 P2S 기본 기계 설정값을 사용하며, 공식 프린터·필라멘트 프로파일과 대조 검증 전에는 결과를 확정 견적으로 사용하지 마세요.</p></div>
+<button id="slice" class="primary" disabled>STL 업로드 후 슬라이싱 시작</button>
 <div id="result" class="result">슬라이싱 결과가 아직 없습니다.</div>
 </aside>
 </section>
