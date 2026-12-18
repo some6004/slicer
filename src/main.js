@@ -22,7 +22,7 @@ const optionHelp = {
   material: {
     title:'소재선택',
     summary:'소재별 상대적인 재료비 예시입니다. PLA가 가장 일반적이고, TPU와 카본 계열은 고가 소재입니다.',
-    detail:'PLA: 가장 보편적이고 경제적인 기본 소재. PETG: PLA보다 약간 높은 가격대이며 내충격성·내습성이 필요한 부품에 적합합니다. ABS: 내열성이 필요한 부품에 사용합니다. TPU: 고무처럼 유연한 탄성 소재로 가격이 높은 편입니다. PLA-CF(카본): 탄소섬유가 포함되어 강성과 표면 질감이 특징이며 가격이 높은 편입니다. 아래 막대는 일반적인 상대 가격대의 안내용이며 실제 단가는 재료 등급·색상·수급에 따라 달라집니다.',
+    detail:'PLA: 가장 보편적이고 경제적인 기본 소재. PETG: PLA보다 약간 높은 가격대이며 내충격성·내습성이 필요한 부품에 적합합니다. ABS: 내열성이 필요한 부품에 사용합니다. TPU: 고무처럼 유연한 탄성 소재로 가격이 높은 편입니다. PLA-CF(카본): 탄소섬유가 포함되어 강성과 표면 질감이 특징이며 가격이 높은 편입니다.',
     svg:'<svg viewBox="0 0 340 190" role="img" aria-label="소재별 상대 재료비"><g font-size="11" fill="currentColor"><text x="10" y="25">PLA</text><text x="10" y="57">PETG</text><text x="10" y="89">ABS</text><text x="10" y="121">TPU</text><text x="10" y="153">PLA-CF</text></g><g><rect x="85" y="12" width="75" height="17" rx="5" fill="#60a5fa"/><rect x="85" y="44" width="105" height="17" rx="5" fill="#34d399"/><rect x="85" y="76" width="105" height="17" rx="5" fill="#94a3b8"/><rect x="85" y="108" width="220" height="17" rx="5" fill="#f59e0b"/><rect x="85" y="140" width="220" height="17" rx="5" fill="#8b5cf6"/></g><g font-size="10" fill="currentColor"><text x="170" y="25">기본</text><text x="200" y="57">약간 높음</text><text x="200" y="89">중간</text><text x="310" y="121" text-anchor="end">매우 높음</text><text x="310" y="153" text-anchor="end">매우 높음</text></g><text x="85" y="180" font-size="10" fill="currentColor">상대 가격 예시 · 실제 판매 단가와 다를 수 있음</text></svg>'
   },
   color: {
