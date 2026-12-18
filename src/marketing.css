@@ -268,3 +268,13 @@ html,body{background:#fff!important;color:#171717}
 .process-section .section-heading h2 em,.features-section .features-intro h2 em,.faq-section .faq-heading h2 em{color:#7954e8!important;font-style:normal}
 .pricing-section .pricing-heading h2 em{color:#c7b4ff!important;font-style:normal}
 @media(max-width:760px){.process-visual{height:66px!important;min-height:66px!important;padding:2px!important;border-radius:7px!important}.process-visual svg{width:100%;height:100%}}
+
+/* Launch offer and first-month promotional pricing */
+.price-summary del,.plan-summary del{color:#a49eaa;font-size:.86em;text-decoration:line-through}
+.plan-summary{line-height:1.55}
+.trial-event{margin:18px auto 10px;padding:17px 20px;max-width:700px;background:#f5f1ff;border-left:3px solid #7954d8;color:#21163c}
+.trial-event>b{display:block;font-size:11px;letter-spacing:.04em;color:#7954d8;margin-bottom:5px}
+.trial-event>strong{display:block;font-size:clamp(17px,2vw,23px);font-weight:850}
+.trial-event em{font-style:normal;color:#7954d8}
+.trial-event p{margin:5px 0 0;font-size:12px;color:#625a70}
+@media(max-width:760px){.trial-event{margin:10px auto 6px;padding:10px 12px}.trial-event p{font-size:9px}.trial-event>b{font-size:9px}.trial-event>strong{font-size:15px}}
