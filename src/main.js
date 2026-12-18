@@ -465,17 +465,52 @@ function fitCamera() {
 
 function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
 function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
+function splitSelectedPart(axis){
+ const source=getSelectedPart();if(!source)return;
+ const bounds=geometryBounds(source.geometry),coord=axis==='x'?'x':'y',cut=(bounds.box.min[coord]+bounds.box.max[coord])/2;
+ const sides=[[],[]],capPoints=[[],[]],pos=source.geometry.attributes.position;
+ const interpolate=(a,b)=>{const t=(cut-a[coord])/(b[coord]-a[coord]);return new THREE.Vector3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);};
+ for(let i=0;i<pos.count;i+=3){
+  const tri=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(pos,i+j));
+  for(let side=0;side<2;side++){
+   const keep=v=>side===0?v[coord]<=cut+1e-6:v[coord]>=cut-1e-6;
+   let poly=[];
+   for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],ia=keep(a),ib=keep(b);if(ia)poly.push(a);if(ia!==ib){const p=interpolate(a,b);poly.push(p);capPoints[side].push(p.clone());}}
+   if(poly.length>=3)for(let j=1;j<poly.length-1;j++)sides[side].push(...poly[0].toArray(),...poly[j].toArray(),...poly[j+1].toArray());
+  }
+ }
+ const results=[];
+ for(let side=0;side<2;side++){
+  const unique=new Map();for(const p of capPoints[side])unique.set([p.x,p.y,p.z].map(v=>v.toFixed(4)).join(','),p);
+  const ring=[...unique.values()];
+  if(ring.length>=3){
+   const center=ring.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/ring.length);
+   const u=axis==='x'?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0),v=new THREE.Vector3(0,0,1);
+   ring.sort((a,b)=>Math.atan2(a.clone().sub(center).dot(v),a.clone().sub(center).dot(u))-Math.atan2(b.clone().sub(center).dot(v),b.clone().sub(center).dot(u)));
+   for(let j=0;j<ring.length;j++)sides[side].push(...center.toArray(),...ring[j].toArray(),...ring[(j+1)%ring.length].toArray());
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sides[side],3));g.computeVertexNormals();normalizeOnBed(g);results.push(g);
+ }
+ if(results.some(g=>g.attributes.position.count<9)){results.forEach(g=>g.dispose());setStatus('분할할 수 있는 형상을 만들지 못했습니다. 다른 축을 선택하거나 별도 분할을 문의해주세요.','error');return;}
+ const index=parts.indexOf(source);source.geometry.dispose();source.baseGeometry.dispose();source.originalGeometry.dispose();parts.splice(index,1);
+ results.forEach((g,i)=>{const part={...source,id:nextPartId++,name:source.name+' · '+(i===0?'분할 A':'분할 B'),geometry:g,baseGeometry:g.clone(),originalGeometry:g.clone(),scalePercent:{x:100,y:100,z:100},uniformScale:true,thumbnail:makeThumbnail(g),volume:calculateVolume(g),surfaceArea:calculateSurfaceArea(g),quote:null,quoteError:null};parts.splice(index+i,0,part);});
+ activePartId=parts[index].id;renderActivePart();renderQuoteList();updateFileMeta();invalidateQuotes();setStatus('모델을 '+(axis.toUpperCase())+' 방향으로 분할했습니다. 분할면 상태를 확인한 뒤 견적을 확인하세요.','success');
+}
 function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
  const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
  const actions=document.createElement('div');actions.className='viewer-actions';
- const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='크기 조정';actions.append(toggle);viewerOverlay.append(actions);
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='모델 사이즈 변경';actions.append(toggle);viewerOverlay.append(actions);
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
- panel.innerHTML='<div class="viewer-scale-head"><b>모델 크기 조정</b><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
+ panel.innerHTML='<div class="viewer-scale-head"><div><b>모델 크기 조정</b><small class="scale-guidance">최대사이즈 초과 시 분할해서 출력하세요.</small></div><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
  viewerOverlay.append(panel);
+ const splitButton=document.createElement('button');splitButton.type='button';splitButton.id='splitToggle';splitButton.className='viewer-split-toggle';splitButton.textContent='모델 분할';actions.append(splitButton);
+ const splitPanel=document.createElement('div');splitPanel.id='viewerSplit';splitPanel.className='viewer-split';splitPanel.innerHTML='<b>XY 기준 분할</b><p>모델을 X 또는 Y 방향의 중앙 기준으로 나눕니다.</p><div><button type="button" data-split-axis="x">X 방향 분할</button><button type="button" data-split-axis="y">Y 방향 분할</button></div><small>좀 더 복잡한 분할의 경우 별도로 문의해주세요.</small>';viewerOverlay.append(splitPanel);
  const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
  stage.append(viewerOverlay);
- toggle.onclick=()=>panel.classList.toggle('open');panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
+ toggle.onclick=()=>{panel.classList.toggle('open');splitPanel.classList.remove('open');};panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
+ splitButton.onclick=()=>{splitPanel.classList.toggle('open');panel.classList.remove('open');};
+ splitPanel.querySelectorAll('[data-split-axis]').forEach(button=>button.addEventListener('click',()=>splitSelectedPart(button.dataset.splitAxis)));
  panel.querySelector('#uniformScale').onchange=e=>{const p=getSelectedPart();if(p)p.uniformScale=e.target.checked;};
  for(const a of ['X','Y','Z']){panel.querySelector('#scale'+a).onchange=e=>changeScale(a,e.target.value,false);panel.querySelector('#size'+a).onchange=e=>changeScale(a,e.target.value,true);}
  updateViewerOverlay();
@@ -858,6 +893,7 @@ async function addFiles(fileList) {
   }
 
   if (parts.length) {
+    emptyDrop.hidden = true;
     renderActivePart();
     updateFileMeta();
     invalidateQuotes();
@@ -1162,7 +1198,7 @@ function calculatePrice(metrics, options, rates) {
 }
 
 async function createQuote() {
-  if (!parts.length || busy || !engineReady) return;
+  if (!parts.length || busy || !engineReady || parts.some(part => !isWithinBuildVolume(part.geometry))) return;
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
   updateQuoteButton();
