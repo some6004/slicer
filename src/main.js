@@ -1245,8 +1245,8 @@ async function createQuote() {
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
   updateQuoteButton();
-  setStatus('견적을 확인중입니다. 모델 형상과 출력 조건을 분석하고 있습니다…', 'loading');
-  showQuoteLoading();
+  setStatus('견적 산출을 진행하고 있습니다.');
+  showQuoteLoading('모델 형상과 출력 조건을 분석하고 있습니다…', '견적 프로그램을 로딩중입니다');
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const options = readOptions();
@@ -1264,8 +1264,7 @@ async function createQuote() {
       part.quote = null;
       part.quoteError = null;
       const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
-      setStatus(`견적을 확인중입니다 · ${progressMessage}`, 'loading');
-      showQuoteLoading(progressMessage);
+      showQuoteLoading(progressMessage, '견적 프로그램을 로딩중입니다');
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
