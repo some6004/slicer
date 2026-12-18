@@ -488,10 +488,13 @@ function renderActivePart() {
 
 function readOptions() {
   const qty = Math.max(1, Math.min(999, Number(document.querySelector('#quantity').value) || 1));
+  const colorSelect = document.querySelector('#color');
   return {
     method: document.querySelector('#method').value,
     material: document.querySelector('#material').value,
-    color: document.querySelector('#color').value,
+    color: colorSelect.value,
+    colorHex: colorSelect.selectedOptions[0]?.dataset.hex || '#FFFFFF',
+    colorNote: colorSelect.value === '기타' ? (document.querySelector('#colorNote')?.value || '').trim() : '',
     density: Number(document.querySelector('#density').value),
     layer: Number(document.querySelector('#layer').value),
     support: document.querySelector('#support').value,
@@ -519,7 +522,7 @@ function numberFrom(selector, fallback) {
 }
 
 function optionFingerprint(options, rates) {
-  return JSON.stringify({ options, rates, activeIds: parts.map(part => part.id) });
+  return JSON.stringify({ options, rates, machine: getMachineConfig(), activeIds: parts.map(part => part.id) });
 }
 
 function saveRates() {
@@ -659,19 +662,12 @@ function renderQuoteList() {
   else grandTotal.textContent = failedCount ? '산출 실패' : '산출 전';
 
   if (quotedParts.length) {
-    const totals = quotedParts.reduce((sum, part) => {
-      const qty = part.quote.options.quantity;
-      sum.material += part.quote.materialCost * qty;
-      sum.machine += part.quote.machineCost * qty;
-      sum.work += (part.quote.setupCost + part.quote.supportCost) * qty;
-      return sum;
-    }, { material: 0, machine: 0, work: 0 });
-
+    const supportRemovalTotal = quotedParts.reduce((sum, part) => {
+      return sum + part.quote.supportCost * part.quote.options.quantity;
+    }, 0);
     const cells = [
-      ['재료비', formatMoney(totals.material)],
-      ['장비 사용료', formatMoney(totals.machine)],
-      ['작업·서포트', formatMoney(totals.work)],
-      [allQuoted ? '총 견적금액' : '현재 산출 합계', formatMoney(total), true],
+      ['서포트 제거비용', formatMoney(supportRemovalTotal)],
+      [allQuoted ? '총 견적비용' : '현재 산출 합계', formatMoney(total), true],
     ];
     quoteBreakdown.replaceChildren();
     for (const [label, value, isTotal] of cells) {
@@ -1007,14 +1003,15 @@ function formatDuration(seconds) {
 
 function buildSlicerConfig(options) {
   const material = options.material;
+  const machine = getMachineConfig();
   const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : '220';
   const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : '55';
   return {
-    printer_model: 'Bambu Lab P2S',
-    bed_size_x: '256',
-    bed_size_y: '256',
-    printable_height: '256',
-    nozzle_diameter: '0.4',
+    printer_model: machine.name,
+    bed_size_x: String(machine.bedX),
+    bed_size_y: String(machine.bedY),
+    printable_height: String(machine.bedZ),
+    nozzle_diameter: String(machine.nozzle),
     layer_height: String(options.layer),
     initial_layer_print_height: String(options.layer),
     wall_loops: '2',
@@ -1023,7 +1020,7 @@ function buildSlicerConfig(options) {
     sparse_infill_density: options.density + '%',
     sparse_infill_pattern: 'gyroid',
     filament_type: material,
-    filament_colour: document.querySelector('#color').selectedOptions[0]?.dataset.hex || '#FFFFFF',
+    filament_colour: options.colorHex || '#FFFFFF',
     nozzle_temperature: nozzleTemp,
     nozzle_temperature_initial_layer: nozzleTemp,
     bed_temperature: bedTemp,
