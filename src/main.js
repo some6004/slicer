@@ -639,7 +639,7 @@ function updateQuoteButton() {
   const oversized=parts.some(p=>!isWithinBuildVolume(p.geometry));
   quoteButton.disabled=busy||!engineReady||parts.length===0||oversized;
   if(oversized&&!busy)setStatus('출력 영역 초과 모델이 있습니다. 크기를 축소하거나 분할해 주세요.','error');
-  quoteButton.textContent = busy ? '견적 산출 중…' : '견적 확인';
+  quoteButton.textContent = busy ? '견적 확인 중…' : '견적 확인';
 }
 
 function createQuoteItem(part) {
@@ -1202,7 +1202,7 @@ async function createQuote() {
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
   updateQuoteButton();
-  setStatus('OrcaSlicer로 모델별 실제 소재 사용량과 출력시간을 분석하고 있습니다…');
+  setStatus('견적을 확인중입니다. 모델 형상과 출력 조건을 분석하고 있습니다…', 'loading');
 
   const options = readOptions();
   const rates = getRates();
@@ -1218,7 +1218,7 @@ async function createQuote() {
       const part = parts[index];
       part.quote = null;
       part.quoteError = null;
-      setStatus(`견적 산출 중… ${index + 1}/${parts.length} · ${part.name}`);
+      setStatus(`견적을 확인중입니다 · ${index + 1}/${parts.length}개 모델 · ${part.name}`, 'loading');
 
       try {
         await session.init(config);
