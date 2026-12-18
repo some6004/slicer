@@ -13,6 +13,7 @@ const quoteItems = document.querySelector('#quoteItems');
 const grandTotal = document.querySelector('#grandTotal');
 const quoteCount = document.querySelector('#quoteCount');
 const multiNotice = document.querySelector('#multiNotice');
+const quoteBreakdown = document.querySelector('#quoteBreakdown');
 const emptyDrop = stage.querySelector('.empty');
 
 let renderer, scene, camera, activeMesh, animationFrame;
@@ -470,7 +471,10 @@ restoreRates();
 
 function invalidateQuotes() {
   quoteOptionsKey = '';
-  for (const part of parts) part.quote = null;
+  for (const part of parts) {
+    part.quote = null;
+    part.quoteError = null;
+  }
   renderQuoteList();
 }
 
@@ -519,9 +523,13 @@ function createQuoteItem(part) {
   const price = document.createElement('div');
   price.className = 'item-price';
   const priceStrong = document.createElement('b');
-  priceStrong.textContent = quote ? formatMoney(quote.total) : '산출 전';
+  priceStrong.textContent = quote
+    ? formatMoney(quote.total)
+    : part.quoteError ? '산출 실패' : '견적 확인 전';
   const priceSmall = document.createElement('small');
-  priceSmall.textContent = quote ? `개당 ${formatMoney(quote.unitPrice)} · ${formatNumber(quote.grams, 2)}g · ${quote.timeText}` : '견적 확인 필요';
+  priceSmall.textContent = quote
+    ? `개당 ${formatMoney(quote.unitPrice)} × ${quote.options.quantity}개 · ${formatNumber(quote.grams, 2)}g · ${quote.timeText}`
+    : part.quoteError ? part.quoteError.slice(0, 48) : '견적 확인 버튼을 눌러주세요';
   price.append(priceStrong, priceSmall);
 
   const remove = document.createElement('button');
@@ -555,6 +563,8 @@ function renderQuoteList() {
     empty.innerHTML = '<span class="empty-icon">₩</span><b>견적 내역이 여기에 표시됩니다.</b><small>STL 업로드 후 출력 옵션을 선택하고 ‘견적 확인’을 눌러주세요.</small>';
     quoteItems.append(empty);
     grandTotal.textContent = '- 원';
+    quoteBreakdown.hidden = true;
+    quoteBreakdown.replaceChildren();
     multiNotice.hidden = true;
     quoteButton.disabled = true;
     return;
@@ -563,12 +573,56 @@ function renderQuoteList() {
   for (const part of parts) quoteItems.append(createQuoteItem(part));
   const filesWithMultiple = new Set(parts.filter(part => part.filePartCount > 1).map(part => part.fileId));
   multiNotice.hidden = filesWithMultiple.size === 0;
-  const allQuoted = parts.every(part => part.quote);
-  const total = allQuoted ? parts.reduce((sum, part) => sum + part.quote.total, 0) : 0;
-  grandTotal.textContent = allQuoted ? formatMoney(total) : '산출 전';
+
+  const quotedParts = parts.filter(part => part.quote);
+  const allQuoted = quotedParts.length === parts.length;
+  const total = quotedParts.reduce((sum, part) => sum + part.quote.total, 0);
+  const failedCount = parts.filter(part => part.quoteError).length;
+
+  if (allQuoted) grandTotal.textContent = formatMoney(total);
+  else if (quotedParts.length) grandTotal.textContent = '부분합 ' + formatMoney(total);
+  else grandTotal.textContent = failedCount ? '산출 실패' : '산출 전';
+
+  if (quotedParts.length) {
+    const totals = quotedParts.reduce((sum, part) => {
+      const qty = part.quote.options.quantity;
+      sum.material += part.quote.materialCost * qty;
+      sum.machine += part.quote.machineCost * qty;
+      sum.work += (part.quote.setupCost + part.quote.supportCost) * qty;
+      return sum;
+    }, { material: 0, machine: 0, work: 0 });
+
+    const cells = [
+      ['재료비', formatMoney(totals.material)],
+      ['장비 사용료', formatMoney(totals.machine)],
+      ['작업·서포트', formatMoney(totals.work)],
+      [allQuoted ? '총 견적금액' : '현재 산출 합계', formatMoney(total), true],
+    ];
+    quoteBreakdown.replaceChildren();
+    for (const [label, value, isTotal] of cells) {
+      const cell = document.createElement('div');
+      cell.className = 'breakdown-cell' + (isTotal ? ' total' : '');
+      const name = document.createElement('span');
+      name.textContent = label;
+      const amount = document.createElement('b');
+      amount.textContent = value;
+      cell.append(name, amount);
+      quoteBreakdown.append(cell);
+    }
+    quoteBreakdown.hidden = false;
+  } else {
+    quoteBreakdown.hidden = true;
+    quoteBreakdown.replaceChildren();
+  }
+
+  quoteCount.textContent = allQuoted
+    ? `견적 완료 · 모델 ${parts.length}개`
+    : `견적 완료 ${quotedParts.length}/${parts.length}개`;
   document.querySelector('#quoteFootNote').textContent = allQuoted
-    ? '실제 슬라이싱 사용량과 출력시간을 기준으로 계산한 예상 금액입니다.'
-    : '모델별 썸네일을 선택해 미리보기하고, 필요 없는 모델은 ×로 제외할 수 있습니다.';
+    ? '모델별 단가와 수량을 반영한 총 견적금액입니다.'
+    : quotedParts.length
+      ? '일부 모델만 산출된 부분합입니다. 실패한 모델의 원인을 확인하세요.'
+      : '모델별 썸네일을 선택해 미리보기하고, 필요 없는 모델은 ×로 제외할 수 있습니다.';
   updateQuoteButton();
 }
 
@@ -612,6 +666,7 @@ function setPartOrientation(part, mode, axis = null, angle = 0) {
   part.volume = calculateVolume(part.geometry);
   part.surfaceArea = calculateSurfaceArea(part.geometry);
   part.quote = null;
+  part.quoteError = null;
   if (part.id === activePartId) renderActivePart();
   invalidateQuotes();
 }
@@ -670,6 +725,7 @@ async function addFiles(fileList) {
           volume: calculateVolume(autoGeometry),
           surfaceArea: calculateSurfaceArea(autoGeometry),
           quote: null,
+          quoteError: null,
         };
         parts.push(part);
         if (!activePartId) activePartId = part.id;
@@ -747,32 +803,122 @@ for (const id of rateFields) {
   });
 }
 
+function readNumberList(gcode, patterns) {
+  for (const pattern of patterns) {
+    const match = gcode.match(pattern);
+    if (!match) continue;
+    const values = (match[1] || '').match(/\d+(?:\.\d+)?/g);
+    if (values?.length) {
+      const numbers = values.map(Number).filter(Number.isFinite);
+      if (numbers.length) return numbers.reduce((sum, value) => sum + value, 0);
+    }
+  }
+  return null;
+}
+
 function parseDurationSeconds(value) {
   if (!value) return null;
-  const input = value.toLowerCase();
+  const input = value.toLowerCase().trim();
+
+  // OrcaSlicer/Bambu Studio forms: 1d 2h 3m 4s, 23m 46s.
+  const d = input.match(/(\d+(?:\.\d+)?)\s*d(?:ays?)?/);
   const h = input.match(/(\d+(?:\.\d+)?)\s*h(?:ours?)?/);
   const m = input.match(/(\d+(?:\.\d+)?)\s*m(?:in(?:utes?)?)?/);
   const s = input.match(/(\d+(?:\.\d+)?)\s*s(?:ec(?:onds?)?)?/);
-  if (h || m || s) {
-    return Number(h?.[1] || 0) * 3600 + Number(m?.[1] || 0) * 60 + Number(s?.[1] || 0);
+  if (d || h || m || s) {
+    const total = Number(d?.[1] || 0) * 86400
+      + Number(h?.[1] || 0) * 3600
+      + Number(m?.[1] || 0) * 60
+      + Number(s?.[1] || 0);
+    return total > 0 ? total : null;
   }
+
+  // HH:MM:SS or MM:SS.
+  const colon = input.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.\d+)?$/);
+  if (colon) {
+    const total = Number(colon[1] || 0) * 3600 + Number(colon[2]) * 60 + Number(colon[3]);
+    return total > 0 ? total : null;
+  }
+
+  // Cura-style ;TIME:1234 (seconds).
   const numeric = Number(input.replace(/[^\d.]/g, ''));
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
 }
 
-function extractSliceMetrics(gcodeBytes) {
+function extractSliceMetrics(gcodeBytes, material) {
   const gcode = new TextDecoder().decode(gcodeBytes);
-  const weightMatch = gcode.match(/filament used\s*\[g\]\s*=\s*([\d.]+)/i)
-    || gcode.match(/total filament used\s*\[g\]\s*=\s*([\d.]+)/i);
-  const timeMatch = gcode.match(/estimated printing time \(normal mode\)\s*=\s*([^\r\n]+)/i)
-    || gcode.match(/estimated printing time\s*=\s*([^\r\n]+)/i);
-  const grams = weightMatch ? Number(weightMatch[1]) : null;
-  const timeText = timeMatch ? timeMatch[1].trim() : '';
-  const seconds = parseDurationSeconds(timeText);
-  if (!Number.isFinite(grams) || grams < 0 || !seconds) {
-    throw new Error('엔진은 슬라이싱했지만 소재 사용량 또는 출력시간 통계를 읽지 못했습니다. 견적을 산출하지 않았습니다.');
+  const grams = readNumberList(gcode, [
+    /^\s*;\s*total filament used\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
+    /^\s*;\s*total filament weight\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
+    /^\s*;\s*filament used\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
+  ]);
+
+  const lengthMm = readNumberList(gcode, [
+    /^\s*;\s*total filament length\s*\[mm\]\s*[:=]\s*([^\r\n]+)/im,
+    /^\s*;\s*filament used\s*\[mm\]\s*[:=]\s*([^\r\n]+)/im,
+  ]);
+
+  const volumeCm3 = readNumberList(gcode, [
+    /^\s*;\s*filament used\s*\[cm3\]\s*[:=]\s*([^\r\n]+)/im,
+    /^\s*;\s*total filament volume\s*\[cm3\]\s*[:=]\s*([^\r\n]+)/im,
+  ]);
+
+  let density = readNumberList(gcode, [
+    /^\s*;\s*filament_density\s*[:=]\s*([^\r\n]+)/im,
+    /^\s*;\s*filament density\s*[:=]\s*([^\r\n]+)/im,
+  ]);
+  if (!density || density <= 0) {
+    density = material === 'ABS' ? 1.04
+      : material === 'PETG' ? 1.27
+      : material === 'PLA-CF' ? 1.25
+      : 1.24;
   }
-  return { grams, seconds, timeText };
+
+  let calculatedGrams = grams;
+  let weightSource = 'G-code 중량 통계';
+  if ((!Number.isFinite(calculatedGrams) || calculatedGrams <= 0) && Number.isFinite(volumeCm3) && volumeCm3 > 0) {
+    calculatedGrams = volumeCm3 * density;
+    weightSource = 'G-code 부피 통계 환산';
+  }
+  if ((!Number.isFinite(calculatedGrams) || calculatedGrams <= 0) && Number.isFinite(lengthMm) && lengthMm > 0) {
+    const filamentDiameter = readNumberList(gcode, [
+      /^\s*;\s*filament_diameter\s*[:=]\s*([^\r\n]+)/im,
+      /^\s*;\s*filament diameter\s*[:=]\s*([^\r\n]+)/im,
+    ]) || 1.75;
+    const filamentVolumeCm3 = (Math.PI * Math.pow(filamentDiameter / 2, 2) * lengthMm) / 1000;
+    calculatedGrams = filamentVolumeCm3 * density;
+    weightSource = '필라멘트 길이·소재 밀도 환산';
+  }
+
+  const timeText = (
+    gcode.match(/^\s*;\s*total estimated time\s*[:=]\s*([^\r\n]+)/im)
+    || gcode.match(/^\s*;\s*estimated printing time \(normal mode\)\s*[:=]\s*([^\r\n]+)/im)
+    || gcode.match(/^\s*;\s*estimated printing time\s*[:=]\s*([^\r\n]+)/im)
+    || gcode.match(/^\s*;\s*model printing time\s*[:=]\s*([^\r\n]+)/im)
+  )?.[1]?.trim() || '';
+
+  const seconds = parseDurationSeconds(timeText);
+  const curaTime = gcode.match(/^\s*;\s*TIME\s*:\s*([\d.]+)/im);
+  const finalSeconds = seconds || (curaTime ? Number(curaTime[1]) : null);
+
+  if (!Number.isFinite(calculatedGrams) || calculatedGrams <= 0 || !Number.isFinite(finalSeconds) || finalSeconds <= 0) {
+    const hasWeight = Number.isFinite(calculatedGrams) && calculatedGrams > 0;
+    const hasTime = Number.isFinite(finalSeconds) && finalSeconds > 0;
+    throw new Error(
+      '견적 통계 누락: ' +
+      (!hasWeight ? '필라멘트 사용량(g/mm/cm³)' : '') +
+      (!hasWeight && !hasTime ? ' 및 ' : '') +
+      (!hasTime ? '예상 출력시간' : '') +
+      '. 출력 통계가 포함된 G-code를 엔진에서 확인하지 못했습니다.'
+    );
+  }
+
+  return {
+    grams: calculatedGrams,
+    seconds: finalSeconds,
+    timeText: timeText || formatDuration(finalSeconds),
+    weightSource,
+  };
 }
 
 function formatDuration(seconds) {
@@ -833,31 +979,42 @@ async function createQuote() {
   if (!parts.length || busy || !engineReady) return;
   busy = true;
   updateQuoteButton();
-  setStatus('OrcaSlicer로 모델별 소재 사용량과 출력시간을 분석하고 있습니다…');
+  setStatus('OrcaSlicer로 모델별 실제 소재 사용량과 출력시간을 분석하고 있습니다…');
 
   const options = readOptions();
   const rates = getRates();
   const config = buildSlicerConfig(options);
   const quoteKey = optionFingerprint(options, rates);
   let successCount = 0;
+  let failureCount = 0;
 
   try {
     if (!session) session = await OrcaSlicerEngine.create();
+
     for (let index = 0; index < parts.length; index++) {
       const part = parts[index];
+      part.quote = null;
+      part.quoteError = null;
       setStatus(`견적 산출 중… ${index + 1}/${parts.length} · ${part.name}`);
-      await session.init(config);
-      const stlBytes = toBinarySTL(part.geometry);
-      const gcodeBytes = await session.slice(stlBytes);
-      const metrics = extractSliceMetrics(gcodeBytes);
-      const price = calculatePrice(metrics, options, rates);
-      part.quote = {
-        ...metrics,
-        ...price,
-        timeText: formatDuration(metrics.seconds),
-        options: { ...options },
-      };
-      successCount++;
+
+      try {
+        await session.init(config);
+        const stlBytes = toBinarySTL(part.geometry);
+        const gcodeBytes = await session.slice(stlBytes);
+        const metrics = extractSliceMetrics(gcodeBytes, options.material);
+        const price = calculatePrice(metrics, options, rates);
+        part.quote = {
+          ...metrics,
+          ...price,
+          timeText: formatDuration(metrics.seconds),
+          options: { ...options },
+        };
+        successCount++;
+      } catch (error) {
+        console.error('모델별 견적 산출 실패:', part.name, error);
+        part.quoteError = error?.message || String(error);
+        failureCount++;
+      }
       renderQuoteList();
     }
 
@@ -865,7 +1022,12 @@ async function createQuote() {
     renderQuoteList();
     const total = parts.reduce((sum, part) => sum + (part.quote?.total || 0), 0);
     document.querySelector('#quoteTimestamp').textContent = new Date().toLocaleString('ko-KR');
-    setStatus(`견적 산출 완료 · 모델 ${successCount}개 · 예상 합계 ${formatMoney(total)}`, 'success');
+
+    if (failureCount === 0) {
+      setStatus(`견적 산출 완료 · 모델 ${successCount}개 · 총 견적금액 ${formatMoney(total)}`, 'success');
+    } else {
+      setStatus(`견적 ${successCount}/${parts.length}개 산출 · 부분합 ${formatMoney(total)} · 실패한 모델은 개별 오류를 확인하세요.`, 'error');
+    }
   } catch (error) {
     console.error(error);
     setStatus(error?.message || String(error), 'error');
