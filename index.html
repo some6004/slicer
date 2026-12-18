@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Slicer | 3D Print Quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">S</span><span>SLICER<small>FDM PRINT WORKSPACE</small></span></div><div class="top-right"><span class="status"><i></i> BROWSER WORKSPACE</span><button id="reset" class="ghost">초기화</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">LOCAL 3D PRINT PREPARATION</p><h1>3D 프린팅 견적 작업실</h1><p class="sub">모델을 업로드하고 출력 조건을 설정하세요. 파일은 브라우저에서 처리하는 구조로 설계됩니다.</p></div><div class="engine"><span class="engine-dot"></span><div><b>슬라이서 엔진 연결 준비</b><small>OrcaWasm · WebAssembly</small></div></div></section>
+<section class="workspace">
+<div class="viewer panel"><div class="panel-head"><div><b>3D 미리보기</b><small id="fileMeta">STL 파일을 불러오세요</small></div><label class="upload" for="file">파일 선택</label><input id="file" type="file" accept=".stl,.obj,.3mf"></div><div id="stage"><div class="empty"><div class="cube">◇</div><b>3D 모델을 여기에 추가하세요</b><span>STL 우선 지원 · OBJ / 3MF는 엔진 연동 후 활성화</span><label class="upload large" for="file">파일 업로드</label></div></div><div class="viewer-foot"><span id="modelInfo">모델 없음</span><span>마우스 드래그 회전 · 휠 확대</span></div></div>
+<aside class="settings panel"><div class="panel-head"><div><b>출력 설정</b><small>파일별 설정</small></div></div>
+<div class="field"><label>프린터</label><select id="printer"><option value="p2s">Bambu Lab P2S</option><option value="generic">일반 FDM (설정 예정)</option></select></div>
+<div class="field"><label>노즐 직경</label><select id="nozzle"><option>0.4 mm</option><option>0.2 mm</option><option>0.6 mm</option><option>0.8 mm</option></select></div>
+<div class="field"><label>소재</label><select id="material"><option>PLA</option><option>PLA-CF</option><option>PETG</option><option>ABS</option></select></div>
+<div class="field"><label>레이어 높이</label><select id="layer"><option>0.20 mm</option><option>0.15 mm</option><option>0.10 mm</option></select></div>
+<div class="field"><label>인필 밀도 <b id="infillValue">15%</b></label><input id="infill" type="range" min="0" max="100" value="15" step="5"></div>
+<div class="field"><label>서포트</label><select id="support"><option value="auto">자동</option><option value="none">사용 안 함</option><option value="everywhere">전체</option></select></div>
+<div class="field"><label>출력 수량</label><input id="quantity" type="number" min="1" max="999" value="1"></div>
+<div class="notice"><b>실제 슬라이싱 결과만 견적에 사용합니다.</b><p>현재 화면은 업로드와 미리보기 단계입니다. OrcaWasm 엔진 및 P2S 프로파일 연결 전에는 무게·출력시간을 추정하거나 견적 금액을 표시하지 않습니다.</p></div>
+<button id="slice" class="primary" disabled>실제 슬라이싱 시작 · 엔진 연결 대기</button>
+<div id="result" class="result">슬라이싱 결과가 아직 없습니다.</div>
+</aside>
+</section>
+<footer> SLICER <span>브라우저 기반 FDM 슬라이싱 · 실제 엔진 결과 연동 예정</span></footer>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body></html>
