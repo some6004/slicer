@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 
 const stage = document.querySelector('#stage');
@@ -16,7 +17,7 @@ const multiNotice = document.querySelector('#multiNotice');
 const quoteBreakdown = document.querySelector('#quoteBreakdown');
 const emptyDrop = stage.querySelector('.empty');
 
-let renderer, scene, camera, activeMesh, animationFrame;
+let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
 let session = null;
 let engineReady = false;
 let busy = false;
@@ -28,6 +29,8 @@ let quoteOptionsKey = '';
 
 const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','machineRate','setupFee','supportFee','minimumFee'];
 const rateStorageKey = 'slicer.quote.rates.v1';
+const machineStorageKey = 'slicer.quote.machine.v1';
+const machineFieldIds = ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'];
 
 function setEngineState(label, state = 'loading') {
   engineStatus.querySelector('b').textContent = label;
@@ -47,6 +50,68 @@ function formatNumber(value, digits = 1) {
   return Number(value || 0).toLocaleString('ko-KR', { maximumFractionDigits: digits });
 }
 
+function getMachineConfig() {
+  const read = (id, fallback, min, max) => {
+    const value = Number(document.getElementById(id)?.value);
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  };
+  return {
+    name: (document.querySelector('#machineName')?.value || 'Bambu Lab P2S').trim() || '3D Printer',
+    bedX: read('bedSizeX', 256, 10, 2000),
+    bedY: read('bedSizeY', 256, 10, 2000),
+    bedZ: read('bedSizeZ', 256, 10, 3000),
+    nozzle: read('nozzleDiameter', 0.4, 0.1, 2),
+  };
+}
+
+function restoreMachineSettings() {
+  try {
+    const values = JSON.parse(localStorage.getItem(machineStorageKey) || '{}');
+    for (const id of machineFieldIds) {
+      if (values[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = values[id];
+    }
+  } catch (error) { console.warn('저장된 장비 설정을 읽지 못했습니다.', error); }
+}
+restoreMachineSettings();
+
+function saveMachineSettings() {
+  try {
+    const values = {};
+    for (const id of machineFieldIds) values[id] = document.getElementById(id).value;
+    localStorage.setItem(machineStorageKey, JSON.stringify(values));
+  } catch (error) { console.warn('장비 설정을 저장하지 못했습니다.', error); }
+}
+
+function disposeObject3D(object) {
+  object.traverse(child => {
+    if (child.geometry) child.geometry.dispose();
+    if (child.material) {
+      if (Array.isArray(child.material)) child.material.forEach(material => material.dispose());
+      else child.material.dispose();
+    }
+  });
+}
+
+function createBuildPlate() {
+  if (!scene) return;
+  if (bedGroup) { scene.remove(bedGroup); disposeObject3D(bedGroup); }
+  const { bedX, bedY } = getMachineConfig();
+  const halfX = bedX / 2, halfY = bedY / 2;
+  bedGroup = new THREE.Group();
+  bedGroup.name = 'build-plate';
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(bedX, bedY), new THREE.MeshBasicMaterial({ color: '#172238', side: THREE.DoubleSide }));
+  plate.position.z = -0.45;
+  bedGroup.add(plate);
+  const spacing = Math.max(5, Math.ceil(Math.max(bedX, bedY) / 32 / 5) * 5);
+  const points = [];
+  for (let x = -halfX; x <= halfX + 0.001; x += spacing) points.push(new THREE.Vector3(x,-halfY,-0.35),new THREE.Vector3(x,halfY,-0.35));
+  for (let y = -halfY; y <= halfY + 0.001; y += spacing) points.push(new THREE.Vector3(-halfX,y,-0.35),new THREE.Vector3(halfX,y,-0.35));
+  const gridGeometry = new THREE.BufferGeometry().setFromPoints(points);
+  bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: '#3a4964', transparent: true, opacity: 0.6 })));
+  const border = [new THREE.Vector3(-halfX,-halfY,-0.2),new THREE.Vector3(halfX,-halfY,-0.2),new THREE.Vector3(halfX,halfY,-0.2),new THREE.Vector3(-halfX,halfY,-0.2),new THREE.Vector3(-halfX,-halfY,-0.2)];
+  bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#9bacd1', transparent: true, opacity: 0.95 })));
+  scene.add(bedGroup);
+}
 function initViewer() {
   const width = stage.clientWidth || 800;
   const height = stage.clientHeight || 480;
