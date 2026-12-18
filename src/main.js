@@ -506,7 +506,11 @@ function createViewerOverlay(){
  viewerOverlay.append(panel);
  const splitButton=document.createElement('button');splitButton.type='button';splitButton.id='splitToggle';splitButton.className='viewer-split-toggle';splitButton.textContent='모델 자르기';actions.append(splitButton);
  const splitPanel=document.createElement('div');splitPanel.id='viewerSplit';splitPanel.className='viewer-split';
- splitPanel.innerHTML='<b>절단 방향 선택</b><p>버튼을 누르면 모델에 가상 절단면이 표시됩니다.</p><div class="split-axis-grid">'+['x','y','z'].map(a=>'<button type="button" data-split-axis="'+a+'"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M8 17 32 5 56 17 32 30Z M8 17V43L32 53V30 M56 17V43L32 53" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="'+(a==='x'?'M20 11V47L44 41V5':'')+(a==='y'?'M9 29 55 17 55 31 9 43':'')+(a==='z'?'M10 30 32 19 54 30 32 42Z':'')+'" fill="#f59e0b" fill-opacity=".35" stroke="#f59e0b" stroke-width="2"/></svg><span>'+a.toUpperCase()+' 방향</span></button>').join('')+'</div><div class="split-position" hidden><label>잘라질 위치를 선택해주세요.<input id="splitPosition" type="range" min="0" max="100" value="50" step=".1"></label><div class="split-readout"><span id="splitPositionValue">0.0 mm</span><button type="button" id="splitConfirm">확정 분할</button></div></div><small>좀 더 복잡한 분할의 경우 별도로 문의해주세요.</small>';viewerOverlay.append(splitPanel);
+ splitPanel.innerHTML='<b>절단 방향 선택</b><p>방향을 선택한 뒤 잘라질 위치를 지정하세요.</p><div class="split-axis-grid">'+
+ '<button type="button" data-split-axis="x"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M8 17 32 5 56 17 32 30Z M8 17V43L32 53V30 M56 17V43L32 53" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 11 44 23 44 47 20 35Z" fill="#f59e0b" fill-opacity=".5" stroke="#f59e0b" stroke-width="2"/></svg><span>X축 기준 절단 (YZ)</span></button>'+
+ '<button type="button" data-split-axis="y"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M8 17 32 5 56 17 32 30Z M8 17V43L32 53V30 M56 17V43L32 53" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 29 32 17 56 29 32 42Z" fill="#f59e0b" fill-opacity=".5" stroke="#f59e0b" stroke-width="2"/></svg><span>Y축 기준 절단 (XZ)</span></button>'+
+ '<button type="button" data-split-axis="z"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M8 17 32 5 56 17 32 30Z M8 17V43L32 53V30 M56 17V43L32 53" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 17 32 5 56 17 32 30Z" fill="#f59e0b" fill-opacity=".5" stroke="#f59e0b" stroke-width="2"/></svg><span>Z축 기준 절단 (XY)</span></button></div>'+
+ '<div class="split-position" hidden><label>잘라질 위치를 선택해주세요.<input id="splitPosition" type="range" min="0" max="100" value="50" step=".1"></label><div class="split-readout"><span id="splitPositionValue">0.0 mm</span><button type="button" id="splitConfirm">확정 분할</button></div></div><small>좀 더 복잡한 분할의 경우 별도로 문의해주세요.</small>';viewerOverlay.append(splitPanel);
  let splitPlane=null,splitAxis=null,splitCut=0;
  const removeSplitPlane=()=>{if(splitPlane){scene.remove(splitPlane);splitPlane.geometry.dispose();splitPlane.material.dispose();splitPlane=null;}};
  const showSplitPlane=axis=>{const part=getSelectedPart();if(!part)return;removeSplitPlane();splitAxis=axis;const b=geometryBounds(part.geometry),min=b.box.min[axis],max=b.box.max[axis];splitCut=(min+max)/2;const size=b.size;const planeGeo=new THREE.PlaneGeometry(axis==='x'?size.z*1.12:size.x*1.12,axis==='z'?size.y*1.12:size.z*1.12);splitPlane=new THREE.Mesh(planeGeo,new THREE.MeshBasicMaterial({color:0xffa629,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}));if(axis==='x'){splitPlane.rotation.y=Math.PI/2;splitPlane.position.set(splitCut,(b.box.min.y+b.box.max.y)/2,(b.box.min.z+b.box.max.z)/2);}else if(axis==='y'){splitPlane.rotation.x=Math.PI/2;splitPlane.position.set((b.box.min.x+b.box.max.x)/2,splitCut,(b.box.min.z+b.box.max.z)/2);}else{splitPlane.position.set((b.box.min.x+b.box.max.x)/2,(b.box.min.y+b.box.max.y)/2,splitCut);}scene.add(splitPlane);const range=splitPanel.querySelector('#splitPosition');range.min=(min+0.01).toFixed(3);range.max=(max-0.01).toFixed(3);range.value=splitCut;splitPanel.querySelector('#splitPositionValue').textContent=splitCut.toFixed(1)+' mm';splitPanel.querySelector('.split-position').hidden=false;splitPanel.querySelectorAll('[data-split-axis]').forEach(btn=>btn.classList.toggle('active',btn.dataset.splitAxis===axis));};
@@ -518,7 +522,6 @@ function createViewerOverlay(){
  stage.append(viewerOverlay);
  toggle.onclick=()=>{panel.classList.toggle('open');splitPanel.classList.remove('open');};panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
  splitButton.onclick=()=>{splitPanel.classList.toggle('open');panel.classList.remove('open');if(!splitPanel.classList.contains('open')){if(splitPlane){scene.remove(splitPlane);splitPlane.geometry.dispose();splitPlane.material.dispose();splitPlane=null;}splitPanel.querySelector('.split-position').hidden=true;}};
- splitPanel.querySelectorAll('[data-split-axis]').forEach(button=>button.addEventListener('click',()=>splitSelectedPart(button.dataset.splitAxis)));
  panel.querySelector('#uniformScale').onchange=e=>{const p=getSelectedPart();if(p)p.uniformScale=e.target.checked;};
  for(const a of ['X','Y','Z']){panel.querySelector('#scale'+a).onchange=e=>changeScale(a,e.target.value,false);panel.querySelector('#size'+a).onchange=e=>changeScale(a,e.target.value,true);}
  updateViewerOverlay();
@@ -1206,11 +1209,14 @@ function calculatePrice(metrics, options, rates) {
 }
 
 async function createQuote() {
-  if (!parts.length || busy || !engineReady || parts.some(part => !isWithinBuildVolume(part.geometry))) return;
+  if (!parts.length || busy) return;
+  if (!engineReady) { setStatus('견적 엔진을 준비하고 있습니다. 잠시 후 다시 시도해주세요.', 'error'); return; }
+  if (parts.some(part => !isWithinBuildVolume(part.geometry))) { setStatus('출력 영역을 초과한 모델이 있습니다. 크기를 축소하거나 분할해 주세요.', 'error'); return; }
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
   updateQuoteButton();
   setStatus('견적을 확인중입니다. 모델 형상과 출력 조건을 분석하고 있습니다…', 'loading');
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const options = readOptions();
   const rates = getRates();
@@ -1227,6 +1233,7 @@ async function createQuote() {
       part.quote = null;
       part.quoteError = null;
       setStatus(`견적을 확인중입니다 · ${index + 1}/${parts.length}개 모델 · ${part.name}`, 'loading');
+      await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
         await session.init(config);
