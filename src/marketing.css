@@ -441,3 +441,43 @@ html,body{background:#fff!important;color:#171717}
 .pricing-section .price-card>.button{margin-top:auto;flex:0 0 auto}
 .pricing-section .premium-card .button-primary{background:#7954d8!important;color:#fff!important}
 .pricing-section .premium-ribbon{background:#cbb8ff!important;color:#21163c!important}
+
+
+/* Light, differentiated pricing cards with consistently dark typography */
+.pricing-section .price-card,
+.pricing-section .premium-card{
+  color:#21163c!important;
+  border:1px solid #d8cde9!important;
+  box-shadow:0 8px 24px rgba(39,24,68,.07)!important;
+}
+.pricing-section .price-card:not(.premium-card){
+  background:#f3effb!important;
+  border-color:#d8ccef!important;
+}
+.pricing-section .premium-card{
+  background:#e8e0f6!important;
+  border:2px solid #b9a5df!important;
+}
+.pricing-section .price-card .plan-name,
+.pricing-section .premium-card .plan-name{color:#6542a8!important}
+.pricing-section .price-card .plan-caption,
+.pricing-section .premium-card .plan-caption,
+.pricing-section .price-card .plan-price span,
+.pricing-section .premium-card .plan-price span,
+.pricing-section .price-card .plan-summary,
+.pricing-section .premium-card .plan-summary,
+.pricing-section .price-card li,
+.pricing-section .premium-card li{color:#393243!important}
+.pricing-section .price-card .plan-price strong,
+.pricing-section .premium-card .plan-price strong,
+.pricing-section .price-card .plan-summary del,
+.pricing-section .premium-card .plan-summary del,
+.pricing-section .price-card li b,
+.pricing-section .premium-card li b{color:#17131d!important}
+.pricing-section .price-card ul,
+.pricing-section .premium-card ul{border-color:#d1c7df!important}
+.pricing-section .price-card li:before,
+.pricing-section .premium-card li:before{color:#704bb5!important}
+.pricing-section .premium-ribbon{background:#cbb8ee!important;color:#21163c!important}
+.pricing-section .premium-card .button-primary{background:#7954d8!important;color:#fff!important}
+.pricing-section .price-card .button-outline{background:#fff!important;color:#54358e!important;border-color:#8e78b5!important}
