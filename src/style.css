@@ -485,3 +485,23 @@ input[type=file]{display:none}
 :root[data-theme="light"] .viewer-split p,:root[data-theme="light"] .viewer-split small,:root[data-theme="light"] .scale-guidance{color:#667085}
 :root[data-theme="light"] .viewer-split button{background:#eef2ff;color:#344054;border-color:#cbd5e1}
 @media(max-width:760px){.add-more-hint{font-size:8px;white-space:normal;max-width:125px;text-align:right}.viewer-split{top:78px}}
+
+
+/* XYZ cutting controls and translucent build plate */
+.viewer-split { width:min(360px,calc(100% - 8px)); }
+.split-axis-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0; }
+.split-axis-grid button { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:82px;padding:7px 4px;border:1px solid #64748b88;border-radius:7px;background:#1e293b;color:#e2e8f0;cursor:pointer; }
+.split-axis-grid button svg { width:54px;height:46px; }
+.split-axis-grid button span { font-size:10px;font-weight:700; }
+.split-axis-grid button.active { border:2px solid #f59e0b;background:#3b2b16; }
+.split-position { margin-top:12px;padding:10px;border:1px solid #f59e0b77;border-radius:8px;background:#f59e0b12; }
+.split-position label { display:flex;flex-direction:column;gap:8px;font-size:10px;font-weight:700; }
+.split-position input[type="range"] { width:100%;accent-color:#f59e0b; }
+.split-readout { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10px; }
+.split-readout button { border:0;border-radius:6px;padding:8px 11px;background:#f59e0b;color:#251607;font-weight:800;cursor:pointer; }
+:root[data-theme="light"] .split-axis-grid button { background:#f8fafc;color:#263244;border-color:#cbd5e1; }
+:root[data-theme="light"] .split-axis-grid button.active { background:#fff4df;border-color:#d97706; }
+@media(max-width:760px) {
+ .viewer-split { width:min(340px,calc(100vw - 28px)); }
+ .split-axis-grid button { min-height:74px; }
+}
