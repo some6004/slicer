@@ -674,3 +674,76 @@ body.quote-calculating { overflow:hidden; }
 :root[data-theme="light"] .split-position { color:#344054; }
 :root[data-theme="light"] .split-position label,
 :root[data-theme="light"] .split-readout { color:#344054; }
+
+
+/* Mobile typography pass: enlarge readable text throughout the interface, especially viewer header and overlays. */
+@media (max-width:760px) {
+  .top { min-height:64px; height:64px; padding:0 12px; gap:8px; }
+  .brand { font-size:18px; gap:9px; letter-spacing:1.5px; }
+  .brand small { font-size:12px; line-height:1.25; letter-spacing:1px; }
+  .mark { width:40px; height:40px; font-size:25px; }
+  .theme-switch button { font-size:14px; padding:9px 10px; }
+  .ghost { font-size:14px; padding:9px 11px; }
+  main { min-height:calc(100dvh - 64px); padding:13px 10px 26px; }
+  .eyebrow { font-size:12px; letter-spacing:1.6px; }
+  h1 { font-size:25px; line-height:1.25; }
+  .sub { font-size:14px; line-height:1.55; }
+  .panel-head { height:58px; min-height:58px; flex-basis:58px; padding:0 12px; }
+  .panel-head b,.quote-head b { font-size:16px; line-height:1.3; }
+  .panel-head small,.quote-head small { font-size:13px; line-height:1.4; }
+  .add-more-hint { font-size:13px; max-width:145px; line-height:1.4; }
+  .upload { font-size:14px; padding:9px 12px; }
+  .upload.large { padding:12px 17px; }
+  #stage .empty { gap:10px; padding:12px; }
+  #stage .empty b { font-size:18px; line-height:1.4; text-align:center; }
+  #stage .empty span { font-size:15px; line-height:1.5; text-align:center; }
+  #stage .cube { font-size:58px; }
+  .drop-overlay { font-size:19px; }
+  .viewer-model-chip { width:120px; min-height:42px; font-size:13px; gap:5px; }
+  .viewer-model-chip img { width:32px; height:30px; flex-basis:32px; }
+  .viewer-actions button,.viewer-scale-head button { font-size:14px; padding:9px 10px; }
+  .viewer-scale-head { font-size:15px; }
+  .scale-grid { font-size:13px; }
+  .scale-grid input { height:34px; font-size:14px; }
+  .uniform-toggle,.scale-guidance { font-size:13px; line-height:1.45; }
+  .viewer-fit-warning { font-size:13px; line-height:1.45; }
+  .viewer-split p { font-size:13px; line-height:1.5; }
+  .viewer-split small { font-size:12px; line-height:1.45; }
+  .split-axis-grid button { min-height:82px; }
+  .split-axis-grid button span { font-size:14px; }
+  .split-position label,.split-readout { font-size:14px; }
+  .viewer-toolbar { min-height:54px; padding:8px 9px; gap:7px; }
+  #modelInfo { font-size:13px; }
+  .tool-button { font-size:13px; padding:8px 9px; }
+  .quote-head { height:50px; flex-basis:50px; }
+  .quote-total small { font-size:12px; }
+  .quote-total strong { font-size:19px; }
+  .item-title b { font-size:13px; }
+  .item-title small { font-size:11px; line-height:1.4; }
+  .option-chip { font-size:11px; padding:4px 6px; }
+  .item-price b { font-size:14px; }
+  .item-price small { font-size:10px; }
+  .remove-part { font-size:17px; }
+  .multi-notice b { font-size:12px; }
+  .multi-notice span { font-size:11px; line-height:1.45; }
+  .quote-foot { font-size:10px; }
+  .breakdown-cell span { font-size:11px; }
+  .breakdown-cell b { font-size:13px; }
+  .breakdown-cell.total b { font-size:14px; }
+  .field label { font-size:14px; margin-bottom:6px; }
+  .field select,.field input:not([type=range]),.color-trigger { height:40px; font-size:15px; padding-left:11px; }
+  .field-help { font-size:12px; line-height:1.5; }
+  .quantity-control button { font-size:18px; }
+  .pricing-config details,.pricing-config summary { font-size:13px; }
+  .pricing-config summary span,.rate-grid label,.rate-grid label span { font-size:11px; }
+  .rate-grid input,.machine-grid input,.machine-grid select { height:34px; font-size:13px; }
+  .machine-grid label,.machine-config p { font-size:12px; line-height:1.5; }
+  .custom-color-fields label { font-size:12px !important; }
+  .custom-color-fields input[type=text] { height:35px; font-size:13px; }
+  .settings-bottom { padding:10px 12px; }
+  .primary { height:42px; font-size:15px; }
+  .quote-status { font-size:11px; line-height:1.45; }
+  .quote-loading-dialog strong { font-size:18px; }
+  .quote-loading-message { font-size:14px; }
+  .quote-loading-dialog small { font-size:12px; }
+}
