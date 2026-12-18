@@ -83,13 +83,28 @@
         <div class="field">
           <label for="material">소재선택</label>
           <select id="material">
-            <option value="PLA">PLA</option><option value="PLA-CF">PLA-CF</option><option value="PETG">PETG</option><option value="ABS">ABS</option>
+            <option value="PLA">PLA (가장 많은 선택)</option><option value="PLA-CF">PLA-CF</option><option value="PETG">PETG</option><option value="ABS">ABS</option>
           </select>
         </div>
         <div class="field">
-          <label for="color">색상선택</label>
-          <select id="color">
-            <option value="화이트" data-hex="#f4f4ef">화이트</option>
+          <label for="colorTrigger">색상선택</label>
+          <div class="color-picker" id="colorPicker">
+            <button id="colorTrigger" class="color-trigger" type="button" aria-expanded="false">
+              <span id="colorIndicator" class="color-dot" style="background:#f4f4ef"></span>
+              <span id="colorSelectedLabel">화이트</span><span class="color-chevron">⌄</span>
+            </button>
+            <div id="colorMenu" class="color-menu" hidden>
+              <button type="button" data-color="화이트" data-hex="#f4f4ef"><i style="background:#f4f4ef"></i>화이트</button>
+              <button type="button" data-color="블랙" data-hex="#24262b"><i style="background:#24262b"></i>블랙</button>
+              <button type="button" data-color="그레이" data-hex="#8d929a"><i style="background:#8d929a"></i>그레이</button>
+              <button type="button" data-color="레드" data-hex="#df4d55"><i style="background:#df4d55"></i>레드</button>
+              <button type="button" data-color="블루" data-hex="#397bd8"><i style="background:#397bd8"></i>블루</button>
+              <button type="button" data-color="옐로우" data-hex="#edc84b"><i style="background:#edc84b"></i>옐로우</button>
+              <button type="button" data-color="기타" data-hex="#8b9cf6"><i style="background:linear-gradient(135deg,#e879f9,#8b9cf6,#38bdf8)"></i>기타</button>
+            </div>
+          </div>
+          <select id="color" class="visually-hidden-select" aria-hidden="true" tabindex="-1">
+            <option value="화이트" data-hex="#f4f4ef" selected>화이트</option>
             <option value="블랙" data-hex="#24262b">블랙</option>
             <option value="그레이" data-hex="#8d929a">그레이</option>
             <option value="레드" data-hex="#df4d55">레드</option>
@@ -97,16 +112,22 @@
             <option value="옐로우" data-hex="#edc84b">옐로우</option>
             <option value="기타" data-hex="#8b9cf6">기타</option>
           </select>
+          <div id="customColorFields" class="custom-color-fields" hidden>
+            <label for="colorNote">기타 색상 의견</label>
+            <input id="colorNote" type="text" maxlength="80" placeholder="예: 투명 PETG, 아이보리, 팬톤 색상 등">
+            <label for="customColor">사용자 지정 색상</label>
+            <input id="customColor" type="color" value="#8b9cf6">
+          </div>
         </div>
         <div class="field">
           <label for="density">밀도선택</label>
           <select id="density">
-            <option value="10">10%</option><option value="15" selected>15%</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option>
+            <option value="10">10%</option><option value="15" selected>15% (가장 많은 선택)</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option>
           </select>
         </div>
         <div class="field">
           <label for="layer">레이어 높이</label>
-          <select id="layer"><option value="0.20" selected>0.20 mm · 표준</option><option value="0.15">0.15 mm · 고품질</option><option value="0.10">0.10 mm · 정밀</option></select>
+          <select id="layer"><option value="0.20" selected>0.20 mm · 표준 (가장 많은 선택)</option><option value="0.15">0.15 mm · 고품질</option><option value="0.10">0.10 mm · 정밀</option></select>
         </div>
         <div class="field">
           <label for="support">서포트</label>
@@ -135,6 +156,19 @@
               <label>최소 견적 <span><input id="minimumFee" type="number" min="0" step="100" value="3000"> 원/개</span></label>
             </div>
             <p>초기 예시 단가입니다. 실제 판매 단가에 맞게 조정하세요. 변경값은 이 브라우저에 저장됩니다.</p>
+          </details>
+        </div>
+        <div class="pricing-config machine-config">
+          <details>
+            <summary>장비 · 베드 설정 <span>관리자용 · 장비별 변경</span></summary>
+            <div class="machine-grid">
+              <label>장비명<input id="machineName" type="text" maxlength="60" value="Bambu Lab P2S"></label>
+              <label>베드 가로 X (mm)<input id="bedSizeX" type="number" min="10" max="2000" step="1" value="256"></label>
+              <label>베드 세로 Y (mm)<input id="bedSizeY" type="number" min="10" max="2000" step="1" value="256"></label>
+              <label>출력 높이 Z (mm)<input id="bedSizeZ" type="number" min="10" max="3000" step="1" value="256"></label>
+              <label>노즐 직경 (mm)<select id="nozzleDiameter"><option value="0.2">0.2</option><option value="0.4" selected>0.4</option><option value="0.6">0.6</option><option value="0.8">0.8</option></select></label>
+            </div>
+            <p>치수를 바꾸면 미리보기 베드와 슬라이싱 출력 가능 영역이 함께 변경됩니다. 설정은 이 브라우저에 저장됩니다.</p>
           </details>
         </div>
       </div>
