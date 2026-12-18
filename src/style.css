@@ -327,3 +327,107 @@ input[type=file]{display:none}
 :root[data-theme="light"] .quote-status.loading::after { background:linear-gradient(90deg,#8b9cf6 0 35%,#dce3ff 35% 100%);background-size:200% 100%; }
 :root[data-theme="light"] .theme-switch { background:#f4f6f9;border-color:#dce2eb; }
 :root[data-theme="light"] .theme-switch button[aria-pressed="true"] { background:#fff;color:#27364d;box-shadow:0 1px 4px #18223020; }
+
+
+/* Mobile: one continuous page scroll; settings and quotation lists never scroll independently. */
+@media (max-width:760px) {
+  html, body {
+    width:100%;
+    height:auto;
+    min-height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  body { min-height:100dvh; }
+  .top {
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  main {
+    height:auto;
+    min-height:calc(100dvh - 58px);
+    padding:11px 10px 24px;
+    overflow:visible;
+  }
+  .workspace {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    min-height:0;
+    overflow:visible;
+  }
+  .preview-column {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:visible;
+  }
+  .viewer-panel {
+    flex:0 0 auto;
+    min-height:310px;
+  }
+  #stage {
+    flex:0 0 auto;
+    height:230px;
+    min-height:230px;
+  }
+  .settings-panel,
+  .quote-panel {
+    display:flex;
+    flex:0 0 auto;
+    min-height:0;
+    height:auto;
+    overflow:visible;
+  }
+  .settings-scroll {
+    display:block;
+    flex:0 0 auto;
+    min-height:0;
+    height:auto;
+    overflow:visible;
+    padding:2px 0 12px;
+  }
+  .settings-scroll .field {
+    margin:12px 13px 0;
+  }
+  .settings-scroll .pricing-config {
+    margin:14px 13px 0;
+  }
+  .settings-bottom {
+    position:static;
+    flex:0 0 auto;
+  }
+  .quote-items {
+    flex:0 0 auto;
+    min-height:0;
+    height:auto;
+    overflow:visible;
+    padding:9px 10px;
+  }
+  .empty-quote {
+    min-height:95px;
+  }
+  .quote-item {
+    grid-template-columns:54px minmax(0,1fr) 74px 22px;
+    gap:7px;
+    padding:7px;
+  }
+  .thumb { width:54px;height:48px; }
+  .quote-item .item-options {
+    grid-column:2/4;
+    grid-row:2;
+  }
+  .quote-item .item-price {
+    grid-column:3;
+    grid-row:1;
+  }
+  .quote-item .remove-part {
+    grid-column:4;
+    grid-row:1;
+  }
+  .item-title { grid-column:2;grid-row:1; }
+  .item-title small { white-space:normal; }
+  .quote-breakdown { flex:0 0 auto; }
+  .quote-foot { flex:0 0 27px; }
+}
