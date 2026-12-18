@@ -874,6 +874,67 @@ for (const id of rateFields) {
   });
 }
 
+function syncColorPicker(name, hex) {
+  const trigger = document.querySelector('#colorTrigger');
+  const indicator = document.querySelector('#colorIndicator');
+  const label = document.querySelector('#colorSelectedLabel');
+  const menu = document.querySelector('#colorMenu');
+  const option = Array.from(document.querySelector('#color').options).find(item => item.value === name);
+  if (!option) return;
+  option.dataset.hex = hex;
+  label.textContent = name;
+  indicator.style.background = hex;
+  document.querySelector('#customColorFields').hidden = name !== '기타';
+  document.querySelectorAll('#colorMenu button').forEach(button => button.classList.toggle('selected', button.dataset.color === name));
+  trigger.setAttribute('aria-expanded', 'false');
+  menu.hidden = true;
+}
+
+function chooseColor(name, hex) {
+  const select = document.querySelector('#color');
+  select.value = name;
+  syncColorPicker(name, hex);
+  if (name === '기타') document.querySelector('#customColor').value = hex;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+document.querySelector('#colorTrigger').addEventListener('click', () => {
+  const menu = document.querySelector('#colorMenu');
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  document.querySelector('#colorTrigger').setAttribute('aria-expanded', String(opening));
+});
+document.querySelectorAll('#colorMenu button').forEach(button => {
+  button.addEventListener('click', () => chooseColor(button.dataset.color, button.dataset.hex));
+});
+document.addEventListener('click', event => {
+  const picker = document.querySelector('#colorPicker');
+  if (!picker.contains(event.target)) {
+    document.querySelector('#colorMenu').hidden = true;
+    document.querySelector('#colorTrigger').setAttribute('aria-expanded', 'false');
+  }
+});
+document.querySelector('#customColor').addEventListener('input', event => {
+  if (document.querySelector('#color').value !== '기타') return;
+  const hex = event.target.value;
+  syncColorPicker('기타', hex);
+  document.querySelector('#color').dispatchEvent(new Event('change', { bubbles: true }));
+});
+document.querySelector('#colorNote').addEventListener('input', () => {
+  if (document.querySelector('#color').value === '기타') invalidateQuotes();
+});
+
+for (const id of machineFieldIds) {
+  document.getElementById(id).addEventListener('change', () => {
+    saveMachineSettings();
+    createBuildPlate();
+    const selected = getSelectedPart();
+    if (selected) fitCamera(selected.geometry);
+    invalidateQuotes();
+    const machine = getMachineConfig();
+    setStatus(`${machine.name} · 베드 ${machine.bedX} × ${machine.bedY} × ${machine.bedZ} mm 설정을 적용했습니다.`, 'success');
+  });
+}
 function readNumberList(gcode, patterns) {
   for (const pattern of patterns) {
     const match = gcode.match(pattern);
