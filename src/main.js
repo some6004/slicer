@@ -35,25 +35,25 @@ const optionHelp = {
     title:'밀도선택',
     summary:'밀도는 모델 내부를 채우는 정도이며, 재료 사용량과 제작비에 직접 영향을 줍니다.',
     detail:'밀도가 높아지면 내부에 사용하는 재료가 늘고 출력 시간도 길어져 견적이 올라갑니다. 낮은 밀도는 비용과 무게를 줄이는 데 유리하지만 강도와 체결부 지지력이 낮아질 수 있습니다. 15%는 일반적인 모형에서 많이 사용하는 균형 설정이며, 하중을 받거나 나사·체결부가 있는 부품은 용도에 맞춰 높여야 합니다. 실제 강도는 외벽 수, 형상, 출력 방향에도 영향을 받습니다.',
-    svg: `<div class="help-density-layout"><img class="help-density-image" src="/option-help/infill-density.jpg" alt="3D 프린팅 인필 밀도별 격자 내부 구조 비교"><div class="help-density-labels"><span>10% · 가벼움</span><span>20% · 일반</span><span>50% · 고강도</span><span>100% · 완전 충진</span></div></div>`
+    svg: `<div class="help-density-layout"><img class="help-density-image" src="/option-help/infill-density.webp" alt="10%, 20%, 50%, 100% 밀도별 3D 프린팅 내부 격자 비교"><div class="help-density-labels"><span>10% · 가벼움</span><span>20% · 일반</span><span>50% · 고강도</span><span>100% · 완전 충진</span></div></div>`
   },
   layer: {
     title:'레이어 높이',
     summary:'레이어 높이는 한 번에 쌓는 층의 두께입니다.',
     detail:'0.20mm는 출력 시간과 표면 품질의 균형이 좋은 일반 설정입니다. 0.15mm나 0.10mm처럼 낮추면 층 흔적과 작은 디테일 표현에 유리하지만 출력 시간이 늘어날 수 있습니다.',
-    svg: `<div class="help-layer-grid"><figure><img src="/option-help/layer-030.jpg" alt="0.30mm 레이어 높이 출력 표면"><figcaption><b>0.30 mm</b><span>빠른 출력 · 표면 거침</span></figcaption></figure><figure><img src="/option-help/layer-020.jpg" alt="0.20mm 레이어 높이 출력 표면"><figcaption><b>0.20 mm</b><span>표준 · 균형 설정</span></figcaption></figure><figure><img src="/option-help/layer-010.jpg" alt="0.10mm 레이어 높이 출력 표면"><figcaption><b>0.10 mm</b><span>정밀 · 출력 시간 증가</span></figcaption></figure></div>`
+    svg: `<div class="help-layer-layout"><img src="/option-help/layer-comparison.webp" alt="동일 형상의 FDM 출력 표면을 0.30mm, 0.20mm, 0.10mm 레이어 높이로 비교한 사진"><div class="help-layer-labels"><span><b>0.30 mm</b>빠른 출력 · 표면 거침</span><span><b>0.20 mm</b>표준 · 균형 설정</span><span><b>0.10 mm</b>정밀 · 출력 시간 증가</span></div></div>`
   },
   support: {
     title:'서포트',
     summary:'서포트는 공중에 떠 있는 돌출부를 받쳐주는 임시 지지 구조물입니다.',
     detail:'서포트는 자동 생성만 사용합니다. 모델 형상을 분석해 필요한 위치에 최소한의 서포트만 생성하며, 출력 안정성과 표면 품질을 위해 불가피하게 필요한 구조물입니다. 불필요한 서포트는 줄이되 최소한의 비용으로 최적의 완성도를 얻는 방향으로 산출합니다.',
-    svg: `<div class="help-support-layout"><img src="/option-help/support-structure.jpg" alt="FDM 출력물 아래에 생성된 서포트 지지 구조"><p>필요한 돌출부를 받치도록 생성된 실제 서포트 구조입니다.</p></div>`
+    svg: `<div class="help-support-layout"><img src="/option-help/support-structure.webp" alt="FDM 출력물 아래에 생성된 서포트 지지 구조"><p>필요한 돌출부를 받치도록 생성된 서포트 지지 구조입니다.</p></div>`
   },
   supportHandling: {
     title:'서포트 제거',
     summary:'서포트 제거 작업은 추가 비용이 발생하며, 제거 난이도에 따라 비용이 달라집니다.',
     detail:'서포트를 제거한 상태로 받으려면 별도의 후처리 작업이 필요합니다. 서포트가 깊은 곳에 있거나 형상이 복잡하고 접촉 면적이 넓을수록 제거 난이도와 비용이 높아질 수 있습니다. 얇거나 약한 모형은 제거 과정에서 손상될 수 있고, 배송 중에도 파손될 우려가 있습니다. 이런 모형은 서포트를 부착한 상태로 받아 직접 제거하는 것도 좋은 방법입니다.',
-    svg: `<div class="help-removal-grid"><figure><img src="/option-help/support-before.jpg" alt="서포트 제거 전 출력물"><figcaption>제거 전 · 서포트 포함</figcaption></figure><figure><img src="/option-help/support-after.jpg" alt="서포트 제거 후 출력물"><figcaption>제거 후 · 완성 상태</figcaption></figure></div>`
+    svg: `<div class="help-removal-layout"><img src="/option-help/support-removal.webp" alt="동일한 3D 프린팅 부품의 서포트 제거 전과 제거 후 비교 사진"></div>`
   },
   quantity: {
     title:'수량',
