@@ -329,21 +329,47 @@ function splitConnectedComponents(sourceGeometry) {
     if (rank[ra] === rank[rb]) rank[ra]++;
   };
 
-  const ownerByVertex = new Map();
-  const keyForVertex = index => {
-    const x = Math.round(positions.getX(index) * 10000);
-    const y = Math.round(positions.getY(index) * 10000);
-    const z = Math.round(positions.getZ(index) * 10000);
-    return x + ',' + y + ',' + z;
+  // Join triangles only when their geometry is physically connected.
+  // STL duplicates vertices per face, so use a small spatial tolerance rather
+  // than requiring byte-for-byte identical vertex coordinates.
+  const contactTolerance = 0.05; // mm
+  const cellSize = contactTolerance;
+  const vertexBuckets = new Map();
+  const bucketKey = (x, y, z) => {
+    const bx = Math.floor(x / cellSize);
+    const by = Math.floor(y / cellSize);
+    const bz = Math.floor(z / cellSize);
+    return { bx, by, bz, key: bx + ',' + by + ',' + bz };
+  };
+  const nearbyOwners = (x, y, z, triangle) => {
+    const { bx, by, bz } = bucketKey(x, y, z);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const bucket = vertexBuckets.get((bx + dx) + ',' + (by + dy) + ',' + (bz + dz));
+          if (!bucket) continue;
+          for (const vertex of bucket) {
+            const ox = x - vertex.x, oy = y - vertex.y, oz = z - vertex.z;
+            if (ox * ox + oy * oy + oz * oz <= contactTolerance * contactTolerance) {
+              union(triangle, vertex.triangle);
+            }
+          }
+        }
+      }
+    }
   };
 
   for (let triangle = 0; triangle < triangleCount; triangle++) {
     const firstVertex = triangle * 3;
     for (let j = 0; j < 3; j++) {
-      const key = keyForVertex(firstVertex + j);
-      const owner = ownerByVertex.get(key);
-      if (owner === undefined) ownerByVertex.set(key, triangle);
-      else union(triangle, owner);
+      const index = firstVertex + j;
+      const x = positions.getX(index);
+      const y = positions.getY(index);
+      const z = positions.getZ(index);
+      nearbyOwners(x, y, z, triangle);
+      const { key } = bucketKey(x, y, z);
+      if (!vertexBuckets.has(key)) vertexBuckets.set(key, []);
+      vertexBuckets.get(key).push({ x, y, z, triangle });
     }
   }
 
