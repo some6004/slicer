@@ -28,7 +28,7 @@ const optionHelp = {
   color: {
     title:'색상선택',
     summary:'원하는 완성품 색상을 선택해 주세요.',
-    detail:'화면의 색상은 재료 색상을 고르기 위한 참고 이미지이며 실제 결과물과 약간 차이가 있을 수 있습니다. 멀티컬러 출력 가능 여부는 장비와 재료 조합에 따라 달라지므로 별도로 문의해 주세요. 레진 등 재료 종류에 따라 선택 가능한 색상은 달라질 수 있습니다.',
+    detail:'기본 제작은 한 가지 색상으로 출력하는 단색 출력입니다. 한 모형에 최대 4가지 색상을 적용하는 멀티컬러 제작은 별도 문의해 주세요. 화면의 색상은 참고용이며 실제 재료 색상과 약간 차이가 있을 수 있습니다. 재료 종류에 따라 선택 가능한 색상은 달라질 수 있습니다.',
     svg:'<svg viewBox="0 0 340 150" role="img" aria-label="색상 스펙트럼"><defs><linearGradient id="colorSpectrum" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset=".16" stop-color="#f97316"/><stop offset=".32" stop-color="#facc15"/><stop offset=".48" stop-color="#22c55e"/><stop offset=".64" stop-color="#06b6d4"/><stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect x="12" y="32" width="316" height="52" rx="18" fill="url(#colorSpectrum)"/><rect x="12" y="96" width="316" height="18" rx="9" fill="url(#colorSpectrum)" opacity=".55"/><text x="170" y="137" text-anchor="middle" font-size="11" fill="currentColor">색상 선택 예시 · 실제 재료 색상은 차이가 있을 수 있음</text></svg>'
   },
   density: {
