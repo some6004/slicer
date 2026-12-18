@@ -35,25 +35,25 @@ const optionHelp = {
     title:'밀도선택',
     summary:'밀도는 모델 내부를 채우는 정도이며, 재료 사용량과 제작비에 직접 영향을 줍니다.',
     detail:'밀도가 높아지면 내부에 사용하는 재료가 늘고 출력 시간도 길어져 견적이 올라갑니다. 낮은 밀도는 비용과 무게를 줄이는 데 유리하지만 강도와 체결부 지지력이 낮아질 수 있습니다. 15%는 일반적인 모형에서 많이 사용하는 균형 설정이며, 하중을 받거나 나사·체결부가 있는 부품은 용도에 맞춰 높여야 합니다. 실제 강도는 외벽 수, 형상, 출력 방향에도 영향을 받습니다.',
-    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="내부 채움 구조 예시"><defs><clipPath id="infillClip"><rect x="25" y="20" width="290" height="132" rx="10"/></clipPath></defs><rect x="25" y="20" width="290" height="132" rx="10" fill="#dbeafe" stroke="#475569" stroke-width="4"/><g clip-path="url(#infillClip)" stroke="#4f46e5" stroke-width="3" opacity=".9"><path d="M-10 150L100 0M30 170L140 0M70 170L180 0M110 170L220 0M150 170L260 0M190 170L300 0M230 170L340 0M-10 0L100 150M30 0L140 150M70 0L180 150M110 0L220 150M150 0L260 150M190 0L300 150M230 0L340 150"/></g><path d="M25 20h290v132H25z" fill="none" stroke="#1e293b" stroke-width="4"/><text x="170" y="177" text-anchor="middle" font-size="11" fill="currentColor">내부 격자 구조 예시</text></svg>'
+    svg: `<div class="help-density-layout"><img class="help-density-image" src="/option-help/infill-density.jpg" alt="3D 프린팅 인필 밀도별 격자 내부 구조 비교"><div class="help-density-labels"><span>10% · 가벼움</span><span>20% · 일반</span><span>50% · 고강도</span><span>100% · 완전 충진</span></div></div>`
   },
   layer: {
     title:'레이어 높이',
     summary:'레이어 높이는 한 번에 쌓는 층의 두께입니다.',
     detail:'0.20mm는 출력 시간과 표면 품질의 균형이 좋은 일반 설정입니다. 0.15mm나 0.10mm처럼 낮추면 층 흔적과 작은 디테일 표현에 유리하지만 출력 시간이 늘어날 수 있습니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="레이어 높이 비교"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"><rect x="28" y="35" width="75" height="14"/><rect x="28" y="51" width="75" height="14"/><rect x="28" y="67" width="75" height="14"/><rect x="28" y="83" width="75" height="14"/><rect x="135" y="25" width="75" height="9"/><rect x="135" y="36" width="75" height="9"/><rect x="135" y="47" width="75" height="9"/><rect x="135" y="58" width="75" height="9"/><rect x="135" y="69" width="75" height="9"/><rect x="135" y="80" width="75" height="9"/><rect x="242" y="20" width="50" height="6"/><rect x="242" y="28" width="50" height="6"/><rect x="242" y="36" width="50" height="6"/><rect x="242" y="44" width="50" height="6"/><rect x="242" y="52" width="50" height="6"/><rect x="242" y="60" width="50" height="6"/><rect x="242" y="68" width="50" height="6"/><rect x="242" y="76" width="50" height="6"/><rect x="242" y="84" width="50" height="6"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="65" y="120">두꺼운 층</text><text x="172" y="120">중간 층</text><text x="267" y="120">얇은 층</text></g></svg>'
+    svg: `<div class="help-layer-grid"><figure><img src="/option-help/layer-030.jpg" alt="0.30mm 레이어 높이 출력 표면"><figcaption><b>0.30 mm</b><span>빠른 출력 · 표면 거침</span></figcaption></figure><figure><img src="/option-help/layer-020.jpg" alt="0.20mm 레이어 높이 출력 표면"><figcaption><b>0.20 mm</b><span>표준 · 균형 설정</span></figcaption></figure><figure><img src="/option-help/layer-010.jpg" alt="0.10mm 레이어 높이 출력 표면"><figcaption><b>0.10 mm</b><span>정밀 · 출력 시간 증가</span></figcaption></figure></div>`
   },
   support: {
     title:'서포트',
     summary:'서포트는 공중에 떠 있는 돌출부를 받쳐주는 임시 지지 구조물입니다.',
     detail:'서포트는 자동 생성만 사용합니다. 모델 형상을 분석해 필요한 위치에 최소한의 서포트만 생성하며, 출력 안정성과 표면 품질을 위해 불가피하게 필요한 구조물입니다. 불필요한 서포트는 줄이되 최소한의 비용으로 최적의 완성도를 얻는 방향으로 산출합니다.',
-    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="모델을 받치는 자동 서포트"><path d="M25 158h290" stroke="#64748b" stroke-width="5"/><path d="M80 155V45h180v110" fill="#a5b4fc" stroke="#4f46e5" stroke-width="3"/><path d="M80 45h180" stroke="#4f46e5" stroke-width="5"/><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><path d="M112 154l20-105M165 154l20-105M218 154l20-105"/></g><g fill="#f59e0b"><circle cx="132" cy="49" r="4"/><circle cx="185" cy="49" r="4"/><circle cx="238" cy="49" r="4"/></g><text x="170" y="181" text-anchor="middle" font-size="11" fill="currentColor">필요한 위치에 최소한으로 생성되는 지지대</text></svg>'
+    svg: `<div class="help-support-layout"><img src="/option-help/support-structure.jpg" alt="FDM 출력물 아래에 생성된 서포트 지지 구조"><p>필요한 돌출부를 받치도록 생성된 실제 서포트 구조입니다.</p></div>`
   },
   supportHandling: {
     title:'서포트 제거',
     summary:'서포트 제거 작업은 추가 비용이 발생하며, 제거 난이도에 따라 비용이 달라집니다.',
     detail:'서포트를 제거한 상태로 받으려면 별도의 후처리 작업이 필요합니다. 서포트가 깊은 곳에 있거나 형상이 복잡하고 접촉 면적이 넓을수록 제거 난이도와 비용이 높아질 수 있습니다. 얇거나 약한 모형은 제거 과정에서 손상될 수 있고, 배송 중에도 파손될 우려가 있습니다. 이런 모형은 서포트를 부착한 상태로 받아 직접 제거하는 것도 좋은 방법입니다.',
-    svg:''
+    svg: `<div class="help-removal-grid"><figure><img src="/option-help/support-before.jpg" alt="서포트 제거 전 출력물"><figcaption>제거 전 · 서포트 포함</figcaption></figure><figure><img src="/option-help/support-after.jpg" alt="서포트 제거 후 출력물"><figcaption>제거 후 · 완성 상태</figcaption></figure></div>`
   },
   quantity: {
     title:'수량',
@@ -1244,19 +1244,20 @@ function getSupportExtrusionRatio(gcode) {
   let totalExtrusion = 0;
   let supportExtrusion = 0;
 
-  for (const line of gcode.split(/\\r?\\n/)) {
-    const comment = line.match(/;\\s*(?:TYPE|FEATURE)\\s*:\\s*(.*)$/i)?.[1] || '';
-    if (comment) supportSection = /support/i.test(comment);
+  for (const line of gcode.split(/\r?\n/)) {
+    const feature = line.match(/;\s*(?:TYPE|FEATURE)\s*:\s*(.*)$/i);
+    if (feature) supportSection = /support/i.test(feature[1]);
 
     const command = line.split(';', 1)[0].trim();
-    if (/^M82\\b/i.test(command)) { absoluteExtrusion = true; continue; }
-    if (/^M83\\b/i.test(command)) { absoluteExtrusion = false; continue; }
-    const reset = command.match(/^G92\\b.*?\\bE\\s*(-?\\d+(?:\\.\\d+)?)/i);
+    if (/^M82\b/i.test(command)) { absoluteExtrusion = true; continue; }
+    if (/^M83\b/i.test(command)) { absoluteExtrusion = false; continue; }
+    const reset = command.match(/^G92\b.*?\bE\s*(-?\d+(?:\.\d+)?)/i);
     if (reset) { previousE = Number(reset[1]); continue; }
 
-    if (!/^G[0-3]\\b/i.test(command)) continue;
-    const match = command.match(/(?:^|\\s)E(-?\\d+(?:\\.\\d+)?)(?=\\s|$)/i);
+    if (!/^G[0-3]\b/i.test(command)) continue;
+    const match = command.match(/(?:^|\s)E\s*(-?\d+(?:\.\d+)?)(?=\s|$)/i);
     if (!match) continue;
+
     const e = Number(match[1]);
     const delta = absoluteExtrusion ? e - previousE : e;
     if (absoluteExtrusion) previousE = e;
@@ -1265,7 +1266,7 @@ function getSupportExtrusionRatio(gcode) {
       if (supportSection) supportExtrusion += delta;
     }
   }
-  return totalExtrusion > 0 ? Math.min(1, supportExtrusion / totalExtrusion) : 0;
+  return totalExtrusion > 0 ? Math.min(1, Math.max(0, supportExtrusion / totalExtrusion)) : 0;
 }
 
 function extractSliceMetrics(gcodeBytes, material) {
@@ -1314,7 +1315,6 @@ function extractSliceMetrics(gcodeBytes, material) {
     weightSource = '필라멘트 길이·소재 밀도 환산';
   }
 
-  // Some Orca releases put multiple metadata fields on one comment line.
   const timeText = (
     gcode.match(/\btotal estimated time\s*[:=]\s*([^;\r\n]+)/i)
     || gcode.match(/\bestimated printing time \(normal mode\)\s*[:=]\s*([^;\r\n]+)/i)
@@ -1338,8 +1338,10 @@ function extractSliceMetrics(gcodeBytes, material) {
     );
   }
 
+  const supportGrams = calculatedGrams * getSupportExtrusionRatio(gcode);
   return {
     grams: calculatedGrams,
+    supportGrams: Number.isFinite(supportGrams) ? Math.max(0, supportGrams) : 0,
     seconds: finalSeconds,
     timeText: timeText || formatDuration(finalSeconds),
     weightSource,
@@ -1387,15 +1389,21 @@ function calculatePrice(metrics, options, rates) {
   const materialCost = metrics.grams * materialRate;
   const machineCost = (metrics.seconds / 3600) * rates.machineRate;
   const setupCost = rates.setupFee;
-  const supportBaseCost = options.supportHandling === 'remove' && metrics.supportGrams > 0 ? rates.supportBaseFee : 0;
-  const supportVariableCost = options.supportHandling === 'remove' ? metrics.supportGrams * rates.supportRate : 0;
+  // Missing support statistics must never turn the entire quote into NaN.
+  const supportGrams = Number.isFinite(metrics.supportGrams) ? Math.max(0, metrics.supportGrams) : 0;
+  const supportBaseCost = options.supportHandling === 'remove' && supportGrams > 0 ? rates.supportBaseFee : 0;
+  const supportVariableCost = options.supportHandling === 'remove' ? supportGrams * rates.supportRate : 0;
   const supportCost = supportBaseCost + supportVariableCost;
   const raw = materialCost + machineCost + setupCost + supportCost;
+  if (!Number.isFinite(raw) || !Number.isFinite(options.quantity) || options.quantity < 1) {
+    throw new Error('견적 계산값이 올바르지 않습니다. 출력 통계와 단가 설정을 확인해 주세요.');
+  }
   const unitPrice = Math.max(rates.minimumFee, Math.ceil(raw / 100) * 100);
   return {
     materialCost,
     machineCost,
     setupCost,
+    supportGrams,
     supportCost,
     raw,
     unitPrice,
