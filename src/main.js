@@ -118,7 +118,8 @@ function initViewer() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#111827');
   camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100000);
-  camera.position.set(180, 150, 190);
+  camera.up.set(0, 0, 1);
+  camera.position.set(360, -420, 300);
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
@@ -126,37 +127,21 @@ function initViewer() {
   stage.insertBefore(renderer.domElement, stage.firstChild);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x46516a, 2.1));
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-  keyLight.position.set(120, 160, 130);
+  keyLight.position.set(120, -160, 220);
   scene.add(keyLight);
   const fillLight = new THREE.DirectionalLight(0xb8c7ff, 0.8);
-  fillLight.position.set(-100, 80, -80);
+  fillLight.position.set(-160, 120, 120);
   scene.add(fillLight);
-  const grid = new THREE.GridHelper(240, 24, 0x52617a, 0x29364d);
-  scene.add(grid);
+  createBuildPlate();
 
-  let dragging = false;
-  let last = { x: 0, y: 0 };
-  renderer.domElement.addEventListener('pointerdown', event => {
-    if (!activeMesh) return;
-    dragging = true;
-    last = { x: event.clientX, y: event.clientY };
-    renderer.domElement.setPointerCapture(event.pointerId);
-  });
-  renderer.domElement.addEventListener('pointerup', () => { dragging = false; });
-  renderer.domElement.addEventListener('pointercancel', () => { dragging = false; });
-  renderer.domElement.addEventListener('pointermove', event => {
-    if (!dragging || !activeMesh) return;
-    activeMesh.rotation.z += (event.clientX - last.x) * 0.008;
-    activeMesh.rotation.x += (event.clientY - last.y) * 0.008;
-    last = { x: event.clientX, y: event.clientY };
-  });
-
-  stage.addEventListener('wheel', event => {
-    event.preventDefault();
-    if (!activeMesh) return;
-    const factor = event.deltaY > 0 ? 1.08 : 0.92;
-    camera.position.multiplyScalar(factor);
-  }, { passive: false });
+  orbitControls = new OrbitControls(camera, renderer.domElement);
+  orbitControls.enableDamping = true;
+  orbitControls.dampingFactor = 0.075;
+  orbitControls.screenSpacePanning = false;
+  orbitControls.minDistance = 10;
+  orbitControls.maxDistance = 10000;
+  orbitControls.target.set(0, 0, 5);
+  orbitControls.update();
 
   const resize = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -169,12 +154,12 @@ function initViewer() {
 
   const animate = () => {
     animationFrame = requestAnimationFrame(animate);
+    orbitControls.update();
     renderer.render(scene, camera);
   };
   animate();
 }
 initViewer();
-
 function geometryBounds(geometry) {
   geometry.computeBoundingBox();
   const size = new THREE.Vector3();
