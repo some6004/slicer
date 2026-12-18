@@ -34,15 +34,35 @@ function initViewer() {
 }
 initViewer();
 
+async function connectEngine() {
+  setEngineState('OrcaWasm 엔진 파일 확인 중…','loading');
+  try {
+    if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
+      throw new Error('COOP/COEP 격리 헤더가 적용되지 않았습니다.');
+    }
+    engine = await OrcaSlicerEngine.create();
+    engineReady = true;
+    setEngineState('OrcaWasm 엔진 로드 완료','ready');
+    setBusy(false);
+  } catch (error) {
+    engineReady = false;
+    setEngineState('엔진 연결 실패: ' + (error?.message || String(error)).slice(0,100),'error');
+    result.textContent = '엔진 연결 실패: ' + (error?.message || String(error));
+    setBusy(false);
+  }
+}
+connectEngine();
+
 function setEngineState(label, state='loading') {
   if (engineStatus) {
     engineStatus.querySelector('b').textContent = label;
     engineStatus.dataset.state = state;
   }
 }
+let engineReady = false;
 function setBusy(value) {
   busy = value;
-  sliceButton.disabled = value || !selectedFile;
+  sliceButton.disabled = value || !selectedFile || !engineReady;
   sliceButton.textContent = value ? '슬라이싱 처리 중…' : '실제 슬라이싱 시작';
 }
 function prettyTime(seconds) {
@@ -81,10 +101,7 @@ sliceButton.addEventListener('click', async () => {
   setBusy(true);
   result.textContent='OrcaSlicer 엔진을 준비하고 있습니다…';
   try {
-    if (!session) {
-      engine = await OrcaSlicerEngine.create();
-      setEngineState('OrcaSlicer 엔진 준비 완료','ready');
-    }
+    if (!engineReady || !engine) throw new Error('슬라이서 엔진이 아직 준비되지 않았습니다. 상단 엔진 상태를 확인하세요.');
     if (session) { await session.dispose(); session = null; }
     session = await engine.api.createSession();
     const settings = {
@@ -144,7 +161,7 @@ sliceButton.addEventListener('click', async () => {
   } catch(error) {
     console.error(error);
     result.textContent = '슬라이싱 실패: ' + (error?.message || String(error));
-    if (!session) setEngineState('엔진 로드 실패','error');
+    setEngineState('엔진 오류: ' + (error?.message || String(error)).slice(0,100),'error');
   } finally { setBusy(false); }
 });
 
