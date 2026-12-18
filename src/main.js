@@ -766,7 +766,7 @@ function renderQuoteList() {
     quoteBreakdown.replaceChildren();
     for (const [label, value, isTotal] of cells) {
       const cell = document.createElement('div');
-      cell.className = 'breakdown-cell' + (isTotal ? ' total' : '');
+      cell.className = 'breakdown-cell' + (isTotal ? ' total' : '') + (isTotal && failedCount ? ' excluded-total' : '');
       const name = document.createElement('span');
       name.textContent = label;
       const amount = document.createElement('b');
