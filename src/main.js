@@ -144,7 +144,7 @@ let nextPartId = 1;
 let sourceFileCount = 0;
 let quoteOptionsKey = '';
 
-const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','rateTPU','machineRate','setupFee','supportFee','minimumFee'];
+const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','rateTPU','machineRate','setupFee','supportBaseFee','supportRate','minimumFee'];
 const rateStorageKey = 'slicer.quote.rates.v1';
 const machineStorageKey = 'slicer.quote.machine.v1';
 const machineFieldIds = ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'];
@@ -759,7 +759,8 @@ function getRates() {
     TPU: numberFrom('#rateTPU', 100),
     machineRate: numberFrom('#machineRate', 3000),
     setupFee: numberFrom('#setupFee', 1000),
-    supportFee: numberFrom('#supportFee', 500),
+    supportBaseFee: numberFrom('#supportBaseFee', 500),
+    supportRate: numberFrom('#supportRate', 20),
     minimumFee: numberFrom('#minimumFee', 3000),
   };
 }
@@ -1236,6 +1237,37 @@ function parseDurationSeconds(value) {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
 }
 
+function getSupportExtrusionRatio(gcode) {
+  let absoluteExtrusion = true;
+  let previousE = 0;
+  let supportSection = false;
+  let totalExtrusion = 0;
+  let supportExtrusion = 0;
+
+  for (const line of gcode.split(/\\r?\\n/)) {
+    const comment = line.match(/;\\s*(?:TYPE|FEATURE)\\s*:\\s*(.*)$/i)?.[1] || '';
+    if (comment) supportSection = /support/i.test(comment);
+
+    const command = line.split(';', 1)[0].trim();
+    if (/^M82\\b/i.test(command)) { absoluteExtrusion = true; continue; }
+    if (/^M83\\b/i.test(command)) { absoluteExtrusion = false; continue; }
+    const reset = command.match(/^G92\\b.*?\\bE\\s*(-?\\d+(?:\\.\\d+)?)/i);
+    if (reset) { previousE = Number(reset[1]); continue; }
+
+    if (!/^G[0-3]\\b/i.test(command)) continue;
+    const match = command.match(/(?:^|\\s)E(-?\\d+(?:\\.\\d+)?)(?=\\s|$)/i);
+    if (!match) continue;
+    const e = Number(match[1]);
+    const delta = absoluteExtrusion ? e - previousE : e;
+    if (absoluteExtrusion) previousE = e;
+    if (delta > 0) {
+      totalExtrusion += delta;
+      if (supportSection) supportExtrusion += delta;
+    }
+  }
+  return totalExtrusion > 0 ? Math.min(1, supportExtrusion / totalExtrusion) : 0;
+}
+
 function extractSliceMetrics(gcodeBytes, material) {
   const gcode = new TextDecoder().decode(gcodeBytes);
   const grams = readNumberList(gcode, [
@@ -1355,7 +1387,7 @@ function calculatePrice(metrics, options, rates) {
   const materialCost = metrics.grams * materialRate;
   const machineCost = (metrics.seconds / 3600) * rates.machineRate;
   const setupCost = rates.setupFee;
-  const supportCost = options.supportHandling === 'remove' && options.support !== 'none' ? rates.supportFee : 0;
+  const supportBaseCost = options.supportHandling === 'remove' && metrics.supportGrams > 0 ? rates.supportBaseFee : 0;\n  const supportVariableCost = options.supportHandling === 'remove' ? metrics.supportGrams * rates.supportRate : 0;\n  const supportCost = supportBaseCost + supportVariableCost;
   const raw = materialCost + machineCost + setupCost + supportCost;
   const unitPrice = Math.max(rates.minimumFee, Math.ceil(raw / 100) * 100);
   return {
