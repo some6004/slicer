@@ -480,7 +480,8 @@ function renderActivePart() {
   fitCamera(part.geometry);
 
   const { size } = geometryBounds(part.geometry);
-  modelInfo.textContent = `${part.name} · ${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · ${Math.floor(part.geometry.attributes.position.count / 3).toLocaleString()} faces`;
+  const machine = getMachineConfig();
+  modelInfo.textContent = `${part.name} · ${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · 베드 ${machine.bedX} × ${machine.bedY} mm · ${Math.floor(part.geometry.attributes.position.count / 3).toLocaleString()} faces`;
   document.querySelectorAll('.orientation-tools button').forEach(button => button.disabled = false);
   document.querySelector('#autoOrient').classList.toggle('active', part.orientationMode === 'auto');
   document.querySelectorAll('.rotate-button').forEach(button => button.classList.toggle('active', part.orientationMode === 'manual'));
