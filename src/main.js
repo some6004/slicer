@@ -181,53 +181,74 @@ function normalizeOnBed(geometry) {
 function autoOrientGeometry(sourceGeometry) {
   const geometry = sourceGeometry.clone();
   const positions = geometry.attributes.position;
-  const planeGroups = new Map();
-  let largestFace = { area: 0, normal: new THREE.Vector3(0, 0, -1) };
+  const triangleCount = Math.floor(positions.count / 3);
+  geometry.computeBoundingBox();
+  const objectCenter = new THREE.Vector3();
+  geometry.boundingBox.getCenter(objectCenter);
+  const boxSize = new THREE.Vector3();
+  geometry.boundingBox.getSize(boxSize);
+  const diagonal = Math.max(boxSize.length(), 1);
+  const planeTolerance = Math.max(0.05, diagonal * 0.00025);
+  const normalTolerance = 0.035;
+  const groups = new Map();
+  let fallback = { area: 0, normal: new THREE.Vector3(0, 0, 1) };
 
-  for (let i = 0; i < positions.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(positions, i);
-    const b = new THREE.Vector3().fromBufferAttribute(positions, i + 1);
-    const c = new THREE.Vector3().fromBufferAttribute(positions, i + 2);
-    const ab = new THREE.Vector3().subVectors(b, a);
-    const ac = new THREE.Vector3().subVectors(c, a);
-    const cross = new THREE.Vector3().crossVectors(ab, ac);
+  for (let i = 0; i < triangleCount; i++) {
+    const offset = i * 3;
+    const a = new THREE.Vector3().fromBufferAttribute(positions, offset);
+    const b = new THREE.Vector3().fromBufferAttribute(positions, offset + 1);
+    const d = new THREE.Vector3().fromBufferAttribute(positions, offset + 2);
+    const cross = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(b, a), new THREE.Vector3().subVectors(d, a));
     const twiceArea = cross.length();
     if (twiceArea < 1e-10) continue;
-    const normal = cross.multiplyScalar(1 / twiceArea);
     const area = twiceArea / 2;
-    if (area > largestFace.area) largestFace = { area, normal: normal.clone() };
+    let inwardNormal = cross.multiplyScalar(1 / twiceArea);
+    const faceCenter = new THREE.Vector3().add(a).add(b).add(d).multiplyScalar(1 / 3);
 
-    // Merge coplanar triangles into candidate build faces.
-    const nx = Math.round(normal.x * 40);
-    const ny = Math.round(normal.y * 40);
-    const nz = Math.round(normal.z * 40);
-    const plane = Math.round(normal.dot(a) * 5);
+    // Orient each triangle normal toward the model interior, independent of STL winding.
+    if (inwardNormal.dot(new THREE.Vector3().subVectors(objectCenter, faceCenter)) < 0) inwardNormal.negate();
+    if (area > fallback.area) fallback = { area, normal: inwardNormal.clone() };
+
+    // Coplanar, similarly oriented triangles are grouped as candidate bed-contact faces.
+    const nx = Math.round(inwardNormal.x / normalTolerance);
+    const ny = Math.round(inwardNormal.y / normalTolerance);
+    const nz = Math.round(inwardNormal.z / normalTolerance);
+    const planeDistance = inwardNormal.dot(faceCenter);
+    const plane = Math.round(planeDistance / planeTolerance);
     const key = nx + ':' + ny + ':' + nz + ':' + plane;
-    let group = planeGroups.get(key);
+    let group = groups.get(key);
     if (!group) {
-      group = { area: 0, normal: new THREE.Vector3(), count: 0 };
-      planeGroups.set(key, group);
+      group = { area: 0, normal: new THREE.Vector3(), weightedPlane: 0, weightedCenter: new THREE.Vector3() };
+      groups.set(key, group);
     }
     group.area += area;
-    group.normal.addScaledVector(normal, area);
-    group.count += 1;
+    group.normal.addScaledVector(inwardNormal, area);
+    group.weightedPlane += planeDistance * area;
+    group.weightedCenter.addScaledVector(faceCenter, area);
   }
 
   let best = null;
-  for (const group of planeGroups.values()) {
-    if (!best || group.area > best.area) best = group;
+  let bestScore = -Infinity;
+  for (const group of groups.values()) {
+    if (group.normal.lengthSq() < 1e-10 || group.area <= 0) continue;
+    const normal = group.normal.clone().normalize();
+    const faceCenter = group.weightedCenter.clone().multiplyScalar(1 / group.area);
+    const plane = group.weightedPlane / group.area;
+    const deviation = Math.abs(normal.dot(faceCenter) - plane);
+    const flatness = 1 / (1 + deviation / planeTolerance);
+    const score = group.area * flatness;
+    if (score > bestScore) { best = { area: group.area, normal }; bestScore = score; }
   }
-  const baseNormal = best && best.normal.lengthSq() > 1e-10
-    ? best.normal.normalize()
-    : largestFace.normal.normalize();
 
-  // Put the outward-facing normal of the largest flat face downward onto the bed.
-  const rotation = new THREE.Quaternion().setFromUnitVectors(baseNormal, new THREE.Vector3(0, 0, -1));
+  const baseNormal = (best?.normal || fallback.normal).clone().normalize();
+  // Face normal points into the model. Align it with +Z so the detected face sits on Z=0.
+  const rotation = new THREE.Quaternion().setFromUnitVectors(baseNormal, new THREE.Vector3(0, 0, 1));
   geometry.applyQuaternion(rotation);
   normalizeOnBed(geometry);
+  geometry.userData.baseFaceArea = best?.area || fallback.area;
+  geometry.userData.autoOrientation = best ? 'planar-face' : 'largest-triangle';
   return geometry;
 }
-
 function splitConnectedComponents(sourceGeometry) {
   const positions = sourceGeometry.attributes.position;
   const triangleCount = Math.floor(positions.count / 3);
