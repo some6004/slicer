@@ -1530,9 +1530,9 @@ function buildSlicerConfig(options) {
 
   const filament = P2S_04_FILAMENTS[material] || P2S_04_FILAMENTS.PLA;
   return {
+    ...base,
     ...P2S_04_PROCESS,
     ...filament,
-    ...base,
     // Preserve the user's selected layer, density, support and color while
     // keeping P2S machine/process/filament constraints active.
     printer_model: 'Bambu Lab P2S',
