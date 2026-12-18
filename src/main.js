@@ -59,7 +59,7 @@ const optionHelp = {
     title:'수량',
     summary:'동일한 모델과 출력 조건으로 제작할 개수입니다.',
     detail:'수량을 늘리면 모델별 제작비가 반복 적용됩니다. 여러 개를 한 번에 출력할 경우 실제 배치와 출력 방식에 따라 소요 시간이 달라질 수 있습니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="제작 수량"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"><path d="M42 55l28-16 28 16v35L70 106 42 90z"/><path d="M132 55l28-16 28 16v35l-28 16-28-16z"/><path d="M222 55l28-16 28 16v35l-28 16-28-16z"/></g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="70" y="130">1개</text><text x="160" y="130">2개</text><text x="250" y="130">3개</text></g></svg>'
+    svg:''
   }
 };
 const helpLabels = [
