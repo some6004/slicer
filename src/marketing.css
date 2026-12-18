@@ -364,3 +364,38 @@ html,body{background:#fff!important;color:#171717}
   text-decoration-color:#655a72!important;
   text-shadow:none!important;
 }
+
+
+/* Final pricing contrast: this section uses the light editorial background */
+.pricing-section{background:#fff!important;color:#21163c!important}
+.pricing-section .pricing-heading h2{color:#21163c!important}
+.pricing-section .pricing-heading h2 em{color:#7954d8!important}
+.pricing-section .pricing-heading>p{color:#514b5c!important}
+.pricing-section .price-note{color:#514b5c!important}
+.pricing-section .price-note i{background:#7954d8!important}
+.pricing-section .price-card{background:#fff!important;color:#21163c!important}
+.pricing-section .premium-card{background:#f5f3f8!important;color:#21163c!important}
+.pricing-section .plan-name{color:#6843c5!important}
+.pricing-section .plan-caption{color:#514b5c!important}
+.pricing-section .plan-price strong{color:#17131d!important}
+.pricing-section .plan-price span{color:#514b5c!important}
+.pricing-section .plan-summary,
+.pricing-section .premium-card .plan-summary{color:#514b5c!important}
+.pricing-section .plan-summary del,
+.pricing-section .premium-card .plan-summary del{color:#30283b!important;text-decoration-color:#655a72!important}
+.pricing-section .price-card li,
+.pricing-section .premium-card li{color:#403a49!important}
+.pricing-section .price-card li:before{color:#7954d8!important}
+.pricing-section .price-card li b{color:#21163c!important}
+.pricing-section .price-card ul,
+.pricing-section .premium-card .price-card ul{border-color:#ded9e6!important}
+.pricing-section .price-card .button-outline{color:#6843c5!important;border-color:#7954d8!important;background:#fff!important}
+.pricing-section .price-card .button-primary{color:#fff!important}
+.pricing-section .pricing-disclaimer{color:#514b5c!important}
+.pricing-section .section-bottom{color:#625b6c!important}
+.pricing-section .section-bottom span:last-child{color:#514b5c!important}
+.pricing-section .site-footer{color:#514b5c!important;border-color:#ded9e6!important}
+.pricing-section .footer-links button{color:#514b5c!important}
+.pricing-section .footer-meta{color:#625b6c!important}
+.pricing-section .footer-brand small{color:#625b6c!important}
+.pricing-section .footer-brand b{color:#21163c!important}
