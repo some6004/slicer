@@ -848,14 +848,14 @@ function parseDurationSeconds(value) {
 function extractSliceMetrics(gcodeBytes, material) {
   const gcode = new TextDecoder().decode(gcodeBytes);
   const grams = readNumberList(gcode, [
-    /^\s*;\s*total filament used\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
-    /^\s*;\s*total filament weight\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
-    /^\s*;\s*filament used\s*\[g\]\s*[:=]\s*([^\r\n]+)/im,
+    /\btotal filament used\s*\[g\]\s*[:=]\s*([^;\r\n]+)/i,
+    /\btotal filament weight\s*\[g\]\s*[:=]\s*([^;\r\n]+)/i,
+    /\bfilament used\s*\[g\]\s*[:=]\s*([^;\r\n]+)/i,
   ]);
 
   const lengthMm = readNumberList(gcode, [
-    /^\s*;\s*total filament length\s*\[mm\]\s*[:=]\s*([^\r\n]+)/im,
-    /^\s*;\s*filament used\s*\[mm\]\s*[:=]\s*([^\r\n]+)/im,
+    /\btotal filament length\s*\[mm\]\s*[:=]\s*([^;\r\n]+)/i,
+    /\bfilament used\s*\[mm\]\s*[:=]\s*([^;\r\n]+)/i,
   ]);
 
   const volumeCm3 = readNumberList(gcode, [
@@ -890,11 +890,12 @@ function extractSliceMetrics(gcodeBytes, material) {
     weightSource = '필라멘트 길이·소재 밀도 환산';
   }
 
+  // Some Orca releases put multiple metadata fields on one comment line.
   const timeText = (
-    gcode.match(/^\s*;\s*total estimated time\s*[:=]\s*([^\r\n]+)/im)
-    || gcode.match(/^\s*;\s*estimated printing time \(normal mode\)\s*[:=]\s*([^\r\n]+)/im)
-    || gcode.match(/^\s*;\s*estimated printing time\s*[:=]\s*([^\r\n]+)/im)
-    || gcode.match(/^\s*;\s*model printing time\s*[:=]\s*([^\r\n]+)/im)
+    gcode.match(/\btotal estimated time\s*[:=]\s*([^;\r\n]+)/i)
+    || gcode.match(/\bestimated printing time \(normal mode\)\s*[:=]\s*([^;\r\n]+)/i)
+    || gcode.match(/\bestimated printing time\s*[:=]\s*([^;\r\n]+)/i)
+    || gcode.match(/\bmodel printing time\s*[:=]\s*([^;\r\n]+)/i)
   )?.[1]?.trim() || '';
 
   const seconds = parseDurationSeconds(timeText);
