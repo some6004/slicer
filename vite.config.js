@@ -1,0 +1,14 @@
+import { defineConfig } from "vite";
+import { fileURLToPath, URL } from "node:url";
+
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        experience: fileURLToPath(new URL("./experience/index.html", import.meta.url)),
+        subscribe: fileURLToPath(new URL("./subscribe/index.html", import.meta.url)),
+      },
+    },
+  },
+});
