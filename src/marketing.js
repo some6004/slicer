@@ -1,11 +1,11 @@
 const featureContent = {
-slicing:{icon:"◈",kicker:"SLICE-BASED ESTIMATION",title:"실제 슬라이싱 결과로 계산했어요.",text:"전 세계적으로 사용되는 오픈소스 OrcaSlicer 기반 슬라이싱 엔진을 활용했어요. 모델을 실제로 슬라이싱하고 생성된 G-code를 분석해 재료 사용량과 출력 시간을 계산했어요. 단순히 모델의 부피나 무게만으로 추정하지 않도록 구성했어요.",tags:["OrcaSlicer 기반","G-code 분석","실제 출력 시간"]},
-cost:{icon:"◎",kicker:"REALISTIC COST FACTORS",title:"여러 비용 요소를 함께 반영했어요.",text:"기본 작업비, 소재 종류와 사용 무게, 출력 시간, 출력 난이도, 서포트 생성량과 제거 작업 등 다양한 항목을 반영해요. 사업 운영에서 놓치기 쉬운 작업 비용까지 견적에 담을 수 있어요.",tags:["기본요금","소재·무게","출력시간·난이도","서포트"]},
-price:{icon:"₩",kicker:"OWNER CONTROL",title:"사업주님이 단가를 직접 정했어요.",text:"소재별 재료 단가와 장비 사용료, 기본 작업비, 최소 견적, 서포트 제거 비용 등을 항목별로 수정할 수 있어요. 미리 설정된 표준 금액을 실제 장비와 재료 원가, 운영 방식에 맞게 조정하면 돼요.",tags:["항목별 단가","표준값 제공","직접 수정"]},
-model:{icon:"◇",kicker:"CUSTOMER MODEL CONTROL",title:"고객이 모델 방향과 크기를 조정했어요.",text:"고객이 3D 화면에서 모델을 회전하고 출력 방향을 선택할 수 있어요. 필요한 경우 가로·세로·높이를 직접 조절하고, 변경된 모델 크기를 확인한 뒤 견적을 다시 계산할 수 있도록 만들었어요.",tags:["방향 변경","크기 조절","실시간 미리보기"]},
-split:{icon:"⌗",kicker:"MODEL SPLITTING",title:"큰 모델은 고객이 직접 나눌 수 있어요.",text:"출력 장비의 베드 크기보다 큰 모델은 분할 기능을 이용해 나눠서 제작할 수 있어요. 분할 위치와 방향을 확인하고 각 부품을 따로 출력할 수 있도록 준비했어요.",tags:["대형 모델","분할 위치 선택","부품별 출력"]},
-order:{icon:"▤",kicker:"ORDER MANAGEMENT",title:"견적과 주문을 관리자 화면에서 확인했어요.",text:"고객이 견적을 확정하면 주문 내용을 관리자 페이지에서 확인할 수 있어요. 고객이 올린 STL 파일은 관리자 이메일로 전달하는 방식으로 구성해, 모델 파일을 다시 요청하거나 채팅방에서 찾는 수고를 줄였어요.",tags:["관리자 페이지","주문 내역","STL 이메일 전달"]},
-premium:{icon:"✧",kicker:"PREMIUM SERVICE",title:"새 주문 알림과 견적서 출력까지 준비했어요.",text:"프리미엄 구독에는 새 견적이 접수됐을 때 사업주님께 문자 알림을 보내는 기능을 제공할 예정이에요. 고객이 견적서를 직접 출력하는 기능과 회사 로고·기본 사업자 정보를 표시하는 설정도 함께 준비하고 있어요.",tags:["문자 알림","고객용 견적서","회사 로고·정보"]}
+slicing:{icon:"◈",kicker:"SLICE-BASED ESTIMATION",title:"실제 슬라이싱 결과로 계산해요.",text:"전 세계적으로 사용되는 오픈소스 OrcaSlicer 기반 슬라이싱 엔진을 활용했어요. 모델을 실제로 슬라이싱하고 생성된 G-code를 분석해 재료 사용량과 출력 시간을 계산해요. 단순히 모델의 부피나 무게만으로 추정하지 않도록 구성했어요.",tags:["OrcaSlicer 기반","G-code 분석","실제 출력 시간"]},
+cost:{icon:"◎",kicker:"REALISTIC COST FACTORS",title:"여러 비용 요소를 함께 반영해요.",text:"기본 작업비, 소재 종류와 사용 무게, 출력 시간, 출력 난이도, 서포트 생성량과 제거 작업 등 다양한 항목을 반영해요. 사업 운영에서 놓치기 쉬운 작업 비용까지 견적에 담을 수 있어요.",tags:["기본요금","소재·무게","출력시간·난이도","서포트"]},
+price:{icon:"₩",kicker:"OWNER CONTROL",title:"사업주님이 단가를 직접 정해요.",text:"소재별 재료 단가와 장비 사용료, 기본 작업비, 최소 견적, 서포트 제거 비용 등을 항목별로 수정할 수 있어요. 미리 설정된 표준 금액을 실제 장비와 재료 원가, 운영 방식에 맞게 조정하면 돼요.",tags:["항목별 단가","표준값 제공","직접 수정"]},
+model:{icon:"◇",kicker:"CUSTOMER MODEL CONTROL",title:"고객이 모델 방향과 크기를 조정해요.",text:"고객이 3D 화면에서 모델을 회전하고 출력 방향을 선택할 수 있어요. 필요한 경우 가로·세로·높이를 직접 조절하고, 변경된 모델 크기를 확인한 뒤 견적을 다시 계산할 수 있도록 만들었어요.",tags:["방향 변경","크기 조절","실시간 미리보기"]},
+split:{icon:"⌗",kicker:"MODEL SPLITTING",title:"큰 모델은 고객이 직접 분할해요.",text:"출력 장비의 베드 크기보다 큰 모델은 분할 기능을 이용해 나눠서 제작할 수 있어요. 분할 위치와 방향을 확인하고 각 부품을 따로 출력할 수 있도록 준비했어요.",tags:["대형 모델","분할 위치 선택","부품별 출력"]},
+order:{icon:"▤",kicker:"ORDER MANAGEMENT",title:"견적과 주문을 관리자 화면에서 확인해요.",text:"고객이 견적을 확정하면 주문 내용을 관리자 페이지에서 확인할 수 있어요. 고객이 올린 STL 파일은 관리자 이메일로 전달하는 방식으로 구성해, 모델 파일을 다시 요청하거나 채팅방에서 찾는 수고를 줄였어요.",tags:["관리자 페이지","주문 내역","STL 이메일 전달"]},
+premium:{icon:"✧",kicker:"PREMIUM SERVICE",title:"새 주문 알림과 견적서 출력까지 지원해요.",text:"프리미엄 구독에는 새 견적이 접수됐을 때 사업주님께 문자 알림을 보내는 기능을 제공할 예정이에요. 고객이 견적서를 직접 출력하는 기능과 회사 로고·기본 사업자 정보를 표시하는 설정도 함께 준비하고 있어요.",tags:["문자 알림","고객용 견적서","회사 로고·정보"]}
 };
 const tabs=[...document.querySelectorAll(".feature-tab")];
 const refs={icon:document.querySelector("#featureIcon"),kicker:document.querySelector("#featureKicker"),title:document.querySelector("#featureTitle"),text:document.querySelector("#featureText"),tags:document.querySelector("#featureTags")};
@@ -26,3 +26,19 @@ document.querySelectorAll(".modal-close").forEach(button=>button.addEventListene
 modal?.addEventListener("click",event=>{if(event.target===modal)modal.close();});
 const demoPrice=document.querySelector(".demo-price");
 if(demoPrice){const prices=["18,600","21,400","17,900","19,200"];let index=0;window.setInterval(()=>{index=(index+1)%prices.length;demoPrice.innerHTML=prices[index]+"<span>원</span>";},3200);}
+
+// A FAQ answer stays open on its own; opening another closes the previous one.
+const faqItems=[...document.querySelectorAll(".faq-item")];
+faqItems.forEach(item=>item.addEventListener("toggle",()=>{
+  if(!item.open)return;
+  faqItems.forEach(other=>{if(other!==item)other.open=false;});
+}));
+// Reveal one content group at a time as each full-screen section enters view.
+const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const inner=entry.target.querySelector(".section-inner");
+    if(inner){inner.classList.remove("is-entering");void inner.offsetWidth;inner.classList.add("is-entering");}
+  });
+},{root:document.querySelector("#pageScroll"),threshold:.22});
+document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
