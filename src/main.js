@@ -824,6 +824,67 @@ function updateQuoteButton() {
   quoteButton.textContent = busy ? '견적 확인 중…' : '견적 확인';
 }
 
+function editPartOption(part, key, chip, requiresSlice) {
+  const source = document.querySelector('#' + key);
+  if (!source) return;
+  const current = part.options || part.quote?.options || readOptions();
+  if (key === 'quantity') {
+    const input = document.createElement('input');
+    input.type = 'number'; input.min = '1'; input.max = '999';
+    input.value = String(current.quantity || 1);
+    input.className = 'option-inline-input';
+    chip.replaceWith(input); input.focus(); input.select();
+    const apply = () => {
+      const next = Math.max(1, Math.min(999, Number(input.value) || 1));
+      input.replaceWith(chip);
+      part.options = { ...current, quantity: next };
+      if (part.quote) {
+        const rates = getRates();
+        const price = calculatePrice(part.quote, part.options, rates);
+        Object.assign(part.quote, price, { options: { ...part.options } });
+      }
+      renderQuoteList();
+    };
+    input.addEventListener('change', apply);
+    input.addEventListener('blur', apply);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    return;
+  }
+  const select = source.cloneNode(true);
+  select.removeAttribute('id');
+  select.className = 'option-inline-select';
+  if (key === 'color') {
+    select.value = current.color;
+  } else {
+    select.value = String(current[key]);
+  }
+  chip.replaceWith(select);
+  select.focus();
+  const finish = () => {
+    const nextValue = key === 'density' || key === 'layer' ? Number(select.value) : select.value;
+    select.replaceWith(chip);
+    if (nextValue === current[key]) return;
+    part.options = { ...current, [key]: nextValue };
+    if (key === 'color') {
+      const selected = select.selectedOptions[0];
+      part.options.colorHex = selected?.dataset.hex || '#FFFFFF';
+      part.options.colorNote = nextValue === '기타' ? current.colorNote || '' : '';
+    }
+    if (requiresSlice) {
+      part.quote = null;
+      part.quoteError = null;
+      setStatus('출력 조건이 변경되었습니다. 해당 모델은 금액을 다시 계산해야 합니다. 견적 확인 버튼을 눌러주세요.', 'warning');
+    } else if (part.quote) {
+      const rates = getRates();
+      const price = calculatePrice(part.quote, part.options, rates);
+      Object.assign(part.quote, price, { options: { ...part.options } });
+    }
+    renderQuoteList();
+  };
+  select.addEventListener('change', finish, { once: true });
+  select.addEventListener('blur', finish, { once: true });
+}
+
 function createQuoteItem(part) {
   const { size } = geometryBounds(part.geometry);
   const options = readOptions();
@@ -847,17 +908,30 @@ function createQuoteItem(part) {
 
   const chips = document.createElement('div');
   chips.className = 'item-options';
-  const values = [
-    options.method, options.material, options.color,
-    options.density + '%', options.layer.toFixed(2) + 'mm',
-    options.support === 'none' ? '서포트 없음' : options.support === 'everywhere' ? '전체 서포트' : '자동 서포트',
-    options.supportHandling === 'remove' ? '서포트 제거' : '미제거',
-    '수량 ' + options.quantity
+  const editHint = document.createElement('small');
+  editHint.className = 'option-edit-hint';
+  editHint.textContent = '옵션을 누르면 개별 변경';
+  chips.append(editHint);
+  const optionDefs = [
+    ['method', options.method, '출력방식', false],
+    ['material', options.material, '소재', true],
+    ['color', options.color, '색상', false],
+    ['density', options.density + '%', '밀도', true],
+    ['layer', options.layer.toFixed(2) + 'mm', '레이어 높이', true],
+    ['support', options.support === 'none' ? '서포트 없음' : options.support === 'everywhere' ? '전체 서포트' : '자동 서포트', '서포트', true],
+    ['supportHandling', options.supportHandling === 'remove' ? '서포트 제거' : '서포트 미제거', '서포트 제거', false],
+    ['quantity', '수량 ' + options.quantity, '수량', false]
   ];
-  for (const value of values) {
-    const chip = document.createElement('span');
-    chip.className = 'option-chip';
+  for (const [key, value, label, requiresSlice] of optionDefs) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'option-chip' + (key === 'method' ? ' locked' : ' editable');
     chip.textContent = value;
+    chip.title = key === 'method' ? '출력방식은 변경할 수 없습니다.' : '눌러서 ' + label + ' 변경';
+    if (key !== 'method') chip.addEventListener('click', event => {
+      event.stopPropagation();
+      editPartOption(part, key, chip, requiresSlice);
+    });
     chips.append(chip);
   }
 
@@ -1622,16 +1696,18 @@ async function createQuote() {
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
-        await session.init(config);
+        const partOptions = part.options || { ...options };
+        const partConfig = buildSlicerConfig(partOptions);
+        await session.init(partConfig);
         const stlBytes = toBinarySTL(part.geometry);
         const gcodeBytes = await session.slice(stlBytes);
-        const metrics = extractSliceMetrics(gcodeBytes, options.material);
-        const price = calculatePrice(metrics, options, rates);
+        const metrics = extractSliceMetrics(gcodeBytes, partOptions.material);
+        const price = calculatePrice(metrics, partOptions, rates);
         part.quote = {
           ...metrics,
           ...price,
           timeText: formatDuration(metrics.seconds),
-          options: { ...options },
+          options: { ...partOptions },
         };
         successCount++;
       } catch (error) {
