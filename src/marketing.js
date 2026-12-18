@@ -45,7 +45,7 @@ const revealObserver=new IntersectionObserver(entries=>{
   });
 },{root:document.querySelector("#pageScroll"),threshold:.22});
 document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
-"OrcaSlicer","G-code","실제 슬라이싱","슬라이싱 엔진","재료 사용량","출력 시간","출력 프로파일","프린터·노즐","레이어 높이","서포트 제거 비용","서포트 생성량","기본 작업비","장비 사용료","최소 견적","소재별 재료 단가","항목별 금액","직접 조정","가로·세로·높이","출력 방향","모델 크기","분할 기능","분할 위치","각 부품","관리자 페이지","STL 파일","관리자 이메일","문자 알림","견적서 PDF","견적서","거래명세서","프리미엄 구독","베이직","프리미엄","전용 URL","iframe","웹브라우저","별도 프로그램","오픈마켓","주문 및 결제 알림"];
+const highlightTerms=["분할한 모델","견적을 요청","견적을 접수",OrcaSlicer","G-code","실제 슬라이싱","슬라이싱 엔진","재료 사용량","출력 시간","출력 프로파일","프린터·노즐","레이어 높이","서포트 제거 비용","서포트 생성량","기본 작업비","장비 사용료","최소 견적","소재별 재료 단가","항목별 금액","직접 조정","가로·세로·높이","출력 방향","모델 크기","분할 기능","분할 위치","각 부품","관리자 페이지","STL 파일","관리자 이메일","문자 알림","견적서 PDF","견적서","거래명세서","프리미엄 구독","베이직","프리미엄","전용 URL","iframe","웹브라우저","별도 프로그램","오픈마켓","주문 및 결제 알림"];
 function emphasizeText(element){
   if(!element)return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode(node){return node.parentElement?.closest("strong,b,em,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
