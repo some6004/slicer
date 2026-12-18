@@ -520,3 +520,12 @@ html,body{background:#fff!important;color:#171717}
 .process-section .process-card p{
   text-align:center;
 }
+/* STEP 1·2·3 카드 제목과 설명의 가로 정렬 통일 */
+#process .process-flow .process-card{
+  text-align:center;
+}
+#process .process-flow .process-card h3,
+#process .process-flow .process-card p{
+  width:100%;
+  text-align:center;
+}
