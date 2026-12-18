@@ -502,3 +502,16 @@ html,body{background:#fff!important;color:#171717}
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* Editorial emphasis for FAQ and feature explanations */
+.faq-item summary strong,
+.faq-item p strong,
+.feature-detail h3 strong,
+.feature-detail p strong{
+  color:#6842c5!important;
+  font-weight:900!important;
+  background:linear-gradient(transparent 62%,rgba(121,84,216,.14) 62%);
+  padding:0 .04em;
+  border-radius:2px;
+}
