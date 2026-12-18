@@ -12,7 +12,7 @@ function emphasizeText(element){
   if(!element)return;
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode(node){return node.parentElement?.closest("strong,b,em,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  const pattern=new RegExp(highlightTerms.sort((a,b)=>b.length-a.length).join("|"),"gi");")).join("|"),"gi");
+  const pattern=new RegExp(highlightTerms.sort((a,b)=>b.length-a.length).join("|"),"gi");
   nodes.forEach(node=>{const value=node.nodeValue;if(!pattern.test(value)){pattern.lastIndex=0;return;}pattern.lastIndex=0;const fragment=document.createDocumentFragment();let last=0,match;while((match=pattern.exec(value))){if(match.index>last)fragment.append(value.slice(last,match.index));const strong=document.createElement("strong");strong.textContent=match[0];fragment.append(strong);last=match.index+match[0].length;}if(last<value.length)fragment.append(value.slice(last));node.replaceWith(fragment);});
 }
 document.querySelectorAll(".faq-item summary,.faq-item p").forEach(emphasizeText);
