@@ -846,12 +846,8 @@ body.quote-calculating { overflow:hidden; }
 .option-help-illustration:empty { display:none; }
 
 
-/* Remove outline from the color selection control and scrollable menu. */
-.color-trigger,
-.color-trigger:focus,
-.color-trigger:focus-visible,
-.color-menu {
+/* Remove only the outline around the color swatch circles. */
+.color-menu i {
   border: 0 !important;
-  outline: 0 !important;
   box-shadow: none !important;
 }
