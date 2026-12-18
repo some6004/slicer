@@ -515,3 +515,8 @@ html,body{background:#fff!important;color:#171717}
   padding:0 .04em;
   border-radius:2px;
 }
+/* STEP 1·2·3 카드 제목 및 설명 중앙 정렬 */
+.process-section .process-card h3,
+.process-section .process-card p{
+  text-align:center;
+}
