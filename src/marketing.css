@@ -314,3 +314,24 @@ html,body{background:#fff!important;color:#171717}
     font-weight:900!important;
   }
 }
+
+/* Pricing section contrast correction: readable text on the dark background */
+.pricing-section .pricing-heading>p{color:#e0d9ed!important}
+.pricing-section .price-note{color:#d0c6e2!important}
+.pricing-section .plan-name{color:#d9ccff!important}
+.pricing-section .plan-caption{color:#d0c5e2!important}
+.pricing-section .plan-price span{color:#e0d8ed!important}
+.pricing-section .plan-summary{color:#e0d8ed!important}
+.pricing-section .plan-summary del{color:#c2b6d5!important}
+.pricing-section .price-card li{color:#eee9f6!important}
+.pricing-section .price-card li b{color:#fff!important}
+.pricing-section .pricing-disclaimer{color:#c9bfd9!important}
+.pricing-section .section-bottom{color:#c9bfd9!important}
+.pricing-section .section-bottom span:last-child{color:#e3dcef!important}
+.pricing-section .site-footer{color:#e4dcef!important}
+.pricing-section .footer-links button{color:#ded5ed!important}
+.pricing-section .footer-meta{color:#bfb3d2!important}
+.pricing-section .footer-brand small{color:#c7badb!important}
+.pricing-section .footer-brand b{color:#fff!important}
+.pricing-section .trial-event{color:#21163c!important}
+.pricing-section .trial-event p{color:#514663!important}
