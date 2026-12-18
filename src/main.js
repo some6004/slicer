@@ -3,6 +3,9 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 
+const brandHome = document.querySelector('#brandHome');
+brandHome?.addEventListener('click', () => window.location.reload());
+
 const stage = document.querySelector('#stage');
 const fileInput = document.querySelector('#file');
 const fileMeta = document.querySelector('#fileMeta');
