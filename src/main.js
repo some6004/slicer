@@ -57,6 +57,37 @@ function setStatus(message, kind = '') {
   quoteStatus.className = 'quote-status' + (kind ? ' ' + kind : '');
 }
 
+let quoteLoadingOverlay;
+let quoteLoadingMessage;
+
+function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…') {
+  if (!quoteLoadingOverlay) {
+    quoteLoadingOverlay = document.createElement('div');
+    quoteLoadingOverlay.className = 'quote-loading-overlay';
+    quoteLoadingOverlay.setAttribute('role', 'dialog');
+    quoteLoadingOverlay.setAttribute('aria-modal', 'true');
+    quoteLoadingOverlay.setAttribute('aria-live', 'polite');
+    quoteLoadingOverlay.innerHTML = `
+      <div class="quote-loading-dialog">
+        <div class="quote-loading-spinner" aria-hidden="true"></div>
+        <strong>견적을 확인하고 있습니다</strong>
+        <span class="quote-loading-message"></span>
+        <div class="quote-loading-track"><i></i></div>
+        <small>분석이 완료될 때까지 페이지를 유지해 주세요.</small>
+      </div>`;
+    document.body.appendChild(quoteLoadingOverlay);
+    quoteLoadingMessage = quoteLoadingOverlay.querySelector('.quote-loading-message');
+  }
+  quoteLoadingMessage.textContent = message;
+  quoteLoadingOverlay.classList.add('visible');
+  document.body.classList.add('quote-calculating');
+}
+
+function hideQuoteLoading() {
+  quoteLoadingOverlay?.classList.remove('visible');
+  document.body.classList.remove('quote-calculating');
+}
+
 function formatMoney(value) {
   return Math.round(value || 0).toLocaleString('ko-KR') + '원';
 }
@@ -1218,6 +1249,7 @@ async function createQuote() {
   busy = true;
   updateQuoteButton();
   setStatus('견적을 확인중입니다. 모델 형상과 출력 조건을 분석하고 있습니다…', 'loading');
+  showQuoteLoading();
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const options = readOptions();
@@ -1234,7 +1266,9 @@ async function createQuote() {
       const part = parts[index];
       part.quote = null;
       part.quoteError = null;
-      setStatus(`견적을 확인중입니다 · ${index + 1}/${parts.length}개 모델 · ${part.name}`, 'loading');
+      const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
+      setStatus(`견적을 확인중입니다 · ${progressMessage}`, 'loading');
+      showQuoteLoading(progressMessage);
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
@@ -1272,6 +1306,7 @@ async function createQuote() {
     console.error(error);
     setStatus(error?.message || String(error), 'error');
   } finally {
+    hideQuoteLoading();
     busy = false;
     updateQuoteButton();
   }
