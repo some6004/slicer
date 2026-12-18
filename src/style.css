@@ -200,3 +200,29 @@ input[type=file]{display:none}
 .machine-config p{margin-top:8px;color:#7f8ca1;font-size:8px;line-height:1.5}
 /* The quotation summary intentionally exposes only support-removal charge and final total. */
 .quote-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+
+/* Layout A: compact model viewer above a larger, readable quotation list. */
+@media (min-width:761px) {
+  .preview-column { gap:10px; }
+  .viewer-panel {
+    flex:0 0 41%;
+    min-height:230px;
+  }
+  #stage { min-height:130px; }
+  .quote-panel {
+    flex:1 1 0;
+    min-height:190px;
+  }
+  .quote-items { padding:10px 13px; }
+  .quote-item {
+    grid-template-columns:68px minmax(130px,1fr) minmax(240px,2fr) 100px 28px;
+    gap:11px;
+    padding:9px 9px;
+  }
+  .thumb { width:68px;height:58px; }
+}
+@media (min-width:761px) and (max-height:760px) {
+  .viewer-panel { flex-basis:38%; min-height:205px; }
+  .quote-panel { min-height:170px; }
+}
