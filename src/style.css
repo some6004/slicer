@@ -1029,3 +1029,5 @@ body.quote-calculating { overflow:hidden; }
  .help-removal-captions span{font-size:9px;padding:6px 2px}
  .help-removal-captions b{font-size:11px}
 }
+.quote-loading-percent{font-size:30px;font-weight:800;line-height:1.1;color:#c1ceff;font-variant-numeric:tabular-nums;text-align:center}
+.quote-loading-track i{display:block;width:0;height:100%;border-radius:8px;background:#a9baff;transition:width .18s ease;animation:none}
