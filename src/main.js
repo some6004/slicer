@@ -658,7 +658,7 @@ function createQuoteItem(part) {
   const options = readOptions();
   const quote = part.quote;
   const item = document.createElement('div');
-  item.className = 'quote-item' + (part.id === activePartId ? ' selected' : '');
+  item.className = 'quote-item' + (part.id === activePartId ? ' selected' : '') + (part.quoteError ? ' unquotable' : '');
   item.dataset.id = String(part.id);
 
   const thumbnail = document.createElement('img');
@@ -750,8 +750,10 @@ function renderQuoteList() {
   const failedCount = parts.filter(part => part.quoteError).length;
 
   if (allQuoted) grandTotal.textContent = formatMoney(total);
-  else if (quotedParts.length) grandTotal.textContent = '부분합 ' + formatMoney(total);
-  else grandTotal.textContent = failedCount ? '산출 실패' : '산출 전';
+  else if (failedCount) grandTotal.textContent = '산출불가모델 제외 · ' + formatMoney(total);
+  else if (quotedParts.length) grandTotal.textContent = formatMoney(total);
+  else grandTotal.textContent = '산출 전';
+  grandTotal.classList.toggle('excluded-total', failedCount > 0);
 
   if (quotedParts.length) {
     const supportRemovalTotal = quotedParts.reduce((sum, part) => {
@@ -759,7 +761,7 @@ function renderQuoteList() {
     }, 0);
     const cells = [
       ['서포트 제거비용', formatMoney(supportRemovalTotal)],
-      [allQuoted ? '총 견적비용' : '현재 산출 합계', formatMoney(total), true],
+      [failedCount ? '산출불가모델 제외' : '총 견적비용', formatMoney(total), true],
     ];
     quoteBreakdown.replaceChildren();
     for (const [label, value, isTotal] of cells) {
@@ -781,10 +783,10 @@ function renderQuoteList() {
   quoteCount.textContent = allQuoted
     ? `견적 완료 · 모델 ${parts.length}개`
     : `견적 완료 ${quotedParts.length}/${parts.length}개`;
-  document.querySelector('#quoteFootNote').textContent = allQuoted
-    ? '모델별 단가와 수량을 반영한 총 견적금액입니다.'
-    : quotedParts.length
-      ? '일부 모델만 산출된 부분합입니다. 실패한 모델의 원인을 확인하세요.'
+  document.querySelector('#quoteFootNote').textContent = failedCount
+    ? '산출할 수 없는 모델이 있습니다. 해당 모델의 출력 가능 여부와 형상을 확인하기 위해 별도로 문의해 주세요.'
+    : allQuoted
+      ? '모델별 단가와 수량을 반영한 총 견적금액입니다.'
       : '모델별 썸네일을 선택해 미리보기하고, 필요 없는 모델은 ×로 제외할 수 있습니다.';
   updateQuoteButton();
 }
@@ -1264,7 +1266,7 @@ async function createQuote() {
     if (failureCount === 0) {
       setStatus(`견적 산출 완료 · 모델 ${successCount}개 · 총 견적금액 ${formatMoney(total)}`, 'success');
     } else {
-      setStatus(`견적 ${successCount}/${parts.length}개 산출 · 부분합 ${formatMoney(total)} · 실패한 모델은 개별 오류를 확인하세요.`, 'error');
+      setStatus(`일부 모델 산출불가 · 산출 가능한 ${successCount}개 모델 금액 ${formatMoney(total)} · 산출불가 모델은 문의해 주세요.`, 'error');
     }
   } catch (error) {
     console.error(error);
