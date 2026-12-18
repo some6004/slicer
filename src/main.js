@@ -1387,7 +1387,8 @@ function calculatePrice(metrics, options, rates) {
   const materialCost = metrics.grams * materialRate;
   const machineCost = (metrics.seconds / 3600) * rates.machineRate;
   const setupCost = rates.setupFee;
-  const supportBaseCost = options.supportHandling === 'remove' && metrics.supportGrams > 0 ? rates.supportBaseFee : 0;\n  const supportVariableCost = options.supportHandling === 'remove' ? metrics.supportGrams * rates.supportRate : 0;\n  const supportCost = supportBaseCost + supportVariableCost;
+  const supportBaseCost = options.supportHandling === 'remove' && metrics.supportGrams > 0 ? rates.supportBaseFee : 0;
+  const supportVariableCost = options.supportHandling === 'remove' ? metrics.supportGrams * rates.supportRate : 0;\n  const supportCost = supportBaseCost + supportVariableCost;
   const raw = materialCost + machineCost + setupCost + supportCost;
   const unitPrice = Math.max(rates.minimumFee, Math.ceil(raw / 100) * 100);
   return {
