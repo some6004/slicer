@@ -15,50 +15,50 @@ const fileMeta = document.querySelector('#fileMeta');
 const optionHelp = {
   method: {
     title:'출력방식',
-    summary:'출력방식은 재료를 쌓아 모델을 만드는 방법입니다. 현재 견적은 필라멘트를 녹여 한 층씩 적층하는 FDM 방식으로 계산합니다.',
-    detail:'FDM은 플라스틱 필라멘트를 노즐에서 녹여 바닥부터 층층이 쌓는 방식입니다. 출력물의 크기, 내부 밀도, 레이어 높이, 서포트 사용 여부에 따라 제작 시간과 재료 사용량이 달라집니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="FDM 적층 원리"><path d="M135 15h50v20h-50z" fill="#64748b"/><path d="M160 35v30" stroke="#64748b" stroke-width="5"/><path d="M150 65l10 13 10-13" fill="#f59e0b"/><path d="M65 125h190" stroke="#64748b" stroke-width="4"/><path d="M95 119V95h130v24M108 95V80h104v15M122 80V66h76v14" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M65 130h190" stroke="#334155" stroke-width="3"/><text x="160" y="147" text-anchor="middle" font-size="11" fill="currentColor">한 층씩 쌓아 올리는 방식</text></svg>'
+    summary:'FDM과 SLA는 재료를 굳히는 방식과 결과물의 특성이 서로 다릅니다.',
+    detail:'FDM은 열로 녹인 열가소성 수지를 노즐로 압출해 한 층씩 쌓습니다. 크기가 큰 출력물이나 기능성 부품, 비교적 경제적인 제작에 적합합니다. 층 결이 보일 수 있습니다. SLA는 액상 광경화 레진에 빛(UV 레이저 또는 광원)을 조사해 층별로 굳힙니다. 작은 글자와 복잡한 형상, 매끄러운 표면과 정밀한 표현에 유리하지만 레진 세척·후경화 공정이 필요합니다. 현재 자동 견적은 FDM 기준이며 SLA는 별도 문의로 진행합니다.',
+    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="FDM과 SLA 출력 방식 비교"><g transform="translate(8 8)"><rect x="0" y="0" width="154" height="164" rx="12" fill="#eef2ff"/><text x="77" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#263b80">FDM</text><path d="M57 34h40v14H57z" fill="#64748b"/><path d="M77 48v24" stroke="#475569" stroke-width="5"/><path d="M70 72l7 10 7-10" fill="#f59e0b"/><path d="M30 139h94" stroke="#475569" stroke-width="4"/><path d="M46 136V116h62v20M52 116v-15h50v15M60 101V86h34v15" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M48 116h58M52 101h50M60 86h34" stroke="#fff" stroke-width="2"/><text x="77" y="157" text-anchor="middle" font-size="10" fill="#334155">노즐로 녹여 층층이 적층</text></g><g transform="translate(178 8)"><rect x="0" y="0" width="154" height="164" rx="12" fill="#fef3c7"/><text x="77" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">SLA</text><path d="M35 125h84l-9 15H44z" fill="#94a3b8"/><path d="M48 124V67h58v57" fill="#fde68a" fill-opacity=".45" stroke="#b45309" stroke-width="2"/><path d="M77 35v34" stroke="#f59e0b" stroke-width="4"/><path d="M67 69h20l-10 14z" fill="#f59e0b"/><path d="M55 113h44" stroke="#b45309" stroke-width="2"/><path d="M61 107h32M67 101h20M72 95h10" stroke="#d97706" stroke-width="2"/><path d="M77 84v28" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/><text x="77" y="157" text-anchor="middle" font-size="10" fill="#78350f">빛으로 레진을 경화</text></g></svg>'
   },
   material: {
     title:'소재선택',
-    summary:'소재마다 강도, 유연성, 내열성, 표면 느낌이 다릅니다. 사용 환경에 맞춰 선택하세요.',
-    detail:'PLA는 일반적인 모형·생활용품에 적합하고 출력이 쉬운 편입니다. PLA-CF는 탄소섬유가 들어가 강성과 표면 질감이 특징입니다. PETG는 충격과 습기에 비교적 강하고, ABS는 내열성이 필요한 부품에 활용됩니다. 실제 특성은 제품 등급과 출력 조건에 따라 달라집니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="필라멘트 소재 비교"><g fill="none" stroke-width="3"><circle cx="55" cy="55" r="25" stroke="#60a5fa"/><circle cx="135" cy="55" r="25" stroke="#64748b"/><circle cx="215" cy="55" r="25" stroke="#34d399"/><circle cx="285" cy="55" r="25" stroke="#f59e0b"/></g><g font-size="12" text-anchor="middle" fill="currentColor"><text x="55" y="102">PLA</text><text x="135" y="102">PLA-CF</text><text x="215" y="102">PETG</text><text x="285" y="102">ABS</text><text x="160" y="132" font-size="11">용도에 맞는 소재를 선택하세요</text></g></svg>'
+    summary:'소재별 상대적인 재료비 예시입니다. PLA가 가장 일반적이고, TPU와 카본 계열은 고가 소재입니다.',
+    detail:'PLA: 가장 보편적이고 경제적인 기본 소재. PETG: PLA보다 약간 높은 가격대이며 내충격성·내습성이 필요한 부품에 적합합니다. ABS: 내열성이 필요한 부품에 사용합니다. TPU: 고무처럼 유연한 탄성 소재로 가격이 높은 편입니다. PLA-CF(카본): 탄소섬유가 포함되어 강성과 표면 질감이 특징이며 가격이 높은 편입니다. 아래 막대는 일반적인 상대 가격대의 안내용이며 실제 단가는 재료 등급·색상·수급에 따라 달라집니다.',
+    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="소재별 상대 재료비"><g font-size="11" fill="currentColor"><text x="10" y="25">PLA</text><text x="10" y="57">PETG</text><text x="10" y="89">ABS</text><text x="10" y="121">TPU</text><text x="10" y="153">PLA-CF</text></g><g><rect x="85" y="12" width="75" height="17" rx="5" fill="#60a5fa"/><rect x="85" y="44" width="105" height="17" rx="5" fill="#34d399"/><rect x="85" y="76" width="105" height="17" rx="5" fill="#94a3b8"/><rect x="85" y="108" width="220" height="17" rx="5" fill="#f59e0b"/><rect x="85" y="140" width="220" height="17" rx="5" fill="#8b5cf6"/></g><g font-size="10" fill="currentColor"><text x="170" y="25">기본</text><text x="200" y="57">약간 높음</text><text x="200" y="89">중간</text><text x="310" y="121" text-anchor="end">매우 높음</text><text x="310" y="153" text-anchor="end">매우 높음</text></g><text x="85" y="180" font-size="10" fill="currentColor">상대 가격 예시 · 실제 판매 단가와 다를 수 있음</text></svg>'
   },
   color: {
     title:'색상선택',
-    summary:'완성품에 사용할 필라멘트 색상을 선택합니다.',
-    detail:'화면의 색상은 선택을 돕기 위한 표시이며 실제 출력 색상과 약간 차이가 있을 수 있습니다. 기타를 선택하면 원하는 색상이나 투명 소재 등을 의견으로 남길 수 있습니다. 지정 색상은 재고 및 소재 공급 상황에 따라 확인이 필요합니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="필라멘트 색상 선택"><g><circle cx="75" cy="58" r="25" fill="#f4f4ef" stroke="#94a3b8" stroke-width="2"/><circle cx="150" cy="58" r="25" fill="#24262b"/><circle cx="225" cy="58" r="25" fill="#397bd8"/><circle cx="285" cy="58" r="25" fill="#df4d55"/></g><g font-size="12" text-anchor="middle" fill="currentColor"><text x="75" y="105">화이트</text><text x="150" y="105">블랙</text><text x="225" y="105">블루</text><text x="285" y="105">레드</text><text x="160" y="135" font-size="11">선택 색상은 실제 필라멘트로 구현</text></g></svg>'
+    summary:'원하는 완성품 색상을 선택해 주세요.',
+    detail:'화면의 색상은 재료 색상을 고르기 위한 참고 이미지이며 실제 결과물과 약간 차이가 있을 수 있습니다. 멀티컬러 출력 가능 여부는 장비와 재료 조합에 따라 달라지므로 별도로 문의해 주세요. 레진 등 재료 종류에 따라 선택 가능한 색상은 달라질 수 있습니다.',
+    svg:'<svg viewBox="0 0 340 150" role="img" aria-label="색상 스펙트럼"><defs><linearGradient id="colorSpectrum" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset=".16" stop-color="#f97316"/><stop offset=".32" stop-color="#facc15"/><stop offset=".48" stop-color="#22c55e"/><stop offset=".64" stop-color="#06b6d4"/><stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect x="12" y="32" width="316" height="52" rx="18" fill="url(#colorSpectrum)"/><rect x="12" y="96" width="316" height="18" rx="9" fill="url(#colorSpectrum)" opacity=".55"/><text x="170" y="137" text-anchor="middle" font-size="11" fill="currentColor">색상 선택 예시 · 실제 재료 색상은 차이가 있을 수 있음</text></svg>'
   },
   density: {
     title:'밀도선택',
-    summary:'밀도는 모델 내부를 얼마나 촘촘하게 채울지 정하는 값입니다. 외벽이 아닌 내부 채움 정도를 뜻합니다.',
-    detail:'낮은 밀도는 재료와 시간을 줄이는 데 유리하지만 내부 지지력이 낮아질 수 있습니다. 높은 밀도는 무게와 재료 사용량, 출력 시간이 증가합니다. 외형만 필요한 장식품은 낮은 값, 하중이나 체결이 있는 부품은 용도에 맞춰 높이는 식으로 선택합니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="내부 채움 밀도 비교"><g stroke="#4f46e5" stroke-width="2" fill="#c7d2fe"><rect x="25" y="25" width="75" height="75" rx="7"/><rect x="122" y="25" width="75" height="75" rx="7"/><rect x="219" y="25" width="75" height="75" rx="7"/></g><g stroke="#4f46e5" stroke-width="2"><path d="M35 50l55 35M35 80l35-45M132 35l55 55M132 55l55 0M132 80l55-40M229 35l55 55M229 55l55 0M229 80l55-40M229 35l0 55M254 25v75M279 25v75"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="62" y="120">낮은 밀도</text><text x="159" y="120">중간 밀도</text><text x="256" y="120">높은 밀도</text></g></svg>'
+    summary:'밀도는 모델 내부를 채우는 정도이며, 재료 사용량과 제작비에 직접 영향을 줍니다.',
+    detail:'밀도가 높아지면 내부에 사용하는 재료가 늘고 출력 시간도 길어져 견적이 올라갑니다. 낮은 밀도는 비용과 무게를 줄이는 데 유리하지만 강도와 체결부 지지력이 낮아질 수 있습니다. 15%는 일반적인 모형에서 많이 사용하는 균형 설정이며, 하중을 받거나 나사·체결부가 있는 부품은 용도에 맞춰 높여야 합니다. 실제 강도는 외벽 수, 형상, 출력 방향에도 영향을 받습니다.',
+    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="내부 채움 구조 예시"><defs><clipPath id="infillClip"><rect x="25" y="20" width="290" height="132" rx="10"/></clipPath></defs><rect x="25" y="20" width="290" height="132" rx="10" fill="#dbeafe" stroke="#475569" stroke-width="4"/><g clip-path="url(#infillClip)" stroke="#4f46e5" stroke-width="3" opacity=".9"><path d="M-10 150L100 0M30 170L140 0M70 170L180 0M110 170L220 0M150 170L260 0M190 170L300 0M230 170L340 0M-10 0L100 150M30 0L140 150M70 0L180 150M110 0L220 150M150 0L260 150M190 0L300 150M230 0L340 150"/></g><path d="M25 20h290v132H25z" fill="none" stroke="#1e293b" stroke-width="4"/><text x="170" y="177" text-anchor="middle" font-size="11" fill="currentColor">내부 격자 구조 예시</text></svg>'
   },
   layer: {
     title:'레이어 높이',
-    summary:'레이어 높이는 한 번에 쌓는 층의 두께입니다. 작을수록 층 흔적이 줄어들지만 출력 시간이 길어집니다.',
-    detail:'0.20mm는 일반적인 균형 설정입니다. 0.15mm는 표면을 조금 더 매끄럽게, 0.10mm는 세밀한 형상 표현에 유리하지만 출력 시간이 더 늘어날 수 있습니다. 작은 글자나 곡면 등 디테일이 중요할 때 낮은 레이어 높이를 고려하세요.',
+    summary:'레이어 높이는 한 번에 쌓는 층의 두께입니다.',
+    detail:'0.20mm는 출력 시간과 표면 품질의 균형이 좋은 일반 설정입니다. 0.15mm나 0.10mm처럼 낮추면 층 흔적과 작은 디테일 표현에 유리하지만 출력 시간이 늘어날 수 있습니다.',
     svg:'<svg viewBox="0 0 320 150" role="img" aria-label="레이어 높이 비교"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"><rect x="28" y="35" width="75" height="14"/><rect x="28" y="51" width="75" height="14"/><rect x="28" y="67" width="75" height="14"/><rect x="28" y="83" width="75" height="14"/><rect x="135" y="25" width="75" height="9"/><rect x="135" y="36" width="75" height="9"/><rect x="135" y="47" width="75" height="9"/><rect x="135" y="58" width="75" height="9"/><rect x="135" y="69" width="75" height="9"/><rect x="135" y="80" width="75" height="9"/><rect x="242" y="20" width="50" height="6"/><rect x="242" y="28" width="50" height="6"/><rect x="242" y="36" width="50" height="6"/><rect x="242" y="44" width="50" height="6"/><rect x="242" y="52" width="50" height="6"/><rect x="242" y="60" width="50" height="6"/><rect x="242" y="68" width="50" height="6"/><rect x="242" y="76" width="50" height="6"/><rect x="242" y="84" width="50" height="6"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="65" y="120">두꺼운 층</text><text x="172" y="120">중간 층</text><text x="267" y="120">얇은 층</text></g></svg>'
   },
   support: {
     title:'서포트',
-    summary:'서포트는 공중에 떠서 출력되는 부분을 받쳐주는 임시 구조물입니다.',
-    detail:'자동 생성은 슬라이서가 필요한 위치를 판단해 지지대를 배치합니다. 사용 안 함은 서포트를 만들지 않아 표면 처짐이나 출력 실패 위험이 생길 수 있습니다. 전체 생성은 모델 아래뿐 아니라 설정된 모든 돌출부에 서포트를 생성합니다. 형상에 따라 적절한 방식을 선택해야 합니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="서포트 구조"><path d="M35 118h250" stroke="#64748b" stroke-width="4"/><path d="M90 118V48h140v70" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M110 118l25-58 25 58 25-58 25 58" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/><text x="160" y="142" fill="currentColor" text-anchor="middle" font-size="11">노란 선: 제거 가능한 임시 지지대</text></svg>'
+    summary:'서포트는 공중에 떠 있는 돌출부를 받쳐주는 임시 지지 구조물입니다.',
+    detail:'서포트는 자동 생성만 사용합니다. 모델 형상을 분석해 필요한 위치에 최소한의 서포트만 생성하며, 출력 안정성과 표면 품질을 위해 불가피하게 필요한 구조물입니다. 불필요한 서포트는 줄이되 최소한의 비용으로 최적의 완성도를 얻는 방향으로 산출합니다.',
+    svg:'<svg viewBox="0 0 340 190" role="img" aria-label="모델을 받치는 자동 서포트"><path d="M25 158h290" stroke="#64748b" stroke-width="5"/><path d="M80 155V45h180v110" fill="#a5b4fc" stroke="#4f46e5" stroke-width="3"/><path d="M80 45h180" stroke="#4f46e5" stroke-width="5"/><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><path d="M112 154l20-105M165 154l20-105M218 154l20-105"/></g><g fill="#f59e0b"><circle cx="132" cy="49" r="4"/><circle cx="185" cy="49" r="4"/><circle cx="238" cy="49" r="4"/></g><text x="170" y="181" text-anchor="middle" font-size="11" fill="currentColor">필요한 위치에 최소한으로 생성되는 지지대</text></svg>'
   },
   supportHandling: {
     title:'서포트 제거',
-    summary:'출력 후 서포트를 떼어내고 전달할지, 부착된 상태로 전달할지 선택합니다.',
-    detail:'제거 후 발송은 지지대를 떼어낸 상태로 제공하며, 접촉 부위에 작은 흔적이나 표면 자국이 남을 수 있습니다. 제거하지 않음은 서포트가 붙은 상태로 전달하므로 사용자가 직접 제거해야 합니다. 복잡한 형상이나 얇은 부위는 제거 과정에서 손상될 수 있어 주의가 필요합니다.',
-    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="서포트 제거 전후"><g transform="translate(25 20)"><path d="M10 95h100M30 95V35h60v60" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M40 95l20-45 20 45" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="60" y="118" text-anchor="middle" fill="currentColor" font-size="12">제거 전</text></g><path d="M145 65h30m-8-8l8 8-8 8" stroke="#64748b" stroke-width="3" fill="none"/><g transform="translate(195 20)"><path d="M10 95h100M30 95V35h60v60" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><text x="60" y="118" text-anchor="middle" fill="currentColor" font-size="12">제거 후</text></g></svg>'
+    summary:'서포트 제거 작업은 추가 비용이 발생하며, 제거 난이도에 따라 비용이 달라집니다.',
+    detail:'서포트를 제거한 상태로 받으려면 별도의 후처리 작업이 필요합니다. 서포트가 깊은 곳에 있거나 형상이 복잡하고 접촉 면적이 넓을수록 제거 난이도와 비용이 높아질 수 있습니다. 얇거나 약한 모형은 제거 과정에서 손상될 수 있고, 배송 중에도 파손될 우려가 있습니다. 이런 모형은 서포트를 부착한 상태로 받아 직접 제거하는 것도 좋은 방법입니다.',
+    svg:''
   },
   quantity: {
     title:'수량',
     summary:'동일한 모델과 출력 조건으로 제작할 개수입니다.',
-    detail:'수량을 늘리면 모델별 제작비가 반복 적용됩니다. 여러 개를 한 번에 출력할 경우 실제 배치와 출력 방식에 따라 소요 시간이 달라질 수 있으므로 최종 제작 일정과 금액은 확인이 필요합니다.',
+    detail:'수량을 늘리면 모델별 제작비가 반복 적용됩니다. 여러 개를 한 번에 출력할 경우 실제 배치와 출력 방식에 따라 소요 시간이 달라질 수 있습니다.',
     svg:'<svg viewBox="0 0 320 150" role="img" aria-label="제작 수량"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"><path d="M42 55l28-16 28 16v35L70 106 42 90z"/><path d="M132 55l28-16 28 16v35l-28 16-28-16z"/><path d="M222 55l28-16 28 16v35l-28 16-28-16z"/></g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="70" y="130">1개</text><text x="160" y="130">2개</text><text x="250" y="130">3개</text></g></svg>'
   }
 };
@@ -113,6 +113,13 @@ const quoteBreakdown = document.querySelector('#quoteBreakdown');
 const emptyDrop = stage.querySelector('.empty');
 
 // Persistent white/dark appearance switch.
+
+document.querySelector('#method')?.addEventListener('change', event => {
+  const isSla = event.target.value === 'SLA';
+  quoteButton.disabled = isSla;
+  setStatus(isSla ? 'SLA 레진 출력은 현재 자동 견적을 지원하지 않아 별도 문의가 필요합니다.' : 'FDM 자동 견적을 이용할 수 있습니다.', isSla ? 'warning' : '');
+});
+
 const themeButtons = document.querySelectorAll('[data-theme-choice]');
 function applyTheme(theme) {
   const selected = theme === 'light' ? 'light' : 'dark';
@@ -137,7 +144,7 @@ let nextPartId = 1;
 let sourceFileCount = 0;
 let quoteOptionsKey = '';
 
-const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','machineRate','setupFee','supportFee','minimumFee'];
+const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','rateTPU','machineRate','setupFee','supportFee','minimumFee'];
 const rateStorageKey = 'slicer.quote.rates.v1';
 const machineStorageKey = 'slicer.quote.machine.v1';
 const machineFieldIds = ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'];
@@ -749,6 +756,7 @@ function getRates() {
     'PLA-CF': numberFrom('#ratePLACF', 80),
     PETG: numberFrom('#ratePETG', 45),
     ABS: numberFrom('#rateABS', 45),
+    TPU: numberFrom('#rateTPU', 100),
     machineRate: numberFrom('#machineRate', 3000),
     setupFee: numberFrom('#setupFee', 1000),
     supportFee: numberFrom('#supportFee', 500),
@@ -1254,6 +1262,7 @@ function extractSliceMetrics(gcodeBytes, material) {
     density = material === 'ABS' ? 1.04
       : material === 'PETG' ? 1.27
       : material === 'PLA-CF' ? 1.25
+      : material === 'TPU' ? 1.21
       : 1.24;
   }
 
@@ -1316,8 +1325,8 @@ function formatDuration(seconds) {
 function buildSlicerConfig(options) {
   const material = options.material;
   const machine = getMachineConfig();
-  const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : '220';
-  const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : '55';
+  const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : material === 'TPU' ? '230' : '220';
+  const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : material === 'TPU' ? '45' : '55';
   return {
     printer_model: machine.name,
     bed_size_x: String(machine.bedX),
