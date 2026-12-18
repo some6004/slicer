@@ -602,3 +602,75 @@ body.quote-calculating { overflow:hidden; }
 :root[data-theme="light"] .quote-loading-spinner { border-color:#d5dcf0;border-top-color:#4057bd; }
 :root[data-theme="light"] .quote-loading-track { background:#e3e8f5; }
 :root[data-theme="light"] .quote-loading-track i { background:linear-gradient(90deg,#7189d2,#4057bd,#7189d2); }
+
+/* Improve all text contrast inside the 3D viewer in white mode. */
+:root[data-theme="light"] #stage .empty { color:#475467; }
+:root[data-theme="light"] #stage .empty b { color:#202938; }
+:root[data-theme="light"] #stage .empty span { color:#475467; }
+:root[data-theme="light"] #stage .cube { color:#4757a8; }
+:root[data-theme="light"] #stage .drop-overlay {
+  background:rgba(255,255,255,.94);
+  color:#263244;
+  border-color:#6676c5;
+}
+:root[data-theme="light"] .viewer-model-chip {
+  background:#ffffffed;
+  color:#263244;
+  border-color:#b9c4d2;
+}
+:root[data-theme="light"] .viewer-model-chip.active {
+  background:#eef2ff;
+  color:#253b8f;
+  border-color:#7d8ee8;
+}
+:root[data-theme="light"] .viewer-model-chip img { background:#edf1f6; }
+:root[data-theme="light"] .viewer-actions button,
+:root[data-theme="light"] .viewer-scale-head button {
+  background:#fff;
+  color:#263244;
+  border-color:#b9c4d2;
+}
+:root[data-theme="light"] .viewer-scale {
+  background:rgba(255,255,255,.97);
+  color:#263244;
+  border-color:#cbd5e1;
+}
+:root[data-theme="light"] .scale-grid span,
+:root[data-theme="light"] .scale-grid small,
+:root[data-theme="light"] .uniform-toggle { color:#475467; }
+:root[data-theme="light"] .scale-guidance { color:#667085; }
+:root[data-theme="light"] .viewer-fit-warning {
+  background:#e8f7ef;
+  color:#176344;
+  border-color:#75c69e;
+}
+:root[data-theme="light"] .viewer-fit-warning.overflow {
+  background:#fff0f0;
+  color:#a61b29;
+  border-color:#e58b91;
+}
+:root[data-theme="light"] .viewer-split {
+  background:rgba(255,255,255,.98);
+  color:#263244;
+  border-color:#cbd5e1;
+}
+:root[data-theme="light"] .viewer-split p,
+:root[data-theme="light"] .viewer-split small { color:#475467; }
+:root[data-theme="light"] .viewer-split button {
+  background:#eef2ff;
+  color:#344054;
+  border-color:#cbd5e1;
+}
+:root[data-theme="light"] .split-axis-grid button {
+  background:#f8fafc;
+  color:#263244;
+  border-color:#cbd5e1;
+}
+:root[data-theme="light"] .split-axis-grid button.active {
+  background:#fff4df;
+  color:#7a3e08;
+  border-color:#d97706;
+}
+:root[data-theme="light"] .split-position { color:#344054; }
+:root[data-theme="light"] .split-position label,
+:root[data-theme="light"] .split-readout { color:#344054; }
