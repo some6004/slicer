@@ -829,17 +829,23 @@ function editPartOption(part, key, chip, requiresSlice) {
   if (!source) return;
   const current = part.options || part.quote?.options || readOptions();
   if (key === 'quantity') {
-    const input = document.createElement('input');
-    input.type = 'number'; input.min = '1'; input.max = '999';
-    input.value = String(current.quantity || 1);
-    input.className = 'option-inline-input';
-    chip.replaceWith(input); input.focus(); input.select();
+    const select = document.createElement('select');
+    select.className = 'option-inline-select option-quantity-select';
+    for (let quantity = 1; quantity <= 100; quantity++) {
+      const option = document.createElement('option');
+      option.value = String(quantity);
+      option.textContent = String(quantity) + '개';
+      select.append(option);
+    }
+    select.value = String(Math.max(1, Math.min(100, Number(current.quantity) || 1)));
+    chip.replaceWith(select);
+    select.focus();
     let applied = false;
     const apply = () => {
       if (applied) return;
       applied = true;
-      const next = Math.max(1, Math.min(999, Number(input.value) || 1));
-      input.replaceWith(chip);
+      const next = Math.max(1, Math.min(100, Number(select.value) || 1));
+      select.replaceWith(chip);
       part.options = { ...current, quantity: next };
       if (part.quote) {
         const rates = getRates();
@@ -848,9 +854,8 @@ function editPartOption(part, key, chip, requiresSlice) {
       }
       renderQuoteList();
     };
-    input.addEventListener('change', apply);
-    input.addEventListener('blur', apply);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    select.addEventListener('change', apply, { once: true });
+    select.addEventListener('blur', apply, { once: true });
     return;
   }
   const select = source.cloneNode(true);
