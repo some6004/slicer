@@ -14,6 +14,7 @@ let selectedFile = null;
 let engine = null;
 let session = null;
 let busy = false;
+let engineReady = false;
 
 function initViewer() {
   const w = stage.clientWidth || 800, h = stage.clientHeight || 520;
@@ -51,7 +52,6 @@ async function connectEngine() {
     setBusy(false);
   }
 }
-connectEngine();
 
 function setEngineState(label, state='loading') {
   if (engineStatus) {
@@ -59,7 +59,8 @@ function setEngineState(label, state='loading') {
     engineStatus.dataset.state = state;
   }
 }
-let engineReady = false;
+connectEngine();
+
 function setBusy(value) {
   busy = value;
   sliceButton.disabled = value || !selectedFile || !engineReady;
