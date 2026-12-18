@@ -519,3 +519,16 @@ input[type=file]{display:none}
 :root[data-theme="light"] .quote-status.loading::after { background:linear-gradient(90deg,#7189d2 0 35%,#dce3ff 35% 100%);background-size:200% 100%; }
 
 /* Enlarge all authored UI text by 25%, without scaling controls or the 3D canvas. */
+
+
+/* Visually isolate models that could not be quoted. */
+.quote-item.unquotable { border:1.5px solid #dc5656 !important;background:#3a1d27 !important;box-shadow:inset 4px 0 0 #e34b58; }
+.quote-item.unquotable .item-title b,.quote-item.unquotable .item-price b { color:#ffb4b8 !important; }
+.quote-item.unquotable .item-price small { color:#f4a4aa !important; }
+:root[data-theme="light"] .quote-item.unquotable { background:#fff0f0 !important;border-color:#e58b91 !important;box-shadow:inset 4px 0 0 #d92d3a; }
+:root[data-theme="light"] .quote-item.unquotable .item-title b,:root[data-theme="light"] .quote-item.unquotable .item-price b { color:#a61b29 !important; }
+:root[data-theme="light"] .quote-item.unquotable .item-price small { color:#b42332 !important; }
+#grandTotal.excluded-total { color:#e04452 !important;font-weight:800; }
+:root[data-theme="light"] #grandTotal.excluded-total { color:#c52232 !important; }
+.breakdown-cell.total.excluded-total { background:#fff0f0 !important;border-color:#e58b91 !important; }
+.breakdown-cell.total.excluded-total span,.breakdown-cell.total.excluded-total b { color:#c52232 !important; }
