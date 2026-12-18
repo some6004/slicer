@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/engine/slicer-mt.js",
-      "destination": "https://github.com/Hiosdra/OrcaWasm/releases/download/wasm-v2.4.2-multithreaded/slicer-mt.js"
+      "destination": "https://github.com/Hiosdra/OrcaWasm/releases/download/wasm-v2.4.2-patch5-multithreaded/slicer-mt.js"
     },
     {
       "source": "/engine/slicer-mt.wasm",
-      "destination": "https://github.com/Hiosdra/OrcaWasm/releases/download/wasm-v2.4.2-multithreaded/slicer-mt.wasm"
+      "destination": "https://github.com/Hiosdra/OrcaWasm/releases/download/wasm-v2.4.2-patch5-multithreaded/slicer-mt.wasm"
     }
   ],
   "headers": [
