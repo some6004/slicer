@@ -793,3 +793,52 @@ body.quote-calculating { overflow:hidden; }
   .top .brand-copy { font-size:18px; letter-spacing:-.5px; }
   .top .brand-copy small { font-size:12px; margin-top:3px; }
 }
+
+
+/* Option explanation buttons and illustrated modal */
+.option-help-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:21px; height:21px; margin-left:5px; padding:0;
+  border:1.5px solid #8493aa; border-radius:50%;
+  background:transparent; color:#64748b; font:700 13px/1 sans-serif;
+  vertical-align:middle; cursor:pointer;
+}
+.option-help-button:hover { background:#eef2ff; border-color:#6476d8; color:#4658b5; }
+.option-help-backdrop {
+  position:fixed; inset:0; z-index:10020; display:flex;
+  align-items:center; justify-content:center; padding:18px;
+  background:rgba(12,20,35,.62); backdrop-filter:blur(5px);
+}
+.option-help-backdrop[hidden] { display:none; }
+.option-help-dialog {
+  position:relative; width:min(100%,480px); max-height:min(82dvh,680px);
+  overflow:auto; padding:25px 22px 20px; border:1px solid var(--line,#dbe2ea);
+  border-radius:20px; background:var(--panel,#fff); color:var(--text,#202b3a);
+  box-shadow:0 24px 80px #0004;
+}
+.option-help-dialog h2 { margin:0 38px 15px 0; font-size:21px; line-height:1.3; }
+.option-help-close {
+  position:absolute; top:13px; right:15px; width:36px; height:36px;
+  border:0; border-radius:50%; background:var(--surface,#f1f5f9);
+  color:inherit; font-size:25px; cursor:pointer;
+}
+.option-help-illustration {
+  display:flex; align-items:center; justify-content:center;
+  min-height:145px; margin:0 0 15px; padding:12px;
+  border-radius:14px; background:var(--surface,#f1f5f9);
+}
+.option-help-illustration svg { display:block; width:100%; max-width:340px; height:auto; }
+.option-help-summary { margin:0 0 10px; font-size:16px; font-weight:750; line-height:1.55; }
+.option-help-detail { margin:0; font-size:14px; line-height:1.7; color:var(--muted,#64748b); }
+.option-help-confirm {
+  display:block; width:100%; min-height:44px; margin-top:19px;
+  border:0; border-radius:11px; background:#a5b4fc; color:#172554;
+  font-size:15px; font-weight:750; cursor:pointer;
+}
+@media (max-width:760px) {
+  .option-help-button { width:23px; height:23px; font-size:14px; }
+  .option-help-dialog { padding:23px 17px 17px; border-radius:17px; }
+  .option-help-dialog h2 { font-size:20px; }
+  .option-help-summary { font-size:15px; }
+  .option-help-detail { font-size:14px; }
+}
