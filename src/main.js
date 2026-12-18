@@ -160,6 +160,8 @@ let quoteLoadingTitle;
 
 let quoteLoadingPercent;
 let quoteLoadingBar;
+let quoteLoadingPercent;
+let quoteLoadingBar;
 function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…', title = '견적을 계산하고 있어요', percent = 0) {
   if (!quoteLoadingOverlay) {
     quoteLoadingOverlay = document.createElement('div');
@@ -195,7 +197,6 @@ function setQuoteLoadingProgress(percent) {
     quoteLoadingBar.querySelector('i').style.width = value + '%';
   }
 }
-
 function hideQuoteLoading() {
   quoteLoadingOverlay?.classList.remove('visible');
   document.body.classList.remove('quote-calculating');
