@@ -844,3 +844,14 @@ body.quote-calculating { overflow:hidden; }
 }
 
 .option-help-illustration:empty { display:none; }
+
+
+/* Remove outline from the color selection control and scrollable menu. */
+.color-trigger,
+.color-trigger:focus,
+.color-trigger:focus-visible,
+.color-menu {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
