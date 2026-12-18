@@ -17,6 +17,20 @@ const multiNotice = document.querySelector('#multiNotice');
 const quoteBreakdown = document.querySelector('#quoteBreakdown');
 const emptyDrop = stage.querySelector('.empty');
 
+// Persistent white/dark appearance switch.
+const themeButtons = document.querySelectorAll('[data-theme-choice]');
+function applyTheme(theme) {
+  const selected = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = selected;
+  themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
+  try { localStorage.setItem('slicer.quote.theme.v1', selected); } catch {}
+}
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'dark'; } catch {}
+applyTheme(savedTheme);
+themeButtons.forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.themeChoice)));
+
+
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
 let session = null;
 let engineReady = false;
