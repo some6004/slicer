@@ -491,3 +491,14 @@ html,body{background:#fff!important;color:#171717}
   font-weight:900!important;
   text-decoration-color:#000000!important;
 }
+
+
+/* Match regular-price strikethrough color across Basic and Premium */
+.pricing-section .price-card .plan-summary del,
+.pricing-section .premium-card .plan-summary del{
+  color:#000000!important;
+  text-decoration-color:#000000!important;
+  text-decoration-thickness:2px!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
