@@ -116,7 +116,7 @@ function createBuildPlate() {
   const halfX = bedX / 2, halfY = bedY / 2;
   bedGroup = new THREE.Group();
   bedGroup.name = 'build-plate';
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(bedX, bedY), new THREE.MeshBasicMaterial({ color: '#172238', side: THREE.DoubleSide }));
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(bedX, bedY), new THREE.MeshBasicMaterial({ color: '#718096', side: THREE.DoubleSide, transparent: true, opacity: 0.16, depthWrite: false }));
   plate.position.z = -0.45;
   bedGroup.add(plate);
   const spacing = Math.max(5, Math.ceil(Math.max(bedX, bedY) / 32 / 5) * 5);
@@ -465,9 +465,9 @@ function fitCamera() {
 
 function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
 function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
-function splitSelectedPart(axis){
+function splitSelectedPart(axis,cutValue){
  const source=getSelectedPart();if(!source)return;
- const bounds=geometryBounds(source.geometry),coord=axis==='x'?'x':'y',cut=(bounds.box.min[coord]+bounds.box.max[coord])/2;
+ const bounds=geometryBounds(source.geometry),coord=axis,cut=Number.isFinite(Number(cutValue))?Number(cutValue):(bounds.box.min[coord]+bounds.box.max[coord])/2;
  const sides=[[],[]],capPoints=[[],[]],pos=source.geometry.attributes.position;
  const interpolate=(a,b)=>{const t=(cut-a[coord])/(b[coord]-a[coord]);return new THREE.Vector3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);};
  for(let i=0;i<pos.count;i+=3){
@@ -485,7 +485,7 @@ function splitSelectedPart(axis){
   const ring=[...unique.values()];
   if(ring.length>=3){
    const center=ring.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/ring.length);
-   const u=axis==='x'?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0),v=new THREE.Vector3(0,0,1);
+   const u=axis==='x'?new THREE.Vector3(0,1,0):axis==='y'?new THREE.Vector3(1,0,0):new THREE.Vector3(1,0,0),v=axis==='z'?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1);
    ring.sort((a,b)=>Math.atan2(a.clone().sub(center).dot(v),a.clone().sub(center).dot(u))-Math.atan2(b.clone().sub(center).dot(v),b.clone().sub(center).dot(u)));
    for(let j=0;j<ring.length;j++)sides[side].push(...center.toArray(),...ring[j].toArray(),...ring[(j+1)%ring.length].toArray());
   }
@@ -504,12 +504,20 @@ function createViewerOverlay(){
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
  panel.innerHTML='<div class="viewer-scale-head"><div><b>모델 크기 조정</b><small class="scale-guidance">최대사이즈 초과 시 분할해서 출력하세요.</small></div><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
  viewerOverlay.append(panel);
- const splitButton=document.createElement('button');splitButton.type='button';splitButton.id='splitToggle';splitButton.className='viewer-split-toggle';splitButton.textContent='모델 분할';actions.append(splitButton);
- const splitPanel=document.createElement('div');splitPanel.id='viewerSplit';splitPanel.className='viewer-split';splitPanel.innerHTML='<b>XY 기준 분할</b><p>모델을 X 또는 Y 방향의 중앙 기준으로 나눕니다.</p><div><button type="button" data-split-axis="x">X 방향 분할</button><button type="button" data-split-axis="y">Y 방향 분할</button></div><small>좀 더 복잡한 분할의 경우 별도로 문의해주세요.</small>';viewerOverlay.append(splitPanel);
+ const splitButton=document.createElement('button');splitButton.type='button';splitButton.id='splitToggle';splitButton.className='viewer-split-toggle';splitButton.textContent='모델 자르기';actions.append(splitButton);
+ const splitPanel=document.createElement('div');splitPanel.id='viewerSplit';splitPanel.className='viewer-split';
+ splitPanel.innerHTML='<b>절단 방향 선택</b><p>버튼을 누르면 모델에 가상 절단면이 표시됩니다.</p><div class="split-axis-grid">'+['x','y','z'].map(a=>'<button type="button" data-split-axis="'+a+'"><svg viewBox="0 0 64 54" aria-hidden="true"><path d="M8 17 32 5 56 17 32 30Z M8 17V43L32 53V30 M56 17V43L32 53" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="'+(a==='x'?'M20 11V47L44 41V5':'')+(a==='y'?'M9 29 55 17 55 31 9 43':'')+(a==='z'?'M10 30 32 19 54 30 32 42Z':'')+'" fill="#f59e0b" fill-opacity=".35" stroke="#f59e0b" stroke-width="2"/></svg><span>'+a.toUpperCase()+' 방향</span></button>').join('')+'</div><div class="split-position" hidden><label>잘라질 위치를 선택해주세요.<input id="splitPosition" type="range" min="0" max="100" value="50" step=".1"></label><div class="split-readout"><span id="splitPositionValue">0.0 mm</span><button type="button" id="splitConfirm">확정 분할</button></div></div><small>좀 더 복잡한 분할의 경우 별도로 문의해주세요.</small>';viewerOverlay.append(splitPanel);
+ let splitPlane=null,splitAxis=null,splitCut=0;
+ const removeSplitPlane=()=>{if(splitPlane){scene.remove(splitPlane);splitPlane.geometry.dispose();splitPlane.material.dispose();splitPlane=null;}};
+ const showSplitPlane=axis=>{const part=getSelectedPart();if(!part)return;removeSplitPlane();splitAxis=axis;const b=geometryBounds(part.geometry),min=b.box.min[axis],max=b.box.max[axis];splitCut=(min+max)/2;const size=b.size;const planeGeo=new THREE.PlaneGeometry(axis==='x'?size.y*1.12:size.x*1.12,axis==='z'?size.y*1.12:size.z*1.12);splitPlane=new THREE.Mesh(planeGeo,new THREE.MeshBasicMaterial({color:0xffa629,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}));if(axis==='x'){splitPlane.rotation.y=Math.PI/2;splitPlane.position.set(splitCut,(b.box.min.y+b.box.max.y)/2,(b.box.min.z+b.box.max.z)/2);}else if(axis==='y'){splitPlane.rotation.x=Math.PI/2;splitPlane.position.set((b.box.min.x+b.box.max.x)/2,splitCut,(b.box.min.z+b.box.max.z)/2);}else{splitPlane.position.set((b.box.min.x+b.box.max.x)/2,(b.box.min.y+b.box.max.y)/2,splitCut);}scene.add(splitPlane);const range=splitPanel.querySelector('#splitPosition');range.min=(min+0.01).toFixed(3);range.max=(max-0.01).toFixed(3);range.value=splitCut;splitPanel.querySelector('#splitPositionValue').textContent=splitCut.toFixed(1)+' mm';splitPanel.querySelector('.split-position').hidden=false;splitPanel.querySelectorAll('[data-split-axis]').forEach(btn=>btn.classList.toggle('active',btn.dataset.splitAxis===axis));};
+ splitPanel.querySelectorAll('[data-split-axis]').forEach(button=>button.addEventListener('click',()=>showSplitPlane(button.dataset.splitAxis)));
+ splitPanel.querySelector('#splitPosition').addEventListener('input',e=>{splitCut=Number(e.target.value);if(splitPlane){if(splitAxis==='x')splitPlane.position.x=splitCut;else if(splitAxis==='y')splitPlane.position.y=splitCut;else splitPlane.position.z=splitCut;}splitPanel.querySelector('#splitPositionValue').textContent=splitCut.toFixed(1)+' mm';});
+ splitPanel.querySelector('#splitConfirm').addEventListener('click',()=>{const axis=splitAxis,cut=splitCut;removeSplitPlane();splitPanel.classList.remove('open');splitSelectedPart(axis,cut);});
+
  const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
  stage.append(viewerOverlay);
  toggle.onclick=()=>{panel.classList.toggle('open');splitPanel.classList.remove('open');};panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
- splitButton.onclick=()=>{splitPanel.classList.toggle('open');panel.classList.remove('open');};
+ splitButton.onclick=()=>{splitPanel.classList.toggle('open');panel.classList.remove('open');if(!splitPanel.classList.contains('open')){if(splitPlane){scene.remove(splitPlane);splitPlane.geometry.dispose();splitPlane.material.dispose();splitPlane=null;}splitPanel.querySelector('.split-position').hidden=true;}};
  splitPanel.querySelectorAll('[data-split-axis]').forEach(button=>button.addEventListener('click',()=>splitSelectedPart(button.dataset.splitAxis)));
  panel.querySelector('#uniformScale').onchange=e=>{const p=getSelectedPart();if(p)p.uniformScale=e.target.checked;};
  for(const a of ['X','Y','Z']){panel.querySelector('#scale'+a).onchange=e=>changeScale(a,e.target.value,false);panel.querySelector('#size'+a).onchange=e=>changeScale(a,e.target.value,true);}
