@@ -40,7 +40,7 @@ async function connectEngine() {
     if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
       throw new Error('COOP/COEP 격리 헤더가 적용되지 않았습니다.');
     }
-    engine = await OrcaSlicerEngine.create();
+    session = await OrcaSlicerEngine.create();
     engineReady = true;
     setEngineState('OrcaWasm 엔진 로드 완료','ready');
     setBusy(false);
@@ -101,9 +101,7 @@ sliceButton.addEventListener('click', async () => {
   setBusy(true);
   result.textContent='OrcaSlicer에서 실제 슬라이싱 중…';
   try {
-    if (!engine) engine = await OrcaSlicerEngine.create();
-    if (session) { session.dispose(); session = null; }
-    session = await OrcaSlicerEngine.create();
+    if (!session) session = await OrcaSlicerEngine.create();
     const material=document.querySelector('#material').value;
     const nozzle=Number(document.querySelector('#nozzle').value.replace(' mm',''));
     const layer=Number(document.querySelector('#layer').value.replace(' mm',''));
