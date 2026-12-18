@@ -9,6 +9,99 @@ brandHome?.addEventListener('click', () => window.location.reload());
 const stage = document.querySelector('#stage');
 const fileInput = document.querySelector('#file');
 const fileMeta = document.querySelector('#fileMeta');
+
+
+/* Customer option help: compact question-mark controls with illustrated explanations. */
+const optionHelp = {
+  method: {
+    title:'출력방식',
+    summary:'출력방식은 재료를 쌓아 모델을 만드는 방법입니다. 현재 견적은 필라멘트를 녹여 한 층씩 적층하는 FDM 방식으로 계산합니다.',
+    detail:'FDM은 플라스틱 필라멘트를 노즐에서 녹여 바닥부터 층층이 쌓는 방식입니다. 출력물의 크기, 내부 밀도, 레이어 높이, 서포트 사용 여부에 따라 제작 시간과 재료 사용량이 달라집니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="FDM 적층 원리"><path d="M135 15h50v20h-50z" fill="#64748b"/><path d="M160 35v30" stroke="#64748b" stroke-width="5"/><path d="M150 65l10 13 10-13" fill="#f59e0b"/><path d="M65 125h190" stroke="#64748b" stroke-width="4"/><path d="M95 119V95h130v24M108 95V80h104v15M122 80V66h76v14" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M65 130h190" stroke="#334155" stroke-width="3"/><text x="160" y="147" text-anchor="middle" font-size="11" fill="currentColor">한 층씩 쌓아 올리는 방식</text></svg>'
+  },
+  material: {
+    title:'소재선택',
+    summary:'소재마다 강도, 유연성, 내열성, 표면 느낌이 다릅니다. 사용 환경에 맞춰 선택하세요.',
+    detail:'PLA는 일반적인 모형·생활용품에 적합하고 출력이 쉬운 편입니다. PLA-CF는 탄소섬유가 들어가 강성과 표면 질감이 특징입니다. PETG는 충격과 습기에 비교적 강하고, ABS는 내열성이 필요한 부품에 활용됩니다. 실제 특성은 제품 등급과 출력 조건에 따라 달라집니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="필라멘트 소재 비교"><g fill="none" stroke-width="3"><circle cx="55" cy="55" r="25" stroke="#60a5fa"/><circle cx="135" cy="55" r="25" stroke="#64748b"/><circle cx="215" cy="55" r="25" stroke="#34d399"/><circle cx="285" cy="55" r="25" stroke="#f59e0b"/></g><g font-size="12" text-anchor="middle" fill="currentColor"><text x="55" y="102">PLA</text><text x="135" y="102">PLA-CF</text><text x="215" y="102">PETG</text><text x="285" y="102">ABS</text><text x="160" y="132" font-size="11">용도에 맞는 소재를 선택하세요</text></g></svg>'
+  },
+  color: {
+    title:'색상선택',
+    summary:'완성품에 사용할 필라멘트 색상을 선택합니다.',
+    detail:'화면의 색상은 선택을 돕기 위한 표시이며 실제 출력 색상과 약간 차이가 있을 수 있습니다. 기타를 선택하면 원하는 색상이나 투명 소재 등을 의견으로 남길 수 있습니다. 지정 색상은 재고 및 소재 공급 상황에 따라 확인이 필요합니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="필라멘트 색상 선택"><g><circle cx="75" cy="58" r="25" fill="#f4f4ef" stroke="#94a3b8" stroke-width="2"/><circle cx="150" cy="58" r="25" fill="#24262b"/><circle cx="225" cy="58" r="25" fill="#397bd8"/><circle cx="285" cy="58" r="25" fill="#df4d55"/></g><g font-size="12" text-anchor="middle" fill="currentColor"><text x="75" y="105">화이트</text><text x="150" y="105">블랙</text><text x="225" y="105">블루</text><text x="285" y="105">레드</text><text x="160" y="135" font-size="11">선택 색상은 실제 필라멘트로 구현</text></g></svg>'
+  },
+  density: {
+    title:'밀도선택',
+    summary:'밀도는 모델 내부를 얼마나 촘촘하게 채울지 정하는 값입니다. 외벽이 아닌 내부 채움 정도를 뜻합니다.',
+    detail:'낮은 밀도는 재료와 시간을 줄이는 데 유리하지만 내부 지지력이 낮아질 수 있습니다. 높은 밀도는 무게와 재료 사용량, 출력 시간이 증가합니다. 외형만 필요한 장식품은 낮은 값, 하중이나 체결이 있는 부품은 용도에 맞춰 높이는 식으로 선택합니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="내부 채움 밀도 비교"><g stroke="#4f46e5" stroke-width="2" fill="#c7d2fe"><rect x="25" y="25" width="75" height="75" rx="7"/><rect x="122" y="25" width="75" height="75" rx="7"/><rect x="219" y="25" width="75" height="75" rx="7"/></g><g stroke="#4f46e5" stroke-width="2"><path d="M35 50l55 35M35 80l35-45M132 35l55 55M132 55l55 0M132 80l55-40M229 35l55 55M229 55l55 0M229 80l55-40M229 35l0 55M254 25v75M279 25v75"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="62" y="120">낮은 밀도</text><text x="159" y="120">중간 밀도</text><text x="256" y="120">높은 밀도</text></g></svg>'
+  },
+  layer: {
+    title:'레이어 높이',
+    summary:'레이어 높이는 한 번에 쌓는 층의 두께입니다. 작을수록 층 흔적이 줄어들지만 출력 시간이 길어집니다.',
+    detail:'0.20mm는 일반적인 균형 설정입니다. 0.15mm는 표면을 조금 더 매끄럽게, 0.10mm는 세밀한 형상 표현에 유리하지만 출력 시간이 더 늘어날 수 있습니다. 작은 글자나 곡면 등 디테일이 중요할 때 낮은 레이어 높이를 고려하세요.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="레이어 높이 비교"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"><rect x="28" y="35" width="75" height="14"/><rect x="28" y="51" width="75" height="14"/><rect x="28" y="67" width="75" height="14"/><rect x="28" y="83" width="75" height="14"/><rect x="135" y="25" width="75" height="9"/><rect x="135" y="36" width="75" height="9"/><rect x="135" y="47" width="75" height="9"/><rect x="135" y="58" width="75" height="9"/><rect x="135" y="69" width="75" height="9"/><rect x="135" y="80" width="75" height="9"/><rect x="242" y="20" width="50" height="6"/><rect x="242" y="28" width="50" height="6"/><rect x="242" y="36" width="50" height="6"/><rect x="242" y="44" width="50" height="6"/><rect x="242" y="52" width="50" height="6"/><rect x="242" y="60" width="50" height="6"/><rect x="242" y="68" width="50" height="6"/><rect x="242" y="76" width="50" height="6"/><rect x="242" y="84" width="50" height="6"/></g><g fill="currentColor" font-size="12" text-anchor="middle"><text x="65" y="120">두꺼운 층</text><text x="172" y="120">중간 층</text><text x="267" y="120">얇은 층</text></g></svg>'
+  },
+  support: {
+    title:'서포트',
+    summary:'서포트는 공중에 떠서 출력되는 부분을 받쳐주는 임시 구조물입니다.',
+    detail:'자동 생성은 슬라이서가 필요한 위치를 판단해 지지대를 배치합니다. 사용 안 함은 서포트를 만들지 않아 표면 처짐이나 출력 실패 위험이 생길 수 있습니다. 전체 생성은 모델 아래뿐 아니라 설정된 모든 돌출부에 서포트를 생성합니다. 형상에 따라 적절한 방식을 선택해야 합니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="서포트 구조"><path d="M35 118h250" stroke="#64748b" stroke-width="4"/><path d="M90 118V48h140v70" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M110 118l25-58 25 58 25-58 25 58" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/><text x="160" y="142" fill="currentColor" text-anchor="middle" font-size="11">노란 선: 제거 가능한 임시 지지대</text></svg>'
+  },
+  supportHandling: {
+    title:'서포트 제거',
+    summary:'출력 후 서포트를 떼어내고 전달할지, 부착된 상태로 전달할지 선택합니다.',
+    detail:'제거 후 발송은 지지대를 떼어낸 상태로 제공하며, 접촉 부위에 작은 흔적이나 표면 자국이 남을 수 있습니다. 제거하지 않음은 서포트가 붙은 상태로 전달하므로 사용자가 직접 제거해야 합니다. 복잡한 형상이나 얇은 부위는 제거 과정에서 손상될 수 있어 주의가 필요합니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="서포트 제거 전후"><g transform="translate(25 20)"><path d="M10 95h100M30 95V35h60v60" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><path d="M40 95l20-45 20 45" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="60" y="118" text-anchor="middle" fill="currentColor" font-size="12">제거 전</text></g><path d="M145 65h30m-8-8l8 8-8 8" stroke="#64748b" stroke-width="3" fill="none"/><g transform="translate(195 20)"><path d="M10 95h100M30 95V35h60v60" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/><text x="60" y="118" text-anchor="middle" fill="currentColor" font-size="12">제거 후</text></g></svg>'
+  },
+  quantity: {
+    title:'수량',
+    summary:'동일한 모델과 출력 조건으로 제작할 개수입니다.',
+    detail:'수량을 늘리면 모델별 제작비가 반복 적용됩니다. 여러 개를 한 번에 출력할 경우 실제 배치와 출력 방식에 따라 소요 시간이 달라질 수 있으므로 최종 제작 일정과 금액은 확인이 필요합니다.',
+    svg:'<svg viewBox="0 0 320 150" role="img" aria-label="제작 수량"><g fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"><path d="M42 55l28-16 28 16v35L70 106 42 90z"/><path d="M132 55l28-16 28 16v35l-28 16-28-16z"/><path d="M222 55l28-16 28 16v35l-28 16-28-16z"/></g><g fill="currentColor" font-size="13" text-anchor="middle"><text x="70" y="130">1개</text><text x="160" y="130">2개</text><text x="250" y="130">3개</text></g></svg>'
+  }
+};
+const helpLabels = [
+  ['#method','method'],['#material','material'],['#colorTrigger','color'],
+  ['#density','density'],['#layer','layer'],['#support','support'],
+  ['#supportHandling','supportHandling'],['#quantity','quantity']
+];
+helpLabels.forEach(([selector,key]) => {
+  const control = document.querySelector(selector);
+  const field = control?.closest('.field');
+  const label = field?.querySelector('label');
+  if (!label || label.querySelector('.option-help-button')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'option-help-button';
+  button.textContent = '?';
+  button.setAttribute('aria-label', optionHelp[key].title + ' 설명 보기');
+  button.dataset.optionHelp = key;
+  label.append(' ', button);
+});
+const helpModal = document.createElement('div');
+helpModal.className = 'option-help-backdrop';
+helpModal.hidden = true;
+helpModal.innerHTML = '<section class="option-help-dialog" role="dialog" aria-modal="true" aria-labelledby="optionHelpTitle"><button type="button" class="option-help-close" aria-label="닫기">×</button><h2 id="optionHelpTitle"></h2><div class="option-help-illustration"></div><p class="option-help-summary"></p><p class="option-help-detail"></p><button type="button" class="option-help-confirm">확인</button></section>';
+document.body.append(helpModal);
+function closeOptionHelp(){ helpModal.hidden = true; }
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-option-help]');
+  if (trigger) {
+    const info = optionHelp[trigger.dataset.optionHelp];
+    if (!info) return;
+    helpModal.querySelector('#optionHelpTitle').textContent = info.title;
+    helpModal.querySelector('.option-help-illustration').innerHTML = info.svg;
+    helpModal.querySelector('.option-help-summary').textContent = info.summary;
+    helpModal.querySelector('.option-help-detail').textContent = info.detail;
+    helpModal.hidden = false;
+    helpModal.querySelector('.option-help-close').focus();
+  }
+  if (event.target === helpModal || event.target.closest('.option-help-close,.option-help-confirm')) closeOptionHelp();
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !helpModal.hidden) closeOptionHelp(); });
+
 const modelInfo = document.querySelector('#modelInfo');
 const quoteButton = document.querySelector('#quoteButton');
 const quoteStatus = document.querySelector('#quoteStatus');
