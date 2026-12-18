@@ -353,3 +353,14 @@ html,body{background:#fff!important;color:#171717}
     text-decoration-thickness:1.5px;
   }
 }
+
+
+/* Regular-price contrast: dark card text on the light PREMIUM card */
+.pricing-section .price-card:not(.premium-card) .plan-summary del{
+  color:#fff!important;
+}
+.pricing-section .premium-card .plan-summary del{
+  color:#30283b!important;
+  text-decoration-color:#655a72!important;
+  text-shadow:none!important;
+}
