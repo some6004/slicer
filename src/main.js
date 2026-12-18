@@ -497,7 +497,7 @@ function createQuoteItem(part) {
   const titleText = document.createElement('b');
   titleText.textContent = part.name;
   const detail = document.createElement('small');
-  detail.textContent = `${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · ${formatNumber(part.volume, 0)} mm³`;
+  detail.textContent = `${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · 면적 ${formatNumber(part.surfaceArea, 0)} mm² · 체적 ${formatNumber(part.volume, 0)} mm³`;
   title.append(titleText, detail);
 
   const chips = document.createElement('div');
@@ -521,7 +521,7 @@ function createQuoteItem(part) {
   const priceStrong = document.createElement('b');
   priceStrong.textContent = quote ? formatMoney(quote.total) : '산출 전';
   const priceSmall = document.createElement('small');
-  priceSmall.textContent = quote ? `${formatNumber(quote.grams, 2)}g · ${quote.timeText}` : '견적 확인 필요';
+  priceSmall.textContent = quote ? `개당 ${formatMoney(quote.unitPrice)} · ${formatNumber(quote.grams, 2)}g · ${quote.timeText}` : '견적 확인 필요';
   price.append(priceStrong, priceSmall);
 
   const remove = document.createElement('button');
@@ -577,6 +577,7 @@ function removePart(id) {
   if (index < 0) return;
   const [removed] = parts.splice(index, 1);
   removed.geometry.dispose();
+  removed.originalGeometry.dispose();
   if (activePartId === id) activePartId = parts[0]?.id ?? null;
   renderActivePart();
   invalidateQuotes();
