@@ -158,7 +158,9 @@ let quoteLoadingOverlay;
 let quoteLoadingMessage;
 let quoteLoadingTitle;
 
-function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…', title = '견적을 확인하고 있습니다') {
+let quoteLoadingPercent;
+let quoteLoadingBar;
+function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…', title = '견적을 계산하고 있어요', percent = 0) {
   if (!quoteLoadingOverlay) {
     quoteLoadingOverlay = document.createElement('div');
     quoteLoadingOverlay.className = 'quote-loading-overlay';
@@ -167,20 +169,31 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
     quoteLoadingOverlay.setAttribute('aria-live', 'polite');
     quoteLoadingOverlay.innerHTML = `
       <div class="quote-loading-dialog">
-        <div class="quote-loading-spinner" aria-hidden="true"></div>
-        <strong class="quote-loading-title">견적을 확인하고 있습니다</strong>
+        <strong class="quote-loading-title">견적을 계산하고 있어요</strong>
         <span class="quote-loading-message"></span>
-        <div class="quote-loading-track"><i></i></div>
-        <small>분석이 완료될 때까지 페이지를 유지해 주세요.</small>
+        <div class="quote-loading-percent">0%</div>
+        <div class="quote-loading-track" role="progressbar" aria-label="견적 계산 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <small>계산이 완료될 때까지 페이지를 유지해 주세요.</small>
       </div>`;
     document.body.appendChild(quoteLoadingOverlay);
     quoteLoadingMessage = quoteLoadingOverlay.querySelector('.quote-loading-message');
     quoteLoadingTitle = quoteLoadingOverlay.querySelector('.quote-loading-title');
+    quoteLoadingPercent = quoteLoadingOverlay.querySelector('.quote-loading-percent');
+    quoteLoadingBar = quoteLoadingOverlay.querySelector('.quote-loading-track');
   }
   quoteLoadingTitle.textContent = title;
   quoteLoadingMessage.textContent = message;
+  setQuoteLoadingProgress(percent);
   quoteLoadingOverlay.classList.add('visible');
   document.body.classList.add('quote-calculating');
+}
+function setQuoteLoadingProgress(percent) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  if (quoteLoadingPercent) quoteLoadingPercent.textContent = value + '%';
+  if (quoteLoadingBar) {
+    quoteLoadingBar.setAttribute('aria-valuenow', String(value));
+    quoteLoadingBar.querySelector('i').style.width = value + '%';
+  }
 }
 
 function hideQuoteLoading() {
@@ -1588,7 +1601,7 @@ async function createQuote() {
   busy = true;
   updateQuoteButton();
   setStatus('견적 산출을 진행하고 있습니다.');
-  showQuoteLoading('모델 형상과 출력 조건을 분석하고 있습니다…', '견적 프로그램을 로딩중입니다');
+  showQuoteLoading('모델 형상과 출력 조건을 분석하고 있습니다…', '견적을 계산하고 있어요', 0);
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const options = readOptions();
@@ -1606,7 +1619,7 @@ async function createQuote() {
       part.quote = null;
       part.quoteError = null;
       const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
-      showQuoteLoading(progressMessage, '견적 프로그램을 로딩중입니다');
+      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', Math.round((index / parts.length) * 100));
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
@@ -1628,6 +1641,7 @@ async function createQuote() {
         failureCount++;
       }
       renderQuoteList();
+      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', Math.round(((index + 1) / parts.length) * 100));
     }
 
     quoteOptionsKey = quoteKey;
