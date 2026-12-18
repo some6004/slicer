@@ -747,3 +747,49 @@ body.quote-calculating { overflow:hidden; }
   .quote-loading-message { font-size:14px; }
   .quote-loading-dialog small { font-size:12px; }
 }
+
+
+/* Compact, readable company identity in the viewer header. */
+.top .brand {
+  appearance:none;
+  border:0;
+  padding:0;
+  margin:0;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.top .brand:focus-visible {
+  outline:3px solid #a5b4fc;
+  outline-offset:5px;
+  border-radius:8px;
+}
+.top .brand .mark {
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  font-size:17px;
+  letter-spacing:-1px;
+}
+.top .brand-copy {
+  display:block;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:-.6px;
+}
+.top .brand-copy small {
+  margin-top:4px;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.2px;
+}
+@media (max-width:760px) {
+  .top { padding:0 12px; }
+  .top .brand { gap:9px; }
+  .top .brand .mark { width:42px; height:42px; font-size:16px; }
+  .top .brand-copy { font-size:18px; letter-spacing:-.5px; }
+  .top .brand-copy small { font-size:12px; margin-top:3px; }
+}
