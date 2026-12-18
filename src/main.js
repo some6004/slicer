@@ -1529,7 +1529,7 @@ function buildSlicerConfig(options) {
 
   // Apply the actual P2S system profile only when the selected machine/nozzle
   // matches it. Do not silently use P2S speeds for a different printer.
-  const isP2S04 = /bambu\\s*lab\\s*p2s/i.test(machine.name) && Math.abs(machine.nozzle - 0.4) < 0.001;
+  const isP2S04 = /bambu\s*lab\s*p2s/i.test(machine.name) && Math.abs(machine.nozzle - 0.4) < 0.001;
   if (!isP2S04) return base;
 
   const filament = P2S_04_FILAMENTS[material] || P2S_04_FILAMENTS.PLA;
