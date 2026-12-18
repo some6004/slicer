@@ -28,7 +28,7 @@ function applyTheme(theme) {
 let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'dark'; } catch {}
 applyTheme(savedTheme);
-themeButtons.forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.themeChoice)));
+themeButtons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (scene) scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); }));
 
 
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
@@ -137,7 +137,7 @@ function initViewer() {
   const width = stage.clientWidth || 800;
   const height = stage.clientHeight || 480;
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#111827');
+  scene.background = new THREE.Color(document.documentElement.dataset.theme === 'light' ? '#e5e7eb' : '#111827');
   camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100000);
   camera.up.set(0, 0, 1);
   camera.position.set(360, -420, 300);
