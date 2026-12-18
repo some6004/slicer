@@ -251,3 +251,6 @@ html,body{background:#fff!important;color:#171717}
  .site-nav{gap:6px;font-size:10px}
  .nav-try{padding:6px 7px;font-size:9px}
 }
+/* Consistent section title treatment */
+.process-section .section-heading h2,.features-section .features-intro h2,.faq-section .faq-heading h2,.pricing-section .pricing-heading h2{color:#21163c}
+.process-section .section-heading h2 em,.features-section .features-intro h2 em,.faq-section .faq-heading h2 em,.pricing-section .pricing-heading h2 em{color:#7954e8;font-style:normal}
