@@ -540,3 +540,26 @@ html,body{background:#fff!important;color:#171717}
 @media(prefers-reduced-motion:reduce){
   .feature-detail.is-entering{animation:none}
 }
+/* Keep the feature section geometry stable while switching descriptions */
+.feature-detail{
+  height:430px;
+  min-height:430px;
+  box-sizing:border-box;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  overflow-anchor:none;
+  scrollbar-width:none;
+}
+.feature-detail::-webkit-scrollbar{display:none}
+@media(max-width:760px){
+  .feature-detail{
+    height:350px;
+    min-height:350px;
+  }
+}
+@media(max-width:390px){
+  .feature-detail{
+    height:320px;
+    min-height:320px;
+  }
+}
