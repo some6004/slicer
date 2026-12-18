@@ -7,9 +7,18 @@ split:{icon:"⌗",kicker:"MODEL SPLITTING",title:"큰 모델은 고객이 직접
 order:{icon:"▤",kicker:"ORDER MANAGEMENT",title:"견적과 주문을 관리자 화면에서 확인해요.",text:"고객이 견적을 확정하면 주문 내용을 관리자 페이지에서 확인할 수 있어요. 고객이 올린 STL 파일은 관리자 이메일로 전달하는 방식으로 구성해, 모델 파일을 다시 요청하거나 채팅방에서 찾는 수고를 줄였어요.",tags:["관리자 페이지","주문 내역","STL 이메일 전달"]},
 premium:{icon:"✧",kicker:"PREMIUM SERVICE",title:"새 주문 알림과 견적서 출력까지 지원해요.",text:"프리미엄 구독에는 새 견적이 접수됐을 때 사업주님께 문자 알림을 보내는 기능을 제공할 예정이에요. 고객이 견적서를 직접 출력하는 기능과 회사 로고·기본 사업자 정보를 표시하는 설정도 함께 준비하고 있어요.",tags:["문자 알림","고객용 견적서","회사 로고·정보"]}
 };
+const highlightTerms = ["OrcaSlicer","G-code","실제 슬라이싱","슬라이싱 엔진","재료 사용량","출력 시간","출력 프로파일","프린터·노즐","레이어 높이","서포트 제거 비용","서포트 생성량","기본 작업비","장비 사용료","최소 견적","소재별 재료 단가","항목별 금액","직접 조정","가로·세로·높이","출력 방향","모델 크기","분할 기능","분할 위치","각 부품","관리자 페이지","STL 파일","관리자 이메일","문자 알림","견적서 PDF","견적서","거래명세서","프리미엄 구독","베이직","프리미엄","전용 URL","iframe","웹브라우저","별도 프로그램","오픈마켓","주문 및 결제 알림"];
+function emphasizeText(element){
+  if(!element)return;
+  const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode(node){return node.parentElement?.closest("strong,b,em,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  const pattern=new RegExp(highlightTerms.sort((a,b)=>b.length-a.length).map(term=>term.replace(/[.*+?^${}()|[\]\\]/g,"\\const tabs=[...document.querySelectorAll(".feature-tab")];")).join("|"),"gi");
+  nodes.forEach(node=>{const value=node.nodeValue;if(!pattern.test(value)){pattern.lastIndex=0;return;}pattern.lastIndex=0;const fragment=document.createDocumentFragment();let last=0,match;while((match=pattern.exec(value))){if(match.index>last)fragment.append(value.slice(last,match.index));const strong=document.createElement("strong");strong.textContent=match[0];fragment.append(strong);last=match.index+match[0].length;}if(last<value.length)fragment.append(value.slice(last));node.replaceWith(fragment);});
+}
+document.querySelectorAll(".faq-item summary,.faq-item p").forEach(emphasizeText);
 const tabs=[...document.querySelectorAll(".feature-tab")];
 const refs={icon:document.querySelector("#featureIcon"),kicker:document.querySelector("#featureKicker"),title:document.querySelector("#featureTitle"),text:document.querySelector("#featureText"),tags:document.querySelector("#featureTags")};
-function setFeature(key){const item=featureContent[key];if(!item)return;tabs.forEach(tab=>{const active=tab.dataset.feature===key;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});refs.icon.textContent=item.icon;refs.kicker.textContent=item.kicker;refs.title.textContent=item.title;refs.text.textContent=item.text;refs.tags.replaceChildren(...item.tags.map(label=>{const tag=document.createElement("span");tag.textContent=label;return tag;}));}
+function setFeature(key){const item=featureContent[key];if(!item)return;tabs.forEach(tab=>{const active=tab.dataset.feature===key;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});refs.icon.textContent=item.icon;refs.kicker.textContent=item.kicker;refs.title.textContent=item.title;refs.text.textContent=item.text;emphasizeText(refs.text);emphasizeText(refs.title);refs.tags.replaceChildren(...item.tags.map(label=>{const tag=document.createElement("span");tag.textContent=label;return tag;}));}
 tabs.forEach(tab=>tab.addEventListener("click",()=>setFeature(tab.dataset.feature)));
 const scroller=document.querySelector("#pageScroll");
 document.querySelectorAll("[data-scroll]").forEach(link=>link.addEventListener("click",event=>{const target=document.querySelector(link.dataset.scroll);if(!target||!scroller)return;event.preventDefault();target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});history.replaceState(null,"",link.dataset.scroll);}));
