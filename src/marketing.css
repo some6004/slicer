@@ -335,3 +335,21 @@ html,body{background:#fff!important;color:#171717}
 .pricing-section .footer-brand b{color:#fff!important}
 .pricing-section .trial-event{color:#21163c!important}
 .pricing-section .trial-event p{color:#514663!important}
+
+
+/* Make the regular subscription price clearly visible beside the launch price */
+.pricing-section .plan-summary del{
+  display:inline-block;
+  color:#fff!important;
+  font-size:16px!important;
+  font-weight:850!important;
+  line-height:1.4;
+  text-decoration-thickness:2px;
+  text-decoration-color:#d7c9f5;
+}
+@media(max-width:760px){
+  .pricing-section .plan-summary del{
+    font-size:11px!important;
+    text-decoration-thickness:1.5px;
+  }
+}
