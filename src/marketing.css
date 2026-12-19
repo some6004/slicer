@@ -640,17 +640,17 @@ html,body{background:#fff!important;color:#171717}
 .faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing{
   animation:faqQuestionReveal 3.2s cubic-bezier(.2,.7,.2,1) both!important;
 }
-.faq-section .faq-list > .faq-item:nth-child(1).is-revealing{animation-delay:0s!important}
-.faq-section .faq-list > .faq-item:nth-child(2).is-revealing{animation-delay:.2s!important}
-.faq-section .faq-list > .faq-item:nth-child(3).is-revealing{animation-delay:.4s!important}
-.faq-section .faq-list > .faq-item:nth-child(4).is-revealing{animation-delay:.6s!important}
-.faq-section .faq-list > .faq-item:nth-child(5).is-revealing{animation-delay:.8s!important}
-.faq-section .faq-list > .faq-item:nth-child(6).is-revealing{animation-delay:1s!important}
-.faq-section .faq-list > .faq-item:nth-child(7).is-revealing{animation-delay:1.2s!important}
-.faq-section .faq-list > .faq-item:nth-child(8).is-revealing{animation-delay:1.4s!important}
-.faq-section .faq-list > .faq-item:nth-child(9).is-revealing{animation-delay:1.6s!important}
-.faq-section .faq-list > .faq-item:nth-child(10).is-revealing{animation-delay:1.8s!important}
-.faq-section .faq-list > .faq-item:nth-child(11).is-revealing{animation-delay:2s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(1){animation-delay:0s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(2){animation-delay:.2s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(3){animation-delay:.4s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(4){animation-delay:.6s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(5){animation-delay:.8s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(6){animation-delay:1s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(7){animation-delay:1.2s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(8){animation-delay:1.4s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(9){animation-delay:1.6s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(10){animation-delay:1.8s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(11){animation-delay:2s!important}
 @keyframes faqQuestionReveal{
   from{opacity:0;transform:translateY(24px)}
   to{opacity:1;transform:translateY(0)}
