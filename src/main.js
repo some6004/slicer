@@ -171,7 +171,20 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
     quoteLoadingOverlay.setAttribute('aria-live', 'polite');
     quoteLoadingOverlay.innerHTML = `
       <div class="quote-loading-dialog">
-        <div class="quote-scan-visual" aria-hidden="true"><div class="quote-scan-grid"></div><div class="quote-scan-model"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="quote-scan-beam"></div><span class="quote-scan-corner tl"></span><span class="quote-scan-corner tr"></span><span class="quote-scan-corner bl"></span><span class="quote-scan-corner br"></span></div>
+        <div class="quote-scan-visual" aria-hidden="true">
+          <div class="quote-scan-label">3D MODEL ANALYSIS <span>LIVE</span></div>
+          <svg class="quote-scan-svg" viewBox="0 0 320 150" role="presentation">
+            <path class="scan-shadow" d="M160 126 72 82 160 38 248 82Z"/>
+            <g class="scan-mesh">
+              <path d="M160 18 235 56 235 105 160 143 85 105 85 56Z"/>
+              <path d="m160 18 0 125M85 56l150 49M235 56 85 105M122 37l0 87m76-87v87M104 46l112 57M216 46 104 103M160 18 85 56l75 38 75-38-75-38Zm0 76v49m-75-87 75 38 75-38M85 105l75 38 75-38"/>
+              <path d="m122 37 76 87m0-87-76 87" class="scan-fine"/>
+            </g>
+            <path class="scan-highlight" d="m160 18 75 38v49l-75 38-75-38V56Z"/>
+            <path class="scan-sweep" d="M54 0H266"/>
+          </svg>
+          <div class="quote-scan-foot"><span>GEOMETRY SCAN</span><span class="scan-pulse"></span><span>ANALYZING</span></div>
+        </div>
         <strong class="quote-loading-title">견적을 계산하고 있어요</strong>
         <span class="quote-loading-message"></span>
         <div class="quote-loading-percent">0%</div>
@@ -191,12 +204,18 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
   document.body.classList.add('quote-calculating');
 }
 function setQuoteLoadingProgress(percent) {
-  quoteProgressValue = Math.max(0, Math.min(100, percent));
+  quoteProgressValue = Math.max(0, Math.min(100, Number(percent) || 0));
   const value = Math.max(0, Math.min(100, Math.round(quoteProgressValue)));
   if (quoteLoadingPercent) quoteLoadingPercent.textContent = value + '%';
   if (quoteLoadingBar) {
     quoteLoadingBar.setAttribute('aria-valuenow', String(value));
-    quoteLoadingBar.querySelector('i').style.width = value + '%';
+    const fill = quoteLoadingBar.querySelector('i');
+    if (fill) {
+      fill.style.animation = 'none';
+      fill.style.transform = 'none';
+      fill.style.width = value + '%';
+      fill.dataset.progress = String(value);
+    }
   }
 }
 function stopQuoteProgressTimer() {
@@ -1715,6 +1734,8 @@ async function createQuote() {
   busy = true;
   updateQuoteButton();
   setStatus('견적 산출을 진행하고 있습니다.');
+  stopQuoteProgressTimer();
+  quoteProgressValue = 0;
   showQuoteLoading('모델 형상과 출력 조건을 분석하고 있습니다…', '견적을 계산하고 있어요', 0);
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
@@ -1726,7 +1747,6 @@ async function createQuote() {
   let failureCount = 0;
 
   try {
-    startQuoteProgressSegment(0, parts.length);
     if (!session) session = await OrcaSlicerEngine.create();
 
     for (let index = 0; index < parts.length; index++) {
