@@ -160,6 +160,8 @@ let quoteLoadingTitle;
 
 let quoteLoadingPercent;
 let quoteLoadingBar;
+let quoteProgressTimer = null;
+let quoteProgressValue = 0;
 function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하고 있습니다…', title = '견적을 계산하고 있어요', percent = 0) {
   if (!quoteLoadingOverlay) {
     quoteLoadingOverlay = document.createElement('div');
@@ -169,6 +171,7 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
     quoteLoadingOverlay.setAttribute('aria-live', 'polite');
     quoteLoadingOverlay.innerHTML = `
       <div class="quote-loading-dialog">
+        <div class="quote-scan-visual" aria-hidden="true"><div class="quote-scan-grid"></div><div class="quote-scan-model"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="quote-scan-beam"></div><span class="quote-scan-corner tl"></span><span class="quote-scan-corner tr"></span><span class="quote-scan-corner bl"></span><span class="quote-scan-corner br"></span></div>
         <strong class="quote-loading-title">견적을 계산하고 있어요</strong>
         <span class="quote-loading-message"></span>
         <div class="quote-loading-percent">0%</div>
@@ -188,14 +191,37 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
   document.body.classList.add('quote-calculating');
 }
 function setQuoteLoadingProgress(percent) {
-  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  quoteProgressValue = Math.max(0, Math.min(100, percent));
+  const value = Math.max(0, Math.min(100, Math.round(quoteProgressValue)));
   if (quoteLoadingPercent) quoteLoadingPercent.textContent = value + '%';
   if (quoteLoadingBar) {
     quoteLoadingBar.setAttribute('aria-valuenow', String(value));
     quoteLoadingBar.querySelector('i').style.width = value + '%';
   }
 }
+function stopQuoteProgressTimer() {
+  if (quoteProgressTimer) clearInterval(quoteProgressTimer);
+  quoteProgressTimer = null;
+}
+function startQuoteProgressSegment(index, total) {
+  stopQuoteProgressTimer();
+  const boundary = ((index + 1) / total) * 100;
+  const ceiling = Math.max(quoteProgressValue, Math.ceil(boundary) - 1);
+  quoteProgressTimer = setInterval(() => {
+    if (quoteProgressValue >= ceiling) {
+      setQuoteLoadingProgress(ceiling);
+      stopQuoteProgressTimer();
+      return;
+    }
+    setQuoteLoadingProgress(Math.min(ceiling, quoteProgressValue + 0.25 + Math.random()));
+  }, 250);
+}
+function completeQuoteProgressSegment(index, total) {
+  stopQuoteProgressTimer();
+  setQuoteLoadingProgress(((index + 1) / total) * 100);
+}
 function hideQuoteLoading() {
+  stopQuoteProgressTimer();
   quoteLoadingOverlay?.classList.remove('visible');
   document.body.classList.remove('quote-calculating');
 }
@@ -1700,6 +1726,7 @@ async function createQuote() {
   let failureCount = 0;
 
   try {
+    startQuoteProgressSegment(0, parts.length);
     if (!session) session = await OrcaSlicerEngine.create();
 
     for (let index = 0; index < parts.length; index++) {
@@ -1707,7 +1734,8 @@ async function createQuote() {
       part.quote = null;
       part.quoteError = null;
       const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
-      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', Math.round((index / parts.length) * 100));
+      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
+      startQuoteProgressSegment(index, parts.length);
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       try {
@@ -1731,7 +1759,8 @@ async function createQuote() {
         failureCount++;
       }
       renderQuoteList();
-      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', Math.round(((index + 1) / parts.length) * 100));
+      completeQuoteProgressSegment(index, parts.length);
+      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
     }
 
     quoteOptionsKey = quoteKey;
