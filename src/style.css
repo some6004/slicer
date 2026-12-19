@@ -1265,3 +1265,32 @@ body.howto-open{overflow:hidden}
 
 /* Keep the bar length exactly synchronized with the displayed integer percentage. */
 .quote-loading-track i{transition:none!important;will-change:width}
+
+
+/* Match the first-visit help guide to the active application theme. */
+:root[data-theme="light"] .howto-card{
+  background:linear-gradient(145deg,#ffffff,#f6f8fc 68%,#f1f4fa);
+  border-color:#dce3ee;
+  color:#202938;
+  box-shadow:0 30px 90px #26354a26;
+}
+:root[data-theme="light"] .howto-x{
+  border-color:#d8e0eb;
+  background:#f4f6fa;
+  color:#475467;
+}
+:root[data-theme="light"] .howto-kicker{color:#5367b5}
+:root[data-theme="light"] .howto-kicker b{color:#8490a5}
+:root[data-theme="light"] .howto-kicker span{background:#7488e8;box-shadow:0 0 0 4px #7488e81c}
+:root[data-theme="light"] .howto-card h2{color:#202938}
+:root[data-theme="light"] .howto-lead{color:#667085}
+:root[data-theme="light"] .howto-progress i{background:#e1e6ef}
+:root[data-theme="light"] .howto-progress i.active{background:#7889e8}
+:root[data-theme="light"] .howto-step-copy h3{color:#263244}
+:root[data-theme="light"] .howto-step-copy p{color:#667085}
+:root[data-theme="light"] .howto-foot{border-color:#e2e7ef}
+:root[data-theme="light"] .howto-foot>span{color:#667085}
+:root[data-theme="light"] .howto-foot>span i{border-color:#9aa8dc;color:#596bb9}
+:root[data-theme="light"] .howto-skip{border-color:#d4dce8;color:#536176}
+:root[data-theme="light"] .howto-next{background:linear-gradient(120deg,#8293ed,#a0aaf0);color:#fff}
+:root[data-theme="light"] .howto-backdrop{background:rgba(25,35,55,.38);backdrop-filter:blur(9px)}
