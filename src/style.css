@@ -1364,3 +1364,21 @@ body.howto-open{overflow:hidden}
   .viewer-scale.open,.viewer-split.open{display:block}
   .viewer-scale-head{position:static;padding:0;margin-bottom:9px}
 }
+
+
+/* Mobile model picker: constrain every chip to the viewer width and prevent horizontal overflow. */
+@media(max-width:760px){
+  .viewer-overlay{left:7px;right:7px;max-width:calc(100% - 14px);box-sizing:border-box;gap:6px}
+  .viewer-model-list{width:min(42%,150px);max-width:42%;min-width:0;overflow-x:hidden;box-sizing:border-box}
+  .viewer-model-chip{width:100%;max-width:100%;min-width:0;box-sizing:border-box;gap:4px;padding:4px}
+  .viewer-model-chip img{width:25px;height:25px;flex:0 0 25px}
+  .viewer-model-chip span{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .viewer-model-index{flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:5px;background:#5268b8;color:#fff;font-size:9px;line-height:1;font-variant-numeric:tabular-nums}
+  .viewer-model-chip.numbered{gap:4px}
+  .viewer-actions{flex:0 0 116px;min-width:0}
+}
+@media(max-width:390px){
+  .viewer-model-list{width:40%;max-width:40%}
+  .viewer-model-index{flex-basis:17px;width:17px;height:17px;font-size:8px}
+  .viewer-model-chip img{width:22px;height:22px;flex-basis:22px}
+}
