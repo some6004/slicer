@@ -1309,3 +1309,39 @@ body.howto-open{overflow:hidden}
 :root[data-theme="light"] .scan-cube-detail{stroke:#279b82;fill:#279b82;fill-opacity:.1}
 :root[data-theme="light"] .scan-orbit-dot{fill:#279b82;filter:drop-shadow(0 0 3px #279b82)}
 @media(prefers-reduced-motion:reduce){.quote-scan-icon,.scan-cube,.scan-orbit-dot{animation:none!important}}
+
+
+/* Mobile viewer: give the model more room and keep edit panels contained at the bottom. */
+@media(max-width:760px){
+  .viewer-panel{min-height:0}
+  #stage{height:380px;min-height:380px}
+  .viewer-overlay{inset:7px}
+  .viewer-actions{gap:5px;width:128px;align-items:stretch}
+  .viewer-actions button,.viewer-actions .viewer-upload{width:128px;min-height:36px;height:36px;font-size:12px}
+  .viewer-scale,.viewer-split{
+    top:auto;
+    right:6px;
+    bottom:6px;
+    left:6px;
+    width:auto;
+    max-width:none;
+    max-height:48%;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    z-index:12;
+    padding:10px;
+  }
+  .viewer-scale-head{position:sticky;top:-10px;z-index:1;padding:2px 0 7px;background:inherit}
+  .viewer-split{top:auto}
+  .split-axis-grid button{min-height:64px}
+  .split-axis-grid button svg{width:44px;height:38px}
+  .viewer-fit-warning{bottom:0}
+}
+@media(max-width:390px){
+  #stage{height:360px;min-height:360px}
+  .viewer-actions{width:116px}
+  .viewer-actions button,.viewer-actions .viewer-upload{width:116px;font-size:11px}
+  .viewer-model-list{max-width:96px}
+  .viewer-model-chip{width:94px}
+}
