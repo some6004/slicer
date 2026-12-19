@@ -1161,3 +1161,7 @@ body.howto-open{overflow:hidden}
  .demo-quote-layout .demo-result-line{font-size:6.5px}
  .demo-quote-layout .demo-fake-button{font-size:7px}
 }
+
+/* Hide the blinking text caret in the STEP 3 price; retain the price count. */
+.howto-step[data-step="2"] .demo-caret{display:none!important}
+.howto-skip[hidden]{display:none!important}
