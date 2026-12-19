@@ -744,69 +744,85 @@ html,body{background:#fff!important;color:#171717}
 
 @media(max-width:760px){.process-flow{grid-template-columns:minmax(0,1fr)!important;max-width:420px;margin-left:auto;margin-right:auto;gap:8px}.process-flow>.flow-arrow{display:none!important}.process-card{width:100%;min-height:135px}}
 
-/* Guided, one-step-at-a-time order process */
-#process.process-section{height:100%;min-height:100%;padding-top:24px;padding-bottom:62px;background:#fff!important}
-#process .section-inner{display:flex;flex-direction:column;justify-content:center;max-width:1120px}
-#process .section-heading h2{margin:8px 0 10px}
-#process .section-heading p{font-size:clamp(14px,1.25vw,18px);line-height:1.65}
-.process-stage{width:100%;max-width:1040px;margin:20px auto 10px;min-height:300px;display:grid;place-items:center}
-.process-step{width:100%;display:none;grid-template-columns:minmax(300px,.88fr) minmax(0,1.12fr);gap:clamp(28px,5vw,70px);align-items:center}
-.process-step.is-active{display:grid;animation:processStepIn .4s ease both}
-@keyframes processStepIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.process-step-visual{height:270px;display:flex;align-items:center;justify-content:center;padding:18px;background:#f0f8f7;border-radius:18px;overflow:hidden}
-.process-step-visual svg{display:block;width:100%;height:100%;max-width:420px;object-fit:contain}
-.process-step-kicker{font-size:13px;font-weight:850;letter-spacing:1.4px;color:#0f9f9a;margin-bottom:13px}
-.process-step-copy h3{font-size:clamp(25px,3vw,38px);line-height:1.35;letter-spacing:-1.2px;margin:0 0 15px;color:#173c3a}
-.process-step-copy p{font-size:clamp(15px,1.3vw,18px);line-height:1.8;color:#526966;margin:0 0 10px;word-break:keep-all}
-.process-step-copy .process-step-extra{color:#718784}
-.process-help-button{display:inline-flex;align-items:center;gap:18px;margin-top:12px;padding:10px 0;border:0;border-bottom:1px solid #0f9f9a;background:transparent;color:#087e79;font-weight:800;font-size:15px;cursor:pointer}
-.process-step-dots{display:flex;align-items:center;gap:10px}
-.process-step-dots button{width:42px;height:42px;border:1px solid #d7e9e7;border-radius:50%;background:#fff;color:#718784;font-size:13px;font-weight:850;cursor:pointer}
-.process-step-dots button.is-active{background:#087e79;border-color:#087e79;color:#fff}
-.process-step-dots i{width:27px;height:1px;background:#c8ddda}
-.process-controls{display:flex;align-items:center;justify-content:center;gap:28px;margin:5px auto 12px}
-.process-wheel-hint{font-size:13px;color:#718784}
-.process-wheel-hint b{color:#0f9f9a;font-size:18px;margin-left:5px}
-#process .process-note{max-width:780px;padding:9px 18px;border:0;border-top:1px solid #e2eeed;border-radius:0;background:transparent;color:#526966;font-size:14px}
-#process .process-note b{color:#315d59}
-.process-help-dialog{width:min(620px,calc(100vw - 32px));max-width:620px;border:1px solid #d7e9e7;border-radius:18px;padding:0;box-shadow:0 24px 80px #103f3c30;color:#173c3a}
-.process-help-dialog::backdrop{background:#102d2b88;backdrop-filter:blur(4px)}
-.process-help-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 0}
-.process-help-close{border:0;background:#eef7f6;color:#315d59;border-radius:50%;width:34px;height:34px;font-size:24px;cursor:pointer}
-.process-help-body{padding:16px 30px 25px}
-.process-help-number{font-size:12px;font-weight:900;letter-spacing:1.5px;color:#0f9f9a}
-.process-help-body h3{font-size:26px;margin:8px 0 16px}
-.process-help-body p{font-size:15px;line-height:1.9;color:#526966;margin:0 0 12px;word-break:keep-all}
-.process-help-body ul{padding-left:20px;color:#526966;line-height:1.9;font-size:14px}
-.process-help-foot{display:flex;justify-content:flex-end;padding:0 30px 24px}
-.process-help-dismiss{border:0;border-radius:9px;background:#087e79;color:#fff;padding:10px 25px;font-weight:800;cursor:pointer}
+
+/* Clean three-step sequence. The section itself remains a normal snap panel. */
+#process.process-section{height:100%;min-height:100%;padding:24px clamp(18px,6vw,100px) 58px;background:#fff!important}
+#process .section-inner{display:flex;flex-direction:column;justify-content:center;max-width:1040px}
+#process .section-heading h2{margin:8px 0}
+#process .section-heading p{font-size:clamp(14px,1.15vw,17px);line-height:1.6}
+.process-stage{width:100%;max-width:900px;min-height:270px;margin:22px auto 14px;display:grid;place-items:center}
+.process-step{width:100%;display:none;grid-template-columns:minmax(220px,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center}
+.process-step.is-active{display:grid;animation:processStepIn .28s ease both}
+@keyframes processStepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.process-step-visual{height:220px;display:flex;align-items:center;justify-content:center;padding:12px;background:#f0f8f7;border-radius:14px;overflow:hidden}
+.process-step-visual svg{display:block;width:100%;height:100%;max-width:340px;object-fit:contain}
+.process-step-copy{min-width:0}
+.process-step-kicker{font-size:11px;font-weight:850;letter-spacing:1.2px;color:#0f9f9a;margin-bottom:10px}
+.process-step-copy h3{font-size:clamp(25px,3vw,36px);line-height:1.35;letter-spacing:-1px;margin:0 0 10px;color:#173c3a}
+.process-step-copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.7;color:#526966;margin:0;word-break:keep-all}
+.process-help-button{display:inline-flex;align-items:center;gap:12px;margin-top:20px;padding:7px 0;border:0;border-bottom:1px solid #0f9f9a;background:transparent;color:#087e79;font-weight:750;font-size:13px;cursor:pointer}
+.process-help-button span{font-size:16px}
+.process-progress{width:min(900px,100%);margin:6px auto 0;display:flex;align-items:center;gap:18px}
+.process-progress-count{font-size:13px;font-weight:850;color:#087e79;white-space:nowrap}
+.process-progress-count i{font-style:normal;color:#9aadaa;font-weight:600}
+.process-progress-track{display:flex;gap:5px;flex:1}
+.process-progress-track i{height:3px;flex:1;border-radius:4px;background:#e3efee;transition:background .2s}
+.process-progress-track i.is-active{background:#0f9f9a}
+.process-wheel-hint{font-size:12px;color:#8a9b99;white-space:nowrap}
+.process-wheel-hint b{font-size:16px;color:#0f9f9a;margin-left:4px}
+#process .section-bottom span:last-child{font-size:14px}
+.process-help-modal[hidden]{display:none!important}
+.process-help-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;font-family:inherit}
+.process-help-modal .howto-backdrop{position:absolute;inset:0;background:rgba(10,35,34,.42);backdrop-filter:blur(8px)}
+.process-help-modal .howto-card{position:relative;width:min(700px,100%);max-height:min(90dvh,680px);overflow:auto;padding:28px 32px 22px;border:1px solid #d4e7e4;border-radius:20px;background:linear-gradient(145deg,#fff,#f3faf9 72%,#edf7f6);color:#173c3a;box-shadow:0 28px 90px #103f3c24;animation:howtoIn .25s ease-out}
+@keyframes howtoIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.process-help-modal .howto-x{position:absolute;right:17px;top:16px;width:34px;height:34px;border:1px solid #d7e9e7;border-radius:50%;background:#f0f8f7;color:#315d59;font-size:24px;line-height:1;cursor:pointer}
+.process-help-modal .howto-kicker{display:flex;align-items:center;gap:8px;color:#087e79;font-size:10px;font-weight:850;letter-spacing:1.8px}
+.process-help-modal .howto-kicker>span{width:7px;height:7px;border-radius:50%;background:#0f9f9a;box-shadow:0 0 0 4px #0f9f9a20}
+.process-help-modal .howto-kicker b{margin-left:auto;margin-right:40px;color:#8a9b99}
+.process-help-modal .howto-card h2{margin:13px 0 7px;font-size:clamp(22px,3vw,29px);letter-spacing:-.8px}
+.process-help-modal .howto-lead{margin:0;color:#718784;font-size:13px}
+.process-help-modal .howto-progress{display:flex;gap:6px;margin:18px 0 20px}
+.process-help-modal .howto-progress i{height:4px;flex:1;border-radius:5px;background:#e0eeec;transition:background .2s}
+.process-help-modal .howto-progress i.active{background:#0f9f9a}
+.process-help-detail{padding:2px 0 8px}
+.process-help-detail p{margin:0 0 12px;color:#526966;font-size:14px;line-height:1.85;word-break:keep-all}
+.process-help-detail ul{margin:0;padding-left:20px;color:#526966;font-size:13px;line-height:1.9}
+.process-help-detail li+li{margin-top:4px}
+.process-help-modal .howto-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid #e2eeed}
+.process-help-modal .howto-foot>span{display:flex;align-items:center;gap:8px;color:#718784;font-size:11px}
+.process-help-modal .howto-foot>span i{display:grid;place-items:center;width:17px;height:17px;border:1px solid #9fc8c3;border-radius:50%;font-size:10px;font-style:normal;color:#087e79}
+.process-help-modal .howto-actions{display:flex;align-items:center;gap:8px}
+.process-help-modal .howto-next{height:40px;min-width:100px;padding:0 18px;border:0;border-radius:8px;background:linear-gradient(120deg,#35bdb4,#087e79);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.process-help-modal .howto-next b{padding-left:9px}
+body.process-help-open{overflow:hidden}
 @media(max-width:760px){
-#process.process-section{height:100%;min-height:100%;padding:18px 16px 60px}
-#process .section-inner{justify-content:center}
-#process .section-heading h2{font-size:clamp(24px,6vw,32px);letter-spacing:-.8px}
-#process .section-heading p{font-size:13px;line-height:1.55}
-.process-stage{min-height:0;margin:15px auto 8px}
-.process-step{grid-template-columns:1fr;gap:10px;max-width:500px}
-.process-step-visual{height:145px;padding:8px;border-radius:12px}
-.process-step-copy{display:flex;flex-direction:column;align-items:flex-start}
-.process-step-kicker{font-size:10px;margin-bottom:5px}
-.process-step-copy h3{font-size:21px;margin-bottom:7px}
-.process-step-copy p{font-size:12px;line-height:1.55;margin-bottom:5px}
-.process-step-copy .process-step-extra{display:none}
-.process-help-button{font-size:12px;margin-top:4px;padding:5px 0}
-.process-controls{flex-direction:column;gap:6px;margin:5px auto 7px}
-.process-step-dots button{width:32px;height:32px;font-size:11px}
-.process-wheel-hint{font-size:10px}
-#process .process-note{font-size:10px;padding:5px 0;line-height:1.45}
-.process-help-body{padding:12px 20px 20px}
-.process-help-body h3{font-size:21px}
-.process-help-body p{font-size:13px}
+ #process.process-section{padding:18px 16px 58px}
+ #process .section-inner{justify-content:center}
+ #process .section-heading h2{font-size:clamp(23px,6vw,30px);letter-spacing:-.8px}
+ #process .section-heading p{font-size:12px}
+ .process-stage{min-height:0;margin:18px auto 10px}
+ .process-step{grid-template-columns:1fr;gap:14px;max-width:430px}
+ .process-step-visual{height:155px;padding:7px;border-radius:11px}
+ .process-step-copy{display:block}
+ .process-step-kicker{font-size:10px;margin-bottom:6px}
+ .process-step-copy h3{font-size:22px;margin-bottom:6px}
+ .process-step-copy p{font-size:13px;line-height:1.55}
+ .process-help-button{font-size:12px;margin-top:11px}
+ .process-progress{gap:10px}
+ .process-progress-count{font-size:11px}
+ .process-wheel-hint{font-size:10px}
+ .process-help-modal{padding:14px}
+ .process-help-modal .howto-card{padding:24px 18px 17px;border-radius:16px;max-height:92dvh}
+ .process-help-modal .howto-card h2{font-size:22px}
+ .process-help-detail p{font-size:13px;line-height:1.65}
+ .process-help-detail ul{font-size:12px;line-height:1.7}
+ .process-help-modal .howto-foot>span{font-size:9px}
 }
-@media(max-height:760px) and (min-width:761px){
-#process.process-section{padding-top:10px;padding-bottom:48px}
-.process-stage{min-height:235px;margin:10px auto 6px}
-.process-step-visual{height:215px}
-.process-step-copy h3{font-size:28px}
-.process-step-copy p{font-size:14px;line-height:1.6}
-.process-controls{margin:3px auto 7px}
+@media(max-height:720px) and (min-width:761px){
+ #process.process-section{padding-top:12px;padding-bottom:48px}
+ .process-stage{min-height:220px;margin:12px auto 8px}
+ .process-step-visual{height:185px}
+ .process-step-copy h3{font-size:28px}
+ .process-step-copy p{font-size:14px}
 }
