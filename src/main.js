@@ -820,8 +820,8 @@ function updateViewerOverlay(){
  for(const [index,p] of parts.entries()){const b=document.createElement('button');b.type='button';b.className='viewer-model-chip'+(p.id===activePartId?' active':'')+(parts.length>1?' numbered':'');if(parts.length>1){const badge=document.createElement('b');badge.className='viewer-model-index';badge.textContent=String(index+1).padStart(2,'0');badge.setAttribute('aria-hidden','true');b.append(badge);}const im=document.createElement('img');im.src=p.thumbnail;im.alt='';const n=document.createElement('span');n.textContent=p.name;b.append(im,n);b.setAttribute('aria-label',(parts.length>1?'모델 '+(index+1)+', ':'')+p.name);b.onclick=()=>{activePartId=p.id;renderActivePart();renderQuoteList();};list.append(b);}
  const p=getSelectedPart(),warn=viewerOverlay.querySelector('#viewerFitWarning');if(!p){warn.hidden=true;return;}
  const sz=geometryBounds(p.geometry).size,m=getMachineConfig(),bad=!isWithinBuildVolume(p.geometry);
- for(const a of ['X','Y','Z']){const k=a.toLowerCase();viewerOverlay.querySelector('#scale'+a).value=(p.scalePercent[k]||100).toFixed(1);viewerOverlay.querySelector('#size'+a).value=sz[k].toFixed(2);}
- viewerOverlay.querySelector('#uniformScale').checked=!!p.uniformScale;warn.hidden=false;warn.classList.toggle('overflow',bad);
+ for(const a of ['X','Y','Z']){const k=a.toLowerCase();document.getElementById('scale'+a).value=(p.scalePercent[k]||100).toFixed(1);document.getElementById('size'+a).value=sz[k].toFixed(2);}
+ document.getElementById('uniformScale').checked=!!p.uniformScale;warn.hidden=false;warn.classList.toggle('overflow',bad);
  warn.textContent=bad?'출력 가능 크기 초과 · '+sz.x.toFixed(1)+' × '+sz.y.toFixed(1)+' × '+sz.z.toFixed(1)+' mm / 장비 '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm. 모델을 축소하거나 분할해 견적을 의뢰하세요.':'출력 가능 영역 내 · '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm';
  updateQuoteButton();
 }
