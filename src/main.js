@@ -1780,13 +1780,34 @@ document.querySelector('#reset').addEventListener('click', () => {
 function openHowtoGuide() {
   const modal = document.getElementById('howtoModal');
   if (!modal || !engineReady) return;
+  const steps = [...modal.querySelectorAll('.howto-step')];
+  const dots = [...modal.querySelectorAll('.howto-progress i')];
+  const counter = modal.querySelector('#howtoCounter');
+  const next = modal.querySelector('#howtoNext');
+  let current = 0;
+  const close = () => { modal.hidden = true; document.body.classList.remove('howto-open'); };
+  const render = () => {
+    steps.forEach((step, index) => {
+      step.classList.toggle('active', index === current);
+      step.classList.toggle('replay', false);
+    });
+    dots.forEach((dot, index) => dot.classList.toggle('active', index <= current));
+    counter.textContent = String(current + 1).padStart(2, '0') + ' / 03';
+    next.innerHTML = current === 2 ? '체험 시작하기 <b>→</b>' : '다음 <b>→</b>';
+  };
+  const advance = () => { if (current === 2) close(); else { current += 1; render(); } };
   modal.hidden = false;
   document.body.classList.add('howto-open');
-  const close = () => { modal.hidden = true; document.body.classList.remove('howto-open'); };
+  render();
   modal.querySelector('.howto-x')?.addEventListener('click', close, { once: true });
-  modal.querySelector('#howtoStart')?.addEventListener('click', close, { once: true });
   modal.querySelector('.howto-backdrop')?.addEventListener('click', close, { once: true });
-  const onKey = event => { if (event.key === 'Escape' && !modal.hidden) { close(); document.removeEventListener('keydown', onKey); } };
+  next?.addEventListener('click', advance);
+  modal.querySelector('#howtoSkip')?.addEventListener('click', close, { once: true });
+  const onKey = event => {
+    if (modal.hidden) { document.removeEventListener('keydown', onKey); return; }
+    if (event.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
+    if (event.key === 'ArrowRight') advance();
+  };
   document.addEventListener('keydown', onKey);
 }
 
