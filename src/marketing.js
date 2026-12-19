@@ -85,5 +85,5 @@ const revealObserver=new IntersectionObserver(entries=>{
       }
     }
   });
-},{root:document.querySelector("#pageScroll"),threshold:.22});
+},{root:document.querySelector("#pageScroll"),threshold:0.01,rootMargin:"-2% 0px -2% 0px"});
 document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
