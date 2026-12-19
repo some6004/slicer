@@ -1345,3 +1345,22 @@ body.howto-open{overflow:hidden}
   .viewer-model-list{max-width:96px}
   .viewer-model-chip{width:94px}
 }
+
+/* On phones, place model editing controls below the viewport instead of over the model. */
+@media(max-width:760px){
+  .viewer-scale,.viewer-split{
+    position:relative;
+    inset:auto;
+    display:none;
+    width:auto;
+    max-width:none;
+    max-height:none;
+    margin:8px 6px 10px;
+    overflow:visible;
+    box-sizing:border-box;
+    z-index:auto;
+    box-shadow:0 8px 22px #0002;
+  }
+  .viewer-scale.open,.viewer-split.open{display:block}
+  .viewer-scale-head{position:static;padding:0;margin-bottom:9px}
+}
