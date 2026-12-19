@@ -531,10 +531,10 @@ html,body{background:#fff!important;color:#171717}
 }
 /* 선택한 상세 기능 설명이 아래에서 위로 자연스럽게 나타남 */
 .feature-detail.is-entering{
-  animation:feature-detail-rise .48s cubic-bezier(.2,.7,.25,1) both;
+  animation:feature-detail-rise 3.2s cubic-bezier(.2,.7,.2,1) both;
 }
 @keyframes feature-detail-rise{
-  from{opacity:0;transform:translateY(18px)}
+  from{opacity:0;transform:translateY(24px)}
   to{opacity:1;transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
