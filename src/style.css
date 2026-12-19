@@ -1263,3 +1263,32 @@ body.howto-open{overflow:hidden}
     padding:0 12px;
   }
 }
+
+
+/* Keep the viewer header and upload control aligned identically on mobile and desktop. */
+@media (max-width:760px) {
+  .viewer-panel > .panel-head {
+    height:55px !important;
+    min-height:55px !important;
+    flex:0 0 55px !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    padding:0 12px !important;
+  }
+  .viewer-panel > .panel-head > div:first-child { min-width:0; }
+  .viewer-panel > .panel-head .head-actions { flex:0 0 auto; margin-left:auto; }
+  .viewer-panel > .panel-head .viewer-upload {
+    width:78px !important;
+    min-width:78px !important;
+    height:30px !important;
+    padding:0 8px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    font-size:calc(9px * 1.25) !important;
+    line-height:1 !important;
+  }
+}
