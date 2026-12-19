@@ -1784,34 +1784,40 @@ function openHowtoGuide() {
   const dots = [...modal.querySelectorAll('.howto-progress i')];
   const counter = modal.querySelector('#howtoCounter');
   const next = modal.querySelector('#howtoNext');
+  const skip = modal.querySelector('#howtoSkip');
   let current = 0;
-  const close = () => { modal.hidden = true; document.body.classList.remove('howto-open'); };
+  let onKey;
+  const close = () => {
+    modal.hidden = true;
+    document.body.classList.remove('howto-open');
+    if (onKey) document.removeEventListener('keydown', onKey);
+  };
   const render = () => {
     steps.forEach((step, index) => {
       step.classList.toggle('active', index === current);
-      step.classList.toggle('replay', false);
+      step.classList.remove('replay');
     });
     dots.forEach((dot, index) => dot.classList.toggle('active', index <= current));
     counter.textContent = String(current + 1).padStart(2, '0') + ' / 03';
     next.innerHTML = current === 2 ? '체험 시작하기 <b>→</b>' : '다음 <b>→</b>';
-    const skip = modal.querySelector('#howtoSkip');
     if (skip) skip.hidden = current === 2;
   };
   const advance = () => { if (current === 2) close(); else { current += 1; render(); } };
   modal.hidden = false;
   document.body.classList.add('howto-open');
   render();
-  modal.querySelector('.howto-x')?.addEventListener('click', close, { once: true });
-  modal.querySelector('.howto-backdrop')?.addEventListener('click', close, { once: true });
-  next?.addEventListener('click', advance);
-  modal.querySelector('#howtoSkip')?.addEventListener('click', close, { once: true });
-  const onKey = event => {
-    if (modal.hidden) { document.removeEventListener('keydown', onKey); return; }
-    if (event.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
+  modal.querySelector('.howto-x').onclick = close;
+  modal.querySelector('.howto-backdrop').onclick = close;
+  next.onclick = advance;
+  if (skip) skip.onclick = close;
+  onKey = event => {
+    if (event.key === 'Escape') close();
     if (event.key === 'ArrowRight') advance();
   };
   document.addEventListener('keydown', onKey);
 }
+
+document.querySelector("#helpGuide")?.addEventListener("click", openHowtoGuide);
 
 async function connectEngine() {
   engineReady = false;
