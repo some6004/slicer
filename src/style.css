@@ -1182,3 +1182,20 @@ body.howto-open{overflow:hidden}
   .top-right .ghost { padding:6px 8px; font-size:11px; }
   .top .theme-switch button { padding:5px 6px; font-size:9px; }
 }
+
+
+/* Experience page: remove the English eyebrow and align the viewer upload control with toolbar buttons. */
+.intro .eyebrow { display:none !important; }
+.viewer-panel .panel-head .viewer-upload {
+  height:30px;
+  min-width:78px;
+  padding:0 12px;
+  border:1px solid #8798ef;
+  border-radius:6px;
+  font-size:calc(9px * 1.25);
+  line-height:1;
+}
+.viewer-panel .panel-head .head-actions { gap:0; }
+@media (max-width:600px) {
+  .viewer-panel .panel-head .viewer-upload { height:30px; min-width:78px; }
+}
