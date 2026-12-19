@@ -1097,7 +1097,7 @@ body.howto-open{overflow:hidden}
 @keyframes demoBlink{50%{opacity:0}}
 .demo-result-line{display:flex;justify-content:space-between;margin-top:9px;color:#758197;font-size:9px}.demo-result-line b{color:#344054}
 .demo-fake-button{width:100%;margin-top:13px;padding:8px;border:0;border-radius:6px;background:#6378dc;color:white;font-size:10px;font-weight:750}
-.demo-cursor{position:absolute;z-index:2;left:13%;top:23%;width:0;height:0;border-left:7px solid #111827;border-top:2px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(1px 1px 1px #fff);animation:cursorUpload 4.8s ease-in-out infinite}
+.demo-cursor{position:absolute;z-index:3;left:13%;top:23%;width:20px;height:27px;overflow:visible;filter:drop-shadow(1px 1px 1px #fff8);animation:cursorUpload 4.8s ease-in-out infinite;pointer-events:none}.demo-cursor path{vector-effect:non-scaling-stroke}
 .howto-step[data-step="1"] .demo-cursor{animation:cursorOptions 5s ease-in-out infinite}
 .howto-step[data-step="2"] .demo-cursor{animation:cursorResult 4.8s ease-in-out infinite}
 @keyframes cursorUpload{0%,12%{left:13%;top:23%}35%,48%{left:58%;top:62%}58%,100%{left:75%;top:77%}}
@@ -1127,3 +1127,37 @@ body.howto-open{overflow:hidden}
  .howto-skip,.howto-next{height:40px;padding:0 12px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.howto-step.active,.demo-cursor,.demo-caret{animation:none!important}}
+
+
+/* Step 3: show the per-file STL list beside the selected model quotation. */
+.demo-quote-layout{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:204px}
+.demo-stl-list{min-width:0;padding:10px 7px;background:#e9edf4;border-right:1px solid #d8deea}
+.demo-stl-list>strong{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;color:#344054;font-size:9px}
+.demo-stl-list>strong small{color:#748198;font-size:8px;font-weight:600}
+.demo-stl-item{display:flex;align-items:center;gap:4px;min-width:0;margin-top:5px;padding:6px 4px;border:1px solid transparent;border-radius:5px;color:#536176;font-size:8px}
+.demo-stl-item.active{border-color:#aab8f5;background:#fff;color:#344054}
+.demo-stl-item>i{flex:none;color:#6478d8;font-size:11px;font-style:normal}
+.demo-stl-item>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.demo-stl-item>span small{display:block;margin-top:2px;color:#15966c;font-size:7px;font-weight:500}
+.demo-stl-item>b{margin-left:auto;color:#15966c;font-size:8px}
+.demo-stl-total{margin-top:8px;padding-top:7px;border-top:1px solid #d3dae5;color:#64748b;text-align:center;font-size:8px}
+.demo-quote-layout .demo-result{min-width:0;padding:10px 8px}
+.demo-quote-layout .demo-model{gap:3px;padding-bottom:7px;font-size:9px}
+.demo-quote-layout .demo-model span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+.demo-quote-layout .demo-model small{font-size:7px}
+.demo-quote-layout .demo-price-label{margin-top:9px;font-size:8px}
+.demo-quote-layout .demo-price{font-size:20px}
+.demo-quote-layout .demo-caret{height:16px}
+.demo-quote-layout .demo-result-line{gap:3px;margin-top:7px;font-size:7px}
+.demo-quote-layout .demo-fake-button{margin-top:9px;padding:7px 3px;font-size:8px}
+.demo-grand-line{padding-top:6px;border-top:1px solid #e2e7ef}
+.demo-grand-line b{color:#4359b7!important}
+@media(max-width:600px){
+ .demo-quote-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:180px}
+ .demo-stl-list{padding:9px 5px}
+ .demo-stl-item{gap:3px;padding:6px 2px;font-size:7px}
+ .demo-quote-layout .demo-result{padding:9px 6px}
+ .demo-quote-layout .demo-price{font-size:18px}
+ .demo-quote-layout .demo-result-line{font-size:6.5px}
+ .demo-quote-layout .demo-fake-button{font-size:7px}
+}
