@@ -72,17 +72,17 @@ const revealObserver=new IntersectionObserver(entries=>{
       inner.classList.remove("is-entering");
       void inner.offsetWidth;
       inner.classList.add("is-entering");
-      if(entry.target.matches(".faq-section")){
-        const items=[...entry.target.querySelectorAll(".faq-list > .faq-item")];
-        items.forEach(item=>item.classList.remove("is-revealing"));
-        void entry.target.offsetWidth;
-        items.forEach(item=>item.classList.add("is-revealing"));
-      }
+      const listItems=entry.target.matches(".features-section")
+        ? [...entry.target.querySelectorAll(".feature-list > .feature-tab")]
+        : entry.target.matches(".faq-section")
+          ? [...entry.target.querySelectorAll(".faq-list > .faq-item")]
+          : [];
+      listItems.forEach(item=>item.classList.remove("is-revealing"));
+      void entry.target.offsetWidth;
+      listItems.forEach(item=>item.classList.add("is-revealing"));
     }else{
       inner.classList.remove("is-entering");
-      if(entry.target.matches(".faq-section")){
-        entry.target.querySelectorAll(".faq-list > .faq-item").forEach(item=>item.classList.remove("is-revealing"));
-      }
+      entry.target.querySelectorAll(".feature-list > .feature-tab, .faq-list > .faq-item").forEach(item=>item.classList.remove("is-revealing"));
     }
   });
 },{root:document.querySelector("#pageScroll"),threshold:0.01,rootMargin:"-2% 0px -2% 0px"});
