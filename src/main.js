@@ -215,6 +215,30 @@ function stopQuoteProgressTimer() {
   if (quoteProgressTimer) clearInterval(quoteProgressTimer);
   quoteProgressTimer = null;
 }
+function animateQuoteProgressTo(target, duration = 360) {
+  stopQuoteProgressTimer();
+  const from = quoteProgressValue;
+  const to = Math.max(from, Math.min(100, Number(target) || 0));
+  if (to <= from) {
+    setQuoteLoadingProgress(to);
+    return Promise.resolve();
+  }
+  return new Promise(resolve => {
+    const startedAt = performance.now();
+    const tick = now => {
+      const elapsed = Math.min(1, (now - startedAt) / duration);
+      // Ease out: fast, continuous movement without an abrupt jump.
+      const eased = 1 - Math.pow(1 - elapsed, 2);
+      setQuoteLoadingProgress(from + (to - from) * eased);
+      if (elapsed < 1) requestAnimationFrame(tick);
+      else {
+        setQuoteLoadingProgress(to);
+        resolve();
+      }
+    };
+    requestAnimationFrame(tick);
+  });
+}
 function startQuoteProgressSegment(index, total) {
   stopQuoteProgressTimer();
   const boundary = ((index + 1) / total) * 100;
@@ -228,9 +252,9 @@ function startQuoteProgressSegment(index, total) {
     setQuoteLoadingProgress(Math.min(ceiling, quoteProgressValue + 0.25 + Math.random()));
   }, 250);
 }
-function completeQuoteProgressSegment(index, total) {
-  stopQuoteProgressTimer();
-  setQuoteLoadingProgress(((index + 1) / total) * 100);
+async function completeQuoteProgressSegment(index, total) {
+  const boundary = ((index + 1) / total) * 100;
+  await animateQuoteProgressTo(boundary, 360);
 }
 function hideQuoteLoading() {
   stopQuoteProgressTimer();
@@ -1850,7 +1874,7 @@ async function createQuote() {
         failureCount++;
       }
       renderQuoteList();
-      completeQuoteProgressSegment(index, parts.length);
+      await completeQuoteProgressSegment(index, parts.length);
       showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
     }
 
