@@ -838,3 +838,14 @@ body.process-help-open{overflow:hidden}
 @keyframes cursorOptions{0%,10%{left:78%;top:19%}28%,40%{left:78%;top:43%}58%,70%{left:77%;top:68%}100%{left:78%;top:19%}}
 @keyframes cursorResult{0%,15%{left:16%;top:70%}35%,55%{left:78%;top:77%}70%,100%{left:78%;top:77%}}
 @media(prefers-reduced-motion:reduce){#process .process-demo-cursor{animation:none!important}}
+
+/* Mobile header: keep the top navigation fully opaque on iOS Safari. */
+@media(max-width:760px){
+  .site-header{
+    background:#fff!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    opacity:1!important;
+    isolation:isolate;
+  }
+}
