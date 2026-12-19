@@ -1262,3 +1262,6 @@ body.howto-open{overflow:hidden}
 :root[data-theme="light"] .quote-loading-track{background:#dce5ef}
 :root[data-theme="light"] .quote-loading-track i{background:linear-gradient(90deg,#5278b9,#719fcf 70%,#4cae91);box-shadow:0 0 7px #5b93bd66}
 @media(prefers-reduced-motion:reduce){.scan-sweep,.scan-pulse{animation:none}}
+
+/* Keep the bar length exactly synchronized with the displayed integer percentage. */
+.quote-loading-track i{transition:none!important;will-change:width}
