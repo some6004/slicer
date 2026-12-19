@@ -1165,3 +1165,20 @@ body.howto-open{overflow:hidden}
 /* Hide the blinking text caret in the STEP 3 price; retain the price count. */
 .howto-step[data-step="2"] .demo-caret{display:none!important}
 .howto-skip[hidden]{display:none!important}
+
+
+/* Header controls: no link underlines, compact theme switch at the far right. */
+.top .brand,
+.top .brand:hover,
+.top .brand:visited,
+.top .brand-copy,
+.top .brand-copy * { text-decoration:none !important; }
+.top-right { gap:9px; }
+.top-right .ghost { padding:7px 11px; font-size:12px; }
+.top .theme-switch { margin-left:2px; gap:2px; padding:2px; }
+.top .theme-switch button { padding:5px 7px; font-size:10px; line-height:1.2; }
+@media (max-width:760px) {
+  .top-right { gap:5px; }
+  .top-right .ghost { padding:6px 8px; font-size:11px; }
+  .top .theme-switch button { padding:5px 6px; font-size:9px; }
+}
