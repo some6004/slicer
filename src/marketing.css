@@ -637,7 +637,7 @@ html,body{background:#fff!important;color:#171717}
 
 /* FAQ: animate each question itself; never animate the clipped scrolling list */
 .faq-section .section-inner.is-entering > .faq-list{animation:none!important;opacity:1!important;transform:none!important}
-.faq-section .faq-list > .faq-item.is-revealing{
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing{
   animation:faqQuestionReveal 3.2s cubic-bezier(.2,.7,.2,1) both!important;
 }
 .faq-section .faq-list > .faq-item:nth-child(1).is-revealing{animation-delay:0s!important}
