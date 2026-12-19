@@ -22,14 +22,9 @@ function setFeature(key){
  const item=featureContent[key];
  if(!item)return;
  const detail=document.querySelector(".feature-detail");
- if(detail){
-   detail.classList.remove("is-entering");
-   detail.querySelectorAll(":scope > *").forEach(el=>{
-     el.style.animation="none";
-     void el.offsetWidth;
-     el.style.removeProperty("animation");
-   });
- }
+ const detailChildren=detail?[...detail.children]:[];
+ detailChildren.forEach(el=>el.classList.remove("is-feature-revealing"));
+ if(detail)void detail.offsetWidth;
  tabs.forEach(tab=>{
    const active=tab.dataset.feature===key;
    tab.classList.toggle("active",active);
@@ -46,7 +41,10 @@ function setFeature(key){
    tag.textContent=label;
    return tag;
  }));
- if(detail)requestAnimationFrame(()=>detail.classList.add("is-entering"));
+ detailChildren.forEach((el,index)=>{
+   void el.offsetWidth;
+   el.classList.add("is-feature-revealing");
+ });
 }
 tabs.forEach(tab=>tab.addEventListener("click",()=>setFeature(tab.dataset.feature)));
 const scroller=document.querySelector("#pageScroll");
@@ -65,12 +63,27 @@ faqItems.forEach(item=>item.addEventListener("toggle",()=>{
   if(!item.open)return;
   faqItems.forEach(other=>{if(other!==item)other.open=false;});
 }));
-// Reveal one content group at a time as each full-screen section enters view.
+// Replay section and FAQ reveals whenever the section enters the scroll viewport.
 const revealObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
-    if(!entry.isIntersecting)return;
     const inner=entry.target.querySelector(".section-inner");
-    if(inner){inner.classList.remove("is-entering");void inner.offsetWidth;inner.classList.add("is-entering");}
+    if(!inner)return;
+    if(entry.isIntersecting){
+      inner.classList.remove("is-entering");
+      void inner.offsetWidth;
+      inner.classList.add("is-entering");
+      if(entry.target.matches(".faq-section")){
+        const items=[...entry.target.querySelectorAll(".faq-list > .faq-item")];
+        items.forEach(item=>item.classList.remove("is-revealing"));
+        void entry.target.offsetWidth;
+        items.forEach(item=>item.classList.add("is-revealing"));
+      }
+    }else{
+      inner.classList.remove("is-entering");
+      if(entry.target.matches(".faq-section")){
+        entry.target.querySelectorAll(".faq-list > .faq-item").forEach(item=>item.classList.remove("is-revealing"));
+      }
+    }
   });
 },{root:document.querySelector("#pageScroll"),threshold:.22});
 document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
