@@ -1777,6 +1777,19 @@ document.querySelector('#reset').addEventListener('click', () => {
   updateQuoteButton();
 });
 
+function openHowtoGuide() {
+  const modal = document.getElementById('howtoModal');
+  if (!modal || !engineReady) return;
+  modal.hidden = false;
+  document.body.classList.add('howto-open');
+  const close = () => { modal.hidden = true; document.body.classList.remove('howto-open'); };
+  modal.querySelector('.howto-x')?.addEventListener('click', close, { once: true });
+  modal.querySelector('#howtoStart')?.addEventListener('click', close, { once: true });
+  modal.querySelector('.howto-backdrop')?.addEventListener('click', close, { once: true });
+  const onKey = event => { if (event.key === 'Escape' && !modal.hidden) { close(); document.removeEventListener('keydown', onKey); } };
+  document.addEventListener('keydown', onKey);
+}
+
 async function connectEngine() {
   engineReady = false;
   showQuoteLoading('견적 프로그램을 처음 실행하고 있습니다. 엔진을 불러오는 동안 잠시 기다려 주세요.', '견적 프로그램을 로딩중입니다');
@@ -1794,6 +1807,7 @@ async function connectEngine() {
   } finally {
     hideQuoteLoading();
     updateQuoteButton();
+    if (engineReady) openHowtoGuide();
   }
 }
 connectEngine();
