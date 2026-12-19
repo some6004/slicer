@@ -674,34 +674,111 @@ function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfi
 function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
 function splitSelectedPart(axis,cutValue){
  const source=getSelectedPart();if(!source)return;
- const bounds=geometryBounds(source.geometry),coord=axis,cut=Number.isFinite(Number(cutValue))?Number(cutValue):(bounds.box.min[coord]+bounds.box.max[coord])/2;
- const sides=[[],[]],capPoints=[[],[]],pos=source.geometry.attributes.position;
- const interpolate=(a,b)=>{const t=(cut-a[coord])/(b[coord]-a[coord]);return new THREE.Vector3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);};
- for(let i=0;i<pos.count;i+=3){
-  const tri=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(pos,i+j));
+ const bounds=geometryBounds(source.geometry),coord=axis;
+ const min=bounds.box.min[coord],max=bounds.box.max[coord];
+ const cut=Number.isFinite(Number(cutValue))?Number(cutValue):(min+max)/2;
+ const position=source.geometry.attributes.position;
+ const epsilon=Math.max(1e-7,Math.max(bounds.size.x,bounds.size.y,bounds.size.z)*1e-7);
+ const pointKey=p=>[p.x,p.y,p.z].map(v=>Math.round(v/epsilon)).join(',');
+ const samePoint=(a,b)=>a.distanceToSquared(b)<=epsilon*epsilon;
+ const sides=[[],[]],segments=[];
+ const addUnique=(list,p)=>{if(!list.some(q=>samePoint(q,p)))list.push(p);};
+ const interpolate=(a,b,da,db)=>a.clone().lerp(b,da/(da-db));
+ for(let i=0;i<position.count;i+=3){
+  const tri=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(position,i+j));
+  const distances=tri.map(p=>p[coord]-cut);
+  const hits=[];
+  for(let j=0;j<3;j++){
+   const a=tri[j],b=tri[(j+1)%3],da=distances[j],db=distances[(j+1)%3];
+   if(Math.abs(da)<=epsilon)addUnique(hits,a.clone());
+   if((da < -epsilon && db > epsilon)||(da > epsilon && db < -epsilon))addUnique(hits,interpolate(a,b,da,db));
+  }
+  if(hits.length>2){
+   let pair=[hits[0],hits[1]],longest=-1;
+   for(let a=0;a<hits.length;a++)for(let b=a+1;b<hits.length;b++){const d=hits[a].distanceToSquared(hits[b]);if(d>longest){longest=d;pair=[hits[a],hits[b]];}}
+   hits.splice(0,hits.length,...pair);
+  }
+  if(hits.length===2&&!samePoint(hits[0],hits[1]))segments.push(hits);
   for(let side=0;side<2;side++){
-   const keep=v=>side===0?v[coord]<=cut+1e-6:v[coord]>=cut-1e-6;
+   const sign=side===0?1:-1;
    let poly=[];
-   for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],ia=keep(a),ib=keep(b);if(ia)poly.push(a);if(ia!==ib){const p=interpolate(a,b);poly.push(p);capPoints[side].push(p.clone());}}
-   if(poly.length>=3)for(let j=1;j<poly.length-1;j++)sides[side].push(...poly[0].toArray(),...poly[j].toArray(),...poly[j+1].toArray());
+   for(let j=0;j<3;j++){
+    const a=tri[j],b=tri[(j+1)%3],da=sign*distances[j],db=sign*distances[(j+1)%3];
+    const insideA=da<=epsilon,insideB=db<=epsilon;
+    if(insideA)poly.push(a);
+    if(insideA!==insideB)poly.push(interpolate(a,b,da,db));
+   }
+   const clean=[];
+   for(const p of poly)if(!clean.length||!samePoint(clean[clean.length-1],p))clean.push(p);
+   if(clean.length>2&&samePoint(clean[0],clean[clean.length-1]))clean.pop();
+   for(let j=1;j+1<clean.length;j++)sides[side].push(...clean[0].toArray(),...clean[j].toArray(),...clean[j+1].toArray());
+  }
+ }
+ // Reconstruct every closed contour from triangle/plane intersection segments.
+ const nodes=new Map(),edges=[];
+ const getNode=p=>{const key=pointKey(p);if(!nodes.has(key))nodes.set(key,{key,p:p.clone(),links:[]});return nodes.get(key);};
+ for(const [a,b] of segments){
+  const na=getNode(a),nb=getNode(b);if(na===nb)continue;
+  if(na.links.includes(nb))continue;
+  na.links.push(nb);nb.links.push(na);edges.push([na,nb]);
+ }
+ if(!edges.length){setStatus('절단면이 모델과 교차하지 않습니다. 절단 위치를 다시 선택해주세요.','error');return;}
+ const unused=new Set(edges),loops=[];
+ while(unused.size){
+  const edge=unused.values().next().value;unused.delete(edge);
+  const loop=[edge[0]],startNode=edge[0];let previous=edge[0],current=edge[1],guard=0;
+  while(current!==startNode&&guard++<=edges.length+2){
+   loop.push(current);
+   const next=current.links.find(node=>node!==previous&&[...unused].some(e=>(e[0]===current&&e[1]===node)||(e[1]===current&&e[0]===node)));
+   if(!next)break;
+   const used=[...unused].find(e=>(e[0]===current&&e[1]===next)||(e[1]===current&&e[0]===next));
+   if(used)unused.delete(used);
+   previous=current;current=next;
+  }
+  if(current!==startNode||loop.length<3||loop.some(node=>node.links.length!==2)){
+   setStatus('절단면의 윤곽을 닫을 수 없습니다. 원본 모델은 유지했습니다. 메시가 손상되었거나 열린 형상일 수 있습니다.','error');return;
+  }
+  loops.push(loop.map(node=>node.p));
+ }
+ const project=p=>axis==='x'?new THREE.Vector2(p.y,p.z):axis==='y'?new THREE.Vector2(p.x,p.z):new THREE.Vector2(p.x,p.y);
+ const contours=loops.map(points=>({points,flat:points.map(project)}));
+ const area=poly=>{let a=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];a+=p.x*q.y-q.x*p.y;}return a/2;};
+ const contains=(poly,p)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))inside=!inside;}return inside;};
+ contours.forEach(c=>{c.parent=null;c.depth=0;c.absArea=Math.abs(area(c.flat));});
+ contours.forEach(c=>{let parent=null;for(const other of contours){if(other===c||other.absArea<=c.absArea)continue;if(contains(other.flat,c.flat[0])&&(!parent||other.absArea<parent.absArea))parent=other;}c.parent=parent;});
+ contours.forEach(c=>{let p=c.parent;while(p){c.depth++;p=p.parent;}});
+ for(const outer of contours.filter(c=>c.depth%2===0)){
+  const holes=contours.filter(c=>c.parent===outer&&c.depth===outer.depth+1);
+  const shapePoints=outer.flat, holePoints=holes.map(h=>h.flat);
+  const triangles=THREE.ShapeUtils.triangulateShape(shapePoints.map(p=>p.clone()),holePoints.map(h=>h.map(p=>p.clone())));
+  const flat=[...shapePoints,...holePoints.flat()];
+  for(const face of triangles){
+   const points=face.map(index=>{const p=flat[index];const xyz=axis==='x'?new THREE.Vector3(cut,p.x,p.y):axis==='y'?new THREE.Vector3(p.x,cut,p.y):new THREE.Vector3(p.x,p.y,cut);return xyz;});
+   const normal=new THREE.Vector3().subVectors(points[1],points[0]).cross(new THREE.Vector3().subVectors(points[2],points[0]));
+   const desired=new THREE.Vector3(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0);
+   if((normal.dot(desired)>0)!==(outer.depth%2===0)) [points[1],points[2]]=[points[2],points[1]];
+   for(let side=0;side<2;side++){
+    const outward=side===0?desired:desired.clone().negate();
+    const ordered=points.map(p=>p.clone());
+    const n=new THREE.Vector3().subVectors(ordered[1],ordered[0]).cross(new THREE.Vector3().subVectors(ordered[2],ordered[0]));
+    if(n.dot(outward)<0)[ordered[1],ordered[2]]=[ordered[2],ordered[1]];
+    sides[side].push(...ordered.flatMap(p=>p.toArray()));
+   }
   }
  }
  const results=[];
  for(let side=0;side<2;side++){
-  const unique=new Map();for(const p of capPoints[side])unique.set([p.x,p.y,p.z].map(v=>v.toFixed(4)).join(','),p);
-  const ring=[...unique.values()];
-  if(ring.length>=3){
-   const center=ring.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(1/ring.length);
-   const u=axis==='x'?new THREE.Vector3(0,1,0):axis==='y'?new THREE.Vector3(1,0,0):new THREE.Vector3(1,0,0),v=axis==='z'?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1);
-   ring.sort((a,b)=>Math.atan2(a.clone().sub(center).dot(v),a.clone().sub(center).dot(u))-Math.atan2(b.clone().sub(center).dot(v),b.clone().sub(center).dot(u)));
-   for(let j=0;j<ring.length;j++)sides[side].push(...center.toArray(),...ring[j].toArray(),...ring[(j+1)%ring.length].toArray());
-  }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sides[side],3));g.computeVertexNormals();normalizeOnBed(g);results.push(g);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(sides[side],3));
+  g.computeVertexNormals();
+  if(!g.attributes.position||g.attributes.position.count<9){g.dispose();results.forEach(x=>x.dispose());setStatus('분할 결과가 유효하지 않아 원본 모델을 유지했습니다.','error');return;}
+  normalizeOnBed(g);results.push(g);
  }
- if(results.some(g=>g.attributes.position.count<9)){results.forEach(g=>g.dispose());setStatus('분할할 수 있는 형상을 만들지 못했습니다. 다른 축을 선택하거나 별도 분할을 문의해주세요.','error');return;}
- const index=parts.indexOf(source);source.geometry.dispose();source.baseGeometry.dispose();source.originalGeometry.dispose();parts.splice(index,1);
+ const index=parts.indexOf(source);
+ if(index<0){results.forEach(g=>g.dispose());return;}
+ source.geometry.dispose();source.baseGeometry.dispose();source.originalGeometry.dispose();parts.splice(index,1);
  results.forEach((g,i)=>{const part={...source,id:nextPartId++,name:source.name+' · '+(i===0?'분할 A':'분할 B'),geometry:g,baseGeometry:g.clone(),originalGeometry:g.clone(),scalePercent:{x:100,y:100,z:100},uniformScale:true,thumbnail:makeThumbnail(g),volume:calculateVolume(g),surfaceArea:calculateSurfaceArea(g),quote:null,quoteError:null};parts.splice(index+i,0,part);});
- activePartId=parts[index].id;renderActivePart();renderQuoteList();updateFileMeta();invalidateQuotes();setStatus('모델을 '+(axis.toUpperCase())+' 방향으로 분할했습니다. 분할면 상태를 확인한 뒤 견적을 확인하세요.','success');
+ activePartId=parts[index].id;renderActivePart();renderQuoteList();updateFileMeta();invalidateQuotes();setStatus('모델을 '+axis.toUpperCase()+' 방향으로 분할했습니다. 절단면을 확인한 뒤 견적을 확인하세요.','success');
 }
 function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
