@@ -585,3 +585,36 @@ html,body{background:#fff!important;color:#171717}
   from{opacity:0;transform:translateY(24px)}
   to{opacity:1;transform:translateY(0)}
 }
+
+
+/* 상세 기능은 패널 내부 요소가 순서대로 다시 나타나도록 처리 */
+.feature-detail.is-entering > *{
+  animation:featureDetailItemRise 3.2s cubic-bezier(.2,.7,.2,1) both;
+}
+.feature-detail.is-entering > *:nth-child(2){animation-delay:.2s}
+.feature-detail.is-entering > *:nth-child(3){animation-delay:.4s}
+.feature-detail.is-entering > *:nth-child(4){animation-delay:.6s}
+.feature-detail.is-entering > *:nth-child(5){animation-delay:.8s}
+.feature-detail.is-entering > *:nth-child(6){animation-delay:1s}
+@keyframes featureDetailItemRise{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* FAQ 목록 컨테이너 자체는 숨기지 않고, 실제 질문 항목만 순차 등장 */
+.faq-section .section-inner.is-entering > .faq-list{
+  animation:none!important;
+  opacity:1!important;
+  transform:none!important;
+}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(1){animation-delay:0s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(2){animation-delay:.2s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(3){animation-delay:.4s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(4){animation-delay:.6s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(5){animation-delay:.8s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(6){animation-delay:1s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(7){animation-delay:1.2s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(8){animation-delay:1.4s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(9){animation-delay:1.6s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(10){animation-delay:1.8s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(11){animation-delay:2s}
