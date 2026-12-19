@@ -156,4 +156,34 @@ if(processSection&&scroller){
     processWheelLocked=true;
     window.setTimeout(()=>{processWheelLocked=false;},520);
   },{passive:false});
+  // Touch swipe support for phones: consume vertical swipes while a process step can change.
+  let processTouchStart=null;
+  let processTouchHandled=false;
+  scroller.addEventListener("touchstart",event=>{
+    if(!isProcessAligned()||processHelpModal?.hidden===false||event.touches.length!==1){
+      processTouchStart=null;
+      return;
+    }
+    processTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};
+    processTouchHandled=false;
+  },{passive:true});
+  scroller.addEventListener("touchmove",event=>{
+    if(!processTouchStart||processTouchHandled||event.touches.length!==1||!isProcessAligned()||processHelpModal?.hidden===false)return;
+    const dx=event.touches[0].clientX-processTouchStart.x;
+    const dy=processTouchStart.y-event.touches[0].clientY;
+    if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.2)return;
+    const direction=Math.sign(dy);
+    const canAdvance=direction>0&&currentProcessStep<2;
+    const canGoBack=direction<0&&currentProcessStep>0;
+    if(!canAdvance&&!canGoBack)return;
+    event.preventDefault();
+    processTouchHandled=true;
+    showProcessStep(currentProcessStep+(direction>0?1:-1));
+  },{passive:false});
+  const resetProcessTouch=()=>{
+    processTouchStart=null;
+    processTouchHandled=false;
+  };
+  scroller.addEventListener("touchend",resetProcessTouch,{passive:true});
+  scroller.addEventListener("touchcancel",resetProcessTouch,{passive:true});
 }
