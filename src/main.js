@@ -1794,6 +1794,8 @@ function openHowtoGuide() {
     dots.forEach((dot, index) => dot.classList.toggle('active', index <= current));
     counter.textContent = String(current + 1).padStart(2, '0') + ' / 03';
     next.innerHTML = current === 2 ? '체험 시작하기 <b>→</b>' : '다음 <b>→</b>';
+    const skip = modal.querySelector('#howtoSkip');
+    if (skip) skip.hidden = current === 2;
   };
   const advance = () => { if (current === 2) close(); else { current += 1; render(); } };
   modal.hidden = false;
