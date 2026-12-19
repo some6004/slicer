@@ -1182,3 +1182,13 @@ body.howto-open{overflow:hidden}
   .top-right .ghost { padding:6px 8px; font-size:11px; }
   .top .theme-switch button { padding:5px 6px; font-size:9px; }
 }
+
+
+/* Viewer action stack: upload first, then the two existing model controls. */
+.viewer-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:136px}
+.viewer-actions button,.viewer-actions .viewer-upload{width:136px;height:34px;min-height:34px;display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid #64748b88;border-radius:7px;background:#101827e8;color:#f1f5f9;font-size:calc(10px * 1.25);font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;text-align:center}
+.viewer-actions .viewer-upload:hover,.viewer-actions button:hover{border-color:#a5b4fc;background:#263653}
+.viewer-actions #file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.viewer-scale{top:120px}
+.viewer-split{top:120px}
+:root[data-theme="light"] .viewer-actions button,:root[data-theme="light"] .viewer-actions .viewer-upload{background:#fff;color:#344054;border-color:#cbd5e1}
