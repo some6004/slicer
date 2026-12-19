@@ -826,3 +826,15 @@ body.process-help-open{overflow:hidden}
  .process-step-copy h3{font-size:28px}
  .process-step-copy p{font-size:14px}
 }
+
+
+/* Reuse the exact animated pointer motion from the experience QUICK GUIDE. */
+#process .process-step-visual{position:relative}
+#process .process-demo-cursor{position:absolute;z-index:3;left:13%;top:23%;width:20px;height:27px;overflow:visible;filter:drop-shadow(1px 1px 1px #fff8);pointer-events:none;animation:cursorUpload 4.8s ease-in-out infinite}
+#process .process-demo-cursor path{vector-effect:non-scaling-stroke}
+#process [data-process-step="1"] .process-demo-cursor{animation:cursorOptions 5s ease-in-out infinite}
+#process [data-process-step="2"] .process-demo-cursor{animation:cursorResult 4.8s ease-in-out infinite}
+@keyframes cursorUpload{0%,12%{left:13%;top:23%}35%,48%{left:58%;top:62%}58%,100%{left:75%;top:77%}}
+@keyframes cursorOptions{0%,10%{left:78%;top:19%}28%,40%{left:78%;top:43%}58%,70%{left:77%;top:68%}100%{left:78%;top:19%}}
+@keyframes cursorResult{0%,15%{left:16%;top:70%}35%,55%{left:78%;top:77%}70%,100%{left:78%;top:77%}}
+@media(prefers-reduced-motion:reduce){#process .process-demo-cursor{animation:none!important}}
