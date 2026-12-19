@@ -63,7 +63,23 @@ faqItems.forEach(item=>item.addEventListener("toggle",()=>{
   if(!item.open)return;
   faqItems.forEach(other=>{if(other!==item)other.open=false;});
 }));
-// Replay section and FAQ reveals whenever the section enters the scroll viewport.
+// Reveal each FAQ question as it enters the FAQ list's own scroll viewport.
+const faqList=document.querySelector(".faq-list");
+if(faqList){
+  const faqItemObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.remove("is-revealing");
+        void entry.target.offsetWidth;
+        entry.target.classList.add("is-revealing");
+      }else{
+        entry.target.classList.remove("is-revealing");
+      }
+    });
+  },{root:faqList,threshold:0.12});
+  faqItems.forEach(item=>faqItemObserver.observe(item));
+}
+// Replay section reveals whenever the section enters the page scroll viewport.
 const revealObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     const inner=entry.target.querySelector(".section-inner");
@@ -72,17 +88,15 @@ const revealObserver=new IntersectionObserver(entries=>{
       inner.classList.remove("is-entering");
       void inner.offsetWidth;
       inner.classList.add("is-entering");
-      const listItems=entry.target.matches(".features-section")
+      const featureItems=entry.target.matches(".features-section")
         ? [...entry.target.querySelectorAll(".feature-list > .feature-tab")]
-        : entry.target.matches(".faq-section")
-          ? [...entry.target.querySelectorAll(".faq-list > .faq-item")]
-          : [];
-      listItems.forEach(item=>item.classList.remove("is-revealing"));
+        : [];
+      featureItems.forEach(item=>item.classList.remove("is-revealing"));
       void entry.target.offsetWidth;
-      listItems.forEach(item=>item.classList.add("is-revealing"));
+      featureItems.forEach(item=>item.classList.add("is-revealing"));
     }else{
       inner.classList.remove("is-entering");
-      entry.target.querySelectorAll(".feature-list > .feature-tab, .faq-list > .faq-item").forEach(item=>item.classList.remove("is-revealing"));
+      entry.target.querySelectorAll(".feature-list > .feature-tab").forEach(item=>item.classList.remove("is-revealing"));
     }
   });
 },{root:document.querySelector("#pageScroll"),threshold:0.01,rootMargin:"-2% 0px -2% 0px"});
