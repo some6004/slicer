@@ -68,10 +68,13 @@ html,body{background:#fff!important;color:#171717}
 .button,.nav-try{border-radius:5px!important}
 .process-card,.feature-detail,.price-card,.faq-item,.faq-heading,.pricing-heading,.hero-copy,.demo-wrap{opacity:1}
 .snap-section .section-inner>*{--rise-delay:0ms}
-.snap-section .section-inner.is-entering>*{animation:editorialRise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--rise-delay)}
-.snap-section .section-inner.is-entering>*:nth-child(2){--rise-delay:120ms}
-.snap-section .section-inner.is-entering>*:nth-child(3){--rise-delay:240ms}
-@keyframes editorialRise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:translateY(0)}}
+.snap-section .section-inner.is-entering>*{animation:editorialRise 3.2s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--rise-delay)}
+.snap-section .section-inner.is-entering>*:nth-child(2){--rise-delay:300ms}
+.snap-section .section-inner.is-entering>*:nth-child(3){--rise-delay:600ms}
+.snap-section .section-inner.is-entering>*:nth-child(4){--rise-delay:900ms}
+.snap-section .section-inner.is-entering>*:nth-child(5){--rise-delay:1200ms}
+.snap-section .section-inner.is-entering>*:nth-child(6){--rise-delay:1500ms}
+@keyframes editorialRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.snap-section{background:#fff!important}.process-card{background:transparent!important}.feature-explorer{gap:10px}.feature-detail{padding:14px!important}.faq-list{padding-right:0}.pricing-section{background:#fff!important;color:#171717!important}.pricing-heading>p,.price-note{color:#555!important}.price-card{padding-left:0!important;padding-right:0!important}.premium-card{padding:14px 10px!important}}
 
 
