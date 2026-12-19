@@ -669,6 +669,9 @@ function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
  const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
  const actions=document.createElement('div');actions.className='viewer-actions';
+ const upload=document.createElement('label');upload.className='upload viewer-upload';upload.htmlFor='file';upload.textContent='파일 추가';actions.append(upload);
+ const fileInput=document.querySelector('#file');
+ if(fileInput){fileInput.removeAttribute('class');actions.append(fileInput);}
  const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='모델 사이즈 변경';actions.append(toggle);viewerOverlay.append(actions);
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
  panel.innerHTML='<div class="viewer-scale-head"><div><b>모델 크기 조정</b><small class="scale-guidance">최대사이즈 초과 시 분할해서 출력하세요.</small></div><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
