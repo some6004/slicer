@@ -741,3 +741,5 @@ html,body{background:#fff!important;color:#171717}
 }
 
 @media(max-width:760px){.pricing-section .section-bottom{bottom:85px}}
+
+@media(max-width:760px){.process-flow{grid-template-columns:minmax(0,1fr)!important;max-width:420px;margin-left:auto;margin-right:auto;gap:8px}.process-flow>.flow-arrow{display:none!important}.process-card{width:100%;min-height:135px}}
