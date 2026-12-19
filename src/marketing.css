@@ -651,6 +651,7 @@ html,body{background:#fff!important;color:#171717}
 .faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(9){animation-delay:1.6s!important}
 .faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(10){animation-delay:1.8s!important}
 .faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(11){animation-delay:2s!important}
+.faq-section .section-inner.is-entering .faq-list > .faq-item.is-revealing:nth-child(12){animation-delay:2.2s!important}
 @keyframes faqQuestionReveal{
   from{opacity:0;transform:translateY(24px)}
   to{opacity:1;transform:translateY(0)}
