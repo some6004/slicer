@@ -1199,3 +1199,67 @@ body.howto-open{overflow:hidden}
 @media (max-width:600px) {
   .viewer-panel .panel-head .viewer-upload { height:30px; min-width:78px; }
 }
+
+
+/* Mobile keeps the same three-column workspace as desktop; swipe horizontally to move between columns. */
+@media (max-width:760px) {
+  main {
+    width:100%;
+    overflow-x:auto;
+    overflow-y:visible;
+    -webkit-overflow-scrolling:touch;
+  }
+  .workspace {
+    display:grid;
+    grid-template-columns:320px 270px 290px;
+    grid-template-rows:minmax(620px,auto);
+    gap:10px;
+    width:max-content;
+    min-width:890px;
+    align-items:stretch;
+    overflow:visible;
+  }
+  .preview-column {
+    min-width:0;
+    min-height:620px;
+    height:620px;
+    overflow:visible;
+  }
+  .viewer-panel {
+    flex:1 1 auto;
+    min-height:0;
+  }
+  #stage {
+    flex:1 1 auto;
+    height:auto;
+    min-height:230px;
+  }
+  .settings-panel,
+  .quote-panel {
+    min-width:0;
+    min-height:620px;
+    height:620px;
+    overflow:hidden;
+  }
+  .settings-scroll {
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+  }
+  .quote-items {
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+  }
+  .viewer-panel .panel-head {
+    height:55px;
+    flex-basis:55px;
+    padding:0 12px;
+  }
+  .viewer-panel .panel-head .viewer-upload {
+    width:78px;
+    min-width:78px;
+    height:30px;
+    padding:0 12px;
+  }
+}
