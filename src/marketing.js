@@ -85,3 +85,42 @@ const revealObserver=new IntersectionObserver(entries=>{
   });
 },{root:document.querySelector("#pageScroll"),threshold:0.01,rootMargin:"-2% 0px -2% 0px"});
 document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
+
+/* One wheel gesture advances one customer-order step. */
+const processSection=document.querySelector("#process");
+const processSteps=[...document.querySelectorAll("[data-process-step]")];
+const processDots=[...document.querySelectorAll("[data-go-process-step]")];
+const processHelpDialog=document.querySelector("#processHelpDialog");
+let currentProcessStep=0,processWheelLocked=false,processSectionActive=false;
+function showProcessStep(index){
+ currentProcessStep=Math.max(0,Math.min(2,index));
+ processSteps.forEach((step,i)=>{const active=i===currentProcessStep;step.classList.toggle("is-active",active);step.setAttribute("aria-hidden",String(!active));});
+ processDots.forEach((dot,i)=>{const active=i===currentProcessStep;dot.classList.toggle("is-active",active);if(active)dot.setAttribute("aria-current","step");else dot.removeAttribute("aria-current");});
+}
+processDots.forEach(dot=>dot.addEventListener("click",()=>showProcessStep(Number(dot.dataset.goProcessStep))));
+const processGuides=[{"title":"STL 파일 업로드","html":"<p>출력할 3D 모델 파일을 고객용 견적 페이지에 올리는 단계예요. 파일 선택 버튼을 누르거나 STL 파일을 업로드 영역에 끌어다 놓으면 돼요.</p><ul><li>여러 STL 파일을 한 번에 추가할 수 있어요.</li><li>3D 미리보기에서 회전·확대해 형상을 확인할 수 있어요.</li><li>모델의 가로·세로·높이와 장비 베드 크기를 비교해 출력 가능 범위를 확인해요.</li><li>출력 범위를 벗어나면 크기 조정이나 분할 등 가능한 방법을 먼저 확인해요.</li></ul><p>고객이 파일을 별도로 전달하지 않고 견적 화면에서 바로 진행할 수 있어요.</p>"},{"title":"출력 조건 선택","html":"<p>모델 확인이 끝나면 실제 제작에 사용할 출력 조건을 선택해요. 기본값은 PLA, 밀도 15%, 레이어 높이 0.20mm예요.</p><ul><li><b>소재·색상:</b> 사용 가능한 필라멘트 종류와 색상을 선택해요.</li><li><b>밀도:</b> 내부 채움 정도를 정해 강도와 출력 시간에 영향을 줘요.</li><li><b>레이어 높이:</b> 낮을수록 세밀해질 수 있지만 출력 시간이 길어질 수 있어요.</li><li><b>서포트:</b> 돌출부를 받치는 구조물의 생성 및 제거 여부를 선택해요.</li><li><b>수량:</b> 동일 모델을 몇 개 제작할지 지정해요.</li></ul><p>선택 조건은 실제 슬라이싱 결과에 반영되고, 사업주님이 설정한 재료 단가와 장비 사용료 등을 기준으로 예상 견적이 계산돼요.</p>"},{"title":"견적 확인 및 주문서 완성","html":"<p>출력 조건을 정한 뒤 <b>견적 확인</b>을 누르면 모델을 실제 슬라이싱한 결과를 바탕으로 예상 금액을 계산해요.</p><ul><li>여러 모델을 올렸다면 모델별 견적과 전체 합계를 확인할 수 있어요.</li><li>견적이 필요하지 않은 모델은 제외할 수 있어요.</li><li>최종 견적 내용을 확인한 뒤 고객 정보를 입력해 주문서를 완성해요.</li><li>접수된 주문과 파일은 관리자 페이지에서 확인할 수 있어요.</li></ul><p>표시 금액은 선택 옵션과 사업주님이 설정한 단가를 기준으로 한 예상 견적이에요. 실제 제작 가능 여부와 최종 결제 조건은 주문 내용을 확인한 뒤 안내하면 돼요.</p>"}];
+document.querySelectorAll("[data-process-help]").forEach(button=>button.addEventListener("click",()=>{
+ const guide=processGuides[Number(button.dataset.processHelp)];if(!guide||!processHelpDialog)return;
+ document.querySelector("#processHelpNumber").textContent="STEP 0"+(Number(button.dataset.processHelp)+1);
+ document.querySelector("#processHelpTitle").textContent=guide.title;
+ document.querySelector("#processHelpContent").innerHTML=guide.html;
+ processHelpDialog.showModal();
+}));
+document.querySelectorAll(".process-help-close,.process-help-dismiss").forEach(button=>button.addEventListener("click",()=>processHelpDialog?.close()));
+processHelpDialog?.addEventListener("click",event=>{if(event.target===processHelpDialog)processHelpDialog.close();});
+if(processSection&&scroller){
+ const nextSection=processSection.nextElementSibling;
+ const processObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{processSectionActive=entry.isIntersecting&&entry.intersectionRatio>=.45;if(processSectionActive)showProcessStep(0);}),{root:scroller,threshold:[0,.45,.7,1]});
+ processObserver.observe(processSection);
+ scroller.addEventListener("wheel",event=>{
+  if(!processSectionActive||processWheelLocked||processHelpDialog?.open||Math.abs(event.deltaY)<8)return;
+  if(event.deltaY>0){
+   event.preventDefault();processWheelLocked=true;
+   if(currentProcessStep<2)showProcessStep(currentProcessStep+1);
+   else if(nextSection)nextSection.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  }else if(currentProcessStep>0){
+   event.preventDefault();processWheelLocked=true;showProcessStep(currentProcessStep-1);
+  }else return;
+  window.setTimeout(()=>{processWheelLocked=false;},650);
+ },{passive:false});
+}
