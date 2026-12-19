@@ -18,7 +18,36 @@ function emphasizeText(element){
 document.querySelectorAll(".faq-item summary,.faq-item p").forEach(emphasizeText);
 const tabs=[...document.querySelectorAll(".feature-tab")];
 const refs={icon:document.querySelector("#featureIcon"),kicker:document.querySelector("#featureKicker"),title:document.querySelector("#featureTitle"),text:document.querySelector("#featureText"),tags:document.querySelector("#featureTags")};
-function setFeature(key){const item=featureContent[key];if(!item)return;const detail=document.querySelector(".feature-detail");if(detail){detail.classList.remove("is-entering");void detail.offsetWidth;}tabs.forEach(tab=>{const active=tab.dataset.feature===key;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});refs.icon.textContent=item.icon;refs.kicker.textContent=item.kicker;refs.title.textContent=item.title;refs.text.textContent=item.text;emphasizeText(refs.text);emphasizeText(refs.title);refs.tags.replaceChildren(...item.tags.map(label=>{const tag=document.createElement("span");tag.textContent=label;return tag;}));if(detail)detail.classList.add("is-entering");}
+function setFeature(key){
+ const item=featureContent[key];
+ if(!item)return;
+ const detail=document.querySelector(".feature-detail");
+ if(detail){
+   detail.classList.remove("is-entering");
+   detail.querySelectorAll(":scope > *").forEach(el=>{
+     el.style.animation="none";
+     void el.offsetWidth;
+     el.style.removeProperty("animation");
+   });
+ }
+ tabs.forEach(tab=>{
+   const active=tab.dataset.feature===key;
+   tab.classList.toggle("active",active);
+   tab.setAttribute("aria-selected",String(active));
+ });
+ refs.icon.textContent=item.icon;
+ refs.kicker.textContent=item.kicker;
+ refs.title.textContent=item.title;
+ refs.text.textContent=item.text;
+ emphasizeText(refs.text);
+ emphasizeText(refs.title);
+ refs.tags.replaceChildren(...item.tags.map(label=>{
+   const tag=document.createElement("span");
+   tag.textContent=label;
+   return tag;
+ }));
+ if(detail)requestAnimationFrame(()=>detail.classList.add("is-entering"));
+}
 tabs.forEach(tab=>tab.addEventListener("click",()=>setFeature(tab.dataset.feature)));
 const scroller=document.querySelector("#pageScroll");
 document.querySelectorAll("[data-scroll]").forEach(link=>link.addEventListener("click",event=>{const target=document.querySelector(link.dataset.scroll);if(!target||!scroller)return;event.preventDefault();target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});history.replaceState(null,"",link.dataset.scroll);}));
