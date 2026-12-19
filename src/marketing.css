@@ -566,3 +566,22 @@ html,body{background:#fff!important;color:#171717}
     min-height:320px;
   }
 }
+
+
+/* FAQ 목록은 항목별로 0.2초 간격으로 순차 등장 */
+.faq-section .section-inner.is-entering .faq-list > .faq-item{
+  animation:faqItemRise 3.2s cubic-bezier(.2,.7,.2,1) both;
+}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(2){animation-delay:.2s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(3){animation-delay:.4s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(4){animation-delay:.6s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(5){animation-delay:.8s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(6){animation-delay:1s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(7){animation-delay:1.2s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(8){animation-delay:1.4s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(9){animation-delay:1.6s}
+.faq-section .section-inner.is-entering .faq-list > .faq-item:nth-child(10){animation-delay:1.8s}
+@keyframes faqItemRise{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
