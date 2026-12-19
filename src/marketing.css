@@ -668,3 +668,10 @@ html,body{background:#fff!important;color:#171717}
 .features-section .feature-list > .feature-tab.is-revealing:nth-child(5){animation-delay:.8s!important}
 .features-section .feature-list > .feature-tab.is-revealing:nth-child(6){animation-delay:1s!important}
 .features-section .feature-list > .feature-tab.is-revealing:nth-child(7){animation-delay:1.2s!important}
+
+
+/* FAQ items animate when they enter the independently scrolling FAQ list. */
+.faq-section .faq-list > .faq-item.is-revealing{
+  animation:faqQuestionReveal 3.2s cubic-bezier(.2,.7,.2,1) both!important;
+  animation-delay:0s!important;
+}
