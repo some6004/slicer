@@ -1991,4 +1991,38 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   }
 }
 
+
+/* Header lockup: symbol | Korean name | English name + slogan in a two-line stack. */
+.site-header .site-brand { display:flex!important; align-items:center!important; gap:6px!important; }
+.site-header .site-brand > .brand-symbol {
+  align-self:center!important; margin:0!important; flex:0 0 32px!important;
+  width:32px!important; height:32px!important;
+}
+.site-header .site-brand .brand-word {
+  display:grid!important; grid-template-columns:auto auto!important;
+  grid-template-rows:auto auto!important;
+  grid-template-areas:"name english" "name slogan"!important;
+  align-items:center!important; align-content:center!important;
+  column-gap:10px!important; row-gap:2px!important; height:auto!important;
+}
+.site-header .site-brand .brand-line { display:contents!important; height:auto!important; min-height:0!important; }
+.site-header .site-brand .brand-name {
+  grid-area:name!important; align-self:center!important; line-height:1!important; white-space:nowrap!important;
+}
+.site-header .site-brand .brand-line i {
+  grid-area:english!important; align-self:end!important; margin:0!important;
+  font-size:11px!important; line-height:1.15!important; white-space:nowrap!important;
+}
+.site-header .site-brand .brand-word small {
+  grid-area:slogan!important; align-self:start!important; margin:0!important;
+  font-size:10px!important; line-height:1.2!important; white-space:nowrap!important;
+}
+@media(max-width:760px) {
+ .site-header .site-brand{gap:5px!important}
+ .site-header .site-brand>.brand-symbol{flex-basis:30px!important;width:30px!important;height:30px!important}
+ .site-header .site-brand .brand-word{column-gap:7px!important;row-gap:2px!important}
+ .site-header .site-brand .brand-line i{font-size:9px!important}
+ .site-header .site-brand .brand-word small{font-size:9px!important}
+}
+
 }
