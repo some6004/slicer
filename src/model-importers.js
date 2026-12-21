@@ -96,12 +96,14 @@ export async function convertUploadFile(file,onProgress=()=>{},relatedFiles=[]){
   if(extOf(file.name)!=='zip'){return [{name:file.name,geometries:await convertOne(file,relatedFiles,onProgress)}];}
   progress(onProgress,12,'ZIP 압축 해제 중');
   const entries=Object.entries(unzipSync(new Uint8Array(await file.arrayBuffer())))
-    .filter(([name,data])=>data?.length&&ALL_MODEL_EXTENSIONS.includes(extOf(name))&&extOf(name)!=='zip');
+    .filter(([name,data])=>data?.length&&(ALL_MODEL_EXTENSIONS.includes(extOf(name))||extOf(name)==='bin')&&extOf(name)!=='zip');
   if(!entries.length)throw new Error('ZIP 안에서 지원하는 모델 파일을 찾지 못했습니다.');
   const children=entries.map(([name,data])=>new File([data],name.split('/').pop(),{type:'application/octet-stream'}));
   const out=[];
   for(let i=0;i<children.length;i++){
-    const child=children[i],base=18+(i/children.length)*70;
+    const child=children[i];
+    if(extOf(child.name)==='bin')continue;
+    const base=18+(i/children.length)*70;
     const geometries=await convertOne(child,children.filter(x=>x!==child),(n,msg)=>progress(onProgress,base+n*0.7/children.length,msg));
     out.push({name:child.name,geometries});
   }
