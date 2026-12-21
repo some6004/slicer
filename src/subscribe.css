@@ -142,3 +142,28 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .theme-switch{display:none!important}
 .subscribe-page .footer-brand b{color:#173c3a!important}
 .subscribe-page .footer-brand small{color:#6b7775!important}
+
+
+/* Subscription cards mirror the plan details listed on the homepage. */
+.plan-choice-content{min-height:0!important;height:100%!important}
+.plan-feature-list{display:flex;flex-direction:column;gap:4px;margin:6px 0 0;padding:8px 0 0;border-top:1px solid #e5eeee;list-style:none}
+.plan-feature-list li{position:relative;padding-left:11px;color:#647572;font-size:9px;line-height:1.45;word-break:keep-all}
+.plan-feature-list li:before{content:"";position:absolute;left:0;top:.55em;width:4px;height:4px;border-radius:50%;background:#0f9f9a}
+.plan-feature-list li b{color:#087e79;font-weight:800}
+.subscription-file-note{margin:18px 0 4px;padding:11px 13px;border:1px solid #dcebea;border-radius:10px;background:#f4faf9}
+.subscription-file-note>b{display:block;margin-bottom:5px;color:#315d59;font-size:10px}
+.subscription-file-note p{margin:3px 0;color:#667573;font-size:9px;line-height:1.45}
+.subscription-file-note p strong{color:#0f817a}
+.subscription-file-note small{display:block;margin-top:6px;color:#82908e;font-size:8px;line-height:1.5}
+.subscribe-page .site-header{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
+.subscribe-page .subscribe-shell{width:min(1240px,100%)!important}
+@media(max-width:760px){
+ .plan-select{grid-template-columns:1fr 1fr!important}
+ .plan-choice-content{padding:10px!important}
+ .plan-feature-list{gap:3px;padding-top:6px}
+ .plan-feature-list li{font-size:8px;line-height:1.35}
+ .subscription-file-note{padding:9px 10px}
+ .subscription-file-note p{font-size:8px}
+ .subscription-file-note small{font-size:7px}
+ .subscribe-page .site-header{padding-left:14px!important;padding-right:14px!important}
+}
