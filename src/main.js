@@ -2042,7 +2042,10 @@ document.querySelector('#reset').addEventListener('click', async () => {
   setStatus('STL 파일을 추가하면 견적을 확인할 수 있습니다.');
   renderQuoteList();
   updateQuoteButton();
+  clearTimeout(draftSaveTimer);
   await clearDraftStorage();
+  draftDirty = false;
+  draftSaveQueued = false;
   updateDraftStatus("임시 저장 내용 없음");
 });
 
