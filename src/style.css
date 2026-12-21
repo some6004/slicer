@@ -1410,10 +1410,3 @@ body.howto-open{overflow:hidden}
  .field:has(>.field-label-row)>.field-help{grid-column:1/-1}
 }
 
-@media(max-width:760px){
- main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
- .intro{flex:0 0 auto}
- .workspace{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0, .9fr)}
- .preview-column,.settings-panel,.quote-panel{min-height:0}
- .settings-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
-}
