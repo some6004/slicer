@@ -1847,4 +1847,49 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   }
 }
 
+
+/* Header brand alignment: center the Korean name against the mark; keep slogan below. */
+.site-header .site-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.site-header .site-brand .brand-symbol {
+  align-self: center !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+.site-header .site-brand .brand-word {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+}
+.site-header .site-brand .brand-line {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  line-height: 1 !important;
+}
+.site-header .site-brand .brand-name {
+  display: block !important;
+  line-height: 1.1 !important;
+}
+.site-header .site-brand .brand-word small {
+  display: block !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+@media (max-width: 760px) {
+  .site-header .site-brand { gap: 8px !important; }
+  .site-header .site-brand .brand-symbol {
+    flex-basis: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .site-header .site-brand .brand-line { gap: 6px !important; }
+}
+
 }
