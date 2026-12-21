@@ -867,10 +867,8 @@ function splitSelectedPart(axis,cutValue){
 function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
  const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
+ const warning=document.createElement('div');warning.className='viewer-overlimit-warning';warning.id='viewerOverlimitWarning';warning.textContent='최대 출력 사이즈를 초과한 모델입니다. 축소하거나 분할해 주세요.';viewerOverlay.append(warning);
  const actions=document.createElement('div');actions.className='viewer-actions';
- const upload=document.createElement('label');upload.className='upload viewer-upload';upload.htmlFor='file';upload.textContent='파일 추가';actions.append(upload);
- const fileInput=document.querySelector('#file');
- if(fileInput){fileInput.removeAttribute('class');actions.append(fileInput);}
  const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='모델 사이즈 변경';actions.append(toggle);viewerOverlay.append(actions);
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
  panel.innerHTML='<div class="viewer-scale-head"><div><b>모델 크기 조정</b><small class="scale-guidance">최대사이즈 초과 시 분할해서 출력하세요.</small></div><button type="button" id="scaleClose">×</button></div><div class="scale-grid"><span>스케일</span><input id="scaleX" type="number" min="1" max="500" step="1"><input id="scaleY" type="number" min="1" max="500" step="1"><input id="scaleZ" type="number" min="1" max="500" step="1"><small>%</small><span>사이즈</span><input id="sizeX" type="number" min=".01" step=".01"><input id="sizeY" type="number" min=".01" step=".01"><input id="sizeZ" type="number" min=".01" step=".01"><small>mm</small></div><label class="uniform-toggle"><input id="uniformScale" type="checkbox" checked> 균일한 스케일</label>';
@@ -935,6 +933,7 @@ function updateViewerModelInfo(part){
     '파일명: '+part.fileName,
     '모델 크기: '+formatNumber(size.x)+' × '+formatNumber(size.y)+' × '+formatNumber(size.z)+' mm'
   ];
+  modelInfo.classList.toggle('model-over-limit',!isWithinBuildVolume(part.geometry));
   lines.forEach((value,index)=>{const line=document.createElement('span');line.className='model-info-line model-info-line-'+(index+1);line.textContent=value;modelInfo.append(line);});
 }
 function updateViewerOverlay(){
@@ -946,6 +945,7 @@ function updateViewerOverlay(){
   if(parts.length>1){const badge=document.createElement('b');badge.className='viewer-model-index';badge.textContent=String(index+1).padStart(2,'0');badge.setAttribute('aria-hidden','true');b.append(badge);}
   const im=document.createElement('img');im.src=p.thumbnail;im.alt='';
   const n=document.createElement('span');n.textContent=p.name;b.append(im,n);
+  const remove=document.createElement('span');remove.className='viewer-chip-remove';remove.textContent='×';remove.setAttribute('role','button');remove.setAttribute('aria-label',p.name+' 제거');remove.tabIndex=0;remove.addEventListener('click',event=>{event.stopPropagation();removePart(p.id);});remove.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();removePart(p.id);}});b.append(remove);
   b.setAttribute('aria-label',(parts.length>1?'모델 '+(index+1)+', ':'')+p.name);
   b.onclick=()=>{activePartId=p.id;renderActivePart();renderQuoteList();};list.append(b);
  }
@@ -953,7 +953,9 @@ function updateViewerOverlay(){
  const sz=geometryBounds(p.geometry).size;
  for(const a of ['X','Y','Z']){const k=a.toLowerCase();document.getElementById('scale'+a).value=(p.scalePercent[k]||100).toFixed(1);document.getElementById('size'+a).value=sz[k].toFixed(2);}
  document.getElementById('uniformScale').checked=!!p.uniformScale;
- updateViewerModelInfo(p);updateQuoteButton();
+ updateViewerModelInfo(p);
+ const overLimit=viewerOverlay?.querySelector('#viewerOverlimitWarning');if(overLimit)overLimit.hidden=isWithinBuildVolume(p.geometry);
+ updateQuoteButton();
 }
 
 function getSelectedPart() {
@@ -1173,6 +1175,7 @@ function createQuoteItem(part) {
   const detail = document.createElement('small');
   detail.textContent = `${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · 면적 ${formatNumber(part.surfaceArea, 0)} mm² · 체적 ${formatNumber(part.volume, 0)} mm³`;
   title.append(titleText, detail);
+  if(!isWithinBuildVolume(part.geometry)){const warning=document.createElement('strong');warning.className='quote-overlimit-warning';warning.textContent='최대 출력 사이즈 초과 · 모델을 축소하거나 분할해 주세요.';title.append(warning);}
 
   const chips = document.createElement('div');
   chips.className = 'item-options';
@@ -1303,6 +1306,7 @@ function renderQuoteList() {
     : allQuoted
       ? '모델별 단가와 수량을 반영한 총 견적금액입니다.'
       : '모델별 썸네일을 선택해 미리보기하고, 필요 없는 모델은 ×로 제외할 수 있습니다.';
+  const quoteActions=document.querySelector('#quoteActions');if(quoteActions)quoteActions.hidden=!(allQuoted&&parts.length>0);
   updateQuoteButton();
 }
 
@@ -1421,7 +1425,7 @@ function renderStagedFiles() {
     const status = document.createElement('span');
     status.className = 'selected-file-state';
     status.textContent = item.message || '대기 중';
-    top.append(name, status);
+    const removeFile=document.createElement('button');removeFile.type='button';removeFile.className='staged-file-remove';removeFile.textContent='삭제';removeFile.disabled=stagedProcessing;removeFile.addEventListener('click',()=>{const index=stagedFileItems.indexOf(item);if(index>=0){for(const converted of item.converted||[])for(const geometry of converted.geometries||[])geometry.dispose?.();stagedFileItems.splice(index,1);renderStagedFiles();}});top.append(name, status, removeFile);
     row.append(top);
     if (item.state !== 'linked') {
       const track = document.createElement('div');
@@ -1576,7 +1580,7 @@ document.addEventListener('drop', event => {
   if (event.dataTransfer?.files?.length) event.preventDefault();
 }, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
-pickModelFiles?.addEventListener('click', () => fileInput.click());
+pickModelFiles?.addEventListener('click', event => { event.preventDefault(); fileInput.removeAttribute('disabled'); fileInput.click(); });
 fileInput.accept = ACCEPTED_FILE_INPUT;
 fileInput.multiple = true;
 fileInput.addEventListener('change', event => {
@@ -2306,3 +2310,40 @@ window.addEventListener('beforeunload', () => {
   if (animationFrame) cancelAnimationFrame(animationFrame);
   if (session?.dispose) session.dispose();
 });
+
+
+/* Trial quote actions, A4 landscape preview and admin settings dialogs */
+const adminSettingsModal=document.querySelector('#adminSettingsModal');
+const adminSettingsBody=document.querySelector('#adminSettingsBody');
+const adminSettingsTitle=document.querySelector('#adminSettingsTitle');
+function openAdminSettings(kind){
+ const source=document.querySelector(kind==='rates'?'.pricing-config:not(.machine-config) details':'.machine-config details');
+ if(!source||!adminSettingsModal)return;
+ adminSettingsTitle.textContent=kind==='rates'?'견적 단가 설정':'장비 · 베드 설정';
+ adminSettingsBody.replaceChildren(source);
+ adminSettingsModal.hidden=false;
+}
+function closeAdminSettings(){
+ const source=adminSettingsBody?.querySelector('details');
+ const target=source?.closest('.pricing-config');
+ if(source&&target)target.append(source);
+ if(adminSettingsModal)adminSettingsModal.hidden=true;
+}
+document.querySelector('#openRateSettings')?.addEventListener('click',()=>openAdminSettings('rates'));
+document.querySelector('#openMachineSettings')?.addEventListener('click',()=>openAdminSettings('machine'));
+adminSettingsModal?.querySelectorAll('[data-admin-close]').forEach(x=>x.addEventListener('click',closeAdminSettings));
+function openTrialMessage(){document.querySelector('#trialMessageModal').hidden=false;}
+document.querySelector('#sendTrialQuote')?.addEventListener('click',openTrialMessage);
+document.querySelector('#saveTrialQuote')?.addEventListener('click',renderQuotationPreview);
+document.querySelector('#trialMessageClose')?.addEventListener('click',()=>document.querySelector('#trialMessageModal').hidden=true);
+document.querySelector('#quotationClose')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
+document.querySelector('#quotationBackdrop')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
+document.querySelector('#quotationPdf')?.addEventListener('click',()=>window.print());
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderQuotationPreview(){
+ const target=document.querySelector('#quotationPaper');const date=new Date().toLocaleDateString('ko-KR');
+ const rows=parts.filter(p=>p.quote).map((p,i)=>{const q=p.quote,o=p.options||q.options||{},s=geometryBounds(p.geometry).size;return '<tr><td>'+(i+1)+'</td><td><img src="'+p.thumbnail+'" alt=""><b>'+escapeHtml(p.name)+'</b><small>'+formatNumber(s.x)+' × '+formatNumber(s.y)+' × '+formatNumber(s.z)+' mm</small></td><td>'+formatNumber(o.quantity||1)+'</td><td>'+formatMoney(q.unitPrice)+'</td><td>'+formatMoney(q.total)+'</td><td>'+escapeHtml(o.material||'PLA')+' · '+escapeHtml(o.color||'기본')+'</td></tr>';}).join('');
+ const subtotal=parts.filter(p=>p.quote).reduce((s,p)=>s+p.quote.total,0);
+ target.innerHTML='<div class="quotation-brand"><div class="quotation-logo">단추연구소</div><div><b>(회사명)</b><small>3D PRINTING SERVICE</small></div><strong>견적샘플</strong></div><div class="quotation-rule"></div><div class="quotation-title"><h1>견 적 서</h1><span>QUOTATION · '+date+'</span></div><div class="quotation-meta"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>(회사명)</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="quotation-recipient"><b>(고객명)</b> 귀하 <small>건명 · 3D프린터 출력물 제작</small></div><table><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="quotation-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 <b>(별도 협의)</b></span><strong>총 합계 <b>'+formatMoney(subtotal)+'</b></strong></div><div class="quotation-notes"><b>안내사항</b><p>본 문서는 체험하기 화면에서 생성한 견적 샘플입니다.</p><p>사업자 정보 및 실제 결제·발송 정보는 정식 이용 시 입력됩니다.</p></div><footer><b>(회사명)</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>단추연구소 견적 샘플</i></footer>';
+ document.querySelector('#quotationModal').hidden=false;
+}
