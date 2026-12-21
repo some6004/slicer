@@ -1221,3 +1221,50 @@ body.process-help-open{overflow:hidden}
 /* Keep the enlarged footer clear of the pricing event and disclaimer copy. */
 .pricing-section>.site-footer{margin-top:112px!important}
 @media(max-width:760px){.pricing-section>.site-footer{margin-top:28px!important}}
+
+
+/* Final pricing-section layout: content, event note, then one shared footer. */
+#pricing.pricing-section{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ height:auto!important;min-height:100vh!important;box-sizing:border-box!important;
+ padding:34px clamp(18px,6vw,100px) 22px!important;overflow:visible!important;
+}
+#pricing .pricing-inner{
+ width:100%!important;max-width:1200px!important;margin:0 auto!important;
+ padding:0!important;box-sizing:border-box!important;flex:0 0 auto!important;
+}
+#pricing [data-shared-footer]{
+ display:block!important;width:100%!important;max-width:1200px!important;
+ margin:28px auto 0!important;padding:0!important;box-sizing:border-box!important;
+}
+#pricing [data-shared-footer] .site-footer{
+ position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+ display:grid!important;grid-template-columns:minmax(210px,1fr) auto minmax(190px,1fr)!important;
+ align-items:center!important;gap:24px!important;width:100%!important;max-width:none!important;
+ min-height:98px!important;height:auto!important;margin:0!important;
+ padding:18px 0 14px!important;box-sizing:border-box!important;
+ border-top:1px solid #e5e5e5!important;background:#fff!important;
+}
+#pricing .section-bottom{
+ position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+ width:100%!important;max-width:1200px!important;margin:12px auto 0!important;
+ padding:0!important;box-sizing:border-box!important;justify-content:flex-end!important;
+}
+#pricing .footer-brand{letter-spacing:0!important}
+#pricing .footer-brand b,
+.site-header .brand-name{
+ color:#333!important;font-size:16px!important;font-weight:900!important;
+ letter-spacing:-.45px!important;line-height:1.2!important;
+}
+#pricing .footer-brand small,
+.site-header .brand-word small{letter-spacing:0!important}
+@media(max-width:760px){
+ #pricing.pricing-section{padding:26px 16px 18px!important}
+ #pricing [data-shared-footer]{margin-top:22px!important}
+ #pricing [data-shared-footer] .site-footer{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:10px!important;min-height:98px!important;padding:16px 0 12px!important;
+ }
+ #pricing .section-bottom{margin-top:10px!important}
+ #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
+}
