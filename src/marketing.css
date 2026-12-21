@@ -1140,3 +1140,7 @@ body.process-help-open{overflow:hidden}
 .site-brand .brand-word small{display:block;flex-basis:100%;margin-top:1px}
 .nav-try{background:#103f3c!important;color:#fff!important;box-shadow:0 7px 18px #103f3c24!important}
 .nav-try span{display:none!important}
+
+/* Align pricing title and cards on the same baseline while moving the group down. */
+.pricing-heading,.pricing-cards{top:26px!important}
+.pricing-cards{margin-top:0!important}
