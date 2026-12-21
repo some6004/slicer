@@ -1041,7 +1041,6 @@ function editPartOption(part, key, chip, requiresSlice) {
       renderQuoteList();
     };
     select.addEventListener('change', apply, { once: true });
-    select.addEventListener('blur', apply, { once: true });
     return;
   }
   if (key === 'color') {
@@ -1088,7 +1087,6 @@ function editPartOption(part, key, chip, requiresSlice) {
     renderQuoteList();
   };
   select.addEventListener('change', finish, { once: true });
-  select.addEventListener('blur', finish, { once: true });
 }
 
 function createQuoteItem(part) {
