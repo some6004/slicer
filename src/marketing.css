@@ -941,3 +941,6 @@ body.process-help-open{overflow:hidden}
 /* Align the PC subscription cards with the visible heading text baseline area. */
 @media(min-width:761px){.pricing-cards{margin-top:14px}}
 @media(max-width:760px){.pricing-cards{margin-top:0}}
+
+/* Remove the small STEP / UPLOAD / OPTIONS / QUOTE captions from all three order cards. */
+.process-step-kicker{display:none!important}
