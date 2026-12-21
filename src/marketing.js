@@ -87,25 +87,8 @@ const revealObserver=new IntersectionObserver(entries=>{
 document.querySelectorAll(".snap-section").forEach(section=>revealObserver.observe(section));
 
 
-/* Stable one-wheel / one-step interaction for the process section. */
-const processSection=document.querySelector("#process");
-const processSteps=[...document.querySelectorAll("[data-process-step]")];
-const processProgress=[...document.querySelectorAll(".process-progress-track i")];
-const processCounter=document.querySelector(".process-progress-count");
+/* Three-step overview: all steps remain visible together. */
 const processHelpModal=document.querySelector("#processHelpModal");
-let currentProcessStep=0;
-let processWheelLocked=false;
-let processWasAligned=false;
-function showProcessStep(index){
-  currentProcessStep=Math.max(0,Math.min(2,index));
-  processSteps.forEach((step,i)=>{
-    const active=i===currentProcessStep;
-    step.classList.toggle("is-active",active);
-    step.setAttribute("aria-hidden",String(!active));
-  });
-  processProgress.forEach((item,i)=>item.classList.toggle("is-active",i<=currentProcessStep));
-  if(processCounter)processCounter.innerHTML="0"+(currentProcessStep+1)+' <i>/ 03</i>';
-}
 const processGuides=[
  {title:"STL 파일 업로드",lead:"출력할 3D 모델 파일을 등록하는 단계예요.",detail:"<p>고객은 STL 파일을 선택하거나 업로드 영역에 끌어다 놓으면 돼요.</p><ul><li>여러 STL 파일을 한 번에 올릴 수 있어요.</li><li>업로드 후 3D 미리보기에서 모델을 회전하고 크기를 확인해요.</li><li>장비의 출력 가능 크기를 벗어나는 모델은 견적 전에 확인할 수 있어요.</li></ul>"},
  {title:"출력 조건 선택",lead:"원하는 제작 조건을 간단히 설정해요.",detail:"<p>소재와 색상, 내부 밀도, 레이어 높이, 서포트 및 수량을 선택해요.</p><ul><li>기본 추천값을 그대로 사용해도 돼요.</li><li>조건을 변경하면 실제 슬라이싱 결과와 예상 비용에 반영돼요.</li><li>소재 단가와 장비 사용료는 사업주님이 설정한 값을 사용해요.</li></ul>"},
@@ -130,60 +113,3 @@ function closeProcessHelp(){
 document.querySelectorAll("[data-process-help]").forEach(button=>button.addEventListener("click",()=>openProcessHelp(Number(button.dataset.processHelp))));
 document.querySelectorAll("[data-process-help-close]").forEach(button=>button.addEventListener("click",closeProcessHelp));
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&processHelpModal&&!processHelpModal.hidden)closeProcessHelp();});
-if(processSection&&scroller){
-  const isProcessAligned=()=>{
-    const sectionRect=processSection.getBoundingClientRect();
-    const scrollRect=scroller.getBoundingClientRect();
-    return Math.abs(sectionRect.top-scrollRect.top)<Math.max(48,scrollRect.height*.16);
-  };
-  scroller.addEventListener("scroll",()=>{
-    const aligned=isProcessAligned();
-    if(aligned&&!processWasAligned)showProcessStep(0);
-    processWasAligned=aligned;
-  },{passive:true});
-  scroller.addEventListener("wheel",event=>{
-    if(!isProcessAligned()||processHelpModal?.hidden===false||processWheelLocked||Math.abs(event.deltaY)<5)return;
-    const direction=Math.sign(event.deltaY);
-    if(direction>0&&currentProcessStep<2){
-      event.preventDefault();
-      showProcessStep(currentProcessStep+1);
-    }else if(direction<0&&currentProcessStep>0){
-      event.preventDefault();
-      showProcessStep(currentProcessStep-1);
-    }else{
-      return;
-    }
-    processWheelLocked=true;
-    window.setTimeout(()=>{processWheelLocked=false;},520);
-  },{passive:false});
-  // Touch swipe support for phones: consume vertical swipes while a process step can change.
-  let processTouchStart=null;
-  let processTouchHandled=false;
-  scroller.addEventListener("touchstart",event=>{
-    if(!isProcessAligned()||processHelpModal?.hidden===false||event.touches.length!==1){
-      processTouchStart=null;
-      return;
-    }
-    processTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};
-    processTouchHandled=false;
-  },{passive:true});
-  scroller.addEventListener("touchmove",event=>{
-    if(!processTouchStart||processTouchHandled||event.touches.length!==1||!isProcessAligned()||processHelpModal?.hidden===false)return;
-    const dx=event.touches[0].clientX-processTouchStart.x;
-    const dy=processTouchStart.y-event.touches[0].clientY;
-    if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.2)return;
-    const direction=Math.sign(dy);
-    const canAdvance=direction>0&&currentProcessStep<2;
-    const canGoBack=direction<0&&currentProcessStep>0;
-    if(!canAdvance&&!canGoBack)return;
-    event.preventDefault();
-    processTouchHandled=true;
-    showProcessStep(currentProcessStep+(direction>0?1:-1));
-  },{passive:false});
-  const resetProcessTouch=()=>{
-    processTouchStart=null;
-    processTouchHandled=false;
-  };
-  scroller.addEventListener("touchend",resetProcessTouch,{passive:true});
-  scroller.addEventListener("touchcancel",resetProcessTouch,{passive:true});
-}
