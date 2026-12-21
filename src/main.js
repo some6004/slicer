@@ -70,15 +70,23 @@ const helpLabels = [
 helpLabels.forEach(([selector,key]) => {
   const control = document.querySelector(selector);
   const field = control?.closest('.field');
-  const label = field?.querySelector('label');
-  if (!label || label.querySelector('.option-help-button')) return;
+  const label = field?.querySelector('.field-label-row label') || field?.querySelector('label');
+  if (!label) return;
+  const row = label.closest('.field-label-row') || (() => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'field-label-row';
+    label.parentNode.insertBefore(wrapper, label);
+    wrapper.append(label);
+    return wrapper;
+  })();
+  if (row.querySelector('.option-help-button')) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'option-help-button';
   button.textContent = '?';
   button.setAttribute('aria-label', optionHelp[key].title + ' 설명 보기');
   button.dataset.optionHelp = key;
-  label.append(' ', button);
+  row.append(button);
 });
 const helpModal = document.createElement('div');
 helpModal.className = 'option-help-backdrop';
