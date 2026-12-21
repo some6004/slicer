@@ -931,3 +931,9 @@ body.process-help-open{overflow:hidden}
 
 /* The FAQ column is intentionally shorter than its full content so wheel scrolling is available. */
 @media(min-width:761px){.faq-list{height:calc(100dvh - 400px);max-height:calc(100dvh - 400px);overflow-y:auto;overscroll-behavior:contain}}
+
+/* Make the mobile order section occupy exactly one viewport below the fixed header. */
+@media(max-width:760px){
+ #process.process-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));max-height:calc(100dvh - var(--header-h))}
+ #process .section-inner{height:100%;min-height:0}
+}
