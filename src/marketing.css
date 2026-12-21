@@ -1932,4 +1932,35 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   }
 }
 
+
+/* Refine header lockup proportions: mark no taller than the Korean wordmark and tighter spacing. */
+.site-header .site-brand {
+  gap: 6px !important;
+}
+.site-header .site-brand > .brand-symbol {
+  display: block !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  object-fit: contain !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+@media (max-width: 760px) {
+  .site-header .site-brand { gap: 5px !important; }
+  .site-header .site-brand > .brand-symbol {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+  }
+}
+
 }
