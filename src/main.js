@@ -125,7 +125,7 @@ const emptyDrop = stage.querySelector('.empty');
 document.querySelector('#method')?.addEventListener('change', event => {
   const isSla = event.target.value === 'SLA';
   quoteButton.disabled = isSla;
-  setStatus(isSla ? 'SLA 레진 출력은 현재 자동 견적을 지원하지 않아 별도 문의가 필요합니다.' : 'FDM 자동 견적을 이용할 수 있습니다.', isSla ? 'warning' : '');
+  setStatus(isSla ? 'SLA는 현재 준비 중입니다.' : 'FDM 자동 견적을 이용할 수 있습니다.', isSla ? 'warning' : '');
 });
 
 const themeButtons = document.querySelectorAll('[data-theme-choice]');
@@ -331,7 +331,7 @@ function createBuildPlate() {
   const halfX = bedX / 2, halfY = bedY / 2;
   bedGroup = new THREE.Group();
   bedGroup.name = 'build-plate';
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(bedX, bedY), new THREE.MeshBasicMaterial({ color: '#718096', side: THREE.DoubleSide, transparent: true, opacity: 0.16, depthWrite: false }));
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(bedX, bedY), new THREE.MeshBasicMaterial({ color: '#cbd0d6', side: THREE.DoubleSide, transparent: true, opacity: 0.075, depthWrite: false }));
   plate.position.z = -0.45;
   bedGroup.add(plate);
   const spacing = Math.max(5, Math.ceil(Math.max(bedX, bedY) / 32 / 5) * 5);
@@ -339,13 +339,13 @@ function createBuildPlate() {
   for (let x = -halfX; x <= halfX + 0.001; x += spacing) points.push(new THREE.Vector3(x,-halfY,-0.35),new THREE.Vector3(x,halfY,-0.35));
   for (let y = -halfY; y <= halfY + 0.001; y += spacing) points.push(new THREE.Vector3(-halfX,y,-0.35),new THREE.Vector3(halfX,y,-0.35));
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(points);
-  bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: '#3a4964', transparent: true, opacity: 0.6 })));
+  bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: '#aeb5be', transparent: true, opacity: 0.22 })));
   const border = [new THREE.Vector3(-halfX,-halfY,-0.2),new THREE.Vector3(halfX,-halfY,-0.2),new THREE.Vector3(halfX,halfY,-0.2),new THREE.Vector3(-halfX,halfY,-0.2),new THREE.Vector3(-halfX,-halfY,-0.2)];
-  bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#9bacd1', transparent: true, opacity: 0.95 })));
+  bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#aeb5be', transparent: true, opacity: 0.42 })));
   const z=getMachineConfig().bedZ;
   const corners=[[-halfX,-halfY],[halfX,-halfY],[halfX,halfY],[-halfX,halfY]], cage=[];
   for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(b[0],b[1],0));cage.push(new THREE.Vector3(a[0],a[1],z),new THREE.Vector3(b[0],b[1],z));cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(a[0],a[1],z));}
-  bedGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cage),new THREE.LineBasicMaterial({color:'#65b9ed',transparent:true,opacity:.8})));
+  bedGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(cage),new THREE.LineBasicMaterial({color:'#aeb5be',transparent:true,opacity:.26})));
   scene.add(bedGroup);
 }
 function initViewer() {
@@ -629,15 +629,15 @@ function calculateVolume(geometry) {
   return Math.abs(signedVolume);
 }
 
-function makeThumbnail(geometry) {
+function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   const width = 124, height = 90;
+  const baseColor = new THREE.Color(colorHex || '#c4c8ce');
   const canvas = document.createElement('canvas');
   canvas.width = width * 2;
   canvas.height = height * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
-  ctx.fillStyle = '#0c1423';
-  ctx.fillRect(0, 0, width, height);
+  ctx.clearRect(0, 0, width, height);
 
   const p = geometry.attributes.position;
   const { box } = geometryBounds(geometry);
@@ -646,7 +646,7 @@ function makeThumbnail(geometry) {
   const size = new THREE.Vector3();
   box.getSize(size);
   const maxSize = Math.max(size.x, size.y, size.z, 1);
-  const scale = 66 / maxSize;
+  const scale = 80 / maxSize;
   const project = v => ({
     x: width / 2 + ((v.x - center.x) - (v.y - center.y)) * 0.7071 * scale,
     y: height / 2 + ((v.x - center.x) + (v.y - center.y)) * 0.27 * scale - (v.z - center.z) * 0.82 * scale,
@@ -669,15 +669,15 @@ function makeThumbnail(geometry) {
   }
   faces.sort((a, b) => a.depth - b.depth);
   for (const face of faces) {
-    const shade = Math.round(42 + face.light * 34);
+    const shade = 0.48 + face.light * 0.52;
     ctx.beginPath();
     ctx.moveTo(face.points[0].x, face.points[0].y);
     ctx.lineTo(face.points[1].x, face.points[1].y);
     ctx.lineTo(face.points[2].x, face.points[2].y);
     ctx.closePath();
-    ctx.fillStyle = `rgb(${shade+24},${shade+31},${shade+63})`;
+    ctx.fillStyle = `rgb(${Math.round(baseColor.r*255*shade)},${Math.round(baseColor.g*255*shade)},${Math.round(baseColor.b*255*shade)})`;
     ctx.fill();
-    ctx.strokeStyle = '#aab8ff55';
+    ctx.strokeStyle = 'rgba(25,30,38,.24)';
     ctx.lineWidth = 0.35;
     ctx.stroke();
   }
@@ -868,7 +868,6 @@ function createViewerOverlay(){
  splitPanel.querySelector('#splitPosition').addEventListener('input',e=>{splitCut=Number(e.target.value);if(splitPlane){if(splitAxis==='x')splitPlane.position.x=splitCut;else if(splitAxis==='y')splitPlane.position.y=splitCut;else splitPlane.position.z=splitCut;}splitPanel.querySelector('#splitPositionValue').textContent=splitCut.toFixed(1)+' mm';});
  splitPanel.querySelector('#splitConfirm').addEventListener('click',()=>{const axis=splitAxis,cut=splitCut;removeSplitPlane();splitPanel.classList.remove('open');splitSelectedPart(axis,cut);});
 
- const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
  const viewTools=document.createElement('div');viewTools.className='viewer-view-tools';viewTools.innerHTML='<button type="button" class="viewer-zoom-plus" aria-label="확대">＋</button><input id="viewerZoom" class="viewer-zoom-slider" type="range" min="60" max="160" step="2" value="100" aria-label="화면 확대 및 축소"><button type="button" class="viewer-zoom-minus" aria-label="축소">−</button><button type="button" id="viewerCenter" class="viewer-center-button">모델 가운데로 보기</button>';
  stage.append(viewTools);
  viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=true);
@@ -878,6 +877,7 @@ function createViewerOverlay(){
  viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)-4));
  zoomSlider.addEventListener('input',event=>setZoom(event.target.value));
  viewTools.querySelector('#viewerCenter').addEventListener('click',()=>{if(activeMesh)fitCamera();});
+ zoomSlider.addEventListener('wheel',event=>{if(!activeMesh)return;event.preventDefault();event.stopPropagation();const current=Number(zoomSlider.value)||100;setZoom(current+(event.deltaY<0?2:-2));},{passive:false});
  const updateViewTools=()=>{viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=!activeMesh);};
  viewTools.dataset.updateDisabled='true';
  window.addEventListener('slicer-viewer-model-change',updateViewTools);
@@ -889,15 +889,35 @@ function createViewerOverlay(){
  updateViewerOverlay();
 }
 function changeScale(axis,value,isSize){const p=getSelectedPart();if(!p)return;const k=axis.toLowerCase(),n=Math.max(.01,Number(value)||1),base=geometryBounds(p.baseGeometry).size,current=geometryBounds(p.geometry).size;const percent=isSize?n/base[k]*100:n;if(isSize&&p.uniformScale){const ratio=n/current[k];for(const a of ['x','y','z'])p.scalePercent[a]=(p.scalePercent[a]||100)*ratio;}else if(p.uniformScale){for(const a of ['x','y','z'])p.scalePercent[a]=percent;}else p.scalePercent[k]=percent;applyScaleToPart(p);}
+function updateViewerModelInfo(part){
+  if(!modelInfo)return;
+  modelInfo.replaceChildren();
+  if(!part){modelInfo.textContent='모델 없음';return;}
+  const size=geometryBounds(part.geometry).size,machine=getMachineConfig();
+  const lines=[
+    '출력 가능 영역: '+machine.bedX+' × '+machine.bedY+' × '+machine.bedZ+' mm',
+    '파일명: '+part.fileName,
+    '모델 크기: '+formatNumber(size.x)+' × '+formatNumber(size.y)+' × '+formatNumber(size.z)+' mm'
+  ];
+  lines.forEach((value,index)=>{const line=document.createElement('span');line.className='model-info-line model-info-line-'+(index+1);line.textContent=value;modelInfo.append(line);});
+}
 function updateViewerOverlay(){
- if(!viewerOverlay)return;const list=viewerOverlay.querySelector('#viewerModelList');list.replaceChildren();
- for(const [index,p] of parts.entries()){const b=document.createElement('button');b.type='button';b.className='viewer-model-chip'+(p.id===activePartId?' active':'')+(parts.length>1?' numbered':'');if(parts.length>1){const badge=document.createElement('b');badge.className='viewer-model-index';badge.textContent=String(index+1).padStart(2,'0');badge.setAttribute('aria-hidden','true');b.append(badge);}const im=document.createElement('img');im.src=p.thumbnail;im.alt='';const n=document.createElement('span');n.textContent=p.name;b.append(im,n);b.setAttribute('aria-label',(parts.length>1?'모델 '+(index+1)+', ':'')+p.name);b.onclick=()=>{activePartId=p.id;renderActivePart();renderQuoteList();};list.append(b);}
- const p=getSelectedPart(),warn=viewerOverlay.querySelector('#viewerFitWarning');if(!p){warn.hidden=true;return;}
- const sz=geometryBounds(p.geometry).size,m=getMachineConfig(),bad=!isWithinBuildVolume(p.geometry);
+ if(!viewerOverlay)return;
+ const list=viewerOverlay.querySelector('#viewerModelList');list.replaceChildren();
+ for(const [index,p] of parts.entries()){
+  p.thumbnail=makeThumbnail(p.geometry,p.options?.colorHex||'#c4c8ce');
+  const b=document.createElement('button');b.type='button';b.className='viewer-model-chip'+(p.id===activePartId?' active':'')+(parts.length>1?' numbered':'');
+  if(parts.length>1){const badge=document.createElement('b');badge.className='viewer-model-index';badge.textContent=String(index+1).padStart(2,'0');badge.setAttribute('aria-hidden','true');b.append(badge);}
+  const im=document.createElement('img');im.src=p.thumbnail;im.alt='';
+  const n=document.createElement('span');n.textContent=p.name;b.append(im,n);
+  b.setAttribute('aria-label',(parts.length>1?'모델 '+(index+1)+', ':'')+p.name);
+  b.onclick=()=>{activePartId=p.id;renderActivePart();renderQuoteList();};list.append(b);
+ }
+ const p=getSelectedPart();if(!p){updateViewerModelInfo(null);return;}
+ const sz=geometryBounds(p.geometry).size;
  for(const a of ['X','Y','Z']){const k=a.toLowerCase();document.getElementById('scale'+a).value=(p.scalePercent[k]||100).toFixed(1);document.getElementById('size'+a).value=sz[k].toFixed(2);}
- document.getElementById('uniformScale').checked=!!p.uniformScale;warn.hidden=false;warn.classList.toggle('overflow',bad);
- warn.textContent=bad?'출력 가능 크기 초과 · '+sz.x.toFixed(1)+' × '+sz.y.toFixed(1)+' × '+sz.z.toFixed(1)+' mm / 장비 '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm. 모델을 축소하거나 분할해 견적을 의뢰하세요.':'출력 가능 영역 내 · '+m.bedX+' × '+m.bedY+' × '+m.bedZ+' mm';
- updateQuoteButton();
+ document.getElementById('uniformScale').checked=!!p.uniformScale;
+ updateViewerModelInfo(p);updateQuoteButton();
 }
 
 function getSelectedPart() {
@@ -922,7 +942,7 @@ function renderActivePart() {
   }
 
   emptyDrop.hidden = true;
-  const selectedColor = document.querySelector('#color').selectedOptions[0]?.dataset.hex || '#8b9cf6';
+  const selectedColor = part.options?.colorHex || readOptions().colorHex || '#c4c8ce';
   activeMesh = new THREE.Mesh(
     part.geometry,
     new THREE.MeshStandardMaterial({ color: selectedColor, metalness: 0.08, roughness: 0.62 })
@@ -933,9 +953,7 @@ function renderActivePart() {
   stage.querySelectorAll('.viewer-view-tools button,.viewer-view-tools input').forEach(control=>control.disabled=false);
   updateViewerOverlay();
 
-  const { size } = geometryBounds(part.geometry);
-  const machine = getMachineConfig();
-  modelInfo.textContent = `${part.name} · ${formatNumber(size.x)} × ${formatNumber(size.y)} × ${formatNumber(size.z)} mm · 베드 ${machine.bedX} × ${machine.bedY} mm · ${Math.floor(part.geometry.attributes.position.count / 3).toLocaleString()} faces`;
+  updateViewerModelInfo(part);
   document.querySelectorAll('.orientation-tools button').forEach(button => button.disabled = false);
   document.querySelector('#autoOrient').classList.toggle('active', part.orientationMode === 'auto');
   document.querySelectorAll('.rotate-button').forEach(button => button.classList.toggle('active', part.orientationMode === 'manual'));
@@ -1056,7 +1074,7 @@ function editPartOption(part, key, chip, requiresSlice) {
   if (key === 'color') {
     const palette=[...source.options].map(option=>({value:option.value,hex:option.dataset.hex||'#999999'}));
     const menu=document.createElement('div');menu.className='option-inline-color-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label','색상 선택');
-    palette.forEach(entry=>{const choice=document.createElement('button');choice.type='button';choice.className='option-inline-color-choice';choice.setAttribute('role','option');choice.setAttribute('aria-selected',String(entry.value===current.color));const dot=document.createElement('i');dot.className='option-color-dot';dot.style.background=entry.hex;choice.append(dot,document.createTextNode(entry.value));choice.addEventListener('click',event=>{event.stopPropagation();part.options={...current,color:entry.value,colorHex:entry.hex,colorNote:entry.value==='기타'?current.colorNote||'':''};if(part.quote){const price=calculatePrice(part.quote,part.options,getRates());Object.assign(part.quote,price,{options:{...part.options}});}menu.remove();renderQuoteList();});menu.append(choice);});
+    palette.forEach(entry=>{const choice=document.createElement('button');choice.type='button';choice.className='option-inline-color-choice';choice.setAttribute('role','option');choice.setAttribute('aria-selected',String(entry.value===current.color));const dot=document.createElement('i');dot.className='option-color-dot';dot.style.background=entry.hex;choice.append(dot,document.createTextNode(entry.value));choice.addEventListener('click',event=>{event.stopPropagation();part.options={...current,color:entry.value,colorHex:entry.hex,colorNote:entry.value==='기타'?current.colorNote||'':''};part.thumbnail=makeThumbnail(part.geometry,entry.hex);if(part.id===activePartId&&activeMesh)activeMesh.material.color.set(entry.hex);if(part.quote){const price=calculatePrice(part.quote,part.options,getRates());Object.assign(part.quote,price,{options:{...part.options}});}menu.remove();updateViewerOverlay();renderQuoteList();});menu.append(choice);});
     chip.replaceWith(menu);
     ['click','pointerdown','mousedown','touchstart'].forEach(type=>menu.addEventListener(type,event=>event.stopPropagation(),{passive:true}));
     return;
@@ -1351,7 +1369,8 @@ async function addFiles(fileList) {
           scalePercent: {x:100,y:100,z:100}, uniformScale: true,
           geometry: autoGeometry,
           orientationMode: 'auto',
-          thumbnail: makeThumbnail(autoGeometry),
+          thumbnail: makeThumbnail(autoGeometry, readOptions().colorHex),
+          options: { ...readOptions() },
           volume: calculateVolume(autoGeometry),
           surfaceArea: calculateSurfaceArea(autoGeometry),
           quote: null,
@@ -1421,8 +1440,9 @@ document.querySelector('#quantity').addEventListener('change', event => {
 
 for (const selector of ['#method','#material','#color','#density','#layer','#support','#supportHandling']) {
   document.querySelector(selector).addEventListener('change', () => {
-    if (activeMesh && selector === '#color') {
-      activeMesh.material.color.set(document.querySelector('#color').selectedOptions[0].dataset.hex);
+    if(selector==='#color'){
+      const selected=getSelectedPart(),select=document.querySelector('#color'),hex=select.selectedOptions[0]?.dataset.hex||'#c4c8ce';
+      if(selected){selected.options={...(selected.options||readOptions()),color:select.value,colorHex:hex,colorNote:select.value==='기타'?(document.querySelector('#colorNote')?.value||'').trim():''};selected.thumbnail=makeThumbnail(selected.geometry,hex);if(activeMesh&&selected.id===activePartId)activeMesh.material.color.set(hex);updateViewerOverlay();renderQuoteList();}
     }
     invalidateQuotes();
   });
