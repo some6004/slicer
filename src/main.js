@@ -717,7 +717,7 @@ function fitCamera() {
  orbitControls.minDistance = Math.max(1, modelFitDistance * 0.08);
  orbitControls.maxDistance = modelFitDistance * 8;
  orbitControls.update();
- const slider = viewerOverlay?.querySelector('#viewerZoom');
+ const slider = stage?.querySelector('#viewerZoom');
  if (slider) slider.value = '100';
 }
 
