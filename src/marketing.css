@@ -1759,3 +1759,21 @@ body.process-help-open{overflow:hidden}
 .faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(11){animation-delay:700ms!important}
 .faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(12){animation-delay:770ms!important}
 .faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(13){animation-delay:840ms!important}
+
+
+/* Normalize the mobile intro across narrow and wide iPhone viewports. */
+@media(max-width:760px){
+ .hero-section .hero-copy h1{
+  font-size:clamp(36px,10.2vw,41px)!important;
+  line-height:1.08!important;
+  letter-spacing:-1.5px!important;
+  word-break:keep-all!important;
+ }
+ .site-header{
+  background:#fff!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+}
