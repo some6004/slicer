@@ -1728,4 +1728,33 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   backdrop-filter:none!important;
  }
 
+
+/* Mobile hero: allow the full introduction and demo to scroll instead of clipping. */
+@media (max-width: 760px) {
+  .hero-section.snap-section {
+    height: auto !important;
+    min-height: calc(100dvh - var(--header-h)) !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 24px 16px 42px !important;
+    align-items: flex-start !important;
+  }
+  .hero-section .section-inner,
+  .hero-section .hero-grid {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .hero-section .hero-grid {
+    justify-content: flex-start !important;
+    gap: 16px !important;
+  }
+  .hero-section .demo-wrap,
+  .hero-section .demo-window {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+}
+
 }
