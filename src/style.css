@@ -1382,3 +1382,38 @@ body.howto-open{overflow:hidden}
   .viewer-model-index{flex-basis:17px;width:17px;height:17px;font-size:8px}
   .viewer-model-chip img{width:22px;height:22px;flex-basis:22px}
 }
+
+/* Compact option controls: field title, help marker and dropdown share one row. */
+.field-label-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;min-height:29px}
+.field-label-row label{display:inline-flex;align-items:center;margin:0;white-space:nowrap}
+.field-help-trigger{width:18px;height:18px;flex:0 0 18px;display:inline-grid;place-items:center;padding:0;border:1px solid #65748d;border-radius:50%;background:#1b2940;color:#cbd5e1;font-size:12px;font-weight:800;line-height:1;cursor:pointer}
+.field-help-trigger:hover{border-color:#a5b6ff;color:#fff}
+.field-label-row+.field-help-trigger{margin-left:0}
+.field-label-row~select:not(.visually-hidden-select),
+.field-label-row~.color-picker,
+.field-label-row~.quantity-control{margin-left:auto}
+.field:has(>.field-label-row){display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,1.15fr);align-items:center;column-gap:12px}
+.field:has(>.field-label-row)>.field-label-row{grid-column:1;grid-row:1;margin:0}
+.field:has(>.field-label-row)>select:not(.visually-hidden-select),
+.field:has(>.field-label-row)>.color-picker,
+.field:has(>.field-label-row)>.quantity-control{grid-column:2;grid-row:1;min-width:0}
+.field:has(>.field-label-row)>.field-help{grid-column:1/-1;grid-row:2;margin-top:4px}
+.field:has(>.field-label-row)>.visually-hidden-select,
+.field:has(>.field-label-row)>.custom-color-fields{grid-column:1/-1}
+.field:has(>.field-label-row)>.custom-color-fields{grid-row:3}
+.quote-loading-percent{text-align:center!important;width:100%;display:block}
+@media(max-width:760px){
+ .field:has(>.field-label-row){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:7px}
+ .field-label-row{min-height:25px;gap:5px;margin:0}
+ .field-label-row label{font-size:calc(8px * 1.25);white-space:normal;line-height:1.2}
+ .field-help-trigger{width:16px;height:16px;flex-basis:16px;font-size:10px}
+ .field:has(>.field-label-row)>.field-help{grid-column:1/-1}
+}
+
+@media(max-width:760px){
+ main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ .intro{flex:0 0 auto}
+ .workspace{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0, .9fr)}
+ .preview-column,.settings-panel,.quote-panel{min-height:0}
+ .settings-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+}
