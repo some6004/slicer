@@ -2035,4 +2035,21 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 .site-header .site-brand>.header-brand-copy>small{display:block!important;color:#777!important;font-size:11px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2!important;white-space:nowrap!important;margin:0!important}
 @media(max-width:760px){.site-header .site-brand{gap:5px!important}.site-header .site-brand>.brand-symbol{flex-basis:27px!important;width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;max-width:27px!important;max-height:27px!important}.site-header .site-brand>.brand-name{font-size:21px!important;letter-spacing:-.7px!important}.site-header .site-brand>.header-brand-copy{gap:2px!important}.site-header .site-brand>.header-brand-copy>b{font-size:9px!important;letter-spacing:.65px!important}.site-header .site-brand>.header-brand-copy>small{font-size:9px!important;letter-spacing:0!important}}
 
-
+/* Mobile FAQ: keep the section footer clear and scroll the questions inside their own list. */
+@media (max-width: 760px) {
+  #faq .faq-list {
+    height: auto !important;
+    max-height: calc(100dvh - var(--header-h) - 250px) !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 8px !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #faq .section-bottom {
+    z-index: 3;
+    bottom: 10px;
+    background: #fff;
+  }
+}
