@@ -1844,3 +1844,7 @@ body.file-import-open{overflow:hidden}
  #quotationModal .quotation-dialog{position:static!important;width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;box-shadow:none!important;background:#fff!important}
  #quotationModal .quotation-paper{width:100%!important;min-height:0!important;aspect-ratio:auto!important;padding:0!important;overflow:visible!important}
 }
+
+.quote-actions[hidden]{display:none!important}
+.viewer-overlimit-warning[hidden]{display:none!important}
+@media(max-width:760px){.admin-config-actions{margin-inline:10px}.admin-config-actions small{line-height:1.4}}
