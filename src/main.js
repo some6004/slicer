@@ -373,7 +373,6 @@ function initViewer() {
   orbitControls = new OrbitControls(camera, renderer.domElement);
   orbitControls.enableDamping = true;
   orbitControls.dampingFactor = 0.075;
-  orbitControls.addEventListener("change", scheduleDraftSave);
   orbitControls.zoomSpeed = 0.7;
   orbitControls.screenSpacePanning = false;
   orbitControls.minDistance = 10;
@@ -2045,13 +2044,13 @@ document.querySelector('#reset').addEventListener('click', async () => {
   updateQuoteButton();
   await clearDraftStorage();
   updateDraftStatus("임시 저장 내용 없음");
-  openHowtoGuide();
 });
 
 
 /* IndexedDB autosave: persist geometry, options, quotes and camera state locally. */
 const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = 'current-work';
 let draftSaveTimer = null, draftSaveInProgress = false, draftSaveQueued = false, draftRestoring = false, draftDirty = false;
+if (orbitControls) orbitControls.addEventListener('change', scheduleDraftSave);
 function openDraftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DRAFT_DB_NAME,DRAFT_DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(DRAFT_STORE))r.result.createObjectStore(DRAFT_STORE);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function readDraft(){const db=await openDraftDB();return new Promise((resolve,reject)=>{const r=db.transaction(DRAFT_STORE,'readonly').objectStore(DRAFT_STORE).get(DRAFT_KEY);r.onsuccess=()=>{db.close();resolve(r.result||null);};r.onerror=()=>{db.close();reject(r.error);};});}
 async function writeDraft(data){const db=await openDraftDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).put(data,DRAFT_KEY);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error('저장 실패'));};});}
