@@ -849,3 +849,34 @@ body.process-help-open{overflow:hidden}
     isolation:isolate;
   }
 }
+
+
+/* Show all three customer steps together in a single screen. */
+#process.process-section{height:100%;min-height:0;padding:clamp(16px,2.4vh,28px) clamp(16px,4vw,72px) 48px;overflow:hidden}
+#process .section-inner{width:100%;max-width:1320px;min-height:0;justify-content:center}
+#process .section-heading{flex:0 0 auto}
+#process .section-heading h2{font-size:clamp(26px,3vw,42px);margin:6px 0}
+#process .section-heading p{font-size:clamp(14px,1.15vw,17px)}
+#process .process-stage{width:100%;max-width:1320px;min-height:0;margin:clamp(16px,2.5vh,28px) auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:stretch}
+#process .process-step,#process .process-step.is-active{width:100%;min-width:0;display:flex;flex-direction:column;gap:14px;align-items:stretch;padding:clamp(14px,1.6vw,22px);border:1px solid #e4efee;border-radius:16px;background:#fff;box-shadow:0 10px 30px #173c3a0a;animation:none}
+#process .process-step-visual{height:clamp(130px,20vh,190px);flex:0 0 auto;padding:8px}
+#process .process-step-visual svg{max-width:100%}
+#process .process-step-copy h3{font-size:clamp(19px,2vw,27px);margin-bottom:7px}
+#process .process-step-copy p{font-size:clamp(13px,1.05vw,15px);line-height:1.65}
+#process .process-step-kicker{margin-bottom:7px}
+#process .process-help-button{margin-top:12px}
+#process .section-bottom span:last-child{display:none}
+@media(max-width:760px){
+ #process.process-section{padding:12px 16px 40px;overflow-y:auto}
+ #process .section-inner{justify-content:flex-start;padding-top:10px}
+ #process .section-heading h2{font-size:25px;letter-spacing:-1px}
+ #process .section-heading p{font-size:13px;line-height:1.5}
+ #process .process-stage{grid-template-columns:minmax(0,1fr);gap:9px;margin:14px auto 0}
+ #process .process-step,#process .process-step.is-active{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px}
+ #process .process-step-visual{height:82px;padding:4px}
+ #process .process-step-copy h3{font-size:17px;line-height:1.3;margin-bottom:3px}
+ #process .process-step-copy p{font-size:12px;line-height:1.45}
+ #process .process-step-kicker{font-size:9px;margin-bottom:4px}
+ #process .process-help-button{font-size:11px;margin-top:6px;padding:3px 0;gap:7px}
+ #process .section-bottom{display:none}
+}
