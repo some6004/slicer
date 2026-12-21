@@ -977,6 +977,7 @@ function renderActivePart() {
     modelInfo.textContent = '모델 없음';
     emptyDrop.hidden = false;
     document.querySelectorAll('.orientation-tools button').forEach(button => button.disabled = true);
+    updateViewerOverlay();
     return;
   }
 
