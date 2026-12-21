@@ -945,10 +945,10 @@ body.process-help-open{overflow:hidden}
 /* Remove the small STEP / UPLOAD / OPTIONS / QUOTE captions from all three order cards. */
 .process-step-kicker{display:none!important}
 
-#process.process-section{min-height:calc(100dvh - var(--header-h) + 150px);height:auto;overflow:visible;scroll-snap-stop:normal}
+#process.process-section{min-height:calc(100dvh - var(--header-h) + 260px);height:auto;overflow:visible;scroll-snap-stop:normal}
 #process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));overflow:visible}
 #process .process-step-copy,#process .process-step-copy p{pointer-events:auto}
-@media(max-width:760px){#process.process-section{height:auto;min-height:calc(100dvh - var(--header-h) + 110px);max-height:none;overflow:visible}#process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));justify-content:center}}
+@media(max-width:760px){#process.process-section{height:auto;min-height:calc(100dvh - var(--header-h) + 220px);max-height:none;overflow:visible}#process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));justify-content:center}}
 .faq-list{height:auto!important;max-height:none!important;overflow:visible!important;padding-right:0!important;scrollbar-width:none}
 .faq-list::-webkit-scrollbar{display:none!important;width:0!important}
 .faq-item{flex:0 0 auto}
@@ -958,3 +958,5 @@ body.process-help-open{overflow:hidden}
 .hero-section .demo-model,.hero-section .demo-model *{filter:grayscale(1)!important}
 .hero-section .model-stage,.hero-section .demo-viewer,.hero-section .demo-window{filter:grayscale(1)!important}
 @media(max-width:760px){html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:touch}.page-scroll{height:calc(100dvh - var(--header-h));overflow-y:auto;overscroll-behavior-y:auto;scroll-snap-type:y proximity}}
+
+.hero-section .demo-wrap{filter:grayscale(1)!important}
