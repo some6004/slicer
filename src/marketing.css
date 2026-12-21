@@ -1216,3 +1216,8 @@ body.process-help-open{overflow:hidden}
 .pricing-section>.site-footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;margin:20px clamp(18px,6vw,100px) 0!important}
 .pricing-section>.section-bottom{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:12px clamp(18px,6vw,100px) 0!important;justify-content:flex-end!important}
 @media(max-width:760px){.pricing-section{padding-bottom:28px!important}.pricing-section>.site-footer{margin:14px 16px 0!important}.pricing-section>.section-bottom{margin:10px 16px 0!important}}
+
+
+/* Keep the enlarged footer clear of the pricing event and disclaimer copy. */
+.pricing-section>.site-footer{margin-top:112px!important}
+@media(max-width:760px){.pricing-section>.site-footer{margin-top:28px!important}}
