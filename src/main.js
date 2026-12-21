@@ -2325,12 +2325,13 @@ function openAdminSettings(kind){
  adminSettingsTitle.textContent=kind==='rates'?'견적 단가 설정':'장비 · 베드 설정';
  adminSettingsReturnTarget=source.parentElement;
  source.removeAttribute('hidden');
+ source.open=true;
  adminSettingsBody.replaceChildren(source);
  adminSettingsModal.hidden=false;
 }
 function closeAdminSettings(){
  const source=adminSettingsBody?.querySelector('details');
- if(source&&adminSettingsReturnTarget){source.setAttribute('hidden','');adminSettingsReturnTarget.append(source);}
+ if(source&&adminSettingsReturnTarget){source.open=false;source.setAttribute('hidden','');adminSettingsReturnTarget.append(source);}
  adminSettingsReturnTarget=null;
  if(adminSettingsModal)adminSettingsModal.hidden=true;
 }
