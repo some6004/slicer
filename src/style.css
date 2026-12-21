@@ -1471,3 +1471,26 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
  html{height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
  body{height:auto!important;min-height:100%!important;overflow:visible!important;overflow-x:hidden!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:auto!important}
 }
+
+/* Viewer: transparent, color-aware model thumbnails and readable model details. */
+.viewer-fit-warning{display:none!important}
+#modelInfo{display:grid!important;grid-template-columns:1fr;gap:3px;min-width:0;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+#modelInfo .model-info-line{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#modelInfo .model-info-line:first-child{font-weight:800;color:#d1d7e0}
+.viewer-model-chip,.viewer-model-chip.active{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
+.viewer-model-chip{border-color:transparent!important;padding:2px 4px!important}
+.viewer-model-chip.active{border-color:#8b98aa66!important;background:#ffffff12!important}
+.viewer-model-chip img{width:44px!important;height:40px!important;flex-basis:44px!important;background:transparent!important;object-fit:contain}
+.thumb{background:transparent!important;object-fit:contain}
+#stage .viewer-view-tools{right:8px!important;bottom:10px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;box-shadow:none!important;gap:5px!important}
+#stage .viewer-view-tools button{background:#ffffffdf!important;color:#30343a!important;border:1px solid #b8bec7!important;box-shadow:0 1px 5px #0002!important}
+#stage .viewer-view-tools button:hover:not(:disabled){background:#fff!important;border-color:#666!important}
+#stage .viewer-view-tools .viewer-zoom-slider{width:22px!important;max-width:22px!important;height:110px!important;accent-color:#777!important;touch-action:pan-y!important}
+:root[data-theme="light"] #stage .viewer-view-tools button{background:#ffffffdf!important;color:#333!important;border-color:#c5cbd3!important}
+#stage .viewer-model-list{gap:2px!important}
+@media(max-width:760px){
+ #modelInfo{font-size:11px!important;gap:2px}
+ .viewer-model-chip img{width:32px!important;height:30px!important;flex-basis:32px!important}
+ #stage .viewer-view-tools{right:5px!important;bottom:6px!important}
+ #stage .viewer-view-tools .viewer-zoom-slider{height:76px!important;width:18px!important;max-width:18px!important}
+}
