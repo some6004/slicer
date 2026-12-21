@@ -1733,3 +1733,11 @@ body.process-help-open{overflow:hidden}
   letter-spacing:-1.5px!important;
  }
 }
+
+
+/* Keep the mobile pricing headline exactly in step with the other section titles. */
+@media(max-width:760px){
+ #pricing .pricing-heading h2{
+  font-size:clamp(29px,7.5vw,36px)!important;
+ }
+}
