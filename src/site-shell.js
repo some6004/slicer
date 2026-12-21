@@ -1,7 +1,7 @@
 export function sharedHeader(){
  const pricingHref=location.pathname.startsWith('/subscribe')?'/#pricing':'#pricing';
  return `<header class="site-header">
- <a class="site-brand" href="/" aria-label="단추연구소 홈" onclick="if(location.pathname==='/'&&location.hash===''){location.reload();return false;}"><img class="brand-mark brand-symbol" src="/danchu-mark.svg" alt=""><span class="brand-word"><span class="brand-line"><b class="brand-name">단추연구소</b><i>DANCHU LAB</i></span><small>고객과 기업을 잇는 단추</small></span></a>
+ <a class="site-brand" href="/" aria-label="단추연구소 홈" onclick="if(location.pathname==='/'&&location.hash===''){location.reload();return false;}"><img class="brand-mark brand-symbol" src="/danchu-mark.svg" alt=""><b class="brand-name">단추연구소</b><span class="footer-brand-copy header-brand-copy"><b>DANCHU LAB</b><small>고객과 기업을 잇는 단추</small></span></a>
  <nav class="site-nav" aria-label="주요 메뉴"><a href="${pricingHref}" ${pricingHref==='#pricing'?'data-scroll="#pricing"':''}>요금제</a><a class="nav-try" href="/experience/">체험하기</a></nav>
  </header>`;
 }
