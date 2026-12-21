@@ -937,3 +937,7 @@ body.process-help-open{overflow:hidden}
  #process.process-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));max-height:calc(100dvh - var(--header-h))}
  #process .section-inner{height:100%;min-height:0}
 }
+
+/* Align the PC subscription cards with the visible heading text baseline area. */
+@media(min-width:761px){.pricing-cards{margin-top:14px}}
+@media(max-width:760px){.pricing-cards{margin-top:0}}
