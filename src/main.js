@@ -860,6 +860,7 @@ function createViewerOverlay(){
  const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
  const viewTools=document.createElement('div');viewTools.className='viewer-view-tools';viewTools.innerHTML='<button type="button" class="viewer-zoom-plus" aria-label="확대">＋</button><input id="viewerZoom" class="viewer-zoom-slider" type="range" min="50" max="180" step="5" value="100" aria-label="화면 확대 및 축소"><button type="button" class="viewer-zoom-minus" aria-label="축소">−</button><button type="button" id="viewerCenter" class="viewer-center-button">모델 가운데로 보기</button>';
  stage.append(viewTools);
+ viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=true);
  const zoomSlider=viewTools.querySelector('#viewerZoom');
  const setZoom=value=>{const next=Math.max(50,Math.min(180,Number(value)||100));zoomSlider.value=String(next);if(!modelFitDistance||!activeMesh)return;const distance=modelFitDistance*100/next;camera.position.copy(orbitControls.target).addScaledVector(modelFitDirection,distance);camera.updateProjectionMatrix();orbitControls.update();};
  viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)+10));
