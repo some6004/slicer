@@ -378,6 +378,14 @@ function initViewer() {
   orbitControls.minDistance = 10;
   orbitControls.maxDistance = 10000;
   orbitControls.target.set(0, 0, 5);
+  const mobileViewerQuery = window.matchMedia('(max-width: 760px)');
+  const syncViewerTouchMode = () => {
+    // On phones, one-finger gestures must scroll the page, not be consumed by OrbitControls.
+    orbitControls.enableRotate = !mobileViewerQuery.matches;
+    renderer.domElement.style.touchAction = mobileViewerQuery.matches ? 'pan-y pinch-zoom' : 'none';
+  };
+  syncViewerTouchMode();
+  mobileViewerQuery.addEventListener?.('change', syncViewerTouchMode);
   orbitControls.update();
 
   createViewerOverlay();
