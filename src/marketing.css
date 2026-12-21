@@ -880,3 +880,51 @@ body.process-help-open{overflow:hidden}
  #process .process-help-button{font-size:11px;margin-top:6px;padding:3px 0;gap:7px}
  #process .section-bottom{display:none}
 }
+
+/* FAQ answers scroll independently when the pointer is over the right column. */
+.faq-inner{min-height:0;align-items:stretch}
+.faq-list{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-gutter:stable; -webkit-overflow-scrolling:touch}
+.faq-list:focus{outline:none}
+.faq-list .faq-item{flex:0 0 auto}
+@media(min-width:761px){.faq-list{height:calc(100dvh - 190px);max-height:calc(100dvh - 190px)}}
+/* Align subscription cards with the heading's top edge. */
+.pricing-inner{align-items:start}
+.pricing-cards{align-self:start;margin-top:0}
+/* Neutral grayscale product illustration in the first introduction section. */
+.hero-section .demo-model{filter:grayscale(1)}
+.hero-section .model-stage{background:linear-gradient(145deg,#f4f4f4,#dedede)!important}
+.hero-section .model-shadow{background:#a3a3a3!important;opacity:.22}
+.hero-section .demo-viewer{background:#f7f7f7}
+.hero-section .demo-toolbar,.hero-section .demo-titlebar{background:#ededed;color:#555;border-color:#ddd}
+.hero-section .demo-logo{background:linear-gradient(135deg,#9a9a9a,#555);color:#fff}
+.hero-section .demo-live,.hero-section .demo-result-state{color:#555}
+.hero-section .demo-live i,.hero-section .demo-result-state i{background:#888;box-shadow:none}
+.hero-section .demo-result{background:#f1f1f1;border-color:#ddd}
+.hero-section .demo-price{color:#444}
+@media(max-width:760px){
+ .faq-list{max-height:calc(100dvh - 270px);height:auto;overscroll-behavior-y:contain}
+ .pricing-inner{align-items:start}
+ /* Fit the three order steps into one mobile viewport. */
+ #process.process-section{height:100%;min-height:100%;max-height:100%;padding:18px 16px 44px;overflow:hidden}
+ #process .section-inner{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0}
+ #process .section-heading{flex:0 0 auto}
+ #process .section-heading h2{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:5px 0}
+ #process .section-heading p{font-size:13px;line-height:1.45;margin:0}
+ #process .process-stage{flex:0 1 auto;min-height:0;grid-template-columns:1fr;gap:7px;margin:12px auto 0;width:100%;max-width:480px}
+ #process .process-step,#process .process-step.is-active{min-height:0;padding:9px 11px;grid-template-columns:82px minmax(0,1fr);gap:11px;border-radius:12px}
+ #process .process-step-visual{height:74px;min-height:0;padding:2px}
+ #process .process-step-copy h3{font-size:16px;line-height:1.25;margin:0 0 3px}
+ #process .process-step-copy p{font-size:11.5px;line-height:1.4;margin:0}
+ #process .process-step-kicker{display:none!important}
+ #process .process-help-button{font-size:10.5px;margin-top:4px;padding:2px 0}
+ #process .section-bottom{display:none}
+}
+@media(max-width:390px){
+ #process.process-section{padding:12px 13px 36px}
+ #process .section-heading h2{font-size:24px}
+ #process .process-stage{gap:6px;margin-top:9px}
+ #process .process-step,#process .process-step.is-active{padding:7px 9px;grid-template-columns:70px minmax(0,1fr);gap:8px}
+ #process .process-step-visual{height:64px}
+ #process .process-step-copy h3{font-size:14px}
+ #process .process-step-copy p{font-size:10.5px}
+}
