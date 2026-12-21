@@ -149,13 +149,13 @@
           <details hidden>
             <summary>장비 · 베드 설정 <span>관리자용 · 장비별 변경</span></summary>
             <div class="machine-grid">
-              <label>장비명<input id="machineName" type="text" maxlength="60" value="Bambu Lab P2S"></label>
-              <label>베드 가로 X (mm)<input id="bedSizeX" type="number" min="10" max="2000" step="1" value="256"></label>
-              <label>베드 세로 Y (mm)<input id="bedSizeY" type="number" min="10" max="2000" step="1" value="256"></label>
-              <label>출력 높이 Z (mm)<input id="bedSizeZ" type="number" min="10" max="3000" step="1" value="256"></label>
-              <label>노즐 직경 (mm)<select id="nozzleDiameter"><option value="0.2">0.2</option><option value="0.4" selected>0.4</option><option value="0.6">0.6</option><option value="0.8">0.8</option></select></label>
+              <label>장비명<select id="machineName" required><option value="Bambu Lab P2S 0.4 nozzle" selected>Bambu Lab P2S · 0.4mm 노즐</option></select></label>
+              <label>베드 가로 X (mm)<input id="bedSizeX" type="number" min="10" max="2000" step="1" value="256" readonly></label>
+              <label>베드 세로 Y (mm)<input id="bedSizeY" type="number" min="10" max="2000" step="1" value="256" readonly></label>
+              <label>출력 높이 Z (mm)<input id="bedSizeZ" type="number" min="10" max="3000" step="1" value="256" readonly></label>
+              <label>노즐 직경 (mm)<input id="nozzleDiameter" type="text" value="0.4 mm" readonly></label>
             </div>
-            <p>치수를 바꾸면 미리보기 베드와 슬라이싱 출력 가능 영역이 함께 변경됩니다. 선택한 장비 프로파일의 출력 조건이 슬라이싱과 견적 계산에 적용됩니다.</p>
+            <p>치수를 바꾸면 미리보기 베드와 슬라이싱 출력 가능 영역이 함께 변경됩니다. 선택한 OrcaSlicer 공식 장비 프로파일의 베드 크기와 장비별 출력 한계가 미리보기 및 실제 슬라이싱 견적에 적용됩니다.</p>
           </details>
         </div>
       </div>
