@@ -1511,3 +1511,15 @@ body.process-help-open{overflow:hidden}
  #pricing .pricing-heading>.trial-event>strong{font-size:10px!important}
  #pricing .pricing-heading>.trial-event p{font-size:7px!important;line-height:1.2!important}
 }
+
+
+/* Keep the homepage header edges aligned with the shared 1240px footer/content width. */
+.site-header{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
+.trial-event .trial-apply{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ align-self:flex-start!important;margin-top:5px!important;padding:6px 11px!important;
+ border-radius:6px!important;background:#0f9f9a!important;color:#fff!important;
+ font-size:10px!important;font-weight:800!important;line-height:1.2!important;
+}
+.trial-event .trial-apply:hover{background:#087e79!important}
+@media(max-width:760px){.trial-event .trial-apply{align-self:center!important;margin-top:4px!important;padding:5px 9px!important;font-size:8px!important}}
