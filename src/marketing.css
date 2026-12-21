@@ -18,14 +18,8 @@
 .site-footer{position:absolute;left:clamp(18px,6vw,100px);right:clamp(18px,6vw,100px);bottom:7px;z-index:2;min-height:49px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:25px;border-top:1px solid #ffffff20;padding-top:9px}.footer-brand{display:flex;align-items:center;gap:7px;color:#d7eeec;font-size:15px;font-weight:900;letter-spacing:1px}.small-mark{width:22px;height:22px;border-radius:7px;font-size:18px}.footer-brand small{font-size:10.5px;color:#8d81a4;letter-spacing:.6px}.footer-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.footer-links button{padding:3px 0;border:0;background:none;color:#a99fba;font-size:12px;cursor:pointer}.footer-links button:hover{color:#fff}.footer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#8e83a1;font-size:10.5px}
 .site-modal{width:min(550px,calc(100% - 30px));max-height:min(78dvh,700px);padding:0;border:1px solid #dcebea;border-radius:18px;background:#fff;color:#173c3a;box-shadow:0 30px 100px #14082c66}.site-modal::backdrop{background:#100825a8;backdrop-filter:blur(5px)}.modal-head{padding:22px 24px 15px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #eee9f5}.modal-head h2{margin:7px 0 0;font-size:31.5px;letter-spacing:-.7px}.modal-close{width:34px;height:34px;border:0;border-radius:50%;background:#f2eff8;color:#675786;font-size:33px;cursor:pointer}.modal-content{padding:18px 24px;max-height:48dvh;overflow:auto;color:#6d657c;font-size:16.5px;line-height:1.9;word-break:keep-all}.modal-content h3{margin:13px 0 4px;color:#3d3159;font-size:18px}.modal-content p{margin:5px 0}.modal-content .notice-box{margin:10px 0;padding:11px 13px;border-radius:9px;background:#eff9f8;color:#695495}.modal-actions{padding:0 24px 20px}.modal-actions .button{width:100%;height:42px}
 @media(max-width:1100px){.hero-grid{grid-template-columns:1fr 1fr;gap:30px}.hero-copy h1{font-size:clamp(39px,5vw,59px)}.demo-body{padding:10px}.model-stage{height:175px}.demo-result{margin:0 10px 10px}.process-card{height:330px;padding:16px}.features-inner{gap:28px}.feature-tab{font-size:15px;padding:0 9px}.feature-detail{padding:22px 19px}.pricing-inner{gap:25px}.price-card{padding:20px 15px}}
-@media(max-width:760px){:root{--header-h:64px}.site-header{padding:0 16px}.brand-mark{width:37px;height:37px;border-radius:11px;font-size:28.5px}.brand-word{font-size:24px}.site-nav{gap:12px;font-size:18px}.nav-try{padding:10px 13px}.snap-section{padding:32px 18px 60px;min-height:100%;overflow:visible}.section-bottom{left:18px;right:18px;bottom:13px;font-size:13.5px}.section-bottom span:last-child{font-size:13.5px}
-.hero-grid{grid-template-columns:1fr;gap:20px}.hero-copy h1{font-size:clamp(39px,10vw,56px);letter-spacing:-2.4px;margin:17px 0 13px}.hero-lead{font-size:24px;margin-bottom:8px}.hero-desc{font-size:18px;line-height:1.75}.hero-actions{margin-top:19px;gap:11px}.button{height:44px;padding:0 15px;font-size:16.5px}.hero-proof{margin-top:20px;gap:12px;font-size:13.5px}.demo-wrap{padding:0 0 7px}.demo-window{transform:none;animation:none;border-radius:13px}.demo-titlebar{height:28px}.demo-toolbar{height:34px}.demo-body{gap:6px;padding:8px}.model-stage{height:130px}.demo-options{padding:8px;gap:5px}.demo-options label{font-size:10.5px}.demo-select{height:23px;font-size:12px}.demo-pills>*{padding:5px 1px;font-size:10.5px}.demo-file{padding:5px;margin-top:5px}.demo-file span:nth-child(2){font-size:12px}.demo-file small{font-size:10.5px}.demo-result{margin:0 8px 8px;min-height:49px;padding:7px 9px;gap:7px}.demo-price{font-size:24px}.demo-result-state{font-size:10.5px}.demo-result button{font-size:10.5px;height:26px}.demo-caption{font-size:12px;margin-top:8px}
-.process-section{padding-top:32px}.section-heading h2,.features-intro h2,.faq-heading h2,.pricing-heading h2{font-size:45px;letter-spacing:-1.3px}.section-heading p{font-size:16.5px}.process-flow{grid-template-columns:1fr;gap:8px;margin:22px auto 16px;max-width:420px}.process-card{height:auto;min-height:135px;padding:13px;display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto;column-gap:13px;align-content:center}.process-number{top:8px;right:10px;font-size:12px}.process-visual{grid-row:1/3;height:106px;margin:0}.process-card h3{align-self:end;margin:0 0 5px;font-size:19.5px}.process-card p{align-self:start;font-size:13.5px;line-height:1.6}.upload-cloud{width:35px;height:35px}.upload-file{width:90%;padding:5px}.option-visual{padding:7px;gap:5px}.mini-option{height:40px;padding:5px}.order-sheet{width:95%;padding:7px}.flow-arrow{transform:rotate(90deg);font-size:24px;line-height:12px}.process-note{font-size:13.5px;line-height:1.6;padding:10px}
-.features-inner{grid-template-columns:1fr;gap:15px}.features-intro h2{margin:8px 0;font-size:46.5px}.features-intro>p{font-size:15px;line-height:1.65}.features-mini-stat{display:none}.feature-explorer{grid-template-columns:.9fr 1.1fr;gap:8px}.feature-list{gap:5px}.feature-tab{min-height:43px;padding:5px 7px;gap:5px;font-size:13.5px;line-height:1.4;border-radius:8px}.feature-tab span{font-size:10.5px}.feature-tab i{font-size:15px}.feature-detail{min-height:320px;padding:15px 12px;border-radius:12px}.feature-detail-icon{width:34px;height:34px;font-size:27px}.feature-detail-kicker{margin-top:16px;font-size:10.5px}.feature-detail h3{font-size:21px;margin:7px 0}.feature-detail p{font-size:13.5px;line-height:1.7}.feature-tags{gap:4px;margin-top:12px}.feature-tags span{font-size:10.5px;padding:5px 6px}.feature-detail-foot{font-size:10.5px;padding-top:11px}
-.faq-inner{grid-template-columns:1fr;gap:13px}.faq-heading{position:static}.faq-heading h2{font-size:45px;margin:8px 0}.faq-heading>p{font-size:15px;line-height:1.6}.faq-cta{margin-top:10px;padding:9px 12px;font-size:13.5px}.faq-list{max-height:calc(100dvh - 270px);gap:5px}.faq-item summary{min-height:40px;padding:8px 9px;gap:7px;font-size:13.5px}.faq-item summary>span{flex-basis:18px;height:18px;font-size:12px}.faq-item p{padding:0 10px 11px 34px;font-size:12px;line-height:1.65}
-.pricing-section{padding:25px 16px 125px;min-height:100%;overflow:visible}.pricing-inner{grid-template-columns:1fr;gap:13px;padding:0}.pricing-heading h2{font-size:45px;margin:8px 0}.pricing-heading>p{font-size:15px;line-height:1.6}.price-note{font-size:12px;margin-top:8px}.pricing-cards{gap:8px}.price-card{padding:14px 10px;border-radius:12px}.plan-name{font-size:13.5px}.plan-caption{font-size:10.5px}.plan-price{margin-top:12px}.plan-price strong{font-size:39px}.plan-price span{font-size:12px}.plan-summary{font-size:10.5px;min-height:42px;margin:5px 0 8px}.price-card ul{gap:6px;padding:9px 0}.price-card li{font-size:10.5px;gap:4px}.price-card .button{height:35px;padding:0 5px;font-size:12px;gap:5px}.premium-ribbon{top:-9px;right:10px;font-size:9px;padding:4px 7px}.pricing-disclaimer{font-size:10.5px;text-align:left}.site-footer{left:16px;right:16px;bottom:7px;min-height:98px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding-top:8px}.footer-brand{font-size:12px}.small-mark{width:18px;height:18px;font-size:15px}.footer-links{justify-content:flex-start;gap:7px 12px}.footer-links button{font-size:10.5px}.footer-meta{width:100%;flex-direction:row;justify-content:space-between;align-items:center;font-size:9px}.pricing-section .section-bottom{bottom:110px}
-.modal-head{padding:17px 17px 12px}.modal-content{padding:14px 17px;font-size:15px}.modal-actions{padding:0 17px 16px}}
-@media(max-width:390px){.hero-copy h1{font-size:55.5px}.demo-body{grid-template-columns:1fr 1fr}.model-stage{height:112px}.demo-result-state{display:none}.process-card{grid-template-columns:100px 1fr;min-height:130px}.process-visual{height:100px}.feature-explorer{grid-template-columns:1fr}.feature-list{display:grid;grid-template-columns:1fr 1fr}.feature-tab{font-size:12px;min-height:38px}.feature-detail{min-height:230px}.faq-list{max-height:calc(100dvh - 280px)}.price-card li{font-size:9.75px}}
+
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* Minimal editorial direction */
 html,body{background:#fff!important;color:#171717}
@@ -75,7 +69,7 @@ html,body{background:#fff!important;color:#171717}
 .snap-section .section-inner.is-entering>*:nth-child(5){--rise-delay:1200ms}
 .snap-section .section-inner.is-entering>*:nth-child(6){--rise-delay:1500ms}
 @keyframes editorialRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:760px){.snap-section{background:#fff!important}.process-card{background:transparent!important}.feature-explorer{gap:10px}.feature-detail{padding:14px!important}.faq-list{padding-right:0}.pricing-section{background:#fff!important;color:#171717!important}.pricing-heading>p,.price-note{color:#555!important}.price-card{padding-left:0!important;padding-right:0!important}.premium-card{padding:14px 10px!important}}
+
 
 
 /* Viewport-fit editorial scale: 80px desktop display headings, compact responsive layouts */
@@ -130,105 +124,7 @@ html,body{background:#fff!important;color:#171717}
   .pricing-disclaimer{font-size:11px;margin-top:10px}
   .site-footer{padding-top:10px}
 }
-@media (max-width:760px){
-  .snap-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));padding:15px 16px 38px;overflow:hidden;box-sizing:border-box}
-  .section-inner{max-height:100%;width:100%}
-  .hero-grid{height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px}
-  .hero-copy h1{font-size:clamp(34px,9vw,42px)!important;line-height:1.08;letter-spacing:-1.8px;margin:7px 0 8px}
-  .hero-lead{font-size:15px;line-height:1.35;margin:0 0 5px}
-  .hero-desc{font-size:12px;line-height:1.5;margin:0;max-width:none}
-  .hero-actions{margin-top:10px;gap:8px}
-  .button{height:36px;padding:0 11px;font-size:12px;gap:7px}
-  .hero-proof{margin-top:10px;gap:9px;font-size:9px}
-  .demo-wrap{width:100%;padding:0}
-  .demo-window{border-radius:8px}
-  .demo-titlebar{height:21px;font-size:9px}
-  .demo-toolbar{height:26px;font-size:10px}
-  .demo-body{padding:5px;gap:5px}
-  .model-stage{height:86px}
-  .demo-options{padding:5px;gap:3px}
-  .demo-options label{font-size:8px}
-  .demo-select{height:18px;font-size:9px}
-  .demo-pills>*{padding:3px 1px;font-size:8px}
-  .demo-file{padding:3px;margin-top:3px}
-  .demo-file span:nth-child(2){font-size:9px}
-  .demo-file small{font-size:8px}
-  .demo-result{margin:0 5px 5px;min-height:35px;padding:4px 6px}
-  .demo-price{font-size:17px}
-  .demo-result-state,.demo-result button{font-size:8px}
-  .demo-result button{height:20px}
-  .demo-caption{font-size:9px;margin-top:4px}
-  .section-heading h2,.features-intro h2,.faq-heading h2,.pricing-heading h2{font-size:clamp(30px,8vw,38px)!important;line-height:1.1;letter-spacing:-1.5px;margin:5px 0 7px}
-  .section-heading p,.features-intro>p,.faq-heading>p,.pricing-heading>p{font-size:11px;line-height:1.45}
-  .process-section .section-inner{display:flex;flex-direction:column;justify-content:center}
-  .process-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 8px;align-items:stretch}
-  .process-card{height:auto;min-height:0;padding:7px 5px;display:flex;flex-direction:column;justify-content:flex-start}
-  .process-number{top:5px;right:6px;font-size:8px}
-  .process-visual{height:66px;margin:0 0 6px}
-  .process-card h3{font-size:11px;line-height:1.3;margin:3px 0 4px}
-  .process-card p{font-size:9px;line-height:1.4}
-  .flow-arrow{display:none}
-  .upload-cloud{width:26px;height:26px;font-size:20px}
-  .upload-file{padding:3px;gap:3px;font-size:8px}
-  .mini-option{height:24px;padding:3px;font-size:8px}
-  .order-sheet{padding:5px;gap:3px}
-  .order-sheet b{font-size:9px}
-  .order-sheet span,.order-sheet small{font-size:7px}
-  .order-sheet strong{font-size:12px}
-  .process-note{font-size:9px;line-height:1.4;padding:5px 0;margin:0}
-  .features-inner{display:flex;flex-direction:column;justify-content:center;gap:9px}
-  .features-intro h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
-  .features-intro>p{font-size:10px}
-  .features-mini-stat{display:none}
-  .feature-explorer{grid-template-columns:.95fr 1.05fr;gap:7px}
-  .feature-list{gap:3px}
-  .feature-tab{min-height:34px;padding:3px 5px;gap:4px;font-size:9px;line-height:1.2}
-  .feature-tab span{font-size:8px}
-  .feature-tab i{font-size:10px}
-  .feature-detail{min-height:0;padding:10px!important}
-  .feature-detail-icon{width:25px;height:25px;font-size:18px}
-  .feature-detail h3{font-size:14px;line-height:1.3;margin:5px 0}
-  .feature-detail p{font-size:10px;line-height:1.5}
-  .feature-tags{gap:3px;margin-top:7px}
-  .feature-tags span{font-size:8px;padding:3px 4px}
-  .feature-detail-foot{font-size:8px;padding-top:6px}
-  .faq-inner{display:flex;flex-direction:column;justify-content:center;gap:8px}
-  .faq-heading{position:static}
-  .faq-heading h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
-  .faq-heading>p{font-size:10px}
-  .faq-cta{margin-top:7px;padding:6px 8px;font-size:9px}
-  .faq-list{max-height:calc(100dvh - var(--header-h) - 245px);overflow:auto;gap:1px}
-  .faq-item summary{min-height:32px;padding:5px 5px;gap:5px;font-size:10px;line-height:1.3}
-  .faq-item summary>span{flex-basis:15px;height:15px;font-size:9px}
-  .faq-item summary i{font-size:14px!important}
-  .faq-item p{font-size:9px;line-height:1.45;padding:0 6px 7px 25px}
-  .pricing-section{display:flex;padding:12px 14px 75px}
-  .pricing-inner{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0}
-  .pricing-heading h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
-  .pricing-heading>p{font-size:10px}
-  .price-note{font-size:8px;margin-top:5px}
-  .pricing-cards{grid-template-columns:1fr 1fr;gap:7px}
-  .price-card{padding:9px 7px!important}
-  .plan-name{font-size:10px}
-  .plan-caption{font-size:8px}
-  .plan-price{margin-top:5px}
-  .plan-price strong{font-size:24px}
-  .plan-price span{font-size:8px}
-  .plan-summary{font-size:8px;line-height:1.35;min-height:32px;margin:4px 0}
-  .price-card ul{gap:4px;padding:6px 0}
-  .price-card li{font-size:8px;line-height:1.25;gap:3px}
-  .price-card .button{height:29px;padding:0 4px;font-size:8px}
-  .premium-ribbon{font-size:7px;top:-7px;right:5px;padding:3px 5px}
-  .pricing-disclaimer{font-size:8px;margin:5px 0 0}
-  .site-footer{left:14px;right:14px;bottom:5px;min-height:58px;gap:4px;padding-top:5px}
-  .footer-brand{font-size:9px}
-  .footer-links{gap:4px 8px}
-  .footer-links button{font-size:8px}
-  .footer-meta{font-size:7px}
-  .pricing-section .section-bottom{bottom:65px}
-  .section-bottom{left:14px;right:14px;bottom:7px;font-size:8px}
-  .section-bottom span:last-child{font-size:8px}
-}
+
 
 /* Compact, single-line global header */
 .site-header{gap:16px;padding-left:clamp(14px,4vw,64px);padding-right:clamp(14px,4vw,64px)}
@@ -239,21 +135,8 @@ html,body{background:#fff!important;color:#171717}
 .site-nav{gap:16px;font-size:15px;white-space:nowrap;flex:0 0 auto}
 .nav-try{padding:9px 14px;border-radius:7px}
 .nav-try span{padding-left:4px}
-@media(max-width:760px){
- .site-header{height:56px;min-height:56px;padding:0 13px;gap:8px;flex-wrap:nowrap}
- .site-brand{gap:6px;min-width:0}
- .brand-mark{width:29px;height:29px;border-radius:8px;font-size:21px}
- .brand-word{font-size:16px;letter-spacing:.5px}
- .brand-word small{font-size:7px;letter-spacing:.65px}
- .site-nav{gap:9px;font-size:11px}
- .nav-try{padding:7px 9px;font-size:10px}
-}
-@media(max-width:360px){
- .brand-word{font-size:14px}
- .brand-word small{font-size:6px}
- .site-nav{gap:6px;font-size:10px}
- .nav-try{padding:6px 7px;font-size:9px}
-}
+
+
 /* Consistent section title treatment */
 .process-section .section-heading h2,.features-section .features-intro h2,.faq-section .faq-heading h2,.pricing-section .pricing-heading h2{color:#173c3a}
 .process-section .section-heading h2 em,.features-section .features-intro h2 em,.faq-section .faq-heading h2 em,.pricing-section .pricing-heading h2 em{color:#0f9f9a;font-style:normal}
@@ -270,7 +153,7 @@ html,body{background:#fff!important;color:#171717}
 .pricing-section .pricing-heading h2{color:#fff!important}
 .process-section .section-heading h2 em,.features-section .features-intro h2 em,.faq-section .faq-heading h2 em{color:#0f9f9a!important;font-style:normal}
 .pricing-section .pricing-heading h2 em{color:#a8eee8!important;font-style:normal}
-@media(max-width:760px){.process-visual{height:66px!important;min-height:66px!important;padding:2px!important;border-radius:7px!important}.process-visual svg{width:100%;height:100%}}
+
 
 /* Launch offer and first-month promotional pricing */
 .price-summary del,.plan-summary del{color:#a49eaa;font-size:.86em;text-decoration:line-through}
@@ -280,7 +163,7 @@ html,body{background:#fff!important;color:#171717}
 .trial-event>strong{display:block;font-size:clamp(17px,2vw,23px);font-weight:850}
 .trial-event em{font-style:normal;color:#0f9f9a}
 .trial-event p{margin:5px 0 0;font-size:12px;color:#625a70}
-@media(max-width:760px){.trial-event{margin:10px auto 6px;padding:10px 12px}.trial-event p{font-size:9px}.trial-event>b{font-size:9px}.trial-event>strong{font-size:15px}}
+
 
 /* Unified typography for all main section titles */
 .process-section .section-heading > .eyebrow,
@@ -305,18 +188,7 @@ html,body{background:#fff!important;color:#171717}
 .features-section .features-intro h2 em,
 .faq-section .faq-heading h2 em{color:#0f9f9a!important;font-style:normal}
 .pricing-section .pricing-heading h2 em{color:#a8eee8!important;font-style:normal}
-@media(max-width:760px){
-  .process-section .section-heading h2,
-  .features-section .features-intro h2,
-  .faq-section .faq-heading h2,
-  .pricing-section .pricing-heading h2{
-    margin:8px 0!important;
-    font-size:clamp(29px,7.5vw,36px)!important;
-    line-height:1.23!important;
-    letter-spacing:-1.3px!important;
-    font-weight:900!important;
-  }
-}
+
 
 /* Pricing section contrast correction: readable text on the dark background */
 .pricing-section .pricing-heading>p{color:#e0d9ed!important}
@@ -350,12 +222,7 @@ html,body{background:#fff!important;color:#171717}
   text-decoration-thickness:2px;
   text-decoration-color:#d7eeec;
 }
-@media(max-width:760px){
-  .pricing-section .plan-summary del{
-    font-size:11px!important;
-    text-decoration-thickness:1.5px;
-  }
-}
+
 
 
 /* Regular-price contrast: dark card text on the light PREMIUM card */
@@ -554,18 +421,8 @@ html,body{background:#fff!important;color:#171717}
   scrollbar-width:none;
 }
 .feature-detail::-webkit-scrollbar{display:none}
-@media(max-width:760px){
-  .feature-detail{
-    height:350px;
-    min-height:350px;
-  }
-}
-@media(max-width:390px){
-  .feature-detail{
-    height:320px;
-    min-height:320px;
-  }
-}
+
+
 
 
 /* FAQ 목록은 항목별로 0.2초 간격으로 순차 등장 */
@@ -725,24 +582,14 @@ html,body{background:#fff!important;color:#171717}
   .faq-inner{grid-template-columns:.62fr 1.38fr;gap:28px}
   .pricing-inner{grid-template-columns:.7fr 1.3fr;gap:22px}
 }
-@media(max-width:760px){
-  .hero-copy h1{font-size:clamp(31px,8vw,45px)!important}
-  .process-note{display:block}
-  .process-note-sub{margin-top:4px}
-  .process-card{height:auto;min-height:135px}
-  .feature-list{display:flex}
-  .feature-tab{height:auto;min-height:34px}
-  .faq-list{overflow-y:auto;scrollbar-gutter:stable;max-height:calc(100dvh - var(--header-h) - 245px)}
-  .pricing-section .site-footer{bottom:5px}
-  .pricing-section .section-bottom{bottom:65px}
-}
+
 @media(prefers-reduced-motion:reduce){
   .faq-section .faq-list>.faq-item{animation:none!important}
 }
 
-@media(max-width:760px){.pricing-section .section-bottom{bottom:85px}}
 
-@media(max-width:760px){.process-flow{grid-template-columns:minmax(0,1fr)!important;max-width:420px;margin-left:auto;margin-right:auto;gap:8px}.process-flow>.flow-arrow{display:none!important}.process-card{width:100%;min-height:135px}}
+
+
 
 
 /* Clean three-step sequence. The section itself remains a normal snap panel. */
@@ -796,29 +643,7 @@ html,body{background:#fff!important;color:#171717}
 .process-help-modal .howto-next{height:40px;min-width:100px;padding:0 18px;border:0;border-radius:8px;background:linear-gradient(120deg,#35bdb4,#087e79);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .process-help-modal .howto-next b{padding-left:9px}
 body.process-help-open{overflow:hidden}
-@media(max-width:760px){
- #process.process-section{padding:18px 16px 58px}
- #process .section-inner{justify-content:center}
- #process .section-heading h2{font-size:clamp(23px,6vw,30px);letter-spacing:-.8px}
- #process .section-heading p{font-size:12px}
- .process-stage{min-height:0;margin:18px auto 10px}
- .process-step{grid-template-columns:1fr;gap:14px;max-width:430px}
- .process-step-visual{height:155px;padding:7px;border-radius:11px}
- .process-step-copy{display:block}
- .process-step-kicker{font-size:10px;margin-bottom:6px}
- .process-step-copy h3{font-size:22px;margin-bottom:6px}
- .process-step-copy p{font-size:13px;line-height:1.55}
- .process-help-button{font-size:12px;margin-top:11px}
- .process-progress{gap:10px}
- .process-progress-count{font-size:11px}
- .process-wheel-hint{font-size:10px}
- .process-help-modal{padding:14px}
- .process-help-modal .howto-card{padding:24px 18px 17px;border-radius:16px;max-height:92dvh}
- .process-help-modal .howto-card h2{font-size:22px}
- .process-help-detail p{font-size:13px;line-height:1.65}
- .process-help-detail ul{font-size:12px;line-height:1.7}
- .process-help-modal .howto-foot>span{font-size:9px}
-}
+
 @media(max-height:720px) and (min-width:761px){
  #process.process-section{padding-top:12px;padding-bottom:48px}
  .process-stage{min-height:220px;margin:12px auto 8px}
@@ -840,15 +665,7 @@ body.process-help-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#process .process-demo-cursor{animation:none!important}}
 
 /* Mobile header: keep the top navigation fully opaque on iOS Safari. */
-@media(max-width:760px){
-  .site-header{
-    background:#fff!important;
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
-    opacity:1!important;
-    isolation:isolate;
-  }
-}
+
 
 
 /* Show all three customer steps together in a single screen. */
@@ -866,20 +683,7 @@ body.process-help-open{overflow:hidden}
 #process .process-step-kicker{margin-bottom:7px}
 #process .process-help-button{margin-top:12px}
 #process .section-bottom span:last-child{display:none}
-@media(max-width:760px){
- #process.process-section{padding:12px 16px 40px;overflow-y:auto}
- #process .section-inner{justify-content:flex-start;padding-top:10px}
- #process .section-heading h2{font-size:25px;letter-spacing:-1px}
- #process .section-heading p{font-size:13px;line-height:1.5}
- #process .process-stage{grid-template-columns:minmax(0,1fr);gap:9px;margin:14px auto 0}
- #process .process-step,#process .process-step.is-active{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px}
- #process .process-step-visual{height:82px;padding:4px}
- #process .process-step-copy h3{font-size:17px;line-height:1.3;margin-bottom:3px}
- #process .process-step-copy p{font-size:12px;line-height:1.45}
- #process .process-step-kicker{font-size:9px;margin-bottom:4px}
- #process .process-help-button{font-size:11px;margin-top:6px;padding:3px 0;gap:7px}
- #process .section-bottom{display:none}
-}
+
 
 /* FAQ answers scroll independently when the pointer is over the right column. */
 .faq-inner{min-height:0;align-items:stretch}
@@ -901,46 +705,18 @@ body.process-help-open{overflow:hidden}
 .hero-section .demo-live i,.hero-section .demo-result-state i{background:#888;box-shadow:none}
 .hero-section .demo-result{background:#f1f1f1;border-color:#ddd}
 .hero-section .demo-price{color:#444}
-@media(max-width:760px){
- .faq-list{max-height:calc(100dvh - 270px);height:auto;overscroll-behavior-y:contain}
- .pricing-inner{align-items:start}
- /* Fit the three order steps into one mobile viewport. */
- #process.process-section{height:100%;min-height:100%;max-height:100%;padding:18px 16px 44px;overflow:hidden}
- #process .section-inner{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0}
- #process .section-heading{flex:0 0 auto}
- #process .section-heading h2{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:5px 0}
- #process .section-heading p{font-size:13px;line-height:1.45;margin:0}
- #process .process-stage{flex:0 1 auto;min-height:0;grid-template-columns:1fr;gap:7px;margin:12px auto 0;width:100%;max-width:480px}
- #process .process-step,#process .process-step.is-active{min-height:0;padding:9px 11px;grid-template-columns:82px minmax(0,1fr);gap:11px;border-radius:12px}
- #process .process-step-visual{height:74px;min-height:0;padding:2px}
- #process .process-step-copy h3{font-size:16px;line-height:1.25;margin:0 0 3px}
- #process .process-step-copy p{font-size:11.5px;line-height:1.4;margin:0}
- #process .process-step-kicker{display:none!important}
- #process .process-help-button{font-size:10.5px;margin-top:4px;padding:2px 0}
- #process .section-bottom{display:none}
-}
-@media(max-width:390px){
- #process.process-section{padding:12px 13px 36px}
- #process .section-heading h2{font-size:24px}
- #process .process-stage{gap:6px;margin-top:9px}
- #process .process-step,#process .process-step.is-active{padding:7px 9px;grid-template-columns:70px minmax(0,1fr);gap:8px}
- #process .process-step-visual{height:64px}
- #process .process-step-copy h3{font-size:14px}
- #process .process-step-copy p{font-size:10.5px}
-}
+
+
 
 /* The FAQ column is intentionally shorter than its full content so wheel scrolling is available. */
 @media(min-width:761px){.faq-list{height:calc(100dvh - 400px);max-height:calc(100dvh - 400px);overflow-y:auto;overscroll-behavior:contain}}
 
 /* Make the mobile order section occupy exactly one viewport below the fixed header. */
-@media(max-width:760px){
- #process.process-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));max-height:calc(100dvh - var(--header-h))}
- #process .section-inner{height:100%;min-height:0}
-}
+
 
 /* Align the PC subscription cards with the visible heading text baseline area. */
 @media(min-width:761px){.pricing-cards{margin-top:14px}}
-@media(max-width:760px){.pricing-cards{margin-top:0}}
+
 
 /* Remove the small STEP / UPLOAD / OPTIONS / QUOTE captions from all three order cards. */
 .process-step-kicker{display:none!important}
@@ -948,16 +724,16 @@ body.process-help-open{overflow:hidden}
 #process.process-section{min-height:calc(100dvh - var(--header-h) + 260px);height:auto;overflow:visible;scroll-snap-stop:normal}
 #process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));overflow:visible}
 #process .process-step-copy,#process .process-step-copy p{pointer-events:auto}
-@media(max-width:760px){#process.process-section{height:auto;min-height:calc(100dvh - var(--header-h) + 220px);max-height:none;overflow:visible}#process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));justify-content:center}}
+
 .faq-list{height:auto!important;max-height:none!important;overflow:visible!important;padding-right:0!important;scrollbar-width:none}
 .faq-list::-webkit-scrollbar{display:none!important;width:0!important}
 .faq-item{flex:0 0 auto}
 @media(min-width:761px){.faq-list{height:auto!important;max-height:none!important}}
 @media(min-width:761px){.pricing-inner{align-items:start!important}.pricing-cards{align-self:start;margin-top:48px!important}}
-@media(max-width:760px){.pricing-cards{margin-top:0!important}}
+
 .hero-section .demo-model,.hero-section .demo-model *{filter:grayscale(1)!important}
 .hero-section .model-stage,.hero-section .demo-viewer,.hero-section .demo-window{filter:grayscale(1)!important}
-@media(max-width:760px){html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:touch}.page-scroll{height:calc(100dvh - var(--header-h));overflow-y:auto;overscroll-behavior-y:auto;scroll-snap-type:y proximity}}
+
 
 
 
@@ -990,13 +766,8 @@ body.process-help-open{overflow:hidden}
 .faq-answer-label{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#e8e8e8;color:#333;font-weight:850;font-size:11px;vertical-align:middle}
 @keyframes faqAnswerDrop{from{opacity:0;transform:translateY(-8px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
 .feature-detail{overscroll-behavior:contain}
-@media(max-width:760px){.faq-heading{transform:translateY(18px)}}
-@media(max-width:760px){
- .page-scroll{scroll-snap-type:y mandatory!important;overflow-y:auto!important;overscroll-behavior-y:contain!important}
- .snap-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
- #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
- #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
-}
+
+
 
 /* 2026-12-21: neutral gray brand palette without flattening every hero element to monochrome. */
 .hero-section .demo-wrap{filter:none!important}
@@ -1015,27 +786,14 @@ body.process-help-open{overflow:hidden}
 .hero-section .caption-pulse{background:#888!important;box-shadow:none!important}
 .hero-section .demo-model,.hero-section .demo-model *{filter:none!important}
 .faq-heading{transform:translateY(54px)!important}
-@media(max-width:760px){.faq-heading{transform:translateY(25px)!important}}
+
 .feature-detail{overscroll-behavior:contain}
-@media(max-width:760px){
- .page-scroll{scroll-snap-type:y mandatory!important;scroll-behavior:smooth!important;touch-action:pan-y pinch-zoom!important}
- .snap-section{scroll-snap-align:start!important;scroll-snap-stop:always!important}
- #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
- #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
- .process-flow{gap:5px!important;margin:12px auto 8px!important}
- .process-step{min-height:0!important}
-}
+
 
 /* Single viewport height for the 3-step order walkthrough. */
 #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
 #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
-@media(max-width:760px){
- #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
- #process .section-inner{height:100%!important;min-height:0!important;justify-content:center!important}
- #process .process-stage{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:9px auto 0!important}
- #process .process-step,#process .process-step.is-active{padding:7px 9px!important;gap:8px!important}
- #process .process-step-visual{height:64px!important}
-}
+
 .hero-section .eyebrow i,.hero-section .hero-proof b{background:#777!important;color:#555!important}
 .hero-section .hero-actions .button-primary{background:#555!important;color:#fff!important;border-color:#555!important}
 .hero-section .hero-actions .button-text,.hero-section .hero-proof span{color:#555!important}
@@ -1058,7 +816,7 @@ body.process-help-open{overflow:hidden}
 .footer-brand b{font-size:15px;color:#222!important}
 .footer-brand small{color:#666!important}
 .footer-meta{color:#777!important}
-@media(max-width:760px){.pricing-heading,.pricing-cards{top:0!important}.site-brand .brand-word small{font-size:9px}}
+
 
 /* Restore the original teal identity of the homepage hero only. */
 .hero-section{background:radial-gradient(circle at 80% 48%,#1b5551 0,#123f3d 38%,#103f3c 78%)!important;color:#fff!important}
@@ -1111,7 +869,7 @@ body.process-help-open{overflow:hidden}
 .pricing-heading,.pricing-cards{position:relative;top:26px!important}
 .footer-brand b{color:#173c3a!important}
 .footer-brand small{color:#6b7775!important}
-@media(max-width:760px){.pricing-heading,.pricing-cards{top:0!important}}
+
 
 
 /* Homepage hero: white canvas, shared typography, original teal CTA. */
@@ -1190,37 +948,34 @@ body.process-help-open{overflow:hidden}
 
 
 .hero-copy h1{font-size:clamp(30px,3.6vw,48px)!important;letter-spacing:-2px!important}
-@media(max-width:760px){.hero-copy h1{font-size:45px!important;letter-spacing:-1.3px!important}}
+
 .site-footer{min-height:98px!important;padding-top:16px!important;padding-bottom:12px!important;gap:25px!important}
-@media(max-width:760px){.pricing-section .site-footer{min-height:116px!important;gap:8px!important;padding-top:10px!important;padding-bottom:8px!important}.pricing-section .section-bottom{bottom:126px!important}}
+
 .subscribe-page .site-header{position:relative!important;height:var(--header-h)!important;min-height:var(--header-h)!important}
 .subscribe-page .site-footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;min-height:98px!important;margin:0!important;padding:16px clamp(18px,6vw,100px) 12px!important;border-top:1px solid #dcebea!important;background:#fff!important;display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:25px!important}
 .subscribe-page .site-footer .footer-brand,.subscribe-page .site-footer .footer-brand b{color:#173c3a!important}
 .subscribe-page .site-footer .footer-brand small{color:#6b7775!important}
 .subscribe-page .site-footer .footer-links button{color:#667573!important}
 .subscribe-page .site-footer .footer-meta{color:#7a8583!important}
-@media(max-width:760px){.subscribe-page .site-footer{min-height:116px!important;padding:12px 15px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important}.subscribe-page .site-footer .footer-links{justify-content:flex-start!important;gap:7px 12px!important}.subscribe-page .site-footer .footer-meta{width:100%;flex-direction:row;justify-content:space-between;align-items:center;font-size:9px}}
+
 
 
 /* Reserve a full footer-height area so pricing event copy never sits behind it. */
 .pricing-section{padding-bottom:170px!important}
 .pricing-section .pricing-inner{padding-bottom:12px!important}
-@media(max-width:760px){
- .pricing-section{padding-bottom:190px!important}
- .pricing-section .pricing-inner{padding-bottom:12px!important}
-}
+
 
 
 /* Place the expanded footer after the pricing copy in normal document flow. */
 .pricing-section{padding-bottom:36px!important}
 .pricing-section>.site-footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;margin:20px clamp(18px,6vw,100px) 0!important}
 .pricing-section>.section-bottom{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:12px clamp(18px,6vw,100px) 0!important;justify-content:flex-end!important}
-@media(max-width:760px){.pricing-section{padding-bottom:28px!important}.pricing-section>.site-footer{margin:14px 16px 0!important}.pricing-section>.section-bottom{margin:10px 16px 0!important}}
+
 
 
 /* Keep the enlarged footer clear of the pricing event and disclaimer copy. */
 .pricing-section>.site-footer{margin-top:112px!important}
-@media(max-width:760px){.pricing-section>.site-footer{margin-top:28px!important}}
+
 
 
 /* Final pricing-section layout: content, event note, then one shared footer. */
@@ -1258,16 +1013,7 @@ body.process-help-open{overflow:hidden}
 }
 #pricing .footer-brand small,
 .site-header .brand-word small{letter-spacing:0!important}
-@media(max-width:760px){
- #pricing.pricing-section{padding:26px 16px 18px!important}
- #pricing [data-shared-footer]{margin-top:22px!important}
- #pricing [data-shared-footer] .site-footer{
-  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-  gap:10px!important;min-height:98px!important;padding:16px 0 12px!important;
- }
- #pricing .section-bottom{margin-top:10px!important}
- #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
-}
+
 
 
 /* Correct the injected footer target (sharedFooter replaces its mount node). */
@@ -1299,15 +1045,7 @@ body.process-help-open{overflow:hidden}
  letter-spacing:-.45px!important;line-height:1.2!important;
 }
 #pricing .footer-brand small,.site-header .brand-word small{letter-spacing:0!important}
-@media(max-width:760px){
- #pricing.pricing-section{padding:26px 16px 18px!important}
- #pricing>.site-footer{
-  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-  gap:10px!important;min-height:98px!important;margin:22px 0 0!important;padding:16px 0 12px!important;
- }
- #pricing>.section-bottom{margin-top:10px!important}
- #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
-}
+
 
 
 /* Keep the pricing content's original horizontal grid width; footer follows its edges. */
@@ -1315,7 +1053,7 @@ body.process-help-open{overflow:hidden}
 #pricing .pricing-inner{max-width:1200px!important;width:100%!important}
 #pricing>.site-footer{max-width:1200px!important;width:100%!important}
 #pricing>.section-bottom{max-width:1200px!important;width:100%!important}
-@media(max-width:760px){#pricing.pricing-section{padding-left:16px!important;padding-right:16px!important}}
+
 
 
 /* Keep the footer's Korean brand name on one line, matching the header lockup. */
@@ -1323,11 +1061,7 @@ body.process-help-open{overflow:hidden}
 #pricing .footer-brand{display:flex!important;flex-wrap:nowrap!important;white-space:nowrap!important;gap:9px!important;min-width:0!important}
 #pricing .footer-brand b{flex:0 0 auto!important;white-space:nowrap!important;letter-spacing:-.45px!important}
 #pricing .footer-brand small{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;line-height:1.3!important;letter-spacing:0!important}
-@media(max-width:760px){
- #pricing>.site-footer{display:flex!important}
- #pricing .footer-brand{flex-wrap:wrap!important}
- #pricing .footer-brand small{flex:1 1 100%!important}
-}
+
 
 
 /* Last section: fit the pricing content and complete shared footer in one viewport. */
@@ -1353,38 +1087,7 @@ body.process-help-open{overflow:hidden}
 #pricing>[data-shared-footer]{display:block!important;position:relative!important;width:100%!important;max-width:1240px!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
 #pricing>[data-shared-footer]>.site-footer{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;display:grid!important;grid-template-columns:minmax(220px,1fr) auto minmax(180px,1fr)!important;align-items:center!important;gap:16px!important;width:100%!important;max-width:none!important;min-height:78px!important;height:78px!important;margin:0!important;padding:10px 0 4px!important;box-sizing:border-box!important;border-top:1px solid #dcebea!important;background:transparent!important}
 #pricing .section-bottom{display:none!important}
-@media(max-width:760px){
- #pricing.pricing-section{padding:8px 10px 5px!important}
- #pricing .pricing-inner{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:5px!important;align-content:stretch!important}
- #pricing .pricing-heading{grid-column:1!important;grid-row:1!important;text-align:center!important}
- #pricing .pricing-heading h2{font-size:clamp(19px,5vw,25px)!important;margin:3px 0!important;line-height:1.12!important}
- #pricing .pricing-heading>p{font-size:10px!important;line-height:1.25!important;margin:0 auto!important}
- #pricing .price-note{display:none!important}
- #pricing .pricing-cards{grid-column:1!important;grid-row:2!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important;align-self:stretch!important}
- #pricing .price-card{padding:10px 8px 8px!important;border-radius:10px!important}
- #pricing .plan-name{font-size:11px!important}
- #pricing .plan-caption{font-size:9px!important}
- #pricing .plan-price{margin-top:6px!important;gap:2px!important}
- #pricing .plan-price strong{font-size:clamp(22px,6vw,29px)!important}
- #pricing .plan-price span{font-size:9px!important}
- #pricing .plan-summary{font-size:8px!important;line-height:1.25!important;margin:3px 0 5px!important}
- #pricing .price-card ul{padding:5px 0!important;gap:3px!important}
- #pricing .price-card li{font-size:8px!important;line-height:1.2!important;gap:3px!important}
- #pricing .price-card li:before{flex:0 0 auto}
- #pricing .price-card .button{height:27px!important;font-size:9px!important;padding:0 3px!important}
- #pricing .premium-ribbon{font-size:8px!important;padding:3px 5px!important;right:5px!important;top:-8px!important}
- #pricing .trial-event{grid-column:1!important;grid-row:3!important;padding:6px 8px!important}
- #pricing .trial-event>b{font-size:8px!important}
- #pricing .trial-event>strong{font-size:12px!important}
- #pricing .trial-event p{font-size:8px!important}
- #pricing .pricing-disclaimer{grid-column:1!important;grid-row:4!important;font-size:7px!important}
- #pricing>[data-shared-footer]>.site-footer{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;min-height:66px!important;height:66px!important;padding:6px 0 2px!important}
- #pricing .footer-brand{font-size:11px!important;gap:5px!important}
- #pricing .footer-brand small{font-size:8px!important}
- #pricing .footer-links{justify-content:flex-start!important;gap:5px 9px!important}
- #pricing .footer-links button{font-size:8px!important}
- #pricing .footer-meta{width:100%!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;font-size:7px!important}
-}
+
 @media(max-height:700px) and (min-width:761px){
  #pricing.pricing-section{padding-top:6px!important;padding-bottom:4px!important}
  #pricing .pricing-heading h2{font-size:30px!important}
@@ -1419,73 +1122,15 @@ body.process-help-open{overflow:hidden}
  #pricing .price-card li{font-size:9px!important;line-height:1.2!important}
  #pricing .trial-event{padding:6px 10px!important}
 }
-@media(max-width:760px){
- #pricing.pricing-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
- #pricing>.site-footer{height:66px!important;min-height:66px!important;margin:0!important}
-}
+
 
 
 /* Mobile specificity: keep the pricing grid inside the narrow final-section viewport. */
-@media(max-width:760px){
- #pricing .pricing-inner{
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto minmax(0,1fr) auto auto!important;
-  gap:5px!important;
- }
- #pricing .pricing-heading{grid-column:1!important;grid-row:1!important;min-width:0!important}
- #pricing .pricing-cards{
-  grid-column:1!important;grid-row:2!important;
-  width:100%!important;min-width:0!important;max-width:100%!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:6px!important;
- }
- #pricing .price-card{min-width:0!important;width:100%!important;padding:7px 6px 6px!important}
- #pricing .plan-top{gap:2px!important}
- #pricing .plan-name{font-size:10px!important}
- #pricing .plan-caption{font-size:8px!important;line-height:1.15!important}
- #pricing .plan-price{margin-top:4px!important}
- #pricing .plan-price strong{font-size:22px!important}
- #pricing .plan-price span{font-size:8px!important}
- #pricing .plan-summary{min-height:0!important;font-size:7px!important;line-height:1.15!important;margin:2px 0 4px!important}
- #pricing .price-card ul{padding:4px 0!important;gap:2px!important}
- #pricing .price-card li{font-size:7px!important;line-height:1.1!important;gap:2px!important;word-break:keep-all!important}
- #pricing .price-card .button{height:24px!important;font-size:8px!important;padding:0 2px!important;white-space:nowrap!important}
- #pricing .trial-event{grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0!important}
- #pricing .pricing-disclaimer{grid-column:1!important;grid-row:4!important;width:100%!important;min-width:0!important}
- #pricing>[data-shared-footer]{width:100%!important;min-width:0!important}
- #pricing>.site-footer{width:100%!important;min-width:0!important;max-width:100%!important}
-}
+
 
 
 /* Mobile final-section layout: cards use natural height; footer remains in the same screen. */
-@media(max-width:760px){
- #pricing .pricing-inner{
-  grid-template-rows:auto auto auto auto!important;
-  align-content:space-evenly!important;
-  justify-items:stretch!important;
-  height:100%!important;min-height:0!important;
- }
- #pricing .pricing-cards{
-  align-self:center!important;height:auto!important;min-height:0!important;
-  grid-template-rows:auto!important;
- }
- #pricing .price-card{height:auto!important;align-self:start!important}
- #pricing>[data-shared-footer]>.site-footer,
- #pricing>.site-footer{
-  display:flex!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;
-  gap:4px!important;width:100%!important;max-width:100%!important;
-  min-width:0!important;height:66px!important;min-height:66px!important;
-  margin:0!important;padding:5px 0 2px!important;
- }
- #pricing .footer-brand{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap!important}
- #pricing .footer-brand b{font-size:10px!important;letter-spacing:-.3px!important}
- #pricing .footer-brand small{font-size:7px!important;white-space:normal!important}
- #pricing .footer-links{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:3px 8px!important}
- #pricing .footer-links button{font-size:7px!important}
- #pricing .footer-meta{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;width:100%!important;font-size:6px!important}
-}
+
 
 
 /* Compact premium trial offer beneath the pricing title block. */
@@ -1503,14 +1148,7 @@ body.process-help-open{overflow:hidden}
 #pricing .pricing-heading>.trial-event>strong{font-size:13px!important;line-height:1.3!important}
 #pricing .pricing-heading>.trial-event p{font-size:9px!important;line-height:1.35!important;margin:0!important}
 #pricing .pricing-inner>.trial-event{display:none!important}
-@media(max-width:760px){
- #pricing .pricing-heading>.trial-event{
-  margin:7px auto 0!important;padding:5px 8px!important;border-radius:6px!important;gap:1px!important;
- }
- #pricing .pricing-heading>.trial-event>b{font-size:7px!important}
- #pricing .pricing-heading>.trial-event>strong{font-size:10px!important}
- #pricing .pricing-heading>.trial-event p{font-size:7px!important;line-height:1.2!important}
-}
+
 
 
 /* Keep the homepage header edges aligned with the shared 1240px footer/content width. */
@@ -1522,7 +1160,7 @@ body.process-help-open{overflow:hidden}
  font-size:10px!important;font-weight:800!important;line-height:1.2!important;
 }
 .trial-event .trial-apply:hover{background:#087e79!important}
-@media(max-width:760px){.trial-event .trial-apply{align-self:center!important;margin-top:4px!important;padding:5px 9px!important;font-size:8px!important}}
+
 
 /* DANCHU LAB shared identity: four-dot button mark */
 .site-brand{gap:12px!important}
@@ -1535,7 +1173,7 @@ body.process-help-open{overflow:hidden}
 .site-footer .footer-brand .brand-symbol{grid-column:1;grid-row:1 / span 2;display:block!important;width:30px!important;height:30px!important;object-fit:contain!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .site-footer .footer-brand>b{grid-column:2;grid-row:1}
 .site-footer .footer-brand>small{grid-column:2;grid-row:2;color:#7F7F7F!important;letter-spacing:.15px!important}
-@media(max-width:760px){.site-brand .brand-symbol{flex-basis:34px!important;width:34px!important;height:34px!important}.site-brand{gap:9px!important}.site-brand .brand-word .brand-name{font-size:21px!important}.site-brand .brand-word i{font-size:9px!important}.site-brand .brand-word small{font-size:9px!important}}
+
 
 
 /* Shared Danchu Lab lockup: Korean name with smaller English name beside it. */
@@ -1553,17 +1191,7 @@ body.process-help-open{overflow:hidden}
 .site-footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 17px!important}
 .site-footer .footer-links button{font-size:12px!important;line-height:1.4!important;color:#626d6b!important}
 .site-footer .footer-meta{font-size:10px!important;line-height:1.5!important;color:#7b8583!important}
-@media(max-width:760px){
- .site-brand .brand-word .brand-name{font-size:21px!important;letter-spacing:-.6px!important}
- .site-brand .brand-word .brand-line{gap:6px!important}
- .site-brand .brand-word .brand-line i{font-size:8px!important;letter-spacing:1px!important}
- .site-brand .brand-word small{font-size:9px!important}
- .site-footer .footer-brand-copy b{font-size:12px!important}
- .site-footer .footer-brand-copy small{font-size:9px!important}
- .site-footer .footer-links{gap:6px 12px!important}
- .site-footer .footer-links button{font-size:10px!important}
- .site-footer .footer-meta{font-size:8px!important}
-}
+
 
 /* Supported model extensions shown in the hero introduction. */
 .hero-supported-formats{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;margin-top:12px;max-width:590px;color:#71807e;font-size:11px;line-height:1.55}
@@ -1576,12 +1204,7 @@ body.process-help-open{overflow:hidden}
 .site-footer .footer-brand-copy small{font-size:12px!important}
 .site-footer .footer-links button{font-size:13px!important}
 .site-footer .footer-meta{font-size:11px!important}
-@media(max-width:760px){
- .site-footer .footer-brand-copy b{font-size:12px!important}
- .site-footer .footer-brand-copy small{font-size:10px!important}
- .site-footer .footer-links button{font-size:10px!important}
- .site-footer .footer-meta{font-size:9px!important}
-}
+
 
 
 /* A clean gap between the pricing disclaimer and the footer on desktop. */
@@ -1589,12 +1212,7 @@ body.process-help-open{overflow:hidden}
  #pricing.pricing-section{row-gap:6px!important}
 }
 /* Keep the mobile footer readable while preserving its single-screen footprint. */
-@media(max-width:760px){
- #pricing .footer-brand b{font-size:12px!important;letter-spacing:-.25px!important}
- #pricing .footer-brand small{font-size:9px!important;line-height:1.2!important}
- #pricing .footer-links button{font-size:8px!important;line-height:1.3!important}
- #pricing .footer-meta{font-size:7px!important;line-height:1.25!important}
-}
+
 
 
 /* Let the desktop pricing inner grid stretch to its actual track height, leaving the footer gap intact. */
@@ -1604,92 +1222,8 @@ body.process-help-open{overflow:hidden}
 
 
 /* Mobile hero: keep the full first section visible on short Safari viewports. */
-@media(max-width:760px) and (max-height:760px){
- .hero-section{
-  height:auto!important;
-  min-height:calc(100dvh - var(--header-h))!important;
-  max-height:none!important;
-  overflow:visible!important;
-  padding:8px 14px 14px!important;
-  box-sizing:border-box!important;
- }
- .hero-section .section-inner{
-  height:auto!important;
-  max-height:none!important;
-  min-height:0!important;
-  overflow:visible!important;
- }
- .hero-section .hero-grid{
-  height:auto!important;
-  min-height:0!important;
-  justify-content:flex-start!important;
-  gap:5px!important;
- }
- .hero-section .hero-copy h1{
-  font-size:clamp(34px,8.5vw,39px)!important;
-  line-height:1.04!important;
-  letter-spacing:-1.4px!important;
-  margin:2px 0 5px!important;
- }
- .hero-section .hero-lead{
-  font-size:12.5px!important;
-  line-height:1.28!important;
-  margin:0 0 4px!important;
- }
- .hero-section .hero-desc{
-  font-size:10.5px!important;
-  line-height:1.38!important;
- }
- .hero-section .hero-actions{
-  margin-top:6px!important;
-  gap:7px!important;
- }
- .hero-section .hero-actions .button{
-  height:32px!important;
-  min-height:32px!important;
-  padding:0 9px!important;
-  font-size:11px!important;
-  border-radius:8px!important;
- }
- .hero-section .hero-proof{
-  margin-top:6px!important;
-  gap:7px!important;
-  font-size:8px!important;
-  line-height:1.2!important;
- }
- .hero-section .hero-supported-formats{
-  margin-top:5px!important;
-  gap:4px 7px!important;
-  font-size:9px!important;
-  line-height:1.2!important;
- }
- .hero-section .demo-wrap{
-  width:100%!important;
-  height:clamp(205px,36vh,255px)!important;
-  min-height:0!important;
-  padding:0!important;
-  margin-top:2px!important;
-  overflow:visible!important;
- }
- .hero-section .demo-window{
-  width:113.65%!important;
-  max-width:none!important;
-  margin:0 0 0 -6.825%!important;
-  transform:scale(.88)!important;
-  transform-origin:top center!important;
-  animation:none!important;
- }
-}
-@media(max-width:760px) and (max-height:680px){
- .hero-section{padding-top:5px!important;padding-bottom:9px!important}
- .hero-section .hero-copy h1{font-size:clamp(31px,8vw,36px)!important}
- .hero-section .hero-lead{font-size:11.5px!important}
- .hero-section .hero-desc{font-size:9.5px!important;line-height:1.3!important}
- .hero-section .hero-proof{font-size:7.5px!important;margin-top:4px!important}
- .hero-section .hero-supported-formats{font-size:8px!important;margin-top:3px!important}
- .hero-section .demo-wrap{height:clamp(185px,33vh,225px)!important}
- .hero-section .demo-window{transform:scale(.78)!important;width:128.2%!important;margin-left:-14.1%!important}
-}
+
+
 
 
 /* Make the homepage header crisp instead of showing a blurred/translucent strip. */
@@ -1726,21 +1260,11 @@ body.process-help-open{overflow:hidden}
 }
 
 /* Match the mobile pricing headline to the other section headline scale. */
-@media(max-width:760px){
- #pricing .pricing-heading h2{
-  font-size:clamp(30px,8vw,38px)!important;
-  line-height:1.1!important;
-  letter-spacing:-1.5px!important;
- }
-}
+
 
 
 /* Keep the mobile pricing headline exactly in step with the other section titles. */
-@media(max-width:760px){
- #pricing .pricing-heading h2{
-  font-size:clamp(29px,7.5vw,36px)!important;
- }
-}
+
 
 
 /* Override legacy FAQ animation on the same item class; hide first, then stagger once. */
@@ -1762,7 +1286,434 @@ body.process-help-open{overflow:hidden}
 
 
 /* Normalize the mobile intro across narrow and wide iPhone viewports. */
-@media(max-width:760px){
+
+/* Unified mobile layout: one shared breakpoint for every mobile device. */
+@media (max-width: 760px) {
+:root{--header-h:64px}.site-header{padding:0 16px}.brand-mark{width:37px;height:37px;border-radius:11px;font-size:28.5px}.brand-word{font-size:24px}.site-nav{gap:12px;font-size:18px}.nav-try{padding:10px 13px}.snap-section{padding:32px 18px 60px;min-height:100%;overflow:visible}.section-bottom{left:18px;right:18px;bottom:13px;font-size:13.5px}.section-bottom span:last-child{font-size:13.5px}
+.hero-grid{grid-template-columns:1fr;gap:20px}.hero-copy h1{font-size:clamp(39px,10vw,56px);letter-spacing:-2.4px;margin:17px 0 13px}.hero-lead{font-size:24px;margin-bottom:8px}.hero-desc{font-size:18px;line-height:1.75}.hero-actions{margin-top:19px;gap:11px}.button{height:44px;padding:0 15px;font-size:16.5px}.hero-proof{margin-top:20px;gap:12px;font-size:13.5px}.demo-wrap{padding:0 0 7px}.demo-window{transform:none;animation:none;border-radius:13px}.demo-titlebar{height:28px}.demo-toolbar{height:34px}.demo-body{gap:6px;padding:8px}.model-stage{height:130px}.demo-options{padding:8px;gap:5px}.demo-options label{font-size:10.5px}.demo-select{height:23px;font-size:12px}.demo-pills>*{padding:5px 1px;font-size:10.5px}.demo-file{padding:5px;margin-top:5px}.demo-file span:nth-child(2){font-size:12px}.demo-file small{font-size:10.5px}.demo-result{margin:0 8px 8px;min-height:49px;padding:7px 9px;gap:7px}.demo-price{font-size:24px}.demo-result-state{font-size:10.5px}.demo-result button{font-size:10.5px;height:26px}.demo-caption{font-size:12px;margin-top:8px}
+.process-section{padding-top:32px}.section-heading h2,.features-intro h2,.faq-heading h2,.pricing-heading h2{font-size:45px;letter-spacing:-1.3px}.section-heading p{font-size:16.5px}.process-flow{grid-template-columns:1fr;gap:8px;margin:22px auto 16px;max-width:420px}.process-card{height:auto;min-height:135px;padding:13px;display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto auto;column-gap:13px;align-content:center}.process-number{top:8px;right:10px;font-size:12px}.process-visual{grid-row:1/3;height:106px;margin:0}.process-card h3{align-self:end;margin:0 0 5px;font-size:19.5px}.process-card p{align-self:start;font-size:13.5px;line-height:1.6}.upload-cloud{width:35px;height:35px}.upload-file{width:90%;padding:5px}.option-visual{padding:7px;gap:5px}.mini-option{height:40px;padding:5px}.order-sheet{width:95%;padding:7px}.flow-arrow{transform:rotate(90deg);font-size:24px;line-height:12px}.process-note{font-size:13.5px;line-height:1.6;padding:10px}
+.features-inner{grid-template-columns:1fr;gap:15px}.features-intro h2{margin:8px 0;font-size:46.5px}.features-intro>p{font-size:15px;line-height:1.65}.features-mini-stat{display:none}.feature-explorer{grid-template-columns:.9fr 1.1fr;gap:8px}.feature-list{gap:5px}.feature-tab{min-height:43px;padding:5px 7px;gap:5px;font-size:13.5px;line-height:1.4;border-radius:8px}.feature-tab span{font-size:10.5px}.feature-tab i{font-size:15px}.feature-detail{min-height:320px;padding:15px 12px;border-radius:12px}.feature-detail-icon{width:34px;height:34px;font-size:27px}.feature-detail-kicker{margin-top:16px;font-size:10.5px}.feature-detail h3{font-size:21px;margin:7px 0}.feature-detail p{font-size:13.5px;line-height:1.7}.feature-tags{gap:4px;margin-top:12px}.feature-tags span{font-size:10.5px;padding:5px 6px}.feature-detail-foot{font-size:10.5px;padding-top:11px}
+.faq-inner{grid-template-columns:1fr;gap:13px}.faq-heading{position:static}.faq-heading h2{font-size:45px;margin:8px 0}.faq-heading>p{font-size:15px;line-height:1.6}.faq-cta{margin-top:10px;padding:9px 12px;font-size:13.5px}.faq-list{max-height:calc(100dvh - 270px);gap:5px}.faq-item summary{min-height:40px;padding:8px 9px;gap:7px;font-size:13.5px}.faq-item summary>span{flex-basis:18px;height:18px;font-size:12px}.faq-item p{padding:0 10px 11px 34px;font-size:12px;line-height:1.65}
+.pricing-section{padding:25px 16px 125px;min-height:100%;overflow:visible}.pricing-inner{grid-template-columns:1fr;gap:13px;padding:0}.pricing-heading h2{font-size:45px;margin:8px 0}.pricing-heading>p{font-size:15px;line-height:1.6}.price-note{font-size:12px;margin-top:8px}.pricing-cards{gap:8px}.price-card{padding:14px 10px;border-radius:12px}.plan-name{font-size:13.5px}.plan-caption{font-size:10.5px}.plan-price{margin-top:12px}.plan-price strong{font-size:39px}.plan-price span{font-size:12px}.plan-summary{font-size:10.5px;min-height:42px;margin:5px 0 8px}.price-card ul{gap:6px;padding:9px 0}.price-card li{font-size:10.5px;gap:4px}.price-card .button{height:35px;padding:0 5px;font-size:12px;gap:5px}.premium-ribbon{top:-9px;right:10px;font-size:9px;padding:4px 7px}.pricing-disclaimer{font-size:10.5px;text-align:left}.site-footer{left:16px;right:16px;bottom:7px;min-height:98px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding-top:8px}.footer-brand{font-size:12px}.small-mark{width:18px;height:18px;font-size:15px}.footer-links{justify-content:flex-start;gap:7px 12px}.footer-links button{font-size:10.5px}.footer-meta{width:100%;flex-direction:row;justify-content:space-between;align-items:center;font-size:9px}.pricing-section .section-bottom{bottom:110px}
+.modal-head{padding:17px 17px 12px}.modal-content{padding:14px 17px;font-size:15px}.modal-actions{padding:0 17px 16px}
+.snap-section{background:#fff!important}.process-card{background:transparent!important}.feature-explorer{gap:10px}.feature-detail{padding:14px!important}.faq-list{padding-right:0}.pricing-section{background:#fff!important;color:#171717!important}.pricing-heading>p,.price-note{color:#555!important}.price-card{padding-left:0!important;padding-right:0!important}.premium-card{padding:14px 10px!important}
+
+  .snap-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));padding:15px 16px 38px;overflow:hidden;box-sizing:border-box}
+  .section-inner{max-height:100%;width:100%}
+  .hero-grid{height:100%;display:flex;flex-direction:column;justify-content:center;gap:9px}
+  .hero-copy h1{font-size:clamp(34px,9vw,42px)!important;line-height:1.08;letter-spacing:-1.8px;margin:7px 0 8px}
+  .hero-lead{font-size:15px;line-height:1.35;margin:0 0 5px}
+  .hero-desc{font-size:12px;line-height:1.5;margin:0;max-width:none}
+  .hero-actions{margin-top:10px;gap:8px}
+  .button{height:36px;padding:0 11px;font-size:12px;gap:7px}
+  .hero-proof{margin-top:10px;gap:9px;font-size:9px}
+  .demo-wrap{width:100%;padding:0}
+  .demo-window{border-radius:8px}
+  .demo-titlebar{height:21px;font-size:9px}
+  .demo-toolbar{height:26px;font-size:10px}
+  .demo-body{padding:5px;gap:5px}
+  .model-stage{height:86px}
+  .demo-options{padding:5px;gap:3px}
+  .demo-options label{font-size:8px}
+  .demo-select{height:18px;font-size:9px}
+  .demo-pills>*{padding:3px 1px;font-size:8px}
+  .demo-file{padding:3px;margin-top:3px}
+  .demo-file span:nth-child(2){font-size:9px}
+  .demo-file small{font-size:8px}
+  .demo-result{margin:0 5px 5px;min-height:35px;padding:4px 6px}
+  .demo-price{font-size:17px}
+  .demo-result-state,.demo-result button{font-size:8px}
+  .demo-result button{height:20px}
+  .demo-caption{font-size:9px;margin-top:4px}
+  .section-heading h2,.features-intro h2,.faq-heading h2,.pricing-heading h2{font-size:clamp(30px,8vw,38px)!important;line-height:1.1;letter-spacing:-1.5px;margin:5px 0 7px}
+  .section-heading p,.features-intro>p,.faq-heading>p,.pricing-heading>p{font-size:11px;line-height:1.45}
+  .process-section .section-inner{display:flex;flex-direction:column;justify-content:center}
+  .process-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0 8px;align-items:stretch}
+  .process-card{height:auto;min-height:0;padding:7px 5px;display:flex;flex-direction:column;justify-content:flex-start}
+  .process-number{top:5px;right:6px;font-size:8px}
+  .process-visual{height:66px;margin:0 0 6px}
+  .process-card h3{font-size:11px;line-height:1.3;margin:3px 0 4px}
+  .process-card p{font-size:9px;line-height:1.4}
+  .flow-arrow{display:none}
+  .upload-cloud{width:26px;height:26px;font-size:20px}
+  .upload-file{padding:3px;gap:3px;font-size:8px}
+  .mini-option{height:24px;padding:3px;font-size:8px}
+  .order-sheet{padding:5px;gap:3px}
+  .order-sheet b{font-size:9px}
+  .order-sheet span,.order-sheet small{font-size:7px}
+  .order-sheet strong{font-size:12px}
+  .process-note{font-size:9px;line-height:1.4;padding:5px 0;margin:0}
+  .features-inner{display:flex;flex-direction:column;justify-content:center;gap:9px}
+  .features-intro h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
+  .features-intro>p{font-size:10px}
+  .features-mini-stat{display:none}
+  .feature-explorer{grid-template-columns:.95fr 1.05fr;gap:7px}
+  .feature-list{gap:3px}
+  .feature-tab{min-height:34px;padding:3px 5px;gap:4px;font-size:9px;line-height:1.2}
+  .feature-tab span{font-size:8px}
+  .feature-tab i{font-size:10px}
+  .feature-detail{min-height:0;padding:10px!important}
+  .feature-detail-icon{width:25px;height:25px;font-size:18px}
+  .feature-detail h3{font-size:14px;line-height:1.3;margin:5px 0}
+  .feature-detail p{font-size:10px;line-height:1.5}
+  .feature-tags{gap:3px;margin-top:7px}
+  .feature-tags span{font-size:8px;padding:3px 4px}
+  .feature-detail-foot{font-size:8px;padding-top:6px}
+  .faq-inner{display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .faq-heading{position:static}
+  .faq-heading h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
+  .faq-heading>p{font-size:10px}
+  .faq-cta{margin-top:7px;padding:6px 8px;font-size:9px}
+  .faq-list{max-height:calc(100dvh - var(--header-h) - 245px);overflow:auto;gap:1px}
+  .faq-item summary{min-height:32px;padding:5px 5px;gap:5px;font-size:10px;line-height:1.3}
+  .faq-item summary>span{flex-basis:15px;height:15px;font-size:9px}
+  .faq-item summary i{font-size:14px!important}
+  .faq-item p{font-size:9px;line-height:1.45;padding:0 6px 7px 25px}
+  .pricing-section{display:flex;padding:12px 14px 75px}
+  .pricing-inner{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0}
+  .pricing-heading h2{font-size:clamp(29px,7.5vw,36px)!important;margin:4px 0}
+  .pricing-heading>p{font-size:10px}
+  .price-note{font-size:8px;margin-top:5px}
+  .pricing-cards{grid-template-columns:1fr 1fr;gap:7px}
+  .price-card{padding:9px 7px!important}
+  .plan-name{font-size:10px}
+  .plan-caption{font-size:8px}
+  .plan-price{margin-top:5px}
+  .plan-price strong{font-size:24px}
+  .plan-price span{font-size:8px}
+  .plan-summary{font-size:8px;line-height:1.35;min-height:32px;margin:4px 0}
+  .price-card ul{gap:4px;padding:6px 0}
+  .price-card li{font-size:8px;line-height:1.25;gap:3px}
+  .price-card .button{height:29px;padding:0 4px;font-size:8px}
+  .premium-ribbon{font-size:7px;top:-7px;right:5px;padding:3px 5px}
+  .pricing-disclaimer{font-size:8px;margin:5px 0 0}
+  .site-footer{left:14px;right:14px;bottom:5px;min-height:58px;gap:4px;padding-top:5px}
+  .footer-brand{font-size:9px}
+  .footer-links{gap:4px 8px}
+  .footer-links button{font-size:8px}
+  .footer-meta{font-size:7px}
+  .pricing-section .section-bottom{bottom:65px}
+  .section-bottom{left:14px;right:14px;bottom:7px;font-size:8px}
+  .section-bottom span:last-child{font-size:8px}
+
+
+ .site-header{height:56px;min-height:56px;padding:0 13px;gap:8px;flex-wrap:nowrap}
+ .site-brand{gap:6px;min-width:0}
+ .brand-mark{width:29px;height:29px;border-radius:8px;font-size:21px}
+ .brand-word{font-size:16px;letter-spacing:.5px}
+ .brand-word small{font-size:7px;letter-spacing:.65px}
+ .site-nav{gap:9px;font-size:11px}
+ .nav-try{padding:7px 9px;font-size:10px}
+
+.process-visual{height:66px!important;min-height:66px!important;padding:2px!important;border-radius:7px!important}.process-visual svg{width:100%;height:100%}
+.trial-event{margin:10px auto 6px;padding:10px 12px}.trial-event p{font-size:9px}.trial-event>b{font-size:9px}.trial-event>strong{font-size:15px}
+
+  .process-section .section-heading h2,
+  .features-section .features-intro h2,
+  .faq-section .faq-heading h2,
+  .pricing-section .pricing-heading h2{
+    margin:8px 0!important;
+    font-size:clamp(29px,7.5vw,36px)!important;
+    line-height:1.23!important;
+    letter-spacing:-1.3px!important;
+    font-weight:900!important;
+  }
+
+
+  .pricing-section .plan-summary del{
+    font-size:11px!important;
+    text-decoration-thickness:1.5px;
+  }
+
+
+  .feature-detail{
+    height:350px;
+    min-height:350px;
+  }
+
+
+  .hero-copy h1{font-size:clamp(31px,8vw,45px)!important}
+  .process-note{display:block}
+  .process-note-sub{margin-top:4px}
+  .process-card{height:auto;min-height:135px}
+  .feature-list{display:flex}
+  .feature-tab{height:auto;min-height:34px}
+  .faq-list{overflow-y:auto;scrollbar-gutter:stable;max-height:calc(100dvh - var(--header-h) - 245px)}
+  .pricing-section .site-footer{bottom:5px}
+  .pricing-section .section-bottom{bottom:65px}
+
+.pricing-section .section-bottom{bottom:85px}
+.process-flow{grid-template-columns:minmax(0,1fr)!important;max-width:420px;margin-left:auto;margin-right:auto;gap:8px}.process-flow>.flow-arrow{display:none!important}.process-card{width:100%;min-height:135px}
+
+ #process.process-section{padding:18px 16px 58px}
+ #process .section-inner{justify-content:center}
+ #process .section-heading h2{font-size:clamp(23px,6vw,30px);letter-spacing:-.8px}
+ #process .section-heading p{font-size:12px}
+ .process-stage{min-height:0;margin:18px auto 10px}
+ .process-step{grid-template-columns:1fr;gap:14px;max-width:430px}
+ .process-step-visual{height:155px;padding:7px;border-radius:11px}
+ .process-step-copy{display:block}
+ .process-step-kicker{font-size:10px;margin-bottom:6px}
+ .process-step-copy h3{font-size:22px;margin-bottom:6px}
+ .process-step-copy p{font-size:13px;line-height:1.55}
+ .process-help-button{font-size:12px;margin-top:11px}
+ .process-progress{gap:10px}
+ .process-progress-count{font-size:11px}
+ .process-wheel-hint{font-size:10px}
+ .process-help-modal{padding:14px}
+ .process-help-modal .howto-card{padding:24px 18px 17px;border-radius:16px;max-height:92dvh}
+ .process-help-modal .howto-card h2{font-size:22px}
+ .process-help-detail p{font-size:13px;line-height:1.65}
+ .process-help-detail ul{font-size:12px;line-height:1.7}
+ .process-help-modal .howto-foot>span{font-size:9px}
+
+
+  .site-header{
+    background:#fff!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    opacity:1!important;
+    isolation:isolate;
+  }
+
+
+ #process.process-section{padding:12px 16px 40px;overflow-y:auto}
+ #process .section-inner{justify-content:flex-start;padding-top:10px}
+ #process .section-heading h2{font-size:25px;letter-spacing:-1px}
+ #process .section-heading p{font-size:13px;line-height:1.5}
+ #process .process-stage{grid-template-columns:minmax(0,1fr);gap:9px;margin:14px auto 0}
+ #process .process-step,#process .process-step.is-active{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px}
+ #process .process-step-visual{height:82px;padding:4px}
+ #process .process-step-copy h3{font-size:17px;line-height:1.3;margin-bottom:3px}
+ #process .process-step-copy p{font-size:12px;line-height:1.45}
+ #process .process-step-kicker{font-size:9px;margin-bottom:4px}
+ #process .process-help-button{font-size:11px;margin-top:6px;padding:3px 0;gap:7px}
+ #process .section-bottom{display:none}
+
+
+ .faq-list{max-height:calc(100dvh - 270px);height:auto;overscroll-behavior-y:contain}
+ .pricing-inner{align-items:start}
+ /* Fit the three order steps into one mobile viewport. */
+ #process.process-section{height:100%;min-height:100%;max-height:100%;padding:18px 16px 44px;overflow:hidden}
+ #process .section-inner{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0}
+ #process .section-heading{flex:0 0 auto}
+ #process .section-heading h2{font-size:clamp(25px,7vw,34px);line-height:1.25;margin:5px 0}
+ #process .section-heading p{font-size:13px;line-height:1.45;margin:0}
+ #process .process-stage{flex:0 1 auto;min-height:0;grid-template-columns:1fr;gap:7px;margin:12px auto 0;width:100%;max-width:480px}
+ #process .process-step,#process .process-step.is-active{min-height:0;padding:9px 11px;grid-template-columns:82px minmax(0,1fr);gap:11px;border-radius:12px}
+ #process .process-step-visual{height:74px;min-height:0;padding:2px}
+ #process .process-step-copy h3{font-size:16px;line-height:1.25;margin:0 0 3px}
+ #process .process-step-copy p{font-size:11.5px;line-height:1.4;margin:0}
+ #process .process-step-kicker{display:none!important}
+ #process .process-help-button{font-size:10.5px;margin-top:4px;padding:2px 0}
+ #process .section-bottom{display:none}
+
+
+ #process.process-section{height:calc(100dvh - var(--header-h));min-height:calc(100dvh - var(--header-h));max-height:calc(100dvh - var(--header-h))}
+ #process .section-inner{height:100%;min-height:0}
+
+.pricing-cards{margin-top:0}
+#process.process-section{height:auto;min-height:calc(100dvh - var(--header-h) + 220px);max-height:none;overflow:visible}#process .section-inner{height:auto;min-height:calc(100dvh - var(--header-h));justify-content:center}
+.pricing-cards{margin-top:0!important}
+html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-scrolling:touch}.page-scroll{height:calc(100dvh - var(--header-h));overflow-y:auto;overscroll-behavior-y:auto;scroll-snap-type:y proximity}
+.faq-heading{transform:translateY(18px)}
+
+ .page-scroll{scroll-snap-type:y mandatory!important;overflow-y:auto!important;overscroll-behavior-y:contain!important}
+ .snap-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
+ #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
+ #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
+
+.faq-heading{transform:translateY(25px)!important}
+
+ .page-scroll{scroll-snap-type:y mandatory!important;scroll-behavior:smooth!important;touch-action:pan-y pinch-zoom!important}
+ .snap-section{scroll-snap-align:start!important;scroll-snap-stop:always!important}
+ #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
+ #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
+ .process-flow{gap:5px!important;margin:12px auto 8px!important}
+ .process-step{min-height:0!important}
+
+
+ #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
+ #process .section-inner{height:100%!important;min-height:0!important;justify-content:center!important}
+ #process .process-stage{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:9px auto 0!important}
+ #process .process-step,#process .process-step.is-active{padding:7px 9px!important;gap:8px!important}
+ #process .process-step-visual{height:64px!important}
+
+.pricing-heading,.pricing-cards{top:0!important}.site-brand .brand-word small{font-size:9px}
+.pricing-heading,.pricing-cards{top:0!important}
+.hero-copy h1{font-size:45px!important;letter-spacing:-1.3px!important}
+.pricing-section .site-footer{min-height:116px!important;gap:8px!important;padding-top:10px!important;padding-bottom:8px!important}.pricing-section .section-bottom{bottom:126px!important}
+.subscribe-page .site-footer{min-height:116px!important;padding:12px 15px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important}.subscribe-page .site-footer .footer-links{justify-content:flex-start!important;gap:7px 12px!important}.subscribe-page .site-footer .footer-meta{width:100%;flex-direction:row;justify-content:space-between;align-items:center;font-size:9px}
+
+ .pricing-section{padding-bottom:190px!important}
+ .pricing-section .pricing-inner{padding-bottom:12px!important}
+
+.pricing-section{padding-bottom:28px!important}.pricing-section>.site-footer{margin:14px 16px 0!important}.pricing-section>.section-bottom{margin:10px 16px 0!important}
+.pricing-section>.site-footer{margin-top:28px!important}
+
+ #pricing.pricing-section{padding:26px 16px 18px!important}
+ #pricing [data-shared-footer]{margin-top:22px!important}
+ #pricing [data-shared-footer] .site-footer{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:10px!important;min-height:98px!important;padding:16px 0 12px!important;
+ }
+ #pricing .section-bottom{margin-top:10px!important}
+ #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
+
+
+ #pricing.pricing-section{padding:26px 16px 18px!important}
+ #pricing>.site-footer{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:10px!important;min-height:98px!important;margin:22px 0 0!important;padding:16px 0 12px!important;
+ }
+ #pricing>.section-bottom{margin-top:10px!important}
+ #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
+
+#pricing.pricing-section{padding-left:16px!important;padding-right:16px!important}
+
+ #pricing>.site-footer{display:flex!important}
+ #pricing .footer-brand{flex-wrap:wrap!important}
+ #pricing .footer-brand small{flex:1 1 100%!important}
+
+
+ #pricing.pricing-section{padding:8px 10px 5px!important}
+ #pricing .pricing-inner{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:5px!important;align-content:stretch!important}
+ #pricing .pricing-heading{grid-column:1!important;grid-row:1!important;text-align:center!important}
+ #pricing .pricing-heading h2{font-size:clamp(19px,5vw,25px)!important;margin:3px 0!important;line-height:1.12!important}
+ #pricing .pricing-heading>p{font-size:10px!important;line-height:1.25!important;margin:0 auto!important}
+ #pricing .price-note{display:none!important}
+ #pricing .pricing-cards{grid-column:1!important;grid-row:2!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important;align-self:stretch!important}
+ #pricing .price-card{padding:10px 8px 8px!important;border-radius:10px!important}
+ #pricing .plan-name{font-size:11px!important}
+ #pricing .plan-caption{font-size:9px!important}
+ #pricing .plan-price{margin-top:6px!important;gap:2px!important}
+ #pricing .plan-price strong{font-size:clamp(22px,6vw,29px)!important}
+ #pricing .plan-price span{font-size:9px!important}
+ #pricing .plan-summary{font-size:8px!important;line-height:1.25!important;margin:3px 0 5px!important}
+ #pricing .price-card ul{padding:5px 0!important;gap:3px!important}
+ #pricing .price-card li{font-size:8px!important;line-height:1.2!important;gap:3px!important}
+ #pricing .price-card li:before{flex:0 0 auto}
+ #pricing .price-card .button{height:27px!important;font-size:9px!important;padding:0 3px!important}
+ #pricing .premium-ribbon{font-size:8px!important;padding:3px 5px!important;right:5px!important;top:-8px!important}
+ #pricing .trial-event{grid-column:1!important;grid-row:3!important;padding:6px 8px!important}
+ #pricing .trial-event>b{font-size:8px!important}
+ #pricing .trial-event>strong{font-size:12px!important}
+ #pricing .trial-event p{font-size:8px!important}
+ #pricing .pricing-disclaimer{grid-column:1!important;grid-row:4!important;font-size:7px!important}
+ #pricing>[data-shared-footer]>.site-footer{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;min-height:66px!important;height:66px!important;padding:6px 0 2px!important}
+ #pricing .footer-brand{font-size:11px!important;gap:5px!important}
+ #pricing .footer-brand small{font-size:8px!important}
+ #pricing .footer-links{justify-content:flex-start!important;gap:5px 9px!important}
+ #pricing .footer-links button{font-size:8px!important}
+ #pricing .footer-meta{width:100%!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;font-size:7px!important}
+
+
+ #pricing.pricing-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
+ #pricing>.site-footer{height:66px!important;min-height:66px!important;margin:0!important}
+
+
+ #pricing .pricing-inner{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto auto!important;
+  gap:5px!important;
+ }
+ #pricing .pricing-heading{grid-column:1!important;grid-row:1!important;min-width:0!important}
+ #pricing .pricing-cards{
+  grid-column:1!important;grid-row:2!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:6px!important;
+ }
+ #pricing .price-card{min-width:0!important;width:100%!important;padding:7px 6px 6px!important}
+ #pricing .plan-top{gap:2px!important}
+ #pricing .plan-name{font-size:10px!important}
+ #pricing .plan-caption{font-size:8px!important;line-height:1.15!important}
+ #pricing .plan-price{margin-top:4px!important}
+ #pricing .plan-price strong{font-size:22px!important}
+ #pricing .plan-price span{font-size:8px!important}
+ #pricing .plan-summary{min-height:0!important;font-size:7px!important;line-height:1.15!important;margin:2px 0 4px!important}
+ #pricing .price-card ul{padding:4px 0!important;gap:2px!important}
+ #pricing .price-card li{font-size:7px!important;line-height:1.1!important;gap:2px!important;word-break:keep-all!important}
+ #pricing .price-card .button{height:24px!important;font-size:8px!important;padding:0 2px!important;white-space:nowrap!important}
+ #pricing .trial-event{grid-column:1!important;grid-row:3!important;width:100%!important;min-width:0!important}
+ #pricing .pricing-disclaimer{grid-column:1!important;grid-row:4!important;width:100%!important;min-width:0!important}
+ #pricing>[data-shared-footer]{width:100%!important;min-width:0!important}
+ #pricing>.site-footer{width:100%!important;min-width:0!important;max-width:100%!important}
+
+
+ #pricing .pricing-inner{
+  grid-template-rows:auto auto auto auto!important;
+  align-content:space-evenly!important;
+  justify-items:stretch!important;
+  height:100%!important;min-height:0!important;
+ }
+ #pricing .pricing-cards{
+  align-self:center!important;height:auto!important;min-height:0!important;
+  grid-template-rows:auto!important;
+ }
+ #pricing .price-card{height:auto!important;align-self:start!important}
+ #pricing>[data-shared-footer]>.site-footer,
+ #pricing>.site-footer{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  gap:4px!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;height:66px!important;min-height:66px!important;
+  margin:0!important;padding:5px 0 2px!important;
+ }
+ #pricing .footer-brand{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap!important}
+ #pricing .footer-brand b{font-size:10px!important;letter-spacing:-.3px!important}
+ #pricing .footer-brand small{font-size:7px!important;white-space:normal!important}
+ #pricing .footer-links{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:3px 8px!important}
+ #pricing .footer-links button{font-size:7px!important}
+ #pricing .footer-meta{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;width:100%!important;font-size:6px!important}
+
+
+ #pricing .pricing-heading>.trial-event{
+  margin:7px auto 0!important;padding:5px 8px!important;border-radius:6px!important;gap:1px!important;
+ }
+ #pricing .pricing-heading>.trial-event>b{font-size:7px!important}
+ #pricing .pricing-heading>.trial-event>strong{font-size:10px!important}
+ #pricing .pricing-heading>.trial-event p{font-size:7px!important;line-height:1.2!important}
+
+.trial-event .trial-apply{align-self:center!important;margin-top:4px!important;padding:5px 9px!important;font-size:8px!important}
+.site-brand .brand-symbol{flex-basis:34px!important;width:34px!important;height:34px!important}.site-brand{gap:9px!important}.site-brand .brand-word .brand-name{font-size:21px!important}.site-brand .brand-word i{font-size:9px!important}.site-brand .brand-word small{font-size:9px!important}
+
+ .site-brand .brand-word .brand-name{font-size:21px!important;letter-spacing:-.6px!important}
+ .site-brand .brand-word .brand-line{gap:6px!important}
+ .site-brand .brand-word .brand-line i{font-size:8px!important;letter-spacing:1px!important}
+ .site-brand .brand-word small{font-size:9px!important}
+ .site-footer .footer-brand-copy b{font-size:12px!important}
+ .site-footer .footer-brand-copy small{font-size:9px!important}
+ .site-footer .footer-links{gap:6px 12px!important}
+ .site-footer .footer-links button{font-size:10px!important}
+ .site-footer .footer-meta{font-size:8px!important}
+
+
+ .site-footer .footer-brand-copy b{font-size:12px!important}
+ .site-footer .footer-brand-copy small{font-size:10px!important}
+ .site-footer .footer-links button{font-size:10px!important}
+ .site-footer .footer-meta{font-size:9px!important}
+
+
+ #pricing .footer-brand b{font-size:12px!important;letter-spacing:-.25px!important}
+ #pricing .footer-brand small{font-size:9px!important;line-height:1.2!important}
+ #pricing .footer-links button{font-size:8px!important;line-height:1.3!important}
+ #pricing .footer-meta{font-size:7px!important;line-height:1.25!important}
+
+
+ #pricing .pricing-heading h2{
+  font-size:clamp(30px,8vw,38px)!important;
+  line-height:1.1!important;
+  letter-spacing:-1.5px!important;
+ }
+
+
+ #pricing .pricing-heading h2{
+  font-size:clamp(29px,7.5vw,36px)!important;
+ }
+
+
  .hero-section .hero-copy h1{
   font-size:clamp(36px,10.2vw,41px)!important;
   line-height:1.08!important;
@@ -1776,4 +1727,5 @@ body.process-help-open{overflow:hidden}
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
  }
+
 }
