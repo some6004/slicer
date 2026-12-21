@@ -954,7 +954,7 @@ function updateViewerOverlay(){
  for(const a of ['X','Y','Z']){const k=a.toLowerCase();document.getElementById('scale'+a).value=(p.scalePercent[k]||100).toFixed(1);document.getElementById('size'+a).value=sz[k].toFixed(2);}
  document.getElementById('uniformScale').checked=!!p.uniformScale;
  updateViewerModelInfo(p);
- const overLimit=viewerOverlay?.querySelector('#viewerOverlimitWarning');if(overLimit)overLimit.hidden=isWithinBuildVolume(p.geometry);
+ const overLimit=viewerOverlay?.querySelector('#viewerOverlimitWarning');if(overLimit)overLimit.hidden=!p||isWithinBuildVolume(p.geometry);
  updateQuoteButton();
 }
 
@@ -971,6 +971,7 @@ function renderActivePart() {
   }
 
   if (!part) {
+    const overLimit=viewerOverlay?.querySelector('#viewerOverlimitWarning');if(overLimit)overLimit.hidden=true;
     modelFitDistance = 0;
     stage.querySelectorAll('.viewer-view-tools button,.viewer-view-tools input').forEach(control=>control.disabled=true);
     modelInfo.textContent = '모델 없음';
@@ -2315,18 +2316,21 @@ window.addEventListener('beforeunload', () => {
 /* Trial quote actions, A4 landscape preview and admin settings dialogs */
 const adminSettingsModal=document.querySelector('#adminSettingsModal');
 const adminSettingsBody=document.querySelector('#adminSettingsBody');
+let adminSettingsReturnTarget=null;
 const adminSettingsTitle=document.querySelector('#adminSettingsTitle');
 function openAdminSettings(kind){
  const source=document.querySelector(kind==='rates'?'.pricing-config:not(.machine-config) details':'.machine-config details');
  if(!source||!adminSettingsModal)return;
  adminSettingsTitle.textContent=kind==='rates'?'견적 단가 설정':'장비 · 베드 설정';
+ adminSettingsReturnTarget=source.parentElement;
+ source.removeAttribute('hidden');
  adminSettingsBody.replaceChildren(source);
  adminSettingsModal.hidden=false;
 }
 function closeAdminSettings(){
  const source=adminSettingsBody?.querySelector('details');
- const target=source?.closest('.pricing-config');
- if(source&&target)target.append(source);
+ if(source&&adminSettingsReturnTarget){source.setAttribute('hidden','');adminSettingsReturnTarget.append(source);}
+ adminSettingsReturnTarget=null;
  if(adminSettingsModal)adminSettingsModal.hidden=true;
 }
 document.querySelector('#openRateSettings')?.addEventListener('click',()=>openAdminSettings('rates'));
