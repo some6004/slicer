@@ -23,6 +23,7 @@ function emphasizeText(element){
   nodes.forEach(node=>{const value=node.nodeValue;if(!pattern.test(value)){pattern.lastIndex=0;return;}pattern.lastIndex=0;const fragment=document.createDocumentFragment();let last=0,match;while((match=pattern.exec(value))){if(match.index>last)fragment.append(value.slice(last,match.index));const strong=document.createElement("strong");strong.textContent=match[0];fragment.append(strong);last=match.index+match[0].length;}if(last<value.length)fragment.append(value.slice(last));node.replaceWith(fragment);});
 }
 document.querySelectorAll(".faq-item summary,.faq-item p").forEach(emphasizeText);
+if(window.matchMedia("(max-width:760px)").matches){document.querySelectorAll("#faq .faq-item[open]").forEach(item=>{item.open=false;});}
 const tabs=[...document.querySelectorAll(".feature-tab")];
 const refs={icon:document.querySelector("#featureIcon"),kicker:document.querySelector("#featureKicker"),title:document.querySelector("#featureTitle"),text:document.querySelector("#featureText"),tags:document.querySelector("#featureTags")};
 function setFeature(key){
