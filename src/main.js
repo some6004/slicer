@@ -386,7 +386,7 @@ function initViewer() {
     orbitControls.enableZoom = true;
     orbitControls.enablePan = false;
     orbitControls.touches.ONE = THREE.TOUCH.ROTATE;
-    orbitControls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+    orbitControls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
     renderer.domElement.style.touchAction = 'none';
   };
   syncViewerTouchMode();
