@@ -1536,3 +1536,36 @@ body.process-help-open{overflow:hidden}
 .site-footer .footer-brand>b{grid-column:2;grid-row:1}
 .site-footer .footer-brand>small{grid-column:2;grid-row:2;color:#7F7F7F!important;letter-spacing:.15px!important}
 @media(max-width:760px){.site-brand .brand-symbol{flex-basis:34px!important;width:34px!important;height:34px!important}.site-brand{gap:9px!important}.site-brand .brand-word .brand-name{font-size:21px!important}.site-brand .brand-word i{font-size:9px!important}.site-brand .brand-word small{font-size:9px!important}}
+
+
+/* Shared Danchu Lab lockup: Korean name with smaller English name beside it. */
+.site-brand .brand-word{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;letter-spacing:0!important}
+.site-brand .brand-word .brand-line{display:flex!important;align-items:baseline!important;gap:9px!important;white-space:nowrap!important}
+.site-brand .brand-word .brand-name{font-size:28px!important;line-height:1.05!important;font-weight:900!important;letter-spacing:-1px!important;color:#333!important}
+.site-brand .brand-word .brand-line i{display:inline!important;margin:0!important;font-size:10px!important;font-style:normal!important;font-weight:750!important;letter-spacing:1.35px!important;line-height:1!important;color:#777!important}
+.site-brand .brand-word small{display:block!important;margin:0!important;font-size:10px!important;letter-spacing:0!important;line-height:1.2!important;color:#777!important}
+.site-header{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
+.site-footer .footer-brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;letter-spacing:0!important}
+.site-footer .footer-brand .brand-symbol{display:block!important;flex:0 0 30px!important;width:30px!important;height:30px!important;object-fit:contain!important}
+.site-footer .footer-brand-copy{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important}
+.site-footer .footer-brand-copy b{display:block!important;color:#333!important;font-size:14px!important;font-weight:900!important;letter-spacing:1.1px!important;line-height:1.15!important}
+.site-footer .footer-brand-copy small{display:block!important;color:#777!important;font-size:11px!important;letter-spacing:0!important;line-height:1.2!important}
+.site-footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 17px!important}
+.site-footer .footer-links button{font-size:12px!important;line-height:1.4!important;color:#626d6b!important}
+.site-footer .footer-meta{font-size:10px!important;line-height:1.5!important;color:#7b8583!important}
+@media(max-width:760px){
+ .site-brand .brand-word .brand-name{font-size:21px!important;letter-spacing:-.6px!important}
+ .site-brand .brand-word .brand-line{gap:6px!important}
+ .site-brand .brand-word .brand-line i{font-size:8px!important;letter-spacing:1px!important}
+ .site-brand .brand-word small{font-size:9px!important}
+ .site-footer .footer-brand-copy b{font-size:12px!important}
+ .site-footer .footer-brand-copy small{font-size:9px!important}
+ .site-footer .footer-links{gap:6px 12px!important}
+ .site-footer .footer-links button{font-size:10px!important}
+ .site-footer .footer-meta{font-size:8px!important}
+}
+
+/* Supported model extensions shown in the hero introduction. */
+.hero-supported-formats{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;margin-top:12px;max-width:590px;color:#71807e;font-size:11px;line-height:1.55}
+.hero-supported-formats b{flex:0 0 auto;color:#0f8f88;font-size:10px;font-weight:850}
+.hero-supported-formats span{letter-spacing:.05px}
