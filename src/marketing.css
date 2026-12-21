@@ -2034,28 +2034,5 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 .site-header .site-brand>.header-brand-copy>b{display:block!important;color:#333!important;font-size:14px!important;font-weight:900!important;letter-spacing:1px!important;line-height:1.15!important;white-space:nowrap!important}
 .site-header .site-brand>.header-brand-copy>small{display:block!important;color:#777!important;font-size:11px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2!important;white-space:nowrap!important;margin:0!important}
 @media(max-width:760px){.site-header .site-brand{gap:5px!important}.site-header .site-brand>.brand-symbol{flex-basis:27px!important;width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;max-width:27px!important;max-height:27px!important}.site-header .site-brand>.brand-name{font-size:21px!important;letter-spacing:-.7px!important}.site-header .site-brand>.header-brand-copy{gap:2px!important}.site-header .site-brand>.header-brand-copy>b{font-size:9px!important;letter-spacing:.65px!important}.site-header .site-brand>.header-brand-copy>small{font-size:9px!important;letter-spacing:0!important}}
-/* FAQ content participates in the page scroll; no nested clipped list or horizontal overflow. */
-@media(max-width:760px){
-.faq-section{height:auto!important;min-height:calc(100dvh - var(--header-h))!important;max-height:none!important;overflow:visible!important;padding:34px 16px 58px!important}
-.faq-section .section-inner{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
-.faq-heading{position:static!important;margin-bottom:20px!important}
-.faq-heading h2{font-size:clamp(25px,7vw,31px)!important;line-height:1.2!important;word-break:keep-all!important}
-.faq-heading>p{max-width:none!important;font-size:12px!important;line-height:1.6!important}
-.faq-list{width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important;min-width:0!important}
-.faq-item{width:100%!important;max-width:100%!important;min-width:0!important}
-.faq-item summary{min-width:0!important;align-items:flex-start!important;gap:8px!important;padding:12px 10px!important;font-size:13px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
-.faq-item summary>span{flex:0 0 20px!important;width:20px!important;height:20px!important}
-.faq-item summary i{flex:0 0 18px!important;margin-left:auto!important;font-size:20px!important}
-.faq-item p{padding:0 12px 14px 38px!important;font-size:11px!important;line-height:1.65!important;word-break:normal!important;overflow-wrap:anywhere!important}
-}
-/* Restore the upward list reveal on section entry with short, clearly visible staggered motion. */
-.feature-list>.feature-tab.is-revealing,.faq-list>.faq-item.is-revealing{animation:danchuListRise .72s cubic-bezier(.2,.72,.25,1) both!important}
-.feature-list>.feature-tab.is-revealing:nth-child(2),.faq-list>.faq-item.is-revealing:nth-child(2){animation-delay:.08s!important}
-.feature-list>.feature-tab.is-revealing:nth-child(3),.faq-list>.faq-item.is-revealing:nth-child(3){animation-delay:.16s!important}
-.feature-list>.feature-tab.is-revealing:nth-child(4),.faq-list>.faq-item.is-revealing:nth-child(4){animation-delay:.24s!important}
-.feature-list>.feature-tab.is-revealing:nth-child(5),.faq-list>.faq-item.is-revealing:nth-child(5){animation-delay:.32s!important}
-.feature-list>.feature-tab.is-revealing:nth-child(6),.faq-list>.faq-item.is-revealing:nth-child(6){animation-delay:.40s!important}
-.feature-list>.feature-tab.is-revealing:nth-child(7),.faq-list>.faq-item.is-revealing:nth-child(7){animation-delay:.48s!important}
-@keyframes danchuListRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 
-}
+
