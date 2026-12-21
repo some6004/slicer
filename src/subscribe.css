@@ -167,3 +167,13 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
  .subscription-file-note small{font-size:7px}
  .subscribe-page .site-header{padding-left:14px!important;padding-right:14px!important}
 }
+
+
+/* The subscription footer shares the same horizontal edges as the header. */
+.subscribe-page .site-footer{
+ padding-left:max(20px,calc((100vw - 1240px)/2))!important;
+ padding-right:max(20px,calc((100vw - 1240px)/2))!important;
+}
+@media(max-width:760px){
+ .subscribe-page .site-footer{padding-left:14px!important;padding-right:14px!important}
+}
