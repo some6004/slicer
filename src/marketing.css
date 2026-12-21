@@ -1112,3 +1112,31 @@ body.process-help-open{overflow:hidden}
 .footer-brand b{color:#173c3a!important}
 .footer-brand small{color:#6b7775!important}
 @media(max-width:760px){.pricing-heading,.pricing-cards{top:0!important}}
+
+
+/* Homepage hero: white canvas, shared typography, original teal CTA. */
+.hero-section{
+ background:#fff!important;
+ color:#171717!important;
+}
+.hero-section .hero-copy,
+.hero-section .hero-copy h1,
+.hero-section .hero-copy h1 em{color:#171717!important}
+.hero-section .hero-copy h1 em{color:#0f9f9a!important}
+.hero-section .hero-lead{color:#252525!important}
+.hero-section .hero-desc{color:#666!important}
+.hero-section .hero-proof{color:#777!important}
+.hero-section .hero-proof b{color:#0f9f9a!important}
+.hero-section .eyebrow{color:#777!important}
+.hero-section .eyebrow i{background:#0f9f9a!important;box-shadow:0 0 0 4px #0f9f9a20!important}
+.hero-section .hero-actions .button-primary{
+ background:linear-gradient(110deg,#43c5bc,#087e79)!important;
+ color:#fff!important;border-color:transparent!important;
+ box-shadow:0 10px 25px #0f9f9a40!important;
+}
+.site-brand .brand-word{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.site-brand .brand-word .brand-name{font-weight:900}
+.site-brand .brand-word i{display:inline;font-style:normal;font-size:13px;font-weight:650;letter-spacing:.3px;color:#777;margin:0}
+.site-brand .brand-word small{display:block;flex-basis:100%;margin-top:1px}
+.nav-try{background:#103f3c!important;color:#fff!important;box-shadow:0 7px 18px #103f3c24!important}
+.nav-try span{display:none!important}
