@@ -1890,3 +1890,22 @@ body.file-import-open{overflow:hidden}
 /* Native label-wrapped file input for iOS Safari, Android and desktop */
 .file-import-toolbar .file-picker-label{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;cursor:pointer!important;isolation:isolate}
 .file-import-toolbar #file{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;opacity:0!important;pointer-events:auto!important;cursor:pointer!important;z-index:5!important;font-size:100px!important}
+
+ 
+/* Admin pricing and equipment dialogs inherit the active application theme. */
+:root[data-theme="light"] #adminSettingsModal .app-dialog-backdrop{background:rgba(20,30,42,.46)}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-card{background:#fff;color:#202938;border-color:#d7e0e8;box-shadow:0 24px 80px rgba(20,35,50,.22)}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-card h2{color:#202938}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-card p,:root[data-theme="light"] #adminSettingsModal .app-dialog-card .setting-description,:root[data-theme="light"] #adminSettingsModal .app-dialog-card .rate-grid label small,:root[data-theme="light"] #adminSettingsModal .app-dialog-card .machine-grid label{color:#667085}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-card input,:root[data-theme="light"] #adminSettingsModal .app-dialog-card select{background:#f8fafc;color:#263445;border-color:#cbd5e1}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-close{color:#475467}
+:root[data-theme="light"] #adminSettingsModal .app-dialog-actions button{background:#0e948a;color:#fff}
+:root[data-theme="light"] #adminSettingsModal .sample-cube-box{background:#f7fafc;border-color:#dbe3eb}
+:root[data-theme="light"] #adminSettingsModal .sample-cube-box p{color:#667085}
+:root[data-theme="light"] #adminSettingsModal .material-rate-row{background:#fff;border-color:#dbe3eb}
+:root[data-theme="light"] #adminSettingsModal .material-rate-row b{color:#263445}
+:root[data-theme="dark"] #adminSettingsModal .app-dialog-card{background:#111a2b;color:#e8edf6;border-color:#44516a}
+:root[data-theme="dark"] #adminSettingsModal .app-dialog-card input,:root[data-theme="dark"] #adminSettingsModal .app-dialog-card select{background:#0c1423;color:#e9edf6;border-color:#35435c}
+#adminSettingsModal .machine-grid input[readonly]{opacity:.85;cursor:default}
+#adminSettingsModal .rate-grid label small{font-size:11px;line-height:1.5}
+.file-import-submit.is-processing,.file-import-submit:disabled.is-processing{background:#64748b!important;border-color:#64748b!important;color:#fff!important;opacity:1!important;cursor:wait;box-shadow:none}
