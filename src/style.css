@@ -1466,3 +1466,8 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
  .quote-panel{display:flex!important;flex-direction:column!important}
 }
 #stage .viewer-view-tools .viewer-zoom-slider{touch-action:pan-y!important}
+
+@media(max-width:760px){
+ html{height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
+ body{height:auto!important;min-height:100%!important;overflow:visible!important;overflow-x:hidden!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:auto!important}
+}
