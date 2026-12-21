@@ -65,3 +65,25 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .nav-try{background:#555!important;box-shadow:none!important}
 .subscribe-page .site-header{background:#ededed!important}
 .subscribe-page .theme-switch{display:none!important}
+
+/* Subscription signup page: one restrained neutral theme; no header theme control. */
+.subscribe-page,.subscribe-page .subscribe-main{background:#ededed!important;color:#222!important}
+.subscribe-page .site-header{background:#ededed!important;border-bottom:1px solid #d5d5d5!important}
+.subscribe-page .site-brand,.subscribe-page .brand-word,.subscribe-page .brand-word small{color:#333!important}
+.subscribe-page .brand-mark{background:#666!important;color:#fff!important}
+.subscribe-page .site-nav a{color:#444!important}
+.subscribe-page .site-nav .nav-try{background:#555!important;color:#fff!important}
+.subscribe-page .subscribe-intro h1,.subscribe-page .subscribe-intro h1 em{color:#222!important}
+.subscribe-page .subscribe-card,.subscribe-page .url-preview{background:#f8f8f8!important;border-color:#d0d0d0!important}
+.subscribe-page .plan-choice-content{background:#f1f1f1!important;border-color:#d0d0d0!important}
+.subscribe-page .plan-choice-content>b,.subscribe-page .plan-choice-content strong{color:#333!important}
+.subscribe-page .plan-choice:has(input:checked) .plan-choice-content{background:#e5e5e5!important;border-color:#777!important}
+.subscribe-page .plan-choice>i{background:#ddd!important}
+.subscribe-page .plan-choice:has(input:checked)>i{background:#666!important;color:#fff!important}
+.subscribe-page .form-heading>span{background:#e2e2e2!important;color:#444!important}
+.subscribe-page .form-field>span{color:#444!important}
+.subscribe-page .form-field input{background:#fff!important;border-color:#ccc!important;color:#222!important}
+.subscribe-page .form-agree button{color:#444!important}
+.subscribe-page .subscribe-pay-button{background:#555!important;color:#fff!important}
+.subscribe-page .subscribe-footer{background:#e4e4e4!important;border-color:#d0d0d0!important}
+.subscribe-page .theme-switch{display:none!important}
