@@ -45,8 +45,18 @@ for (const asset of assets) {
     throw new Error(`[engine] SHA-256 mismatch for ${asset.name}: ${digest}`);
   }
 
-  await writeFile(join(outputDir, asset.name), bytes);
-  console.log(`[engine] Verified ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
+  let outputBytes = bytes;
+  if (asset.name === 'slicer-mt.js') {
+    const source = new TextDecoder().decode(bytes);
+    const poolNeedle = 'var pthreadPoolSize=navigator.hardwareConcurrency+4;';
+    if (!source.includes(poolNeedle)) throw new Error('[engine] Expected OrcaWasm pthread pool declaration was not found.');
+    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=Math.min(4,Math.max(2,(navigator.hardwareConcurrency||2)));');
+    if (patched === source || patched.includes(poolNeedle)) throw new Error('[engine] Failed to cap OrcaWasm worker pool.');
+    outputBytes = new TextEncoder().encode(patched);
+    console.log('[engine] Capped OrcaWasm pthread pool at 4 workers (was hardwareConcurrency + 4).');
+  }
+  await writeFile(join(outputDir, asset.name), outputBytes);
+  console.log(`[engine] Verified upstream ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
 }
 
 console.log('[engine] Both verified OrcaWasm assets are ready for same-origin deployment.');
