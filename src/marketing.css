@@ -1027,7 +1027,7 @@ body.process-help-open{overflow:hidden}
 }
 
 /* Single viewport height for the 3-step order walkthrough. */
-#process.process-section{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+#process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important;overflow:hidden!important}
 #process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
 @media(max-width:760px){
  #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
