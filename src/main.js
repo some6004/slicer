@@ -35,7 +35,7 @@ const optionHelp = {
     title:'밀도선택',
     summary:'밀도는 모델 내부를 채우는 비율이에요. 5%, 15%, 50%, 100% 중에서 용도에 맞게 선택해요.',
     detail:'5%는 가벼운 모형이나 형태 확인용에 적합해요. 15%는 재료 사용량과 강도의 균형이 좋아 일반 출력에 두루 활용해요. 50%는 힘을 받는 기능성 부품에, 100%는 내부까지 꽉 채워야 하는 특수한 용도에 적합해요. 밀도만으로 강도가 결정되는 것은 아니며 외벽 수, 출력 방향, 형상도 함께 영향을 줘요.',
-    svg: `<div class="help-density-layout"><img class="help-density-image" src="/option-help/infill-density.webp" alt="5%, 15%, 50%, 100% 밀도별 3D 프린팅 내부 격자 비교"><div class="help-density-labels"><span><b>5%</b><small>가벼운 출력</small></span><span class="recommended"><b>15%</b><small>기본 추천</small></span><span><b>50%</b><small>높은 강도</small></span><span><b>100%</b><small>완전 충진</small></span></div></div>`
+    svg: `<div class="help-density-layout"><img class="help-density-image" src="/option-help/infill-density.jpg" alt="5%, 15%, 50%, 100% 밀도별 3D 프린팅 내부 격자 비교"><div class="help-density-labels"><span><b>5%</b><small>가벼운 출력</small></span><span class="recommended"><b>15%</b><small>기본 추천</small></span><span><b>50%</b><small>높은 강도</small></span><span><b>100%</b><small>완전 충진</small></span></div></div>`
   },
   layer: {
     title:'레이어 높이',
