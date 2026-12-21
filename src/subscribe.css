@@ -114,3 +114,31 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .footer-brand{display:flex;align-items:center;gap:8px;color:#222!important}
 .subscribe-page .footer-brand b{color:#222!important}
 .subscribe-page .footer-brand small{color:#666!important}
+
+/* Subscription page follows the homepage's teal-and-white visual identity. */
+.subscribe-page,.subscribe-page .subscribe-main{background:#fff!important;color:#173c3a!important}
+.subscribe-page .site-header,.subscribe-page .subscribe-footer{background:#fff!important;border-color:#dcebea!important}
+.subscribe-page .site-brand,.subscribe-page .brand-word{color:#173c3a!important}
+.subscribe-page .brand-word small{color:#6b7775!important}
+.subscribe-page .brand-mark{background:linear-gradient(140deg,#8ce0d9,#087e79)!important;color:#fff!important;box-shadow:none!important}
+.subscribe-page .subscribe-intro h1,.subscribe-page .subscribe-intro h1 em{color:#173c3a!important}
+.subscribe-page .subscribe-intro>p{color:#596d69!important}
+.subscribe-page .url-preview,.subscribe-page .subscribe-card{background:#f7fbfb!important;border-color:#dcebea!important;box-shadow:0 12px 35px #0d4b4610!important}
+.subscribe-page .url-preview b,.subscribe-page .form-heading b{color:#0f7771!important}
+.subscribe-page .form-heading>span{background:#e4f5f3!important;color:#0f7771!important}
+.subscribe-page .plan-choice-content{background:#fff!important;border-color:#dcebea!important}
+.subscribe-page .plan-choice-content>b{color:#0f8f88!important}
+.subscribe-page .plan-choice-content strong{color:#173c3a!important}
+.subscribe-page .plan-choice:has(input:checked) .plan-choice-content{background:#eff9f8!important;border:2px solid #0f9f9a!important;box-shadow:0 5px 16px #0f9f9a12!important}
+.subscribe-page .plan-choice:has(input:checked)>i{background:#0f9f9a!important;color:#fff!important}
+.subscribe-page .form-field>span,.subscribe-page .form-agree{color:#536965!important}
+.subscribe-page .form-field input{background:#fff!important;border-color:#cddfdd!important;color:#173c3a!important}
+.subscribe-page .form-agree input{accent-color:#0f9f9a!important}
+.subscribe-page .form-agree button{color:#0f817a!important}
+.subscribe-page .subscribe-pay-button{background:#0f9f9a!important;color:#fff!important}
+.subscribe-page .payment-hint{color:#7b8a88!important}
+.subscribe-page .site-nav a{color:#35534f!important}
+.subscribe-page .site-nav .nav-try{background:#103f3c!important;color:#fff!important}
+.subscribe-page .theme-switch{display:none!important}
+.subscribe-page .footer-brand b{color:#173c3a!important}
+.subscribe-page .footer-brand small{color:#6b7775!important}
