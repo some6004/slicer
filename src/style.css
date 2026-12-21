@@ -1645,3 +1645,11 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 .draft-restore-dialog>small{display:block;color:var(--muted,#94a3b8);font-size:11px;line-height:1.5}
 html[data-theme="light"] .draft-restore-dialog{--panel:#fff;--text:#202938;--muted:#667085;--line:#e2e8f0}
 @media(max-width:600px){.draft-status{font-size:11px}.draft-restore-dialog{padding:25px 20px 21px}.draft-restore-dialog h2{font-size:18px}}
+
+.intro-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.draft-status{white-space:nowrap;flex:0 0 auto}
+@media(max-width:760px){
+ .intro{flex-wrap:wrap;justify-content:flex-start;align-items:flex-start}
+ .intro-meta{width:100%;align-items:flex-start;margin-top:2px}
+ .draft-status{width:100%;white-space:normal;min-height:18px;margin:0}
+}
