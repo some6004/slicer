@@ -1892,4 +1892,44 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   .site-header .site-brand .brand-line { gap: 6px !important; }
 }
 
+
+/* Exact lockup: Korean brand title centered on the four-dot mark; slogan on its own lower row. */
+.site-header .site-brand {
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+.site-header .site-brand .brand-symbol {
+  align-self: flex-start !important;
+  margin-top: 0 !important;
+}
+.site-header .site-brand .brand-word {
+  display: grid !important;
+  grid-template-rows: 42px auto !important;
+  align-content: start !important;
+  justify-content: start !important;
+  gap: 0 !important;
+}
+.site-header .site-brand .brand-line {
+  height: 42px !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+.site-header .site-brand .brand-name {
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+.site-header .site-brand .brand-word small {
+  grid-row: 2 !important;
+  margin: 2px 0 0 !important;
+  line-height: 1.2 !important;
+}
+@media (max-width: 760px) {
+  .site-header .site-brand .brand-word {
+    grid-template-rows: 34px auto !important;
+  }
+  .site-header .site-brand .brand-line {
+    height: 34px !important;
+  }
+}
+
 }
