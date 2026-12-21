@@ -59,18 +59,18 @@
       <div class="panel-head"><div><b>출력 옵션</b><small>견적에 적용할 조건을 선택하세요</small></div><span class="step">01</span></div>
       <div class="settings-scroll">
         <div class="field">
-          <label for="method">출력방식</label>
+          <div class="field-label-row"><label for="method">출력방식</label><button type="button" class="field-help-trigger" data-option-help="method" aria-label="출력방식 도움말">?</button></div>
           <select id="method"><option value="FDM">FDM · 필라멘트 적층</option><option value="SLA">SLA · 레진 광경화 (별도문의)</option></select>
           <small class="field-help">FDM은 자동 견적을 지원합니다. SLA는 장비·레진 조건에 따라 별도 문의가 필요합니다.</small>
         </div>
         <div class="field">
-          <label for="material">소재선택</label>
+          <div class="field-label-row"><label for="material">소재선택</label><button type="button" class="field-help-trigger" data-option-help="material" aria-label="소재선택 도움말">?</button></div>
           <select id="material">
             <option value="PLA">PLA (가장 많은 선택)</option><option value="PETG">PETG</option><option value="TPU">TPU</option><option value="PLA-CF">PLA-CF (카본)</option><option value="ABS">ABS</option>
           </select>
         </div>
         <div class="field">
-          <label for="colorTrigger">색상선택</label>
+          <div class="field-label-row"><label for="colorTrigger">색상선택</label><button type="button" class="field-help-trigger" data-option-help="color" aria-label="색상선택 도움말">?</button></div>
           <div class="color-picker" id="colorPicker">
             <button id="colorTrigger" class="color-trigger" type="button" aria-expanded="false">
               <span id="colorIndicator" class="color-dot" style="background:#f4f4ef"></span>
@@ -104,26 +104,26 @@
           </div>
         </div>
         <div class="field">
-          <label for="density">밀도선택</label>
+          <div class="field-label-row"><label for="density">밀도선택</label><button type="button" class="field-help-trigger" data-option-help="density" aria-label="밀도선택 도움말">?</button></div>
           <select id="density">
             <option value="5">5%</option><option value="15" selected>15% (기본 추천)</option><option value="50">50%</option><option value="100">100%</option>
           </select>
         </div>
         <div class="field">
-          <label for="layer">레이어 높이</label>
+          <div class="field-label-row"><label for="layer">레이어 높이</label><button type="button" class="field-help-trigger" data-option-help="layer" aria-label="레이어 높이 도움말">?</button></div>
           <select id="layer"><option value="0.20" selected>0.20 mm · 기본</option><option value="0.16">0.16 mm · 고품질</option><option value="0.12">0.12 mm · 정밀</option></select>
         </div>
         <div class="field">
-          <label for="support">서포트</label>
+          <div class="field-label-row"><label for="support">서포트</label><button type="button" class="field-help-trigger" data-option-help="support" aria-label="서포트 도움말">?</button></div>
           <select id="support"><option value="auto" selected>자동 생성</option></select>
         </div>
         <div class="field">
-          <label for="supportHandling">서포트 제거</label>
+          <div class="field-label-row"><label for="supportHandling">서포트 제거</label><button type="button" class="field-help-trigger" data-option-help="supportHandling" aria-label="서포트 제거 도움말">?</button></div>
           <select id="supportHandling"><option value="remove" selected>제거 후 발송</option><option value="keep">제거하지 않음</option></select>
           <small class="field-help">제거 작업에는 추가 비용이 발생하며, 형상과 제거 난이도에 따라 달라집니다.</small>
         </div>
         <div class="field">
-          <label for="quantity">수량</label>
+          <div class="field-label-row"><label for="quantity">수량</label><button type="button" class="field-help-trigger" data-option-help="quantity" aria-label="수량 도움말">?</button></div>
           <div class="quantity-control"><button id="qtyMinus" type="button" aria-label="수량 감소">−</button><input id="quantity" type="number" min="1" max="999" value="1"><button id="qtyPlus" type="button" aria-label="수량 증가">＋</button></div>
         </div>
         <div class="pricing-config">
