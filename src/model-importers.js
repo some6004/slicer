@@ -60,7 +60,10 @@ async function convertGltf(file,relatedFiles=[]){
   const manager=new THREE.LoadingManager(),urls=[],map=relatedFileMap(relatedFiles);
   const blank='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
   manager.setURLModifier(url=>{const name=decodeURIComponent(url.split(/[?#]/)[0]).split('/').pop().toLowerCase();const f=map.get(name);if(f){const u=URL.createObjectURL(f);urls.push(u);return u;}return blank;});
-  try{const loader=new GLTFLoader(manager);const gltf=await loader.parseAsync(await file.arrayBuffer(),'');return objectToGeometries(gltf.scene);}
+  try{const loader=new GLTFLoader(manager);const gltf=await loader.parseAsync(await file.arrayBuffer(),'');
+    // glTF/GLB coordinates are meters; the quote engine uses millimeters.
+    return objectToGeometries(gltf.scene, 1000);
+  }
   finally{urls.forEach(URL.revokeObjectURL);}
 }
 async function convertCad(file,ext,cb){
