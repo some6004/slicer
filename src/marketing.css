@@ -1040,3 +1040,22 @@ body.process-help-open{overflow:hidden}
 .hero-section .hero-actions .button-primary{background:#555!important;color:#fff!important;border-color:#555!important}
 .hero-section .hero-actions .button-text,.hero-section .hero-proof span{color:#555!important}
 .faq-item[open] p{animation:faqAnswerDrop .48s cubic-bezier(.2,.7,.2,1) both!important}
+
+/* Danchu Lab: one restrained gray identity across the main site. */
+.site-brand .brand-word{color:#202020!important}
+.site-brand .brand-word small{display:block;color:#666!important;font-size:11px;letter-spacing:0!important}
+.site-brand .brand-word i{display:block;margin-top:2px;color:#888;font-size:9px;font-style:normal;font-weight:600;letter-spacing:1px}
+.brand-mark{background:#666!important;color:#fff!important;box-shadow:none!important}
+.nav-try,.button-primary{background:#555!important;color:#fff!important;box-shadow:none!important}
+.hero-section .demo-model{filter:grayscale(1)!important}
+.hero-section .demo-wrap,.hero-section .demo-window,.hero-section .demo-toolbar,.hero-section .demo-options,.hero-section .demo-result{filter:none!important}
+.section-heading h2,.features-intro h2,.faq-heading h2,.pricing-heading h2,
+.section-heading h2 em,.features-intro h2 em,.faq-heading h2 em,.pricing-heading h2 em,
+.hero-copy h1,.hero-copy h1 em{color:#202020!important}
+.pricing-heading,.pricing-cards{position:relative;top:26px!important}
+.footer-brand{display:flex;align-items:center;gap:10px;color:#222!important}
+.footer-brand .brand-mark{flex:0 0 auto}
+.footer-brand b{font-size:15px;color:#222!important}
+.footer-brand small{color:#666!important}
+.footer-meta{color:#777!important}
+@media(max-width:760px){.pricing-heading,.pricing-cards{top:0!important}.site-brand .brand-word small{font-size:9px}}
