@@ -1059,3 +1059,42 @@ body.process-help-open{overflow:hidden}
 .footer-brand small{color:#666!important}
 .footer-meta{color:#777!important}
 @media(max-width:760px){.pricing-heading,.pricing-cards{top:0!important}.site-brand .brand-word small{font-size:9px}}
+
+/* Restore the original teal identity of the homepage hero only. */
+.hero-section{background:radial-gradient(circle at 80% 48%,#1b5551 0,#123f3d 38%,#103f3c 78%)!important;color:#fff!important}
+.hero-section .hero-copy h1,.hero-section .hero-copy h1 em{color:#fff!important}
+.hero-section .hero-copy h1 em,.hero-section .hero-proof b{color:#a8eee8!important}
+.hero-section .hero-lead{color:#eff9f8!important}
+.hero-section .hero-desc{color:#c3d9d6!important}
+.hero-section .hero-proof{color:#c1d7d4!important}
+.hero-section .eyebrow{color:#a8dcd7!important}
+.hero-section .eyebrow i{background:#42c5bb!important;box-shadow:0 0 0 4px #42c5bb28!important}
+.hero-section .hero-actions .button-primary{background:linear-gradient(110deg,#8ce0d9,#0f9f9a)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 25px #0f9f9a5c!important}
+.hero-section .button-text{color:#d7eeec!important}
+.hero-section .button-text:hover{color:#fff!important}
+.hero-section .demo-wrap{filter:none!important}
+.hero-section .demo-window{background:#f7fbfb!important;color:#251d3b!important;border:1px solid #9bcac5!important;box-shadow:0 28px 90px #0804168c!important;transform:perspective(1500px) rotateY(-5deg) rotateX(2deg)!important;animation:windowfloat 7s ease-in-out infinite!important}
+.hero-section .demo-titlebar{background:#f2f8f7!important;color:#536d6a!important;border-color:#dcebea!important}
+.hero-section .window-dots i{background:#b9d8d4!important}
+.hero-section .window-dots i:first-child{background:#ef8b83!important}
+.hero-section .window-dots i:nth-child(2){background:#e8c66e!important}
+.hero-section .window-dots i:nth-child(3){background:#75c7a2!important}
+.hero-section .demo-toolbar{background:#f7fbfb!important;color:#4c6562!important;border-color:#dcebea!important}
+.hero-section .demo-logo{background:linear-gradient(135deg,#62d4cc,#087e79)!important;color:#fff!important}
+.hero-section .demo-live{color:#168e87!important}
+.hero-section .demo-live i{background:#42c5bb!important;box-shadow:0 0 0 3px #42c5bb28!important}
+.hero-section .demo-options,.hero-section .demo-file{background:#fff!important;border-color:#dcebea!important;color:#5b526d!important}
+.hero-section .file-icon{background:#e4f7f5!important;color:#0f9f9a!important}
+.hero-section .model-stage{background:radial-gradient(circle at 50% 35%,#fff,#eff9f8 75%)!important}
+.hero-section .model-stage:before{background-image:linear-gradient(#d9ecea55 1px,transparent 1px),linear-gradient(90deg,#d9ecea55 1px,transparent 1px)!important}
+.hero-section .demo-model,.hero-section .demo-model *{filter:none!important}
+.hero-section .model-shadow{background:#668b872c!important;opacity:1!important}
+.hero-section .active-demo{background:#effaf9!important;border-color:#42c5bb!important;color:#087e79!important}
+.hero-section .demo-pills b{background:#e2f6f4!important;border-color:#59cfc6!important;color:#0c8e88!important}
+.hero-section .demo-result{background:#123f3d!important;color:#fff!important;border-color:transparent!important}
+.hero-section .demo-result small{color:#b8d7d3!important}
+.hero-section .demo-result-state{color:#c6dfdc!important}
+.hero-section .demo-result button{background:#42c5bb!important;color:#fff!important}
+.hero-section .demo-price{color:#fff!important}
+.hero-section .demo-caption{color:#b9d8d4!important}
+.hero-section .caption-pulse{background:#42c5bb!important;box-shadow:0 0 0 4px #42c5bb28!important}
