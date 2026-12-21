@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
-import { convertUploadFile, ALL_MODEL_EXTENSIONS, ACCEPTED_FILE_INPUT } from './model-importers.js';
+import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
 
 const brandHome = document.querySelector('#brandHome');
 brandHome?.addEventListener('click', () => window.location.reload());
@@ -1589,7 +1589,7 @@ addFilesButton?.addEventListener('click', showFileImportModal);
 // Native label-to-input activation is used here for iOS Safari, Android and desktop browsers.
 fileInput.disabled = false;
 fileInput.removeAttribute('disabled');
-fileInput.accept = ACCEPTED_FILE_INPUT;
+fileInput.removeAttribute('accept');
 fileInput.multiple = true;
 fileInput.addEventListener('change', event => {
   queueSelectedFiles(event.target.files);
