@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/download-engine.mjs && vite build",
+    "build": "node scripts/download-engine.mjs && node scripts/download-orca-profiles.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
