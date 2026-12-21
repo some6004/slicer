@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
+import { convertUploadFile, ALL_MODEL_EXTENSIONS, ACCEPTED_FILE_INPUT } from './model-importers.js';
 
 const brandHome = document.querySelector('#brandHome');
 brandHome?.addEventListener('click', () => window.location.reload());
@@ -1322,8 +1322,8 @@ function removePart(id) {
 function updateFileMeta() {
   const files = new Set(parts.map(part => part.fileName));
   fileMeta.textContent = files.size
-    ? `${files.size}개 STL 파일 · 모델 ${parts.length}개`
-    : 'STL 파일을 드래그하거나 선택하세요';
+    ? `${files.size}개 모델링 파일 · 모델 ${parts.length}개`
+    : '파일 추가 버튼에서 모델링 파일을 선택하세요';
 }
 
 function setPartOrientation(part, mode, axis = null, angle = 0) {
@@ -1366,98 +1366,211 @@ document.querySelectorAll('.rotate-button').forEach(button => {
   });
 });
 
-async function addFiles(fileList) {
-  const files = Array.from(fileList || []).filter(file => file.name.toLowerCase().endsWith('.stl'));
-  if (!files.length) {
-    setStatus('STL 파일만 업로드할 수 있습니다.', 'error');
-    return;
+
+const fileImportModal = document.querySelector('#fileImportModal');
+const pickModelFiles = document.querySelector('#pickModelFiles');
+const selectedFileList = document.querySelector('#selectedFileList');
+const fileImportCount = document.querySelector('#fileImportCount');
+const uploadSelectedFiles = document.querySelector('#uploadSelectedFiles');
+const cancelFileImport = document.querySelector('#cancelFileImport');
+const addFilesButton = document.querySelector('#addFilesButton');
+let stagedFileItems = [];
+let stagedProcessing = false;
+
+function fileExtension(name) {
+  const value = String(name || '').split(/[?#]/)[0];
+  return value.includes('.') ? value.split('.').pop().toLowerCase() : '';
+}
+function showFileImportModal() {
+  stagedFileItems = [];
+  stagedProcessing = false;
+  fileInput.value = '';
+  renderStagedFiles();
+  fileImportModal.hidden = false;
+  document.body.classList.add('file-import-open');
+}
+function closeFileImportModal() {
+  fileImportModal.hidden = true;
+  document.body.classList.remove('file-import-open');
+  fileInput.value = '';
+}
+function renderStagedFiles() {
+  selectedFileList.replaceChildren();
+  if (!stagedFileItems.length) {
+    const empty = document.createElement('div');
+    empty.className = 'file-list-empty';
+    empty.textContent = '아직 선택한 파일이 없습니다.';
+    selectedFileList.append(empty);
   }
-
-  setStatus(`STL ${files.length}개 파일을 분석 중입니다…`);
-  for (const file of files) {
-    try {
-      const buffer = await file.arrayBuffer();
-      const parsed = new STLLoader().parse(buffer);
-      if (!parsed.attributes.position || parsed.attributes.position.count < 3) {
-        parsed.dispose();
-        throw new Error('유효한 삼각형 데이터가 없습니다.');
+  for (const item of stagedFileItems) {
+    const row = document.createElement('div');
+    row.className = 'selected-file-row state-' + item.state;
+    const top = document.createElement('div');
+    top.className = 'selected-file-top';
+    const name = document.createElement('b');
+    name.className = 'selected-file-name';
+    name.textContent = item.file.name;
+    const status = document.createElement('span');
+    status.className = 'selected-file-state';
+    status.textContent = item.message || '대기 중';
+    top.append(name, status);
+    row.append(top);
+    if (item.state !== 'linked') {
+      const track = document.createElement('div');
+      track.className = 'file-progress-track';
+      const bar = document.createElement('span');
+      bar.style.width = (item.progress || 0) + '%';
+      track.append(bar);
+      row.append(track);
+      const foot = document.createElement('div');
+      foot.className = 'selected-file-foot';
+      const kind = document.createElement('small');
+      kind.textContent = item.state === 'ready' ? 'STL 변환 완료' : item.state === 'error' ? '변환 실패' : 'STL 변환 중';
+      const percent = document.createElement('small');
+      percent.textContent = (item.progress || 0) + '%';
+      foot.append(kind, percent);
+      row.append(foot);
+      if (item.error) {
+        const err = document.createElement('small');
+        err.className = 'selected-file-error';
+        err.textContent = item.error;
+        row.append(err);
       }
-      const geometries = splitConnectedComponents(parsed);
-      parsed.dispose();
-
-      const fileId = 'file-' + (sourceFileCount++);
-      const fileName = file.name;
-      const filePartCount = geometries.length;
-
-      geometries.forEach((sourceGeometry, index) => {
-        const autoGeometry = autoOrientGeometry(sourceGeometry);
-        const name = filePartCount > 1
-          ? `${fileName.replace(/\.stl$/i, '')} · 모델 ${String(index + 1).padStart(2, '0')}`
-          : fileName;
-        const part = {
-          id: nextPartId++,
-          fileId,
-          fileName,
-          filePartCount,
-          name,
-          originalGeometry: sourceGeometry,
-          baseGeometry: autoGeometry.clone(),
-          scalePercent: {x:100,y:100,z:100}, uniformScale: true,
-          geometry: autoGeometry,
-          orientationMode: 'auto',
-          thumbnail: makeThumbnail(autoGeometry, readOptions().colorHex),
-          options: { ...readOptions() },
-          volume: calculateVolume(autoGeometry),
-          surfaceArea: calculateSurfaceArea(autoGeometry),
-          quote: null,
-          quoteError: null,
-        };
-        parts.push(part);
-        if (!activePartId) activePartId = part.id;
-      });
-    } catch (error) {
-      console.error('STL 처리 오류:', file.name, error);
-      setStatus(`${file.name}: ${error.message || String(error)}`, 'error');
+    } else {
+      const note = document.createElement('small');
+      note.className = 'selected-file-error';
+      note.textContent = 'GLTF 모델의 외부 형상 연결 파일입니다.';
+      row.append(note);
+    }
+    selectedFileList.append(row);
+  }
+  const count = stagedFileItems.filter(x => x.state !== 'linked').length;
+  fileImportCount.textContent = count ? count + '개 모델 파일' : '선택한 파일 없음';
+  uploadSelectedFiles.disabled = stagedProcessing || !stagedFileItems.some(x => x.state === 'ready');
+  uploadSelectedFiles.textContent = stagedProcessing ? 'STL 변환 중…' : '선택파일 업로드';
+}
+function queueSelectedFiles(fileList) {
+  const keys = new Set(stagedFileItems.map(x => x.key));
+  for (const file of Array.from(fileList || [])) {
+    const key = [file.name, file.size, file.lastModified].join(':');
+    if (keys.has(key)) continue;
+    keys.add(key);
+    const ext = fileExtension(file.name);
+    if (ext === 'bin') stagedFileItems.push({ key, file, state: 'linked', progress: 100, message: '연결 파일' });
+    else if (!ALL_MODEL_EXTENSIONS.includes(ext)) stagedFileItems.push({ key, file, state: 'error', progress: 0, message: '지원하지 않는 형식', error: '지원 가능한 파일 확장자를 선택해 주세요.' });
+    else stagedFileItems.push({ key, file, state: 'queued', progress: 0, message: '변환 대기 중', converted: null });
+  }
+  renderStagedFiles();
+  processStagedFiles();
+}
+async function processStagedFiles() {
+  if (stagedProcessing) return;
+  stagedProcessing = true;
+  renderStagedFiles();
+  const pending = stagedFileItems.filter(x => x.state === 'queued');
+  const relatedFiles = stagedFileItems.map(x => x.file);
+  try {
+    for (const item of pending) {
+      item.state = 'converting';
+      item.message = fileExtension(item.file.name) === 'stl' ? '파일 분석 중' : 'STL로 변환 중';
+      item.progress = 5;
+      renderStagedFiles();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      try {
+        item.converted = await convertUploadFile(item.file, (percent, message) => {
+          item.progress = Math.round(percent);
+          item.message = message || 'STL로 변환 중';
+          renderStagedFiles();
+        }, relatedFiles);
+        item.progress = 100;
+        item.state = 'ready';
+        item.message = '변환 완료';
+      } catch (error) {
+        item.state = 'error';
+        item.progress = Math.min(item.progress || 0, 99);
+        item.message = '변환 실패';
+        item.error = error && error.message ? error.message : String(error);
+        console.error('모델 파일 변환 실패:', item.file.name, error);
+      }
+      renderStagedFiles();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+  } finally {
+    stagedProcessing = false;
+    renderStagedFiles();
+  }
+}
+function addConvertedGeometry(fileName, geometries) {
+  const allParts = [];
+  for (const convertedGeometry of geometries || []) {
+    try {
+      const split = splitConnectedComponents(convertedGeometry);
+      allParts.push(...split);
+    } finally {
+      if (convertedGeometry && convertedGeometry.dispose) convertedGeometry.dispose();
     }
   }
-
-  if (parts.length) {
+  if (!allParts.length) throw new Error('분리할 수 있는 출력 형상이 없습니다.');
+  const fileId = 'file-' + (sourceFileCount++);
+  const filePartCount = allParts.length;
+  allParts.forEach((sourceGeometry, index) => {
+    const autoGeometry = autoOrientGeometry(sourceGeometry);
+    const baseName = fileName.replace(/\.[^.]+$/, '');
+    const name = filePartCount > 1 ? baseName + ' · 모델 ' + String(index + 1).padStart(2, '0') : baseName;
+    const part = {
+      id: nextPartId++, fileId, fileName, filePartCount, name,
+      originalGeometry: sourceGeometry,
+      baseGeometry: autoGeometry.clone(),
+      scalePercent: {x:100,y:100,z:100}, uniformScale: true,
+      geometry: autoGeometry, orientationMode: 'auto',
+      thumbnail: makeThumbnail(autoGeometry, readOptions().colorHex),
+      options: { ...readOptions() },
+      volume: calculateVolume(autoGeometry), surfaceArea: calculateSurfaceArea(autoGeometry),
+      quote: null, quoteError: null,
+    };
+    parts.push(part);
+    if (!activePartId) activePartId = part.id;
+  });
+}
+function applyStagedFiles() {
+  const ready = stagedFileItems.filter(x => x.state === 'ready' && Array.isArray(x.converted));
+  if (!ready.length) return;
+  let applied = 0;
+  for (const item of ready) {
+    for (const converted of item.converted) {
+      try {
+        addConvertedGeometry(converted.name || item.file.name, converted.geometries);
+        applied++;
+      } catch (error) {
+        console.error('변환 형상 적용 실패:', converted.name, error);
+        setStatus((converted.name || item.file.name) + ': ' + (error.message || String(error)), 'error');
+      }
+    }
+  }
+  closeFileImportModal();
+  if (applied) {
     emptyDrop.hidden = true;
     renderActivePart();
     updateFileMeta();
     invalidateQuotes();
-    setStatus(`모델 ${parts.length}개를 불러왔습니다. 출력 옵션을 선택하고 견적을 확인하세요.`, 'success');
+    setStatus('모델링 파일 ' + applied + '개를 불러왔습니다. 출력 옵션을 선택하고 견적을 확인하세요.', 'success');
     scheduleDraftSave();
   }
+}
+addFilesButton?.addEventListener('click', showFileImportModal);
+pickModelFiles?.addEventListener('click', () => fileInput.click());
+fileInput.accept = ACCEPTED_FILE_INPUT;
+fileInput.multiple = true;
+fileInput.addEventListener('change', event => {
+  queueSelectedFiles(event.target.files);
   fileInput.value = '';
-}
-
-fileInput.addEventListener('change', event => addFiles(event.target.files));
-
-for (const eventName of ['dragenter','dragover']) {
-  stage.addEventListener(eventName, event => {
-    event.preventDefault();
-    event.stopPropagation();
-    stage.classList.add('drag-active');
-  });
-}
-for (const eventName of ['dragleave','dragend']) {
-  stage.addEventListener(eventName, event => {
-    event.preventDefault();
-    stage.classList.remove('drag-active');
-  });
-}
-stage.addEventListener('drop', event => {
-  event.preventDefault();
-  event.stopPropagation();
-  stage.classList.remove('drag-active');
-  addFiles(event.dataTransfer?.files);
 });
-document.addEventListener('dragover', event => {
-  if (event.dataTransfer?.types?.includes('Files')) event.preventDefault();
-});
-document.addEventListener('drop', event => {
-  if (event.dataTransfer?.types?.includes('Files') && !stage.contains(event.target)) event.preventDefault();
+uploadSelectedFiles?.addEventListener('click', applyStagedFiles);
+cancelFileImport?.addEventListener('click', closeFileImportModal);
+fileImportModal?.querySelector('.file-import-close')?.addEventListener('click', closeFileImportModal);
+fileImportModal?.querySelector('.file-import-backdrop')?.addEventListener('click', closeFileImportModal);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && fileImportModal && !fileImportModal.hidden && !stagedProcessing) closeFileImportModal();
 });
 
 document.querySelector('#qtyMinus').addEventListener('click', () => {
@@ -2039,7 +2152,7 @@ document.querySelector('#reset').addEventListener('click', async () => {
   fileMeta.textContent = 'STL 파일을 드래그하거나 선택하세요';
   modelInfo.textContent = '모델 없음';
   document.querySelector('#quoteTimestamp').textContent = '';
-  setStatus('STL 파일을 추가하면 견적을 확인할 수 있습니다.');
+  setStatus('모델링 파일을 추가하면 견적을 확인할 수 있습니다.');
   renderQuoteList();
   updateQuoteButton();
   clearTimeout(draftSaveTimer);
@@ -2159,7 +2272,7 @@ async function connectEngine() {
     }
     session = await OrcaSlicerEngine.create();
     engineReady = true;
-    setStatus('STL 파일을 추가하고 견적을 확인할 수 있습니다.');
+    setStatus('모델링 파일을 추가하고 견적을 확인할 수 있습니다.');
   } catch (error) {
     engineReady = false;
     setStatus('견적 프로그램을 불러오지 못했습니다: ' + (error?.message || String(error)), 'error');
