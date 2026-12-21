@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
+import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
 
 const brandHome = document.querySelector('#brandHome');
@@ -280,6 +281,44 @@ function formatNumber(value, digits = 1) {
   return Number(value || 0).toLocaleString('ko-KR', { maximumFractionDigits: digits });
 }
 
+const ORCA_MACHINE_PROFILES = orcaMachineCatalog.profiles || [];
+const ORCA_PROFILE_BY_NAME = new Map(ORCA_MACHINE_PROFILES.map(profile => [profile.profileName, profile]));
+function populateMachineProfiles() {
+  const select = document.querySelector('#machineName');
+  if (!select || select.dataset.loaded === 'true') return;
+  const grouped = new Map();
+  for (const profile of ORCA_MACHINE_PROFILES) {
+    if (!grouped.has(profile.brand)) grouped.set(profile.brand, []);
+    grouped.get(profile.brand).push(profile);
+  }
+  select.replaceChildren();
+  for (const [brand, profiles] of [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))) {
+    const group = document.createElement('optgroup'); group.label = brand;
+    for (const profile of profiles) {
+      const option = document.createElement('option');
+      option.value = profile.profileName;
+      option.textContent = `${profile.name} · ${profile.nozzle}mm 노즐 (${profile.x}×${profile.y}×${profile.z}mm)`;
+      group.append(option);
+    }
+    select.append(group);
+  }
+  select.dataset.loaded = 'true';
+  if (ORCA_PROFILE_BY_NAME.has('Bambu Lab P2S 0.4 nozzle')) select.value = 'Bambu Lab P2S 0.4 nozzle';
+  applySelectedMachineProfile(false);
+}
+function applySelectedMachineProfile(shouldInvalidate = true) {
+  const select = document.querySelector('#machineName');
+  const profile = ORCA_PROFILE_BY_NAME.get(select?.value);
+  if (!profile) return;
+  document.querySelector('#bedSizeX').value = String(profile.x);
+  document.querySelector('#bedSizeY').value = String(profile.y);
+  document.querySelector('#bedSizeZ').value = String(profile.z);
+  document.querySelector('#nozzleDiameter').value = `${profile.nozzle} mm`;
+  if (shouldInvalidate) saveMachineSettings();
+  if (scene) createBuildPlate();
+  if (shouldInvalidate && typeof invalidateQuotes === 'function') invalidateQuotes();
+}
+populateMachineProfiles();
 function getMachineConfig() {
   const read = (id, fallback, min, max) => {
     const raw = document.getElementById(id)?.value;
@@ -287,12 +326,15 @@ function getMachineConfig() {
     const value = Number(raw);
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
   };
+  const profile = ORCA_PROFILE_BY_NAME.get(document.querySelector('#machineName')?.value);
   return {
-    name: (document.querySelector('#machineName')?.value || 'Bambu Lab P2S').trim() || '3D Printer',
-    bedX: read('bedSizeX', 256, 10, 2000),
-    bedY: read('bedSizeY', 256, 10, 2000),
-    bedZ: read('bedSizeZ', 256, 10, 3000),
-    nozzle: read('nozzleDiameter', 0.4, 0.1, 2),
+    name: profile?.name || 'Bambu Lab P2S',
+    profileName: profile?.profileName || 'Bambu Lab P2S 0.4 nozzle',
+    profile,
+    bedX: profile?.x ?? read('bedSizeX', 256, 10, 2000),
+    bedY: profile?.y ?? read('bedSizeY', 256, 10, 2000),
+    bedZ: profile?.z ?? read('bedSizeZ', 256, 10, 3000),
+    nozzle: profile?.nozzle ?? 0.4,
   };
 }
 
@@ -300,9 +342,10 @@ function restoreMachineSettings() {
   try {
     const values = JSON.parse(localStorage.getItem(machineStorageKey) || '{}');
     for (const id of machineFieldIds) {
-      if (values[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = values[id];
+      if (values[id] !== undefined && document.getElementById(id) && id !== 'bedSizeX' && id !== 'bedSizeY' && id !== 'bedSizeZ' && id !== 'nozzleDiameter') { const field=document.getElementById(id); if(id==='machineName' && !ORCA_PROFILE_BY_NAME.has(values[id])) { const legacy=ORCA_MACHINE_PROFILES.find(p=>p.name===values[id]); field.value=legacy?.profileName || 'Bambu Lab P2S 0.4 nozzle'; } else field.value=values[id]; }
     }
   } catch (error) { console.warn('저장된 장비 설정을 읽지 못했습니다.', error); }
+  applySelectedMachineProfile(false);
 }
 restoreMachineSettings();
 
@@ -1384,6 +1427,7 @@ const cancelFileImport = document.querySelector('#cancelFileImport');
 const addFilesButton = document.querySelector('#addFilesButton');
 let stagedFileItems = [];
 let stagedProcessing = false;
+let stagedApplying = false;
 
 function fileExtension(name) {
   const value = String(name || '').split(/[?#]/)[0];
@@ -1398,7 +1442,7 @@ function showFileImportModal() {
   document.body.classList.add('file-import-open');
 }
 function closeFileImportModal() {
-  if (stagedProcessing) return;
+  if (stagedProcessing || stagedApplying) return;
   for (const item of stagedFileItems) {
     for (const converted of item.converted || []) {
       for (const geometry of converted.geometries || []) geometry.dispose?.();
@@ -1429,7 +1473,7 @@ function renderStagedFiles() {
     const status = document.createElement('span');
     status.className = 'selected-file-state';
     status.textContent = item.message || '대기 중';
-    const removeFile=document.createElement('button');removeFile.type='button';removeFile.className='staged-file-remove';removeFile.textContent='삭제';removeFile.disabled=stagedProcessing;removeFile.addEventListener('click',()=>{const index=stagedFileItems.indexOf(item);if(index>=0){for(const converted of item.converted||[])for(const geometry of converted.geometries||[])geometry.dispose?.();stagedFileItems.splice(index,1);renderStagedFiles();}});top.append(name, status, removeFile);
+    const removeFile=document.createElement('button');removeFile.type='button';removeFile.className='staged-file-remove';removeFile.textContent='삭제';removeFile.disabled=stagedProcessing||stagedApplying;removeFile.addEventListener('click',()=>{const index=stagedFileItems.indexOf(item);if(index>=0){for(const converted of item.converted||[])for(const geometry of converted.geometries||[])geometry.dispose?.();stagedFileItems.splice(index,1);renderStagedFiles();}});top.append(name, status, removeFile);
     row.append(top);
     if (item.state !== 'linked') {
       const track = document.createElement('div');
@@ -1462,9 +1506,9 @@ function renderStagedFiles() {
   }
   const count = stagedFileItems.filter(x => x.state !== 'linked').length;
   fileImportCount.textContent = count ? count + '개 모델 파일' : '선택한 파일 없음';
-  uploadSelectedFiles.disabled = stagedProcessing || !stagedFileItems.some(x => x.state === 'ready');
-  uploadSelectedFiles.textContent = stagedProcessing ? '잠시만 기다리세요' : '선택파일 업로드';
-  uploadSelectedFiles.classList.toggle('is-processing',stagedProcessing);
+  uploadSelectedFiles.disabled = stagedProcessing || stagedApplying || !stagedFileItems.some(x => x.state === 'ready');
+  uploadSelectedFiles.textContent = stagedProcessing || stagedApplying ? '잠시만 기다리세요' : '선택파일 업로드';
+  uploadSelectedFiles.classList.toggle('is-processing',stagedProcessing || stagedApplying);
 }
 function queueSelectedFiles(fileList) {
   const keys = new Set(stagedFileItems.map(x => x.key));
@@ -1552,9 +1596,13 @@ function addConvertedGeometry(fileName, geometries) {
     if (!activePartId) activePartId = part.id;
   });
 }
-function applyStagedFiles() {
+async function applyStagedFiles() {
+  if (stagedApplying) return;
   const ready = stagedFileItems.filter(x => x.state === 'ready' && Array.isArray(x.converted));
   if (!ready.length) return;
+  stagedApplying = true;
+  renderStagedFiles();
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   let applied = 0;
   for (const item of ready) {
     for (const converted of item.converted) {
@@ -1567,6 +1615,8 @@ function applyStagedFiles() {
       }
     }
   }
+  stagedApplying = false;
+  renderStagedFiles();
   closeFileImportModal();
   if (applied) {
     emptyDrop.hidden = true;
@@ -2008,6 +2058,8 @@ function buildSlicerConfig(options) {
   const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : material === 'TPU' ? '230' : '220';
   const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : material === 'TPU' ? '45' : '55';
   const base = {
+    ...(machine.profile?.settings || {}),
+    ...(machine.profile?.processSettings || {}),
     printer_model: machine.name,
     bed_size_x: String(machine.bedX),
     bed_size_y: String(machine.bedY),
@@ -2031,7 +2083,7 @@ function buildSlicerConfig(options) {
 
   // Apply the actual P2S system profile only when the selected machine/nozzle
   // matches it. Do not silently use P2S speeds for a different printer.
-  const isP2S04 = /bambu\s*lab\s*p2s/i.test(machine.name) && Math.abs(machine.nozzle - 0.4) < 0.001;
+  const isP2S04 = machine.profileName === 'Bambu Lab P2S 0.4 nozzle';
   if (!isP2S04) return base;
 
   const filament = P2S_04_FILAMENTS[material] || P2S_04_FILAMENTS.PLA;
@@ -2372,11 +2424,10 @@ function installMaterialControls(){
  [['PLA','ratePLA'],['PETG','ratePETG'],['ABS','rateABS'],['PLA-CF','ratePLACF'],['TPU','rateTPU']].forEach(([name,id])=>{const row=document.createElement('label');row.className='material-rate-row';const check=document.createElement('input');check.type='checkbox';check.checked=enabled[name]!==false;check.addEventListener('change',()=>{const v={};grid.querySelectorAll('input[type=checkbox]').forEach(x=>v[x.dataset.material]=x.checked);localStorage.setItem(enabledMaterialKey,JSON.stringify(v));syncEnabledMaterials();invalidateQuotes();});check.dataset.material=name;const title=document.createElement('b');title.textContent=name;const field=document.querySelector('#'+id);const rateWrap=document.createElement('span');rateWrap.append(field,' 원/g');row.append(check,title,rateWrap);grid.append(row);});
  const desc=document.createElement('p');desc.className='setting-description';desc.textContent='체크한 소재만 고객의 출력 옵션에서 선택할 수 있습니다. 단가는 필라멘트 구매가와 운영 기준에 맞춰 입력하세요.';
  detail.querySelector('.rate-grid')?.before(grid,desc);
- const labels=detail.querySelectorAll('.rate-grid label');const explanations=['예상 출력 시간에 적용하는 장비 가동 비용입니다.','모델 확인과 출력 준비에 필요한 기본 작업 비용입니다.','서포트 제거를 요청한 모델에 적용하는 기본 비용입니다.','슬라이싱 결과의 서포트 중량에 따라 계산합니다.','계산 금액이 낮더라도 모델당 적용하는 최소 금액입니다.'];
- labels.forEach((label,i)=>{if(!label.querySelector('small')){const small=document.createElement('small');small.textContent=explanations[i]||'';label.append(small);}});
+ const explanations={machineRate:'실제 슬라이싱으로 산출한 출력 시간에 시간당 적용하는 장비 가동·전력·유지관리 비용입니다.',setupFee:'파일 확인, 장비 준비, 출력 시작 등 모델 1개당 기본으로 발생하는 작업 비용입니다.',supportBaseFee:'서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.',supportRate:'슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.',minimumFee:'재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.'};
+ for(const [id,description] of Object.entries(explanations)){const label=detail.querySelector('#'+id)?.closest('label');if(label){label.querySelector('small')?.remove();const small=document.createElement('small');small.textContent=description;label.append(small);}}
  const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
  document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{const button=document.querySelector('#calculateSampleCube'),result=document.querySelector('#sampleCubeResult');if(!engineReady||busy)return;button.disabled=true;button.textContent='잠시만 기다리세요';result.textContent='실제 슬라이싱 중…';try{const g=new THREE.BoxGeometry(100,100,100);const bytes=toBinarySTL(g);g.dispose();const material=document.querySelector('#sampleCubeMaterial').value;const options={...readOptions(),material,quantity:1};await session.init(buildSlicerConfig(options));const gcode=await session.slice(bytes);const metrics=extractSliceMetrics(gcode,material);const price=calculatePrice(metrics,options,getRates());result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);}catch(error){result.textContent='계산 실패: '+(error?.message||String(error));}finally{button.disabled=false;button.textContent='예상금액 계산하기';}});
 }
 installMaterialControls();syncEnabledMaterials();
-const profile=document.querySelector('#machineProfile');
-if(profile){profile.addEventListener('change',()=>{const [name,x,y,z,nozzle]=profile.value.split('|');document.querySelector('#machineName').value=name;document.querySelector('#bedSizeX').value=x;document.querySelector('#bedSizeY').value=y;document.querySelector('#bedSizeZ').value=z;document.querySelector('#nozzleDiameter').value=nozzle;saveMachineSettings();createBuildPlate();invalidateQuotes();});}
+document.querySelector('#machineName')?.addEventListener('change',()=>applySelectedMachineProfile(true));
