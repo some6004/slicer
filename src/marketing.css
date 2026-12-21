@@ -928,3 +928,6 @@ body.process-help-open{overflow:hidden}
  #process .process-step-copy h3{font-size:14px}
  #process .process-step-copy p{font-size:10.5px}
 }
+
+/* The FAQ column is intentionally shorter than its full content so wheel scrolling is available. */
+@media(min-width:761px){.faq-list{height:calc(100dvh - 400px);max-height:calc(100dvh - 400px);overflow-y:auto;overscroll-behavior:contain}}
