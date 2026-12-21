@@ -1523,3 +1523,16 @@ body.process-help-open{overflow:hidden}
 }
 .trial-event .trial-apply:hover{background:#087e79!important}
 @media(max-width:760px){.trial-event .trial-apply{align-self:center!important;margin-top:4px!important;padding:5px 9px!important;font-size:8px!important}}
+
+/* DANCHU LAB shared identity: four-dot button mark */
+.site-brand{gap:12px!important}
+.site-brand .brand-symbol{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;object-fit:contain!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.site-brand .brand-word{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important}
+.site-brand .brand-word .brand-name{display:block!important}
+.site-brand .brand-word i{display:block!important;margin-top:2px!important;font-size:10px!important;font-style:normal!important;font-weight:700!important;letter-spacing:1.65px!important;line-height:1.2!important;color:#7F7F7F!important}
+.site-brand .brand-word small{display:block!important;margin-top:3px!important;font-size:10px!important;letter-spacing:0!important;line-height:1.35!important;color:#7F7F7F!important}
+.site-footer .footer-brand{display:grid!important;grid-template-columns:30px auto!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:2px!important}
+.site-footer .footer-brand .brand-symbol{grid-column:1;grid-row:1 / span 2;display:block!important;width:30px!important;height:30px!important;object-fit:contain!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.site-footer .footer-brand>b{grid-column:2;grid-row:1}
+.site-footer .footer-brand>small{grid-column:2;grid-row:2;color:#7F7F7F!important;letter-spacing:.15px!important}
+@media(max-width:760px){.site-brand .brand-symbol{flex-basis:34px!important;width:34px!important;height:34px!important}.site-brand{gap:9px!important}.site-brand .brand-word .brand-name{font-size:21px!important}.site-brand .brand-word i{font-size:9px!important}.site-brand .brand-word small{font-size:9px!important}}
