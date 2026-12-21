@@ -6,7 +6,3 @@ accountInput?.addEventListener("input",updateAccountPreview);updateAccountPrevie
 const queryPlan=new URLSearchParams(location.search).get("plan");
 if(queryPlan==="basic"||queryPlan==="premium"){const radio=document.querySelector('input[name="plan"][value="'+queryPlan+'"]');if(radio)radio.checked=true;}
 
-const subscribeThemeButtons=[...document.querySelectorAll('[data-subscribe-theme]')];
-function applySubscribeTheme(theme){const selected=theme==='dark'?'dark':'light';document.documentElement.dataset.subscribeTheme=selected;subscribeThemeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.subscribeTheme===selected)));try{localStorage.setItem('slicer.subscribe.theme.v1',selected)}catch{}}
-let savedSubscribeTheme='light';try{savedSubscribeTheme=localStorage.getItem('slicer.subscribe.theme.v1')||'light'}catch{}
-applySubscribeTheme(savedSubscribeTheme);subscribeThemeButtons.forEach(button=>button.addEventListener('click',()=>applySubscribeTheme(button.dataset.subscribeTheme)));
