@@ -1690,3 +1690,46 @@ body.process-help-open{overflow:hidden}
  .hero-section .demo-wrap{height:clamp(185px,33vh,225px)!important}
  .hero-section .demo-window{transform:scale(.78)!important;width:128.2%!important;margin-left:-14.1%!important}
 }
+
+
+/* Make the homepage header crisp instead of showing a blurred/translucent strip. */
+.site-header{
+ background:#fff!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+
+/* FAQ list reveal: items start hidden, then rise in sequence as the section enters. */
+.faq-section .faq-list>.faq-item{
+ opacity:0!important;
+ transform:translateY(18px)!important;
+ animation:none!important;
+}
+.faq-section .section-inner.is-entering .faq-list>.faq-item{
+ animation:faqListStaggerIn .58s cubic-bezier(.2,.72,.2,1) both!important;
+}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(1){animation-delay:80ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(2){animation-delay:140ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(3){animation-delay:200ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(4){animation-delay:260ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(5){animation-delay:320ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(6){animation-delay:380ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(7){animation-delay:440ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(8){animation-delay:500ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(9){animation-delay:560ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(10){animation-delay:620ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(11){animation-delay:680ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item:nth-child(12){animation-delay:740ms!important}
+@keyframes faqListStaggerIn{
+ from{opacity:0;transform:translateY(18px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* Match the mobile pricing headline to the other section headline scale. */
+@media(max-width:760px){
+ #pricing .pricing-heading h2{
+  font-size:clamp(30px,8vw,38px)!important;
+  line-height:1.1!important;
+  letter-spacing:-1.5px!important;
+ }
+}
