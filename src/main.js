@@ -2020,7 +2020,7 @@ async function createQuote() {
 }
 quoteButton.addEventListener('click', createQuote);
 
-document.querySelector('#reset').addEventListener('click', () => {
+document.querySelector('#reset').addEventListener('click', async () => {
   for (const part of parts) {
     part.geometry.dispose();
     part.baseGeometry.dispose();
