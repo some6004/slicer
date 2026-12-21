@@ -138,7 +138,7 @@ function applyTheme(theme) {
 let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'dark'; } catch {}
 applyTheme(savedTheme);
-themeButtons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (scene) scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); }));
+themeButtons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (scene) { scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); createBuildPlate(); } }));
 
 
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
@@ -1254,6 +1254,7 @@ function renderQuoteList() {
     quoteBreakdown.hidden = true;
     quoteBreakdown.replaceChildren();
     multiNotice.hidden = true;
+    const quoteActions=document.querySelector('#quoteActions');if(quoteActions)quoteActions.hidden=true;
     quoteButton.disabled = true;
     return;
   }
@@ -2348,6 +2349,6 @@ function renderQuotationPreview(){
  const target=document.querySelector('#quotationPaper');const date=new Date().toLocaleDateString('ko-KR');
  const rows=parts.filter(p=>p.quote).map((p,i)=>{const q=p.quote,o=p.options||q.options||{},s=geometryBounds(p.geometry).size;return '<tr><td>'+(i+1)+'</td><td><img src="'+p.thumbnail+'" alt=""><b>'+escapeHtml(p.name)+'</b><small>'+formatNumber(s.x)+' × '+formatNumber(s.y)+' × '+formatNumber(s.z)+' mm</small></td><td>'+formatNumber(o.quantity||1)+'</td><td>'+formatMoney(q.unitPrice)+'</td><td>'+formatMoney(q.total)+'</td><td>'+escapeHtml(o.material||'PLA')+' · '+escapeHtml(o.color||'기본')+'</td></tr>';}).join('');
  const subtotal=parts.filter(p=>p.quote).reduce((s,p)=>s+p.quote.total,0);
- target.innerHTML='<div class="quotation-brand"><div class="quotation-logo">단추연구소</div><div><b>(회사명)</b><small>3D PRINTING SERVICE</small></div><strong>견적샘플</strong></div><div class="quotation-rule"></div><div class="quotation-title"><h1>견 적 서</h1><span>QUOTATION · '+date+'</span></div><div class="quotation-meta"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>(회사명)</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="quotation-recipient"><b>(고객명)</b> 귀하 <small>건명 · 3D프린터 출력물 제작</small></div><table><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="quotation-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 <b>(별도 협의)</b></span><strong>총 합계 <b>'+formatMoney(subtotal)+'</b></strong></div><div class="quotation-notes"><b>안내사항</b><p>본 문서는 체험하기 화면에서 생성한 견적 샘플입니다.</p><p>사업자 정보 및 실제 결제·발송 정보는 정식 이용 시 입력됩니다.</p></div><footer><b>(회사명)</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>단추연구소 견적 샘플</i></footer>';
+ target.innerHTML='<div class="quotation-brand"><div class="quotation-logo"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 29 32 4 60 29M12 23v29h40V23M27 52V35h11v17" fill="none" stroke="#e52b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>(회사명)</span></div><div><b>(회사명)</b><small>3D PRINTING SERVICE</small></div><strong>견적샘플</strong></div><div class="quotation-rule"></div><div class="quotation-title"><h1>견 적 서</h1><span>QUOTATION · '+date+'</span></div><div class="quotation-meta"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>(회사명)</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="quotation-recipient"><b>(고객명)</b> 귀하 <small>건명 · 3D프린터 출력물 제작</small></div><table><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="quotation-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 <b>(별도 협의)</b></span><strong>총 합계 <b>'+formatMoney(subtotal)+'</b></strong></div><div class="quotation-notes"><b>안내사항</b><p>본 문서는 체험하기 화면에서 생성한 견적 샘플입니다.</p><p>사업자 정보 및 실제 결제·발송 정보는 정식 이용 시 입력됩니다.</p></div><footer><b>(회사명)</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>단추연구소 견적 샘플</i></footer>';
  document.querySelector('#quotationModal').hidden=false;
 }
