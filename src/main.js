@@ -339,7 +339,7 @@ function createBuildPlate() {
   for (let x = -halfX; x <= halfX + 0.001; x += spacing) points.push(new THREE.Vector3(x,-halfY,-0.35),new THREE.Vector3(x,halfY,-0.35));
   for (let y = -halfY; y <= halfY + 0.001; y += spacing) points.push(new THREE.Vector3(-halfX,y,-0.35),new THREE.Vector3(halfX,y,-0.35));
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(points);
-  bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: '#aeb5be', transparent: true, opacity: 0.22 })));
+  const lightTheme=document.documentElement.dataset.theme==='light';bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: lightTheme?'#737f8e':'#aeb5be', transparent: true, opacity: lightTheme?0.48:0.22 })));
   const border = [new THREE.Vector3(-halfX,-halfY,-0.2),new THREE.Vector3(halfX,-halfY,-0.2),new THREE.Vector3(halfX,halfY,-0.2),new THREE.Vector3(-halfX,halfY,-0.2),new THREE.Vector3(-halfX,-halfY,-0.2)];
   bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#aeb5be', transparent: true, opacity: 0.42 })));
   const z=getMachineConfig().bedZ;
@@ -867,7 +867,7 @@ function splitSelectedPart(axis,cutValue){
 function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
  const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
- const warning=document.createElement('div');warning.className='viewer-overlimit-warning';warning.id='viewerOverlimitWarning';warning.textContent='최대 출력 사이즈를 초과한 모델입니다. 축소하거나 분할해 주세요.';viewerOverlay.append(warning);
+ const warning=document.createElement('div');warning.hidden=true;warning.className='viewer-overlimit-warning';warning.id='viewerOverlimitWarning';warning.textContent='최대 출력 사이즈를 초과한 모델입니다. 축소하거나 분할해 주세요.';viewerOverlay.append(warning);
  const actions=document.createElement('div');actions.className='viewer-actions';
  const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='모델 사이즈 변경';actions.append(toggle);viewerOverlay.append(actions);
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
