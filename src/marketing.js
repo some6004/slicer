@@ -49,7 +49,7 @@ function setFeature(key){
 tabs.forEach(tab=>tab.addEventListener("click",()=>setFeature(tab.dataset.feature)));
 const scroller=document.querySelector("#pageScroll");
 const featureDetail=document.querySelector(".feature-detail");
-featureDetail?.addEventListener("wheel",event=>{
+document.querySelector(".feature-explorer")?.addEventListener("wheel",event=>{
  if(!scroller||Math.abs(event.deltaY)<1)return;
  event.preventDefault();
  scroller.scrollBy({top:event.deltaY,behavior:"auto"});
