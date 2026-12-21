@@ -1702,3 +1702,82 @@ body.file-import-open{overflow:hidden}
  .file-plan-note p,.file-plan-note small{font-size:8px}
  .file-import-actions button{flex:1;min-width:0}
 }
+
+
+/* Model import dialog follows the active viewer light/dark theme. */
+:root[data-theme="light"] #fileImportModal .file-import-backdrop{
+ background:rgba(20,30,42,.42);
+}
+:root[data-theme="light"] #fileImportModal .file-import-dialog{
+ background:#fff;
+ color:#202938;
+ border-color:#d8e0e8;
+ box-shadow:0 28px 90px rgba(20,35,50,.22);
+}
+:root[data-theme="light"] #fileImportModal .file-import-close{
+ background:#f3f6f8;
+ color:#465466;
+ border-color:#d7dfe7;
+}
+:root[data-theme="light"] #fileImportModal .file-import-heading p,
+:root[data-theme="light"] #fileImportModal .file-import-toolbar>span{
+ color:#667085;
+}
+:root[data-theme="light"] #fileImportModal .file-import-toolbar .upload{
+ background:#0e948a;
+ color:#fff;
+ border-color:#0e948a;
+}
+:root[data-theme="light"] #fileImportModal .file-list-empty{
+ background:#f8fafb;
+ color:#7b8794;
+ border-color:#cbd5df;
+}
+:root[data-theme="light"] #fileImportModal .selected-file-row{
+ background:#f8fafc;
+ border-color:#dce3ea;
+}
+:root[data-theme="light"] #fileImportModal .selected-file-name{
+ color:#263445;
+}
+:root[data-theme="light"] #fileImportModal .selected-file-state{
+ color:#667085;
+}
+:root[data-theme="light"] #fileImportModal .selected-file-foot small{
+ color:#667085;
+}
+:root[data-theme="light"] #fileImportModal .file-progress-track{
+ background:#e8edf1;
+}
+:root[data-theme="light"] #fileImportModal .file-plan-note{
+ background:#f2f7f7;
+ border-color:#d5e6e4;
+}
+:root[data-theme="light"] #fileImportModal .file-plan-note>b{
+ color:#344b49;
+}
+:root[data-theme="light"] #fileImportModal .file-plan-note p{
+ color:#596b69;
+}
+:root[data-theme="light"] #fileImportModal .file-plan-note p strong{
+ color:#087e79;
+}
+:root[data-theme="light"] #fileImportModal .file-plan-note small{
+ color:#687b79;
+}
+:root[data-theme="light"] #fileImportModal .file-import-actions{
+ border-color:#e1e7ec;
+}
+:root[data-theme="light"] #fileImportModal .file-import-cancel{
+ background:#fff;
+ color:#475467;
+ border-color:#cbd5df;
+}
+:root[data-theme="light"] #fileImportModal .file-import-submit{
+ background:#0e948a;
+ color:#fff;
+ border-color:#0e948a;
+}
+:root[data-theme="light"] #fileImportModal .file-import-submit:disabled{
+ opacity:.45;
+}
