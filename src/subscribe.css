@@ -22,7 +22,7 @@
 
 .subscribe-page .site-nav{display:flex;align-items:center;gap:14px}
 .subscribe-page .theme-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e5deef;border-radius:9px;background:#f5f2fa}
-.subscribe-page .theme-switch button{padding:6px 9px;border:0;border-radius:6px;background:transparent;color:#776b8d;font:700 10px inherit;cursor:pointer}
+.subscribe-page .theme-switch button{padding:6px 9px;border:0;border-radius:6px;background:transparent;color:#776b8d;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .subscribe-page .theme-switch button[aria-pressed=true]{background:#fff;color:#5d3da9;box-shadow:0 1px 5px #25144b18}
 html[data-subscribe-theme=dark] .subscribe-page{background:#111318;color:#f1f2f4}
 html[data-subscribe-theme=dark] .subscribe-page .site-header,html[data-subscribe-theme=dark] .subscribe-footer{background:#171a20;border-color:#2b3039;color:#e8eaf0}
