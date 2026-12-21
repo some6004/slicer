@@ -503,7 +503,7 @@ function autoOrientGeometry(sourceGeometry) {
 function splitConnectedComponents(sourceGeometry) {
   const positions = sourceGeometry.attributes.position;
   const triangleCount = Math.floor(positions.count / 3);
-  if (triangleCount <= 0) throw new Error('STL 파일에 삼각형 데이터가 없습니다.');
+  if (triangleCount <= 0) throw new Error('파일에 출력 가능한 삼각형 데이터가 없습니다.');
 
   const parent = new Int32Array(triangleCount);
   const rank = new Uint8Array(triangleCount);
@@ -2160,7 +2160,7 @@ document.querySelector('#reset').addEventListener('click', async () => {
   }
   fileInput.value = '';
   emptyDrop.hidden = false;
-  fileMeta.textContent = 'STL 파일을 드래그하거나 선택하세요';
+  fileMeta.textContent = '파일 추가 버튼에서 모델링 파일을 선택하세요';
   modelInfo.textContent = '모델 없음';
   document.querySelector('#quoteTimestamp').textContent = '';
   setStatus('모델링 파일을 추가하면 견적을 확인할 수 있습니다.');
