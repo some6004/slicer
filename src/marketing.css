@@ -1200,3 +1200,12 @@ body.process-help-open{overflow:hidden}
 .subscribe-page .site-footer .footer-links button{color:#667573!important}
 .subscribe-page .site-footer .footer-meta{color:#7a8583!important}
 @media(max-width:760px){.subscribe-page .site-footer{min-height:116px!important;padding:12px 15px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important}.subscribe-page .site-footer .footer-links{justify-content:flex-start!important;gap:7px 12px!important}.subscribe-page .site-footer .footer-meta{width:100%;flex-direction:row;justify-content:space-between;align-items:center;font-size:9px}}
+
+
+/* Reserve a full footer-height area so pricing event copy never sits behind it. */
+.pricing-section{padding-bottom:170px!important}
+.pricing-section .pricing-inner{padding-bottom:12px!important}
+@media(max-width:760px){
+ .pricing-section{padding-bottom:190px!important}
+ .pricing-section .pricing-inner{padding-bottom:12px!important}
+}
