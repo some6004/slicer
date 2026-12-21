@@ -61,18 +61,25 @@ self.onmessage = async event => {
       const inputBytes = new Uint8Array(bytes);
       const input = allocBytes(inputBytes);
       const outPtrPtr = mod._malloc(4), outLenPtr = mod._malloc(4);
-      if (!outPtrPtr || !outLenPtr) throw new Error('G-code 출력 버퍼 할당 실패');
+      let outputPtr = 0;
+      if (!outPtrPtr || !outLenPtr) {
+        mod._free(input);
+        if(outPtrPtr)mod._free(outPtrPtr);
+        if(outLenPtr)mod._free(outLenPtr);
+        throw new Error('G-code 출력 버퍼 할당 실패');
+      }
       try {
         mod.HEAPU32[outPtrPtr >> 2] = 0;
         mod.HEAPU32[outLenPtr >> 2] = 0;
         const rc = mod._orc_slice(session, input, inputBytes.length, outPtrPtr, outLenPtr);
+        outputPtr = mod.HEAPU32[outPtrPtr >> 2];
         if (rc !== 0) throw new Error('슬라이싱 실패 (' + rc + '): ' + mod.UTF8ToString(mod._orc_decode_exception(session)));
-        const outputPtr = mod.HEAPU32[outPtrPtr >> 2], outputLen = mod.HEAPU32[outLenPtr >> 2];
+        const outputLen = mod.HEAPU32[outLenPtr >> 2];
         if (!outputPtr || !outputLen) throw new Error('엔진에서 G-code가 생성되지 않았습니다.');
         const output = mod.HEAPU8.slice(outputPtr, outputPtr + outputLen);
-        mod._orc_free(outputPtr);
         self.postMessage({ id, ok: true, result: output.buffer }, [output.buffer]);
       } finally {
+        if(outputPtr)mod._orc_free(outputPtr);
         mod._free(input);
         mod._free(outPtrPtr);
         mod._free(outLenPtr);

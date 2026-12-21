@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
+    <link rel="stylesheet" href="/src/admin-settings-overrides.css">
 </head>
 <body>
 <header class="top">
@@ -149,7 +150,8 @@
           <details hidden>
             <summary>장비 · 베드 설정 <span>관리자용 · 장비별 변경</span></summary>
             <div class="machine-grid">
-              <label>장비명<select id="machineName" required><option value="Bambu Lab P2S 0.4 nozzle" selected>Bambu Lab P2S · 0.4mm 노즐</option></select></label>
+              <label>제조사<select id="machineBrand" required></select></label>
+              <label>모델명<select id="machineName" required><option value="Bambu Lab P2S 0.4 nozzle" selected>Bambu Lab P2S · 0.4mm 노즐</option></select></label>
               <label>베드 가로 X (mm)<input id="bedSizeX" type="number" min="10" max="2000" step="1" value="256" readonly></label>
               <label>베드 세로 Y (mm)<input id="bedSizeY" type="number" min="10" max="2000" step="1" value="256" readonly></label>
               <label>출력 높이 Z (mm)<input id="bedSizeZ" type="number" min="10" max="3000" step="1" value="256" readonly></label>

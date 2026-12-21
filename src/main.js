@@ -284,32 +284,42 @@ function formatNumber(value, digits = 1) {
 const ORCA_MACHINE_PROFILES = orcaMachineCatalog.profiles || [];
 const ORCA_PROFILE_BY_NAME = new Map(ORCA_MACHINE_PROFILES.map(profile => [profile.profileName, profile]));
 function populateMachineProfiles() {
-  const select = document.querySelector('#machineName');
-  if (!select || select.dataset.loaded === 'true') return;
+  const brandSelect = document.querySelector('#machineBrand');
+  const modelSelect = document.querySelector('#machineName');
+  if (!brandSelect || !modelSelect || modelSelect.dataset.loaded === 'true') return;
   const grouped = new Map();
   for (const profile of ORCA_MACHINE_PROFILES) {
     if (!grouped.has(profile.brand)) grouped.set(profile.brand, []);
     grouped.get(profile.brand).push(profile);
   }
-  select.replaceChildren();
-  for (const [brand, profiles] of [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0]))) {
-    const group = document.createElement('optgroup'); group.label = brand;
-    for (const profile of profiles) {
-      const option = document.createElement('option');
-      option.value = profile.profileName;
-      option.textContent = `${profile.name} · ${profile.nozzle}mm 노즐 (${profile.x}×${profile.y}×${profile.z}mm)`;
-      group.append(option);
-    }
-    select.append(group);
-  }
-  select.dataset.loaded = 'true';
-  if (ORCA_PROFILE_BY_NAME.has('Bambu Lab P2S 0.4 nozzle')) select.value = 'Bambu Lab P2S 0.4 nozzle';
+  const brands = [...grouped.keys()].sort((a,b)=>a.localeCompare(b));
+  brandSelect.replaceChildren(...brands.map(brand => { const option=document.createElement('option'); option.value=brand; option.textContent=brand; return option; }));
+  const populateModels = (brand, preferred='') => {
+    const profiles = grouped.get(brand) || [];
+    modelSelect.replaceChildren(...profiles.map(profile => {
+      const option=document.createElement('option');
+      option.value=profile.profileName;
+      option.textContent=`${profile.name} · ${profile.nozzle}mm 노즐 (${profile.x}×${profile.y}×${profile.z}mm)`;
+      return option;
+    }));
+    if (profiles.some(profile=>profile.profileName===preferred)) modelSelect.value=preferred;
+    else if (profiles.some(profile=>profile.profileName==='Bambu Lab P2S 0.4 nozzle')) modelSelect.value='Bambu Lab P2S 0.4 nozzle';
+    else if (profiles.length) modelSelect.value=profiles[0].profileName;
+  };
+  const defaultProfile = ORCA_PROFILE_BY_NAME.get('Bambu Lab P2S 0.4 nozzle') || ORCA_MACHINE_PROFILES[0];
+  brandSelect.value=defaultProfile?.brand || brands[0] || '';
+  populateModels(brandSelect.value, defaultProfile?.profileName || '');
+  brandSelect.addEventListener('change',()=>{populateModels(brandSelect.value);applySelectedMachineProfile(true);});
+  modelSelect.dataset.loaded='true';
+  if (ORCA_PROFILE_BY_NAME.has('Bambu Lab P2S 0.4 nozzle')) modelSelect.value='Bambu Lab P2S 0.4 nozzle';
   applySelectedMachineProfile(false);
 }
 function applySelectedMachineProfile(shouldInvalidate = true) {
   const select = document.querySelector('#machineName');
   const profile = ORCA_PROFILE_BY_NAME.get(select?.value);
   if (!profile) return;
+  const brandSelect=document.querySelector('#machineBrand');
+  if(brandSelect && brandSelect.value!==profile.brand) brandSelect.value=profile.brand;
   document.querySelector('#bedSizeX').value = String(profile.x);
   document.querySelector('#bedSizeY').value = String(profile.y);
   document.querySelector('#bedSizeZ').value = String(profile.z);
@@ -343,6 +353,12 @@ function restoreMachineSettings() {
     const values = JSON.parse(localStorage.getItem(machineStorageKey) || '{}');
     for (const id of machineFieldIds) {
       if (values[id] !== undefined && document.getElementById(id) && id !== 'bedSizeX' && id !== 'bedSizeY' && id !== 'bedSizeZ' && id !== 'nozzleDiameter') { const field=document.getElementById(id); if(id==='machineName' && !ORCA_PROFILE_BY_NAME.has(values[id])) { const legacy=ORCA_MACHINE_PROFILES.find(p=>p.name===values[id]); field.value=legacy?.profileName || 'Bambu Lab P2S 0.4 nozzle'; } else field.value=values[id]; }
+    }
+    if(values.machineName && ORCA_PROFILE_BY_NAME.has(values.machineName)) {
+      const savedProfile=ORCA_PROFILE_BY_NAME.get(values.machineName);
+      const brandSelect=document.querySelector('#machineBrand');
+      if(brandSelect && brandSelect.value!==savedProfile.brand){brandSelect.value=savedProfile.brand;brandSelect.dispatchEvent(new Event('change'));}
+      document.querySelector('#machineName').value=savedProfile.profileName;
     }
   } catch (error) { console.warn('저장된 장비 설정을 읽지 못했습니다.', error); }
   applySelectedMachineProfile(false);
@@ -842,24 +858,27 @@ function splitSelectedPart(axis,cutValue){
   }
  }
  // Reconstruct every closed contour from triangle/plane intersection segments.
- const nodes=new Map(),edges=[];
+ const nodes=new Map(),edges=[],edgeIdsByNode=new Map();
  const getNode=p=>{const key=pointKey(p);if(!nodes.has(key))nodes.set(key,{key,p:p.clone(),links:[]});return nodes.get(key);};
  for(const [a,b] of segments){
   const na=getNode(a),nb=getNode(b);if(na===nb)continue;
   if(na.links.includes(nb))continue;
-  na.links.push(nb);nb.links.push(na);edges.push([na,nb]);
+  na.links.push(nb);nb.links.push(na);
+  const edgeId=edges.length;edges.push([na,nb]);
+  if(!edgeIdsByNode.has(na))edgeIdsByNode.set(na,[]);edgeIdsByNode.get(na).push(edgeId);
+  if(!edgeIdsByNode.has(nb))edgeIdsByNode.set(nb,[]);edgeIdsByNode.get(nb).push(edgeId);
  }
  if(!edges.length){setStatus('절단면이 모델과 교차하지 않습니다. 절단 위치를 다시 선택해주세요.','error');return;}
- const unused=new Set(edges),loops=[];
+ const unused=new Set(edges.map((_,index)=>index)),loops=[];
  while(unused.size){
-  const edge=unused.values().next().value;unused.delete(edge);
-  const loop=[edge[0]],startNode=edge[0];let previous=edge[0],current=edge[1],guard=0;
+  const firstId=unused.values().next().value;unused.delete(firstId);
+  const firstEdge=edges[firstId],loop=[firstEdge[0]],startNode=firstEdge[0];let previous=firstEdge[0],current=firstEdge[1],guard=0;
   while(current!==startNode&&guard++<=edges.length+2){
    loop.push(current);
-   const next=current.links.find(node=>node!==previous&&[...unused].some(e=>(e[0]===current&&e[1]===node)||(e[1]===current&&e[0]===node)));
-   if(!next)break;
-   const used=[...unused].find(e=>(e[0]===current&&e[1]===next)||(e[1]===current&&e[0]===next));
-   if(used)unused.delete(used);
+   const nextEdgeId=(edgeIdsByNode.get(current)||[]).find(id=>unused.has(id));
+   if(nextEdgeId===undefined)break;
+   unused.delete(nextEdgeId);
+   const nextEdge=edges[nextEdgeId],next=nextEdge[0]===current?nextEdge[1]:nextEdge[0];
    previous=current;current=next;
   }
   if(current!==startNode||loop.length<3||loop.some(node=>node.links.length!==2)){
@@ -1261,7 +1280,7 @@ function createQuoteItem(part) {
   const priceSmall = document.createElement('small');
   priceSmall.textContent = quote
     ? `개당 ${formatMoney(quote.unitPrice)} × ${quote.options.quantity}개 · ${formatNumber(quote.grams, 2)}g · ${quote.timeText}`
-    : part.quoteError ? part.quoteError.slice(0, 48) : '견적 확인 버튼을 눌러주세요';
+    : part.quoteError ? part.quoteError : '견적 확인 버튼을 눌러주세요';
   price.append(priceStrong, priceSmall);
 
   const remove = document.createElement('button');
@@ -2107,6 +2126,21 @@ function buildSlicerConfig(options) {
   };
 }
 
+function explainQuoteFailure(error) {
+  const raw=String(error?.message||error||'').trim();
+  const value=raw.toLowerCase();
+  if(/memory|out of memory|allocation|allocate|heap|cannot enlarge|wasm.*abort|aborted/.test(value)) return '모델이 복잡해 슬라이서 메모리가 부족합니다. 모델을 단순화하거나 폴리곤 수를 줄인 파일로 다시 시도해 주세요.';
+  if(/worker.*(terminated|stopped|crash)|슬라이서 작업 워커가 중단/.test(value)) return '슬라이싱 작업이 예기치 않게 중단됐습니다. 잠시 후 다시 시도해 주세요. 반복되면 모델 파일을 단순화해 주세요.';
+  if(/unsupported|not supported|unknown file|format/.test(value)) return '지원하지 않거나 변환할 수 없는 파일 형식입니다. STL 또는 STEP 파일로 변환해 다시 올려 주세요.';
+  if(/vector/.test(value)) return '모델의 배치 또는 면 방향을 해석하지 못했습니다. 모델을 자동 정렬하거나 STL로 다시 저장해 주세요.';
+  if(/empty|no triangles|no printable|invalid geometry|degenerate|mesh.*(open|invalid)/.test(value)) return '출력 가능한 삼각형 메시를 찾지 못했습니다. 열린 면이나 손상된 형상을 복구한 뒤 다시 올려 주세요.';
+  if(/bed|outside|build volume|printable area/.test(value)) return '선택한 장비의 출력 가능 크기를 초과했습니다. 모델을 축소하거나 분할해 주세요.';
+  if(/설정 초기화 실패|config/.test(value)) return '선택한 장비의 출력 설정을 적용하지 못했습니다. 장비 프로파일을 다시 선택해 주세요.';
+  if(/슬라이싱 실패|orca|g-code|gcode/.test(value)) return '슬라이서가 이 형상의 출력 경로를 만들지 못했습니다. 메시를 복구하거나 출력 조건을 변경해 다시 시도해 주세요.';
+  if(/[가-힣]/.test(raw)) return raw;
+  return '슬라이싱 중 오류가 발생했습니다. 모델 형상과 출력 조건을 확인한 뒤 다시 시도해 주세요.';
+}
+
 function calculatePrice(metrics, options, rates) {
   const materialRate = rates[options.material] ?? rates.PLA;
   const materialCost = metrics.grams * materialRate;
@@ -2183,7 +2217,7 @@ async function createQuote() {
         successCount++;
       } catch (error) {
         console.error('모델별 견적 산출 실패:', part.name, error);
-        part.quoteError = error?.message || String(error);
+        part.quoteError = explainQuoteFailure(error);
         failureCount++;
       }
       renderQuoteList();
@@ -2419,15 +2453,15 @@ function getEnabledMaterials(){try{return JSON.parse(localStorage.getItem(enable
 function syncEnabledMaterials(){const enabled=getEnabledMaterials();const select=document.querySelector('#material');if(!select)return;select.querySelectorAll('option').forEach(option=>{if(option.value)option.disabled=enabled[option.value]===false});if(select.selectedOptions[0]?.disabled){const next=[...select.options].find(o=>o.value&&!o.disabled);if(next)select.value=next.value;}}
 function installMaterialControls(){
  const detail=document.querySelector('.pricing-config:not(.machine-config) details');if(!detail||detail.querySelector('.material-rate-grid'))return;
- const grid=document.createElement('div');grid.className='material-rate-grid';
+ const section=document.createElement('section');section.className='material-rate-section';const heading=document.createElement('h3');heading.textContent='재료비';const grid=document.createElement('div');grid.className='material-rate-grid';
  const enabled=getEnabledMaterials();
- [['PLA','ratePLA'],['PETG','ratePETG'],['ABS','rateABS'],['PLA-CF','ratePLACF'],['TPU','rateTPU']].forEach(([name,id])=>{const row=document.createElement('label');row.className='material-rate-row';const check=document.createElement('input');check.type='checkbox';check.checked=enabled[name]!==false;check.addEventListener('change',()=>{const v={};grid.querySelectorAll('input[type=checkbox]').forEach(x=>v[x.dataset.material]=x.checked);localStorage.setItem(enabledMaterialKey,JSON.stringify(v));syncEnabledMaterials();invalidateQuotes();});check.dataset.material=name;const title=document.createElement('b');title.textContent=name;const field=document.querySelector('#'+id);const rateWrap=document.createElement('span');rateWrap.append(field,' 원/g');row.append(check,title,rateWrap);grid.append(row);});
+ [['PLA','ratePLA'],['PETG','ratePETG'],['ABS','rateABS'],['PLA-CF','ratePLACF'],['TPU','rateTPU']].forEach(([name,id])=>{const row=document.createElement('label');row.className='material-rate-row';const check=document.createElement('input');check.type='checkbox';check.checked=enabled[name]!==false;check.addEventListener('change',()=>{const v={};grid.querySelectorAll('input[type=checkbox]').forEach(x=>v[x.dataset.material]=x.checked);localStorage.setItem(enabledMaterialKey,JSON.stringify(v));syncEnabledMaterials();invalidateQuotes();});check.dataset.material=name;const title=document.createElement('b');title.textContent=name;const field=document.querySelector('#'+id);const originalLabel=field?.closest('label');const rateWrap=document.createElement('span');rateWrap.append(field,' 원/g');originalLabel?.remove();row.append(check,title,rateWrap);grid.append(row);});
  const desc=document.createElement('p');desc.className='setting-description';desc.textContent='체크한 소재만 고객의 출력 옵션에서 선택할 수 있습니다. 단가는 필라멘트 구매가와 운영 기준에 맞춰 입력하세요.';
- detail.querySelector('.rate-grid')?.before(grid,desc);
+ section.append(heading,grid,desc);detail.querySelector('.rate-grid')?.before(section);
  const explanations={machineRate:'실제 슬라이싱으로 산출한 출력 시간에 시간당 적용하는 장비 가동·전력·유지관리 비용입니다.',setupFee:'파일 확인, 장비 준비, 출력 시작 등 모델 1개당 기본으로 발생하는 작업 비용입니다.',supportBaseFee:'서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.',supportRate:'슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.',minimumFee:'재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.'};
  for(const [id,description] of Object.entries(explanations)){const label=detail.querySelector('#'+id)?.closest('label');if(label){label.querySelector('small')?.remove();const small=document.createElement('small');small.textContent=description;label.append(small);}}
  const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
- document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{const button=document.querySelector('#calculateSampleCube'),result=document.querySelector('#sampleCubeResult');if(!engineReady||busy)return;button.disabled=true;button.textContent='잠시만 기다리세요';result.textContent='실제 슬라이싱 중…';try{const g=new THREE.BoxGeometry(100,100,100);const bytes=toBinarySTL(g);g.dispose();const material=document.querySelector('#sampleCubeMaterial').value;const options={...readOptions(),material,quantity:1};await session.init(buildSlicerConfig(options));const gcode=await session.slice(bytes);const metrics=extractSliceMetrics(gcode,material);const price=calculatePrice(metrics,options,getRates());result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);}catch(error){result.textContent='계산 실패: '+(error?.message||String(error));}finally{button.disabled=false;button.textContent='예상금액 계산하기';}});
+ document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{const button=document.querySelector('#calculateSampleCube'),result=document.querySelector('#sampleCubeResult');if(!engineReady||busy)return;button.disabled=true;button.textContent='잠시만 기다리세요';result.textContent='실제 슬라이싱 중…';try{const g=new THREE.BoxGeometry(100,100,100).toNonIndexed();normalizeOnBed(g);const bytes=toBinarySTL(g);g.dispose();const material=document.querySelector('#sampleCubeMaterial').value;const options={...readOptions(),material,quantity:1};await session.init(buildSlicerConfig(options));const gcode=await session.slice(bytes);const metrics=extractSliceMetrics(gcode,material);const price=calculatePrice(metrics,options,getRates());result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);}catch(error){result.textContent='계산 실패: '+explainQuoteFailure(error);}finally{button.disabled=false;button.textContent='예상금액 계산하기';}});
 }
 installMaterialControls();syncEnabledMaterials();
 document.querySelector('#machineName')?.addEventListener('change',()=>applySelectedMachineProfile(true));

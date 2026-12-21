@@ -44,7 +44,8 @@ export const OrcaSlicerEngine = {
       },
       async slice(stlBytes) {
         if (disposed) throw new Error('슬라이서 세션이 종료되었습니다.');
-        const bytes = stlBytes instanceof Uint8Array ? stlBytes.slice() : new Uint8Array(stlBytes);
+        const source = stlBytes instanceof Uint8Array ? stlBytes : new Uint8Array(stlBytes);
+        const bytes = source.byteOffset === 0 && source.byteLength === source.buffer.byteLength ? source : source.slice();
         const output = await request('slice', { bytes: bytes.buffer }, [bytes.buffer]);
         return new Uint8Array(output);
       },
