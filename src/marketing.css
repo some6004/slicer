@@ -1308,3 +1308,11 @@ body.process-help-open{overflow:hidden}
  #pricing>.section-bottom{margin-top:10px!important}
  #pricing .footer-brand b,.site-header .brand-name{font-size:15px!important;letter-spacing:-.4px!important}
 }
+
+
+/* Keep the pricing content's original horizontal grid width; footer follows its edges. */
+#pricing.pricing-section{padding-left:14px!important;padding-right:14px!important}
+#pricing .pricing-inner{max-width:1200px!important;width:100%!important}
+#pricing>.site-footer{max-width:1200px!important;width:100%!important}
+#pricing>.section-bottom{max-width:1200px!important;width:100%!important}
+@media(max-width:760px){#pricing.pricing-section{padding-left:16px!important;padding-right:16px!important}}
