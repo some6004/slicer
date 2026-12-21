@@ -1456,3 +1456,33 @@ body.process-help-open{overflow:hidden}
  #pricing>[data-shared-footer]{width:100%!important;min-width:0!important}
  #pricing>.site-footer{width:100%!important;min-width:0!important;max-width:100%!important}
 }
+
+
+/* Mobile final-section layout: cards use natural height; footer remains in the same screen. */
+@media(max-width:760px){
+ #pricing .pricing-inner{
+  grid-template-rows:auto auto auto auto!important;
+  align-content:space-evenly!important;
+  justify-items:stretch!important;
+  height:100%!important;min-height:0!important;
+ }
+ #pricing .pricing-cards{
+  align-self:center!important;height:auto!important;min-height:0!important;
+  grid-template-rows:auto!important;
+ }
+ #pricing .price-card{height:auto!important;align-self:start!important}
+ #pricing>[data-shared-footer]>.site-footer,
+ #pricing>.site-footer{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  gap:4px!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;height:66px!important;min-height:66px!important;
+  margin:0!important;padding:5px 0 2px!important;
+ }
+ #pricing .footer-brand{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;white-space:nowrap!important}
+ #pricing .footer-brand b{font-size:10px!important;letter-spacing:-.3px!important}
+ #pricing .footer-brand small{font-size:7px!important;white-space:normal!important}
+ #pricing .footer-links{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:3px 8px!important}
+ #pricing .footer-links button{font-size:7px!important}
+ #pricing .footer-meta{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;width:100%!important;font-size:6px!important}
+}
