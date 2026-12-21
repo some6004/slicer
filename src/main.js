@@ -339,9 +339,9 @@ function createBuildPlate() {
   for (let x = -halfX; x <= halfX + 0.001; x += spacing) points.push(new THREE.Vector3(x,-halfY,-0.35),new THREE.Vector3(x,halfY,-0.35));
   for (let y = -halfY; y <= halfY + 0.001; y += spacing) points.push(new THREE.Vector3(-halfX,y,-0.35),new THREE.Vector3(halfX,y,-0.35));
   const gridGeometry = new THREE.BufferGeometry().setFromPoints(points);
-  const lightTheme=document.documentElement.dataset.theme==='light';bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: lightTheme?'#737f8e':'#aeb5be', transparent: true, opacity: lightTheme?0.48:0.22 })));
+  const lightTheme=document.documentElement.dataset.theme==='light';bedGroup.add(new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: lightTheme?'#657386':'#aeb5be', transparent: true, opacity: lightTheme?0.68:0.22 })));
   const border = [new THREE.Vector3(-halfX,-halfY,-0.2),new THREE.Vector3(halfX,-halfY,-0.2),new THREE.Vector3(halfX,halfY,-0.2),new THREE.Vector3(-halfX,halfY,-0.2),new THREE.Vector3(-halfX,-halfY,-0.2)];
-  bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: '#aeb5be', transparent: true, opacity: 0.42 })));
+  bedGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(border), new THREE.LineBasicMaterial({ color: lightTheme?'#657386':'#aeb5be', transparent: true, opacity: lightTheme?0.72:0.42 })));
   const z=getMachineConfig().bedZ;
   const corners=[[-halfX,-halfY],[halfX,-halfY],[halfX,halfY],[-halfX,halfY]], cage=[];
   for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(b[0],b[1],0));cage.push(new THREE.Vector3(a[0],a[1],z),new THREE.Vector3(b[0],b[1],z));cage.push(new THREE.Vector3(a[0],a[1],0),new THREE.Vector3(a[0],a[1],z));}
@@ -1582,7 +1582,7 @@ document.addEventListener('drop', event => {
   if (event.dataTransfer?.files?.length) event.preventDefault();
 }, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
-pickModelFiles?.addEventListener('click', event => { event.preventDefault(); fileInput.removeAttribute('disabled'); fileInput.click(); });
+// Native label-to-input activation is used here for iOS Safari, Android and desktop browsers.
 fileInput.accept = ACCEPTED_FILE_INPUT;
 fileInput.multiple = true;
 fileInput.addEventListener('change', event => {
