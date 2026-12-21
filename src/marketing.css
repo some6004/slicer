@@ -1181,8 +1181,9 @@ body.process-help-open{overflow:hidden}
 #faq .faq-heading .eyebrow i,
 #pricing .pricing-heading .eyebrow i,
 .hero-section .eyebrow i{background:var(--heading-accent)!important;box-shadow:0 0 0 4px #0f9f9a18!important}
-/* Gray-scale the complete right-side demo artwork, not the left copy or CTA. */
+/* Keep the homepage hero demo artwork in its original full color. */
 .hero-section .hero-grid>.demo-wrap,
-.hero-section .hero-grid>.demo-wrap .demo-window{
- filter:grayscale(1)!important;
+.hero-section .hero-grid>.demo-wrap .demo-window,
+.hero-section .hero-grid>.demo-wrap .demo-model{
+ filter:none!important;
 }
