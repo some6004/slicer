@@ -1568,6 +1568,13 @@ function applyStagedFiles() {
     scheduleDraftSave();
   }
 }
+// Disable the browser's native file-drop navigation; file selection is exclusively button-driven.
+document.addEventListener('dragover', event => {
+  if (event.dataTransfer?.types?.includes('Files')) event.preventDefault();
+}, true);
+document.addEventListener('drop', event => {
+  if (event.dataTransfer?.files?.length) event.preventDefault();
+}, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
 pickModelFiles?.addEventListener('click', () => fileInput.click());
 fileInput.accept = ACCEPTED_FILE_INPUT;
