@@ -1585,8 +1585,10 @@ document.addEventListener('drop', event => {
   if (event.dataTransfer?.files?.length) event.preventDefault();
 }, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
-pickModelFiles?.addEventListener('click', event => { event.preventDefault(); fileInput.removeAttribute('disabled'); fileInput.click(); });
+
 // Native label-to-input activation is used here for iOS Safari, Android and desktop browsers.
+fileInput.disabled = false;
+fileInput.removeAttribute('disabled');
 fileInput.accept = ACCEPTED_FILE_INPUT;
 fileInput.multiple = true;
 fileInput.addEventListener('change', event => {
