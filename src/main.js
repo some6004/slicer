@@ -373,7 +373,7 @@ function initViewer() {
   orbitControls = new OrbitControls(camera, renderer.domElement);
   orbitControls.enableDamping = true;
   orbitControls.dampingFactor = 0.075;
-  orbitControls.zoomSpeed = 0.08;
+  orbitControls.zoomSpeed = 0.015;
   orbitControls.screenSpacePanning = false;
   orbitControls.minDistance = 10;
   orbitControls.maxDistance = 10000;
