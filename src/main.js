@@ -373,18 +373,21 @@ function initViewer() {
   orbitControls = new OrbitControls(camera, renderer.domElement);
   orbitControls.enableDamping = true;
   orbitControls.dampingFactor = 0.075;
-  orbitControls.zoomSpeed = 0.015;
+  orbitControls.zoomSpeed = 0.7;
   orbitControls.screenSpacePanning = false;
   orbitControls.minDistance = 10;
   orbitControls.maxDistance = 10000;
   orbitControls.target.set(0, 0, 5);
   const mobileViewerQuery = window.matchMedia('(max-width: 760px)');
   const syncViewerTouchMode = () => {
-    // On phones, one-finger gestures must scroll the page, not be consumed by OrbitControls.
-    orbitControls.enableRotate = !mobileViewerQuery.matches;
-    orbitControls.enableZoom = !mobileViewerQuery.matches;
-    orbitControls.enablePan = !mobileViewerQuery.matches;
-    renderer.domElement.style.touchAction = mobileViewerQuery.matches ? 'pan-y pinch-zoom' : 'none';
+    // Enable one-finger model rotation and two-finger pinch zoom on touch devices.
+    // Page scrolling remains available outside the interactive 3D canvas.
+    orbitControls.enableRotate = true;
+    orbitControls.enableZoom = true;
+    orbitControls.enablePan = false;
+    orbitControls.touches.ONE = THREE.TOUCH.ROTATE;
+    orbitControls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+    renderer.domElement.style.touchAction = 'none';
   };
   syncViewerTouchMode();
   mobileViewerQuery.addEventListener?.('change', syncViewerTouchMode);
@@ -630,60 +633,79 @@ function calculateVolume(geometry) {
 }
 
 function makeThumbnail(geometry, colorHex = '#c4c8ce') {
-  const width = 161, height = 117;
-  const baseColor = new THREE.Color(colorHex || '#c4c8ce');
+  const width = 161, height = 117, pixelRatio = 2;
   const canvas = document.createElement('canvas');
-  canvas.width = width * 2;
-  canvas.height = height * 2;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
   const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  ctx.clearRect(0, 0, width, height);
+  if (!renderer || !geometry?.attributes?.position?.count) return canvas.toDataURL('image/png');
 
-  const p = geometry.attributes.position;
   const { box } = geometryBounds(geometry);
   const center = new THREE.Vector3();
   box.getCenter(center);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const maxSize = Math.max(size.x, size.y, size.z, 1);
-  const scale = 104 / maxSize;
-  const project = v => ({
-    x: width / 2 + ((v.x - center.x) - (v.y - center.y)) * 0.7071 * scale,
-    y: height / 2 + ((v.x - center.x) + (v.y - center.y)) * 0.27 * scale - (v.z - center.z) * 0.82 * scale,
-    depth: (v.x + v.y + v.z)
+  geometry.computeBoundingSphere();
+  const radius = Math.max(geometry.boundingSphere?.radius || 1, 1);
+  const target = new THREE.WebGLRenderTarget(canvas.width, canvas.height, {
+    format: THREE.RGBAFormat,
+    type: THREE.UnsignedByteType,
+    depthBuffer: true,
+    stencilBuffer: false,
+    samples: 0
   });
+  target.texture.colorSpace = THREE.SRGBColorSpace;
 
-  const triCount = Math.floor(p.count / 3);
-  const stride = Math.max(1, Math.ceil(triCount / 1300));
-  const faces = [];
-  for (let tri = 0; tri < triCount; tri += stride) {
-    const i = tri * 3;
-    const a = new THREE.Vector3().fromBufferAttribute(p, i);
-    const b = new THREE.Vector3().fromBufferAttribute(p, i + 1);
-    const c = new THREE.Vector3().fromBufferAttribute(p, i + 2);
-    const pa = project(a), pb = project(b), pc = project(c);
-    const avgDepth = (pa.depth + pb.depth + pc.depth) / 3;
-    const normal = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
-    const light = Math.max(0, normal.dot(new THREE.Vector3(0.35, -0.45, 0.82)));
-    faces.push({ points: [pa, pb, pc], depth: avgDepth, light });
-  }
-  faces.sort((a, b) => a.depth - b.depth);
-  for (const face of faces) {
-    const shade = 0.48 + face.light * 0.52;
-    ctx.beginPath();
-    ctx.moveTo(face.points[0].x, face.points[0].y);
-    ctx.lineTo(face.points[1].x, face.points[1].y);
-    ctx.lineTo(face.points[2].x, face.points[2].y);
-    ctx.closePath();
-    ctx.fillStyle = `rgb(${Math.round(baseColor.r*255*shade)},${Math.round(baseColor.g*255*shade)},${Math.round(baseColor.b*255*shade)})`;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(25,30,38,.24)';
-    ctx.lineWidth = 0.35;
-    ctx.stroke();
+  const previewScene = new THREE.Scene();
+  previewScene.add(new THREE.HemisphereLight(0xffffff, 0x596273, 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 2.3);
+  key.position.set(2, -3, 4);
+  previewScene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+  fill.position.set(-3, 2, 2);
+  previewScene.add(fill);
+
+  const previewMaterial = new THREE.MeshStandardMaterial({
+    color: colorHex || '#c4c8ce',
+    metalness: 0.04,
+    roughness: 0.68,
+    side: THREE.DoubleSide
+  });
+  const previewMesh = new THREE.Mesh(geometry, previewMaterial);
+  previewScene.add(previewMesh);
+
+  const previewCamera = new THREE.PerspectiveCamera(34, width / height, Math.max(0.01, radius / 1000), radius * 20);
+  previewCamera.up.set(0, 0, 1);
+  const direction = modelFitDirection?.clone?.() || new THREE.Vector3(1, -1.2, 0.9).normalize();
+  previewCamera.position.copy(center).addScaledVector(direction, radius * 3.3);
+  previewCamera.lookAt(center);
+  previewCamera.updateProjectionMatrix();
+
+  const previousTarget = renderer.getRenderTarget();
+  const previousColor = renderer.getClearColor(new THREE.Color()).clone();
+  const previousAlpha = renderer.getClearAlpha();
+  const previousToneMapping = renderer.toneMapping;
+  try {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.setClearColor(0xffffff, 0);
+    renderer.setRenderTarget(target);
+    renderer.clear(true, true, true);
+    renderer.render(previewScene, previewCamera);
+    const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, canvas.width, canvas.height, pixels);
+    const image = ctx.createImageData(canvas.width, canvas.height);
+    for (let y = 0; y < canvas.height; y++) {
+      const sourceStart = (canvas.height - 1 - y) * canvas.width * 4;
+      image.data.set(pixels.subarray(sourceStart, sourceStart + canvas.width * 4), y * canvas.width * 4);
+    }
+    ctx.putImageData(image, 0, 0);
+  } finally {
+    renderer.setRenderTarget(previousTarget);
+    renderer.setClearColor(previousColor, previousAlpha);
+    renderer.toneMapping = previousToneMapping;
+    target.dispose();
+    previewMaterial.dispose();
   }
   return canvas.toDataURL('image/png');
 }
-
 function toBinarySTL(geometry) {
   const p = geometry.attributes.position;
   const triangleCount = Math.floor(p.count / 3);
