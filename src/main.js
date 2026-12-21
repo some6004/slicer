@@ -1390,6 +1390,14 @@ function showFileImportModal() {
   document.body.classList.add('file-import-open');
 }
 function closeFileImportModal() {
+  if (stagedProcessing) return;
+  for (const item of stagedFileItems) {
+    for (const converted of item.converted || []) {
+      for (const geometry of converted.geometries || []) geometry.dispose?.();
+    }
+  }
+  stagedFileItems = [];
+  renderStagedFiles();
   fileImportModal.hidden = true;
   document.body.classList.remove('file-import-open');
   fileInput.value = '';
@@ -1498,6 +1506,9 @@ async function processStagedFiles() {
   } finally {
     stagedProcessing = false;
     renderStagedFiles();
+    if (stagedFileItems.some(item => item.state === 'queued')) {
+      queueMicrotask(processStagedFiles);
+    }
   }
 }
 function addConvertedGeometry(fileName, geometries) {
