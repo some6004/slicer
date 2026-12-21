@@ -1,3 +1,10 @@
+import { sharedHeader, sharedFooter } from './site-shell.js';
+
+const sharedHeaderHost=document.querySelector('[data-shared-header]');
+if(sharedHeaderHost)sharedHeaderHost.outerHTML=sharedHeader();
+const sharedFooterHost=document.querySelector('[data-shared-footer]');
+if(sharedFooterHost)sharedFooterHost.outerHTML=sharedFooter();
+
 const featureContent = {
 slicing:{icon:"◈",kicker:"SLICE-BASED ESTIMATION",title:"OrcaSlicer와 실제 장비 프로파일로 계산해요.",text:"OrcaSlicer 슬라이싱 엔진에 실제 사업장에서 사용하는 프린터·노즐·출력 프로파일 설정을 적용해 모델을 슬라이싱해요. 생성된 G-code를 분석해 재료 사용량과 예상 출력 시간을 산출하고, 이를 견적에 반영해요.",tags:["OrcaSlicer 엔진","실제 장비 프로파일","G-code 출력 데이터"]},
 cost:{icon:"◎",kicker:"REALISTIC COST FACTORS",title:"여러 비용 요소를 함께 반영해요.",text:"기본 작업비, 소재 종류와 사용 무게, 출력 시간, 출력 난이도, 서포트 생성량과 제거 작업 등 다양한 항목을 반영해요. 사업 운영에서 놓치기 쉬운 작업 비용까지 견적에 담을 수 있어요.",tags:["기본요금","소재·무게","출력시간·난이도","서포트"]},
