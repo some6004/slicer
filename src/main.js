@@ -867,7 +867,7 @@ function splitSelectedPart(axis,cutValue){
 function createViewerOverlay(){
  viewerOverlay=document.createElement('div');viewerOverlay.className='viewer-overlay';
  const list=document.createElement('div');list.id='viewerModelList';list.className='viewer-model-list';viewerOverlay.append(list);
- const warning=document.createElement('div');warning.hidden=true;warning.className='viewer-overlimit-warning';warning.id='viewerOverlimitWarning';warning.textContent='최대 출력 사이즈를 초과한 모델입니다. 축소하거나 분할해 주세요.';viewerOverlay.append(warning);
+ const warning=document.createElement('div');warning.hidden=true;warning.className='viewer-overlimit-warning';warning.id='viewerOverlimitWarning';warning.textContent='최대 출력 사이즈 초과 · 모델을 축소하거나 분할해 주세요.';stage.append(warning);
  const actions=document.createElement('div');actions.className='viewer-actions';
  const toggle=document.createElement('button');toggle.type='button';toggle.id='scaleToggle';toggle.textContent='모델 사이즈 변경';actions.append(toggle);viewerOverlay.append(actions);
  const panel=document.createElement('div');panel.id='viewerScale';panel.className='viewer-scale';
@@ -938,6 +938,7 @@ function updateViewerModelInfo(part){
 }
 function updateViewerOverlay(){
  if(!viewerOverlay)return;
+ const overLimit=parts.some(p=>!isWithinBuildVolume(p.geometry));const warning=document.getElementById('viewerOverlimitWarning');if(warning)warning.hidden=!overLimit;
  const list=viewerOverlay.querySelector('#viewerModelList');list.replaceChildren();
  for(const [index,p] of parts.entries()){
   p.thumbnail=makeThumbnail(p.geometry,p.options?.colorHex||'#c4c8ce');
@@ -1584,6 +1585,7 @@ document.addEventListener('drop', event => {
   if (event.dataTransfer?.files?.length) event.preventDefault();
 }, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
+pickModelFiles?.addEventListener('click', event => { event.preventDefault(); fileInput.removeAttribute('disabled'); fileInput.click(); });
 // Native label-to-input activation is used here for iOS Safari, Android and desktop browsers.
 fileInput.accept = ACCEPTED_FILE_INPUT;
 fileInput.multiple = true;
