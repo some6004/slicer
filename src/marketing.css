@@ -1741,3 +1741,21 @@ body.process-help-open{overflow:hidden}
   font-size:clamp(29px,7.5vw,36px)!important;
  }
 }
+
+
+/* Override legacy FAQ animation on the same item class; hide first, then stagger once. */
+.faq-section .faq-list>.faq-item{opacity:0!important;transform:translateY(18px)!important;animation:none!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing{animation:faqListStaggerIn .58s cubic-bezier(.2,.72,.2,1) both!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(1){animation-delay:0ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(2){animation-delay:70ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(3){animation-delay:140ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(4){animation-delay:210ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(5){animation-delay:280ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(6){animation-delay:350ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(7){animation-delay:420ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(8){animation-delay:490ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(9){animation-delay:560ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(10){animation-delay:630ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(11){animation-delay:700ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(12){animation-delay:770ms!important}
+.faq-section .section-inner.is-entering .faq-list>.faq-item.is-revealing:nth-child(13){animation-delay:840ms!important}
