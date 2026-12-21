@@ -1462,7 +1462,8 @@ function renderStagedFiles() {
   const count = stagedFileItems.filter(x => x.state !== 'linked').length;
   fileImportCount.textContent = count ? count + '개 모델 파일' : '선택한 파일 없음';
   uploadSelectedFiles.disabled = stagedProcessing || !stagedFileItems.some(x => x.state === 'ready');
-  uploadSelectedFiles.textContent = stagedProcessing ? 'STL 변환 중…' : '선택파일 업로드';
+  uploadSelectedFiles.textContent = stagedProcessing ? '잠시만 기다리세요' : '선택파일 업로드';
+  uploadSelectedFiles.classList.toggle('is-processing',stagedProcessing);
 }
 function queueSelectedFiles(fileList) {
   const keys = new Set(stagedFileItems.map(x => x.key));
@@ -2328,7 +2329,7 @@ function openAdminSettings(kind){
  source.removeAttribute('hidden');
  source.open=true;
  adminSettingsBody.replaceChildren(source);
- adminSettingsModal.hidden=false;
+ adminSettingsModal.hidden=false;adminSettingsModal.dataset.theme=document.documentElement.dataset.theme||'dark';
 }
 function closeAdminSettings(){
  const source=adminSettingsBody?.querySelector('details');
@@ -2345,7 +2346,7 @@ document.querySelector('#saveTrialQuote')?.addEventListener('click',renderQuotat
 document.querySelector('#trialMessageClose')?.addEventListener('click',()=>document.querySelector('#trialMessageModal').hidden=true);
 document.querySelector('#quotationClose')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
 document.querySelector('#quotationBackdrop')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
-document.querySelector('#quotationPdf')?.addEventListener('click',()=>window.print());
+document.querySelector('#quotationPdf')?.addEventListener('click',()=>{const paper=document.querySelector('#quotationPaper');const win=window.open('','_blank');if(!win){window.print();return;}win.document.write('<!doctype html><html lang=ko><head><meta charset=utf-8><title>견적서</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial;color:#18232d}.quotation-paper{width:100%}.quotation-paper table{width:100%;border-collapse:collapse;table-layout:fixed}.quotation-paper th,.quotation-paper td{border:1px solid #ccd4da;padding:5px;overflow-wrap:anywhere}.quotation-paper th{background:#18394b;color:white}.quotation-paper img{width:42px;height:36px;object-fit:contain}.quotation-paper tr,.quotation-total,.quotation-notes,footer{break-inside:avoid;page-break-inside:avoid}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>'+paper.outerHTML+'</body></html>');win.document.close();win.focus();setTimeout(()=>win.print(),300);});
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderQuotationPreview(){
  const target=document.querySelector('#quotationPaper');const date=new Date().toLocaleDateString('ko-KR');
@@ -2354,3 +2355,24 @@ function renderQuotationPreview(){
  target.innerHTML='<div class="quotation-brand"><div class="quotation-logo"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 29 32 4 60 29M12 23v29h40V23M27 52V35h11v17" fill="none" stroke="#e52b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>(회사명)</span></div><div><b>(회사명)</b><small>3D PRINTING SERVICE</small></div><strong>견적샘플</strong></div><div class="quotation-rule"></div><div class="quotation-title"><h1>견 적 서</h1><span>QUOTATION · '+date+'</span></div><div class="quotation-meta"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>(회사명) · (대표자)</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="quotation-recipient"><b>(고객명)</b> 귀하 <small>사업자등록번호 (고객 사업자등록번호) · 건명 3D프린터 출력물 제작</small></div><table><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="quotation-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 (10%) <b>'+formatMoney(tax)+'</b></span><strong>총 합계 <b>'+formatMoney(grand)+'</b></strong></div><div class="quotation-notes"><div><b>결제 방법</b><span>(결제 방법)</span></div><div><b>계좌 정보</b><span>(은행명 · 계좌번호 · 예금주)</span></div><div><b>견적 유효기간</b><span>견적일로부터 30일 이내</span></div><div><b>비고</b><span>체험하기에서 생성한 견적 샘플이며 실제 발송·결제 효력이 없습니다.</span></div></div><footer><b>(회사명)</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>(대표자 서명)</i></footer>';
  document.querySelector('#quotationModal').hidden=false;
 }
+
+
+/* Admin settings enhancements */
+const enabledMaterialKey='slicer.quote.enabled-materials.v1';
+function getEnabledMaterials(){try{return JSON.parse(localStorage.getItem(enabledMaterialKey)||'{"PLA":true,"PETG":true,"ABS":true,"PLA-CF":true,"TPU":true}')}catch{return {PLA:true,PETG:true,ABS:true,'PLA-CF':true,TPU:true}}}
+function syncEnabledMaterials(){const enabled=getEnabledMaterials();const select=document.querySelector('#material');if(!select)return;select.querySelectorAll('option').forEach(option=>{if(option.value)option.disabled=enabled[option.value]===false});if(select.selectedOptions[0]?.disabled){const next=[...select.options].find(o=>o.value&&!o.disabled);if(next)select.value=next.value;}}
+function installMaterialControls(){
+ const detail=document.querySelector('.pricing-config:not(.machine-config) details');if(!detail||detail.querySelector('.material-rate-grid'))return;
+ const grid=document.createElement('div');grid.className='material-rate-grid';
+ const enabled=getEnabledMaterials();
+ [['PLA','ratePLA'],['PETG','ratePETG'],['ABS','rateABS'],['PLA-CF','ratePLACF'],['TPU','rateTPU']].forEach(([name,id])=>{const row=document.createElement('label');row.className='material-rate-row';const check=document.createElement('input');check.type='checkbox';check.checked=enabled[name]!==false;check.addEventListener('change',()=>{const v={};grid.querySelectorAll('input[type=checkbox]').forEach(x=>v[x.dataset.material]=x.checked);localStorage.setItem(enabledMaterialKey,JSON.stringify(v));syncEnabledMaterials();invalidateQuotes();});check.dataset.material=name;const title=document.createElement('b');title.textContent=name;const field=document.querySelector('#'+id);const rateWrap=document.createElement('span');rateWrap.append(field,' 원/g');row.append(check,title,rateWrap);grid.append(row);});
+ const desc=document.createElement('p');desc.className='setting-description';desc.textContent='체크한 소재만 고객의 출력 옵션에서 선택할 수 있습니다. 단가는 필라멘트 구매가와 운영 기준에 맞춰 입력하세요.';
+ detail.querySelector('.rate-grid')?.before(grid,desc);
+ const labels=detail.querySelectorAll('.rate-grid label');const explanations=['예상 출력 시간에 적용하는 장비 가동 비용입니다.','모델 확인과 출력 준비에 필요한 기본 작업 비용입니다.','서포트 제거를 요청한 모델에 적용하는 기본 비용입니다.','슬라이싱 결과의 서포트 중량에 따라 계산합니다.','계산 금액이 낮더라도 모델당 적용하는 최소 금액입니다.'];
+ labels.forEach((label,i)=>{if(!label.querySelector('small')){const small=document.createElement('small');small.textContent=explanations[i]||'';label.append(small);}});
+ const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
+ document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{const button=document.querySelector('#calculateSampleCube'),result=document.querySelector('#sampleCubeResult');if(!engineReady||busy)return;button.disabled=true;button.textContent='잠시만 기다리세요';result.textContent='실제 슬라이싱 중…';try{const g=new THREE.BoxGeometry(100,100,100);const bytes=toBinarySTL(g);g.dispose();const material=document.querySelector('#sampleCubeMaterial').value;const options={...readOptions(),material,quantity:1};await session.init(buildSlicerConfig(options));const gcode=await session.slice(bytes);const metrics=extractSliceMetrics(gcode,material);const price=calculatePrice(metrics,options,getRates());result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);}catch(error){result.textContent='계산 실패: '+(error?.message||String(error));}finally{button.disabled=false;button.textContent='예상금액 계산하기';}});
+}
+installMaterialControls();syncEnabledMaterials();
+const profile=document.querySelector('#machineProfile');
+if(profile){profile.addEventListener('change',()=>{const [name,x,y,z,nozzle]=profile.value.split('|');document.querySelector('#machineName').value=name;document.querySelector('#bedSizeX').value=x;document.querySelector('#bedSizeY').value=y;document.querySelector('#bedSizeZ').value=z;document.querySelector('#nozzleDiameter').value=nozzle;saveMachineSettings();createBuildPlate();invalidateQuotes();});}
