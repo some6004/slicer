@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ededed"><title>단추연구소 | 구독 신청</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/src/marketing.css"><link rel="stylesheet" href="/src/subscribe.css"></head>
 <body class="subscribe-page">
-<header class="site-header"><a class="site-brand" href="/" aria-label="단추연구소 홈"><span class="brand-mark">D</span><span class="brand-word">단추연구소<small>고객과 기업을 잇는 단추</small><i>danchu lab</i></span></a><nav class="site-nav"><a href="/">메인으로</a><a class="nav-try" href="/experience/">체험하기 <span>↗</span></a></nav></header>
+<div data-shared-header></div>
 <main class="subscribe-main"><div class="subscribe-shell">
 <div class="subscribe-intro"><div class="eyebrow purple-eyebrow">GET STARTED WITH SLICER</div><h1>내 사업장 전용<br><em>자동견적 페이지를 만들어요.</em></h1><p>요금제를 선택하고 관리자 계정 정보를 입력해 주세요.<br>가입이 완료되면 전용 견적 페이지와 관리자 페이지를 제공하는 구조로 준비하고 있어요.</p><div class="url-preview"><span class="url-preview-label">전용 주소 예시</span><b id="quoteUrlPreview">your-id.서비스도메인</b><small id="adminUrlPreview">your-id.서비스도메인/admin</small></div></div>
 <form class="subscribe-card" id="subscribeForm">
@@ -20,7 +20,7 @@
 <button class="subscribe-pay-button" type="button" disabled>결제 연동 준비 중</button>
 <p class="payment-hint">현재는 구독신청 화면의 틀을 준비하고 있어요. 실제 회원가입, 결제, 전용 주소 발급은 결제·계정 시스템을 연결한 뒤 활성화할 예정이에요.</p>
 </form></div></main>
-<footer class="subscribe-footer"><div class="footer-brand"><span class="brand-mark small-mark">D</span><b>단추연구소</b><small>danchu lab · 고객과 기업을 잇는 단추</small></div><div class="footer-links"><button type="button" data-modal="payment">결제 및 환불 안내</button><button type="button" data-modal="signup">회원가입 안내</button><button type="button" data-modal="business">사업자 정보</button><button type="button" data-modal="terms">이용약관</button><button type="button" data-modal="privacy">개인정보처리방침</button></div></footer>
+<div data-shared-footer></div>
 <dialog class="site-modal" id="siteModal"><div class="modal-head"><div><span class="eyebrow purple-eyebrow">SLICER INFORMATION</span><h2 id="modalTitle">안내</h2></div><button class="modal-close" type="button" aria-label="닫기">×</button></div><div class="modal-content" id="modalContent"></div><div class="modal-actions"><button type="button" class="button button-primary modal-close">확인</button></div></dialog>
 <script type="module" src="/src/marketing.js"></script><script type="module" src="/src/subscribe.js"></script>
 </body></html>
