@@ -177,3 +177,13 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 @media(max-width:760px){
  .subscribe-page .site-footer{padding-left:14px!important;padding-right:14px!important}
 }
+
+/* Payment/signup header is intentionally identical to the marketing header. */
+.subscribe-page .site-header .site-brand{display:flex!important;align-items:center!important;gap:7px!important}
+.subscribe-page .site-header .site-brand>.brand-symbol{flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;align-self:center!important;margin:0!important;object-fit:contain!important}
+.subscribe-page .site-header .site-brand>.brand-name{font-size:27px!important;line-height:1.1!important;letter-spacing:-1px!important;white-space:nowrap!important}
+.subscribe-page .site-header .site-brand>.header-brand-copy{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;min-width:0!important;letter-spacing:0!important}
+.subscribe-page .site-header .site-brand>.header-brand-copy>b{font-size:14px!important;letter-spacing:1px!important;line-height:1.15!important;color:#333!important;white-space:nowrap!important}
+.subscribe-page .site-header .site-brand>.header-brand-copy>small{font-size:11px!important;letter-spacing:0!important;line-height:1.2!important;color:#777!important;white-space:nowrap!important}
+@media(max-width:760px){.subscribe-page .site-header .site-brand{gap:5px!important}.subscribe-page .site-header .site-brand>.brand-symbol{flex-basis:27px!important;width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;max-width:27px!important;max-height:27px!important}.subscribe-page .site-header .site-brand>.brand-name{font-size:21px!important;letter-spacing:-.7px!important}.subscribe-page .site-header .site-brand>.header-brand-copy{gap:2px!important}.subscribe-page .site-header .site-brand>.header-brand-copy>b,.subscribe-page .site-header .site-brand>.header-brand-copy>small{font-size:9px!important}.subscribe-page .site-header .site-brand>.header-brand-copy>b{letter-spacing:.65px!important}}
+
