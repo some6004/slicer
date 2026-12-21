@@ -2069,7 +2069,7 @@ async function saveDraftNow(){
  if(draftRestoring||!engineReady||busy){if(busy)draftSaveQueued=true;return;}if(!parts.length&&!draftDirty)return;if(draftSaveInProgress){draftSaveQueued=true;return;}
  draftSaveInProgress=true;try{const snap=collectDraftSnapshot();await writeDraft(snap);updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);}catch(e){console.warn('임시 저장 실패',e);updateDraftStatus('임시 저장 실패 · 브라우저 저장 공간을 확인해 주세요');}finally{draftSaveInProgress=false;if(draftSaveQueued){draftSaveQueued=false;scheduleDraftSave();}}
 }
-function scheduleDraftSave(){if(draftRestoring||!engineReady)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,750);}
+function scheduleDraftSave(){if(draftRestoring||!engineReady)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,350);}
 function restoreDraftSnapshot(snap){
  draftRestoring=true;try{
   for(const [id,value] of Object.entries(snap.fields||{})){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!value;else el.value=value;}
