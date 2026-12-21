@@ -12,7 +12,7 @@ import { unzipSync } from 'three/addons/libs/fflate.module.js';
 export const BASIC_EXTENSIONS = ['stl', 'step', 'stp'];
 export const PREMIUM_EXTENSIONS = ['3mf','3dm','obj','ply','amf','glb','gltf','iges','igs','svg','zip'];
 export const ALL_MODEL_EXTENSIONS = [...BASIC_EXTENSIONS, ...PREMIUM_EXTENSIONS];
-export const ACCEPTED_FILE_INPUT = ALL_MODEL_EXTENSIONS.map(ext => '.' + ext).join(',');
+export const ACCEPTED_FILE_INPUT = [...ALL_MODEL_EXTENSIONS, 'bin'].map(ext => '.' + ext).join(',');
 
 function extOf(name = '') { const clean=String(name).split(/[?#]/)[0]; return clean.includes('.')?clean.split('.').pop().toLowerCase():''; }
 function progress(cb,n,msg){cb?.(Math.max(0,Math.min(100,n)),msg);}
@@ -92,8 +92,8 @@ async function convertOne(file,relatedFiles=[],cb=()=>{}){
   if(ext==='svg')return convertSvg(file);
   throw new Error('지원하지 않는 파일 형식입니다.');
 }
-export async function convertUploadFile(file,onProgress=()=>{}){
-  if(extOf(file.name)!=='zip'){return [{name:file.name,geometries:await convertOne(file,[],onProgress)}];}
+export async function convertUploadFile(file,onProgress=()=>{},relatedFiles=[]){
+  if(extOf(file.name)!=='zip'){return [{name:file.name,geometries:await convertOne(file,relatedFiles,onProgress)}];}
   progress(onProgress,12,'ZIP 압축 해제 중');
   const entries=Object.entries(unzipSync(new Uint8Array(await file.arrayBuffer())))
     .filter(([name,data])=>data?.length&&ALL_MODEL_EXTENSIONS.includes(extOf(name))&&extOf(name)!=='zip');
