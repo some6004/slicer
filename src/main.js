@@ -142,6 +142,8 @@ themeButtons.forEach(button => button.addEventListener('click', () => { applyThe
 
 
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
+let modelFitDistance = 0;
+const modelFitDirection = new THREE.Vector3(1.45, -1.65, 1.15).normalize();
 let session = null;
 let viewerOverlay;
 let engineReady = false;
@@ -697,9 +699,26 @@ function toBinarySTL(geometry) {
 }
 
 function fitCamera() {
- const m=getMachineConfig(),d=Math.max(m.bedX,m.bedY,m.bedZ)/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.8)*1.18;
- const target=new THREE.Vector3(0,0,m.bedZ/2),dir=new THREE.Vector3(1.45,-1.65,1.15).normalize();
- camera.up.set(0,0,1);camera.position.copy(target).addScaledVector(dir,d);camera.near=Math.max(.01,d/1000);camera.far=d*100;camera.updateProjectionMatrix();orbitControls.target.copy(target);orbitControls.minDistance=Math.max(2,d*.12);orbitControls.maxDistance=d*8;orbitControls.update();
+ if (!camera || !orbitControls || !activeMesh) return;
+ activeMesh.geometry.computeBoundingSphere();
+ const sphere = activeMesh.geometry.boundingSphere;
+ const target = sphere.center.clone();
+ const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+ const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(camera.aspect, 0.01));
+ const limitingFov = Math.min(verticalFov, horizontalFov);
+ // Keep the model occupying about 80% of the available viewer frame.
+ modelFitDistance = Math.max(sphere.radius, 1) / Math.sin(limitingFov / 2) / 0.8;
+ camera.up.set(0, 0, 1);
+ camera.position.copy(target).addScaledVector(modelFitDirection, modelFitDistance);
+ camera.near = Math.max(0.01, modelFitDistance / 1000);
+ camera.far = modelFitDistance * 100;
+ camera.updateProjectionMatrix();
+ orbitControls.target.copy(target);
+ orbitControls.minDistance = Math.max(1, modelFitDistance * 0.08);
+ orbitControls.maxDistance = modelFitDistance * 8;
+ orbitControls.update();
+ const slider = viewerOverlay?.querySelector('#viewerZoom');
+ if (slider) slider.value = '100';
 }
 
 function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
@@ -839,6 +858,17 @@ function createViewerOverlay(){
  splitPanel.querySelector('#splitConfirm').addEventListener('click',()=>{const axis=splitAxis,cut=splitCut;removeSplitPlane();splitPanel.classList.remove('open');splitSelectedPart(axis,cut);});
 
  const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
+ const viewTools=document.createElement('div');viewTools.className='viewer-view-tools';viewTools.innerHTML='<button type="button" class="viewer-zoom-plus" aria-label="확대">＋</button><input id="viewerZoom" class="viewer-zoom-slider" type="range" min="50" max="180" step="5" value="100" aria-label="화면 확대 및 축소"><button type="button" class="viewer-zoom-minus" aria-label="축소">−</button><button type="button" id="viewerCenter" class="viewer-center-button">모델 가운데로 보기</button>';
+ stage.append(viewTools);
+ const zoomSlider=viewTools.querySelector('#viewerZoom');
+ const setZoom=value=>{const next=Math.max(50,Math.min(180,Number(value)||100));zoomSlider.value=String(next);if(!modelFitDistance||!activeMesh)return;const distance=modelFitDistance*100/next;camera.position.copy(orbitControls.target).addScaledVector(modelFitDirection,distance);camera.updateProjectionMatrix();orbitControls.update();};
+ viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)+10));
+ viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)-10));
+ zoomSlider.addEventListener('input',event=>setZoom(event.target.value));
+ viewTools.querySelector('#viewerCenter').addEventListener('click',()=>{if(activeMesh)fitCamera();});
+ const updateViewTools=()=>{viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=!activeMesh);};
+ viewTools.dataset.updateDisabled='true';
+ window.addEventListener('slicer-viewer-model-change',updateViewTools);
  stage.append(viewerOverlay);
  toggle.onclick=()=>{panel.classList.toggle('open');splitPanel.classList.remove('open');};panel.querySelector('#scaleClose').onclick=()=>panel.classList.remove('open');
  splitButton.onclick=()=>{splitPanel.classList.toggle('open');panel.classList.remove('open');if(!splitPanel.classList.contains('open')){if(splitPlane){scene.remove(splitPlane);splitPlane.geometry.dispose();splitPlane.material.dispose();splitPlane=null;}splitPanel.querySelector('.split-position').hidden=true;}};
@@ -871,6 +901,8 @@ function renderActivePart() {
   }
 
   if (!part) {
+    modelFitDistance = 0;
+    stage.querySelectorAll('.viewer-view-tools button,.viewer-view-tools input').forEach(control=>control.disabled=true);
     modelInfo.textContent = '모델 없음';
     emptyDrop.hidden = false;
     document.querySelectorAll('.orientation-tools button').forEach(button => button.disabled = true);
@@ -886,6 +918,7 @@ function renderActivePart() {
   scene.add(activeMesh);
   activeMesh.rotation.set(0, 0, 0);
   fitCamera();
+  stage.querySelectorAll('.viewer-view-tools button,.viewer-view-tools input').forEach(control=>control.disabled=false);
   updateViewerOverlay();
 
   const { size } = geometryBounds(part.geometry);
