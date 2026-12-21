@@ -1963,4 +1963,32 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   }
 }
 
+
+/* Vertically center the smaller logo against the Korean brand-name line only. */
+.site-header .site-brand {
+  align-items: flex-start !important;
+}
+.site-header .site-brand > .brand-symbol {
+  align-self: flex-start !important;
+  margin-top: 5px !important;
+}
+.site-header .site-brand .brand-word {
+  align-self: flex-start !important;
+}
+.site-header .site-brand .brand-line {
+  height: 42px !important;
+  min-height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+@media (max-width: 760px) {
+  .site-header .site-brand > .brand-symbol {
+    margin-top: 2px !important;
+  }
+  .site-header .site-brand .brand-line {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+}
+
 }
