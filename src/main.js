@@ -373,6 +373,7 @@ function initViewer() {
   orbitControls = new OrbitControls(camera, renderer.domElement);
   orbitControls.enableDamping = true;
   orbitControls.dampingFactor = 0.075;
+  orbitControls.addEventListener("change", scheduleDraftSave);
   orbitControls.zoomSpeed = 0.7;
   orbitControls.screenSpacePanning = false;
   orbitControls.minDistance = 10;
@@ -1427,6 +1428,7 @@ async function addFiles(fileList) {
     updateFileMeta();
     invalidateQuotes();
     setStatus(`모델 ${parts.length}개를 불러왔습니다. 출력 옵션을 선택하고 견적을 확인하세요.`, 'success');
+    scheduleDraftSave();
   }
   fileInput.value = '';
 }
@@ -2005,6 +2007,7 @@ async function createQuote() {
     } else {
       setStatus(`일부 모델 산출불가 · 산출 가능한 ${successCount}개 모델 금액 ${formatMoney(total)} · 산출불가 모델은 문의해 주세요.`, 'error');
     }
+    scheduleDraftSave();
   } catch (error) {
     console.error(error);
     setStatus(error?.message || String(error), 'error');
@@ -2012,6 +2015,7 @@ async function createQuote() {
     hideQuoteLoading();
     busy = false;
     updateQuoteButton();
+    if (draftSaveQueued) { draftSaveQueued = false; scheduleDraftSave(); }
   }
 }
 quoteButton.addEventListener('click', createQuote);
@@ -2039,7 +2043,67 @@ document.querySelector('#reset').addEventListener('click', () => {
   setStatus('STL 파일을 추가하면 견적을 확인할 수 있습니다.');
   renderQuoteList();
   updateQuoteButton();
+  await clearDraftStorage();
+  updateDraftStatus("임시 저장 내용 없음");
+  openHowtoGuide();
 });
+
+
+/* IndexedDB autosave: persist geometry, options, quotes and camera state locally. */
+const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = 'current-work';
+let draftSaveTimer = null, draftSaveInProgress = false, draftSaveQueued = false, draftRestoring = false, draftDirty = false;
+function openDraftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DRAFT_DB_NAME,DRAFT_DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(DRAFT_STORE))r.result.createObjectStore(DRAFT_STORE);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+async function readDraft(){const db=await openDraftDB();return new Promise((resolve,reject)=>{const r=db.transaction(DRAFT_STORE,'readonly').objectStore(DRAFT_STORE).get(DRAFT_KEY);r.onsuccess=()=>{db.close();resolve(r.result||null);};r.onerror=()=>{db.close();reject(r.error);};});}
+async function writeDraft(data){const db=await openDraftDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).put(data,DRAFT_KEY);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error('저장 실패'));};});}
+async function clearDraftStorage(){try{const db=await openDraftDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).delete(DRAFT_KEY);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);});db.close();}catch(e){console.warn('임시 저장 삭제 실패',e);}}
+function updateDraftStatus(message,savedAt){const el=document.getElementById('draftStatus');if(!el)return;const label=el.querySelector('span:last-child');if(label)label.textContent=message;el.classList.toggle('is-saved',!!savedAt);if(savedAt)el.title='마지막 저장: '+new Date(savedAt).toLocaleString('ko-KR');else el.removeAttribute('title');}
+function serializeGeometry(g){const attributes={};for(const [name,a] of Object.entries(g.attributes))attributes[name]={itemSize:a.itemSize,normalized:a.normalized,arrayType:a.array.constructor.name,array:Array.from(a.array)};return {attributes,index:g.index?{arrayType:g.index.array.constructor.name,array:Array.from(g.index.array)}:null,groups:g.groups.map(x=>({...x}))};}
+function typedArrayFrom(type,values){const types={Float32Array,Float64Array,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array};return new (types[type]||Float32Array)(values);}
+function deserializeGeometry(d){const g=new THREE.BufferGeometry();for(const [name,a] of Object.entries(d.attributes||{}))g.setAttribute(name,new THREE.BufferAttribute(typedArrayFrom(a.arrayType,a.array),a.itemSize,a.normalized));if(d.index)g.setIndex(new THREE.BufferAttribute(typedArrayFrom(d.index.arrayType,d.index.array),1));for(const x of d.groups||[])g.addGroup(x.start,x.count,x.materialIndex);g.computeBoundingBox();g.computeBoundingSphere();if(!g.attributes.normal&&g.attributes.position)g.computeVertexNormals();return g;}
+function collectDraftSnapshot(){
+ const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
+ const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:serializeGeometry(p.baseGeometry),geometry:serializeGeometry(p.geometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null}));
+ return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'dark'};
+}
+async function saveDraftNow(){
+ if(draftRestoring||!engineReady||busy){if(busy)draftSaveQueued=true;return;}if(!parts.length&&!draftDirty)return;if(draftSaveInProgress){draftSaveQueued=true;return;}
+ draftSaveInProgress=true;try{const snap=collectDraftSnapshot();await writeDraft(snap);updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);}catch(e){console.warn('임시 저장 실패',e);updateDraftStatus('임시 저장 실패 · 브라우저 저장 공간을 확인해 주세요');}finally{draftSaveInProgress=false;if(draftSaveQueued){draftSaveQueued=false;scheduleDraftSave();}}
+}
+function scheduleDraftSave(){if(draftRestoring||!engineReady)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,750);}
+function restoreDraftSnapshot(snap){
+ draftRestoring=true;try{
+  for(const [id,value] of Object.entries(snap.fields||{})){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!value;else el.value=value;}
+  const color=snap.fields?.color;if(color){const btn=Array.from(document.querySelectorAll('#colorMenu [data-color]')).find(x=>x.dataset.color===color);const hex=btn?.dataset.hex||snap.parts?.find(x=>x.options)?.options?.colorHex||'#c4c8ce';syncColorPicker(color,hex);}
+  parts=(snap.parts||[]).map(p=>({...p,originalGeometry:deserializeGeometry(p.originalGeometry),baseGeometry:deserializeGeometry(p.baseGeometry),geometry:deserializeGeometry(p.geometry),thumbnail:'',quote:p.quote||null}));
+  activePartId=snap.activePartId??parts[0]?.id??null;sourceFileCount=snap.sourceFileCount||0;nextPartId=snap.nextPartId||parts.reduce((n,p)=>Math.max(n,p.id),0)+1;quoteOptionsKey=snap.quoteOptionsKey||'';
+  renderQuoteList();updateFileMeta();renderActivePart();
+  if(snap.camera&&camera&&orbitControls){camera.position.fromArray(snap.camera.position);camera.quaternion.fromArray(snap.camera.quaternion);camera.zoom=snap.camera.zoom||1;camera.updateProjectionMatrix();orbitControls.target.fromArray(snap.camera.target);orbitControls.update();}
+  document.querySelector('#quoteTimestamp').textContent=snap.quoteTimestamp||'';applyTheme(snap.theme||'dark');if(scene)scene.background=new THREE.Color((snap.theme||'dark')==='light'?'#e5e7eb':'#111827');
+  renderQuoteList();updateQuoteButton();draftDirty=true;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);setStatus('임시 저장된 작업을 불러왔습니다.','success');
+ }finally{draftRestoring=false;}
+}
+function showDraftChoice(snap){
+ const overlay=document.createElement('div');overlay.className='draft-restore-overlay';
+ const box=document.createElement('section');box.className='draft-restore-dialog';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const title=document.createElement('h2');title.textContent='이전 작업이 임시 저장되어 있습니다.';
+ const p=document.createElement('p');p.append(document.createTextNode(new Date(snap.savedAt).toLocaleString('ko-KR')+'에 작업하시던 내용이 임시 저장되어 있습니다. 내용을 불러올까요?'));
+ const summary=document.createElement('div');summary.className='draft-restore-summary';summary.textContent=snap.parts?.length?'STL 모델 '+snap.parts.length+'개와 출력 옵션, 견적 내역이 저장되어 있습니다.':'이전 출력 옵션과 작업 설정이 저장되어 있습니다.';
+ const actions=document.createElement('div');actions.className='draft-restore-actions';
+ const load=document.createElement('button');load.type='button';load.className='draft-restore-load';load.textContent='불러오기';
+ const fresh=document.createElement('button');fresh.type='button';fresh.className='draft-restore-new';fresh.textContent='새로 작성';
+ const note=document.createElement('small');note.textContent='새로 작성하면 이전 작업 내용은 모두 초기화되며 복구할 수 없습니다.';
+ actions.append(load,fresh);box.append(title,p,summary,actions,note);overlay.append(document.createElement('div'),box);overlay.firstChild.className='draft-restore-backdrop';document.body.append(overlay);
+ return new Promise(resolve=>{load.onclick=()=>{overlay.remove();resolve('load');};fresh.onclick=()=>{overlay.remove();resolve('new');};});
+}
+async function handleDraftOnReady(){
+ updateDraftStatus('임시 저장 확인 중…');let snap=null;try{snap=await readDraft();}catch(e){console.warn('임시 저장 확인 실패',e);}
+ if(snap?.savedAt){const choice=await showDraftChoice(snap);if(choice==='load'){restoreDraftSnapshot(snap);return;}await clearDraftStorage();draftDirty=false;updateDraftStatus('새 작업 시작 · 임시 저장 대기 중');openHowtoGuide();return;}
+ updateDraftStatus('임시 저장 대기 중');openHowtoGuide();
+}
+document.addEventListener('input',e=>{if(e.target.closest('.settings-panel,.viewer-scale'))scheduleDraftSave();},true);
+document.addEventListener('change',e=>{if(e.target.closest('.settings-panel,.viewer-scale'))scheduleDraftSave();},true);
+document.addEventListener('click',e=>{if(e.target.closest('.settings-panel,.viewer-toolbar,.viewer-model-list,.viewer-view-tools,.orientation-tools,#quoteItems,#splitPanel,#viewerScale'))setTimeout(scheduleDraftSave,100);},true);
+window.addEventListener('pagehide',()=>{if(draftDirty&&engineReady&&!busy)saveDraftNow();});
 
 function openHowtoGuide() {
   const modal = document.getElementById('howtoModal');
@@ -2100,7 +2164,7 @@ async function connectEngine() {
   } finally {
     hideQuoteLoading();
     updateQuoteButton();
-    if (engineReady) openHowtoGuide();
+    if (engineReady) await handleDraftOnReady();
   }
 }
 connectEngine();
