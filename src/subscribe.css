@@ -19,3 +19,25 @@
 .trial-choice .plan-choice-content strong{color:#7954d8}
 .trial-choice .plan-choice-content em{font-size:10px}
 @media(max-width:760px){.plan-select{grid-template-columns:1fr 1fr}.trial-choice{grid-column:1/-1}}
+
+.subscribe-page .site-nav{display:flex;align-items:center;gap:14px}
+.subscribe-page .theme-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e5deef;border-radius:9px;background:#f5f2fa}
+.subscribe-page .theme-switch button{padding:6px 9px;border:0;border-radius:6px;background:transparent;color:#776b8d;font:700 10px inherit;cursor:pointer}
+.subscribe-page .theme-switch button[aria-pressed=true]{background:#fff;color:#5d3da9;box-shadow:0 1px 5px #25144b18}
+html[data-subscribe-theme=dark] .subscribe-page{background:#111318;color:#f1f2f4}
+html[data-subscribe-theme=dark] .subscribe-page .site-header,html[data-subscribe-theme=dark] .subscribe-footer{background:#171a20;border-color:#2b3039;color:#e8eaf0}
+html[data-subscribe-theme=dark] .subscribe-intro h1{color:#f3f4f6}
+html[data-subscribe-theme=dark] .subscribe-intro h1 em{color:#c4c7ce}
+html[data-subscribe-theme=dark] .subscribe-intro>p,html[data-subscribe-theme=dark] .form-heading small,html[data-subscribe-theme=dark] .form-field>span,html[data-subscribe-theme=dark] .form-field small{color:#aeb4c0}
+html[data-subscribe-theme=dark] .subscribe-card,html[data-subscribe-theme=dark] .url-preview{background:#1b1f27;border-color:#343a46;box-shadow:none;color:#eef0f4}
+html[data-subscribe-theme=dark] .url-preview b,html[data-subscribe-theme=dark] .form-heading b,html[data-subscribe-theme=dark] .plan-choice-content strong{color:#f1f2f5}
+html[data-subscribe-theme=dark] .plan-choice-content{background:#202530;border-color:#3b4351;color:#edf0f5}
+html[data-subscribe-theme=dark] .plan-choice:has(input:checked) .plan-choice-content{background:#2b3040;border-color:#aeb6ca}
+html[data-subscribe-theme=dark] .trial-choice .plan-choice-content{background:#292b35;border-color:#565d70}
+html[data-subscribe-theme=dark] .form-field input{background:#11151c;border-color:#454d5b;color:#f4f5f7}
+html[data-subscribe-theme=dark] .form-agree{color:#c5cad4}
+html[data-subscribe-theme=dark] .payment-hint,html[data-subscribe-theme=dark] .subscribe-footer .footer-links button{color:#aab1bf}
+html[data-subscribe-theme=dark] .subscribe-page .theme-switch{background:#202530;border-color:#414957}
+html[data-subscribe-theme=dark] .subscribe-page .theme-switch button{color:#b7becb}
+html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-pressed=true]{background:#454d5c;color:#fff;box-shadow:none}
+@media(max-width:760px){.subscribe-page .site-nav{gap:7px}.subscribe-page .theme-switch button{padding:5px 6px;font-size:9px}}
