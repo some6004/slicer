@@ -938,7 +938,7 @@ function updateViewerModelInfo(part){
 }
 function updateViewerOverlay(){
  if(!viewerOverlay)return;
- const overLimit=parts.some(p=>!isWithinBuildVolume(p.geometry));const warning=document.getElementById('viewerOverlimitWarning');if(warning)warning.hidden=!overLimit;
+ const anyPartOverLimit=parts.some(p=>!isWithinBuildVolume(p.geometry));const warning=document.getElementById('viewerOverlimitWarning');if(warning)warning.hidden=!anyPartOverLimit;
  const list=viewerOverlay.querySelector('#viewerModelList');list.replaceChildren();
  for(const [index,p] of parts.entries()){
   p.thumbnail=makeThumbnail(p.geometry,p.options?.colorHex||'#c4c8ce');
