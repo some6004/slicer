@@ -1209,3 +1209,10 @@ body.process-help-open{overflow:hidden}
  .pricing-section{padding-bottom:190px!important}
  .pricing-section .pricing-inner{padding-bottom:12px!important}
 }
+
+
+/* Place the expanded footer after the pricing copy in normal document flow. */
+.pricing-section{padding-bottom:36px!important}
+.pricing-section>.site-footer{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;margin:20px clamp(18px,6vw,100px) 0!important}
+.pricing-section>.section-bottom{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:12px clamp(18px,6vw,100px) 0!important;justify-content:flex-end!important}
+@media(max-width:760px){.pricing-section{padding-bottom:28px!important}.pricing-section>.site-footer{margin:14px 16px 0!important}.pricing-section>.section-bottom{margin:10px 16px 0!important}}
