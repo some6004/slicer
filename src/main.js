@@ -729,7 +729,7 @@ function fitCamera() {
  orbitControls.maxDistance = modelFitDistance * 8;
  orbitControls.update();
  const slider = stage?.querySelector('#viewerZoom');
- if (slider) slider.value = '100';
+ if (slider) { slider.value = '100'; slider.dispatchEvent(new Event('zoomreset')); }
 }
 
 function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
@@ -872,10 +872,24 @@ function createViewerOverlay(){
  stage.append(viewTools);
  viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=true);
  const zoomSlider=viewTools.querySelector('#viewerZoom');
- const setZoom=value=>{const previous=Number(zoomSlider.value)||100;const next=Math.max(60,Math.min(160,Number(value)||100));zoomSlider.value=String(next);if(!activeMesh||!orbitControls)return;const offset=camera.position.clone().sub(orbitControls.target);const distance=offset.length();if(!distance)return;camera.position.copy(orbitControls.target).addScaledVector(offset.normalize(),distance*previous/next);orbitControls.update();};
- viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)+4));
- viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)-4));
+ let currentZoom=100;
+ zoomSlider.addEventListener('zoomreset',()=>{currentZoom=100;});
+ const setZoom=value=>{
+  const next=Math.max(60,Math.min(160,Number(value)||100));
+  const previous=currentZoom;
+  zoomSlider.value=String(next);
+  if(!activeMesh||!orbitControls){currentZoom=next;return;}
+  const offset=camera.position.clone().sub(orbitControls.target);
+  const distance=offset.length();
+  if(!distance)return;
+  camera.position.copy(orbitControls.target).addScaledVector(offset.normalize(),distance*previous/next);
+  currentZoom=next;
+  orbitControls.update();
+ };
+ viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(currentZoom+4));
+ viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(currentZoom-4));
  zoomSlider.addEventListener('input',event=>setZoom(event.target.value));
+ zoomSlider.addEventListener('change',event=>setZoom(event.target.value));
  viewTools.querySelector('#viewerCenter').addEventListener('click',()=>{if(activeMesh)fitCamera();});
  zoomSlider.addEventListener('wheel',event=>{if(!activeMesh)return;event.preventDefault();event.stopPropagation();const current=Number(zoomSlider.value)||100;setZoom(current+(event.deltaY<0?2:-2));},{passive:false});
  const updateViewTools=()=>{viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=!activeMesh);};
