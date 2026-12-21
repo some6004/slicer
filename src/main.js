@@ -373,6 +373,7 @@ function initViewer() {
   orbitControls = new OrbitControls(camera, renderer.domElement);
   orbitControls.enableDamping = true;
   orbitControls.dampingFactor = 0.075;
+  orbitControls.zoomSpeed = 0.35;
   orbitControls.screenSpacePanning = false;
   orbitControls.minDistance = 10;
   orbitControls.maxDistance = 10000;
@@ -858,13 +859,13 @@ function createViewerOverlay(){
  splitPanel.querySelector('#splitConfirm').addEventListener('click',()=>{const axis=splitAxis,cut=splitCut;removeSplitPlane();splitPanel.classList.remove('open');splitSelectedPart(axis,cut);});
 
  const warning=document.createElement('div');warning.id='viewerFitWarning';warning.className='viewer-fit-warning';warning.hidden=true;viewerOverlay.append(warning);
- const viewTools=document.createElement('div');viewTools.className='viewer-view-tools';viewTools.innerHTML='<button type="button" class="viewer-zoom-plus" aria-label="확대">＋</button><input id="viewerZoom" class="viewer-zoom-slider" type="range" min="50" max="180" step="5" value="100" aria-label="화면 확대 및 축소"><button type="button" class="viewer-zoom-minus" aria-label="축소">−</button><button type="button" id="viewerCenter" class="viewer-center-button">모델 가운데로 보기</button>';
+ const viewTools=document.createElement('div');viewTools.className='viewer-view-tools';viewTools.innerHTML='<button type="button" class="viewer-zoom-plus" aria-label="확대">＋</button><input id="viewerZoom" class="viewer-zoom-slider" type="range" min="60" max="160" step="2" value="100" aria-label="화면 확대 및 축소"><button type="button" class="viewer-zoom-minus" aria-label="축소">−</button><button type="button" id="viewerCenter" class="viewer-center-button">모델 가운데로 보기</button>';
  stage.append(viewTools);
  viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=true);
  const zoomSlider=viewTools.querySelector('#viewerZoom');
- const setZoom=value=>{const next=Math.max(50,Math.min(180,Number(value)||100));zoomSlider.value=String(next);if(!modelFitDistance||!activeMesh)return;const distance=modelFitDistance*100/next;camera.position.copy(orbitControls.target).addScaledVector(modelFitDirection,distance);camera.updateProjectionMatrix();orbitControls.update();};
- viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)+10));
- viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)-10));
+ const setZoom=value=>{const previous=Number(zoomSlider.value)||100;const next=Math.max(60,Math.min(160,Number(value)||100));zoomSlider.value=String(next);if(!activeMesh||!orbitControls)return;const offset=camera.position.clone().sub(orbitControls.target);const distance=offset.length();if(!distance)return;camera.position.copy(orbitControls.target).addScaledVector(offset.normalize(),distance*previous/next);orbitControls.update();};
+ viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)+4));
+ viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(Number(zoomSlider.value)-4));
  zoomSlider.addEventListener('input',event=>setZoom(event.target.value));
  viewTools.querySelector('#viewerCenter').addEventListener('click',()=>{if(activeMesh)fitCamera();});
  const updateViewTools=()=>{viewTools.querySelectorAll('button,input').forEach(control=>control.disabled=!activeMesh);};
@@ -1043,6 +1044,14 @@ function editPartOption(part, key, chip, requiresSlice) {
     select.addEventListener('blur', apply, { once: true });
     return;
   }
+  if (key === 'color') {
+    const palette=[...source.options].map(option=>({value:option.value,hex:option.dataset.hex||'#999999'}));
+    const menu=document.createElement('div');menu.className='option-inline-color-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label','색상 선택');
+    palette.forEach(entry=>{const choice=document.createElement('button');choice.type='button';choice.className='option-inline-color-choice';choice.setAttribute('role','option');choice.setAttribute('aria-selected',String(entry.value===current.color));const dot=document.createElement('i');dot.className='option-color-dot';dot.style.background=entry.hex;choice.append(dot,document.createTextNode(entry.value));choice.addEventListener('click',event=>{event.stopPropagation();part.options={...current,color:entry.value,colorHex:entry.hex,colorNote:entry.value==='기타'?current.colorNote||'':''};if(part.quote){const price=calculatePrice(part.quote,part.options,getRates());Object.assign(part.quote,price,{options:{...part.options}});}menu.remove();renderQuoteList();});menu.append(choice);});
+    chip.replaceWith(menu);
+    ['click','pointerdown','mousedown','touchstart'].forEach(type=>menu.addEventListener(type,event=>event.stopPropagation(),{passive:true}));
+    return;
+  }
   const select = source.cloneNode(true);
   select.removeAttribute('id');
   select.className = 'option-inline-select';
@@ -1052,6 +1061,7 @@ function editPartOption(part, key, chip, requiresSlice) {
     select.value = String(current[key]);
   }
   chip.replaceWith(select);
+  ['click','pointerdown','mousedown','touchstart'].forEach(type=>select.addEventListener(type,event=>event.stopPropagation(),{passive:true}));
   select.focus();
   let finished = false;
   const finish = () => {
@@ -1155,7 +1165,8 @@ function createQuoteItem(part) {
   });
 
   item.append(thumbnail, title, chips, price, remove);
-  item.addEventListener('click', () => {
+  item.addEventListener('click', event => {
+    if(event.target.closest('button,select,input,.option-inline-color-menu')) return;
     activePartId = part.id;
     renderActivePart();
     renderQuoteList();
