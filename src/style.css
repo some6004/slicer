@@ -1410,3 +1410,23 @@ body.howto-open{overflow:hidden}
  .field:has(>.field-label-row)>.field-help{grid-column:1/-1}
 }
 
+
+
+/* Viewer navigation controls: zoom slider and one-click model recenter. */
+#stage .viewer-view-tools{position:absolute;right:14px;bottom:14px;z-index:12;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px;background:rgba(10,18,32,.78);border:1px solid #52617a;border-radius:12px;backdrop-filter:blur(8px);box-shadow:0 8px 24px #0004}
+#stage .viewer-view-tools button{display:grid;place-items:center;min-width:34px;height:32px;padding:0 8px;border:1px solid #53627b;border-radius:7px;background:#1c2940;color:#edf2fb;font-size:18px;font-weight:700;cursor:pointer}
+#stage .viewer-view-tools button:disabled,#stage .viewer-view-tools input:disabled{opacity:.35;cursor:not-allowed}
+#stage .viewer-view-tools button:hover:not(:disabled){background:#34445f;border-color:#a8b8ff}
+#stage .viewer-view-tools .viewer-zoom-slider{width:30px;height:112px;margin:2px 0;writing-mode:vertical-lr;direction:rtl;accent-color:#a8b8ff;cursor:ns-resize;touch-action:none}
+#stage .viewer-view-tools .viewer-center-button{height:34px;margin-top:3px;padding:0 10px;font-size:11px;white-space:nowrap;background:#33435f}
+@media(max-width:760px){
+ #stage .viewer-view-tools{right:8px;bottom:8px;gap:5px;padding:6px;border-radius:10px}
+ #stage .viewer-view-tools button{min-width:30px;height:29px;font-size:16px}
+ #stage .viewer-view-tools .viewer-zoom-slider{height:82px;width:26px}
+ #stage .viewer-view-tools .viewer-center-button{height:30px;padding:0 7px;font-size:10px}
+}
+.desktop-only{display:inline}
+.mobile-only{display:none}
+@media(max-width:760px){.desktop-only{display:none!important}.mobile-only{display:inline}}
+html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+@media(max-width:760px){body{touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}}
