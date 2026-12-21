@@ -1494,3 +1494,16 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
  #stage .viewer-view-tools{right:5px!important;bottom:6px!important}
  #stage .viewer-view-tools .viewer-zoom-slider{height:76px!important;width:18px!important;max-width:18px!important}
 }
+
+
+/* Experience header aligned with the Danchu Lab homepage. */
+.top{background:#fff!important;border-bottom:1px solid #dcebea!important;color:#173c3a!important;box-shadow:0 2px 12px #173c3a08!important}
+.top .brand{gap:10px!important;color:#173c3a!important;letter-spacing:0!important}
+.top .mark{width:40px!important;height:40px!important;border-radius:12px!important;background:linear-gradient(140deg,#8ce0d9,#087e79)!important;color:#fff!important;box-shadow:0 7px 18px #0d94884a!important;font-size:25px!important;font-weight:900!important}
+.top .brand-copy{display:flex!important;align-items:baseline!important;gap:9px!important;color:#173c3a!important;font-size:22px!important;font-weight:900!important;letter-spacing:-.5px!important}
+.top .brand-copy small{display:inline!important;margin:0!important;color:#7d8987!important;font-size:11px!important;font-weight:650!important;letter-spacing:1px!important}
+.top-right .ghost{color:#173c3a!important;border-color:#cfe3e1!important;background:#fff!important}
+.top .theme-switch{background:#f3f8f7!important;border-color:#dcebea!important}
+.top .theme-switch button{color:#687775!important}
+.top .theme-switch button[aria-pressed="true"]{background:#dff4f1!important;color:#087e79!important;box-shadow:none!important}
+@media(max-width:600px){.top .brand-copy{font-size:17px!important;gap:6px!important}.top .brand-copy small{font-size:9px!important}.top .mark{width:36px!important;height:36px!important;font-size:22px!important}}
