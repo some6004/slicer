@@ -1144,3 +1144,45 @@ body.process-help-open{overflow:hidden}
 /* Align pricing title and cards on the same baseline while moving the group down. */
 .pricing-heading,.pricing-cards{top:26px!important}
 .pricing-cards{margin-top:0!important}
+
+
+/* Consistent Danchu Lab heading palette across every homepage section. */
+:root{--heading-ink:#173c3a;--heading-accent:#0f9f9a;--heading-muted:#667573}
+.hero-section .hero-copy h1,
+#process .section-heading h2,
+#features .features-intro h2,
+#faq .faq-heading h2,
+#pricing .pricing-heading h2{
+ color:var(--heading-ink)!important;
+}
+.hero-section .hero-copy h1 em,
+#process .section-heading h2 em,
+#features .features-intro h2 em,
+#faq .faq-heading h2 em,
+#pricing .pricing-heading h2 em{
+ color:var(--heading-accent)!important;
+ font-style:normal!important;
+}
+#process .section-heading p,
+#features .features-intro>p,
+#faq .faq-heading>p,
+#pricing .pricing-heading>p,
+.hero-section .hero-lead,
+.hero-section .hero-desc{
+ color:var(--heading-muted)!important;
+}
+#process .section-heading .eyebrow,
+#features .features-intro .eyebrow,
+#faq .faq-heading .eyebrow,
+#pricing .pricing-heading .eyebrow,
+.hero-section .eyebrow{color:var(--heading-accent)!important}
+#process .section-heading .eyebrow i,
+#features .features-intro .eyebrow i,
+#faq .faq-heading .eyebrow i,
+#pricing .pricing-heading .eyebrow i,
+.hero-section .eyebrow i{background:var(--heading-accent)!important;box-shadow:0 0 0 4px #0f9f9a18!important}
+/* Gray-scale the complete right-side demo artwork, not the left copy or CTA. */
+.hero-section .hero-grid>.demo-wrap,
+.hero-section .hero-grid>.demo-wrap .demo-window{
+ filter:grayscale(1)!important;
+}
