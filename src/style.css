@@ -1653,3 +1653,52 @@ html[data-theme="light"] .draft-restore-dialog{--panel:#fff;--text:#202938;--mut
  .intro-meta{width:100%;align-items:flex-start;margin-top:2px}
  .draft-status{width:100%;white-space:normal;min-height:18px;margin:0}
 }
+
+
+/* Multi-format model file selection and in-browser STL conversion dialog */
+.file-import-modal[hidden]{display:none!important}
+.file-import-modal{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:22px}
+.file-import-backdrop{position:absolute;inset:0;background:rgba(3,8,18,.76);backdrop-filter:blur(8px)}
+.file-import-dialog{position:relative;display:flex;flex-direction:column;width:min(650px,100%);max-height:min(88dvh,820px);padding:25px;border:1px solid #34435c;border-radius:18px;background:#111a2b;color:#e6eaf2;box-shadow:0 28px 100px #0008;overflow:hidden}
+.file-import-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid #35435a;border-radius:9px;background:#172238;color:#bec9d9;font-size:23px;line-height:1}
+.file-import-heading{padding-right:40px}
+.file-import-kicker{color:#38bdb1;font-size:9px;font-weight:850;letter-spacing:1.8px}
+.file-import-heading h2{margin:5px 0 8px;font-size:21px;letter-spacing:-.6px}
+.file-import-heading p{margin:0;color:#9aa7bb;font-size:12px;line-height:1.6}
+.file-import-toolbar{display:flex;align-items:center;gap:12px;margin:17px 0 11px}
+.file-import-toolbar .upload{padding:9px 15px}
+.file-import-toolbar>span{color:#9aa7bb;font-size:11px}
+.file-import-toolbar input{display:none}
+.selected-file-list{display:flex;flex-direction:column;gap:8px;min-height:100px;max-height:300px;overflow:auto;padding:2px 4px 2px 0}
+.file-list-empty{display:grid;place-items:center;min-height:100px;border:1px dashed #3a4860;border-radius:10px;color:#77859d;font-size:12px}
+.selected-file-row{padding:10px 12px;border:1px solid #2f3b52;border-radius:10px;background:#151f32}
+.selected-file-top,.selected-file-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.selected-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e0e7f2;font-size:11px}
+.selected-file-state{flex:0 0 auto;color:#aab5c6;font-size:10px}
+.selected-file-row.state-ready .selected-file-state{color:#4ed1a2}
+.selected-file-row.state-error .selected-file-state,.selected-file-error{color:#f08a8a!important}
+.file-progress-track{height:6px;margin:9px 0 5px;border-radius:99px;background:#27344b;overflow:hidden}
+.file-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f9f9a,#58d5c9);transition:width .18s ease}
+.selected-file-row.state-error .file-progress-track span{background:#d35d68}
+.selected-file-foot small,.selected-file-error{font-size:9px;line-height:1.4;color:#8d9bb0}
+.selected-file-row.state-linked{padding:8px 12px}
+.file-plan-note{margin-top:13px;padding:11px 13px;border-radius:10px;background:#0d1524;border:1px solid #26344c}
+.file-plan-note>b{display:block;margin-bottom:5px;color:#b9c7d8;font-size:10px}
+.file-plan-note p{margin:3px 0;color:#93a2b8;font-size:9px;line-height:1.45}
+.file-plan-note p strong{color:#d3e2ee}
+.file-plan-note small{display:block;margin-top:7px;color:#77879f;font-size:9px;line-height:1.55}
+.file-import-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px;padding-top:13px;border-top:1px solid #29364d}
+.file-import-cancel,.file-import-submit{min-width:118px;height:38px;padding:0 15px;border:1px solid #394860;border-radius:8px;background:transparent;color:#c7d1e0;font-size:11px;font-weight:800}
+.file-import-submit{border-color:#0e948a;background:#0e948a;color:#fff}
+.file-import-submit:disabled{opacity:.45;cursor:not-allowed}
+body.file-import-open{overflow:hidden}
+@media(max-width:600px){
+ .file-import-modal{padding:10px}
+ .file-import-dialog{max-height:92dvh;padding:18px 14px;border-radius:14px}
+ .file-import-heading h2{font-size:18px}
+ .file-import-heading p{font-size:10px}
+ .selected-file-list{max-height:32dvh;min-height:82px}
+ .file-plan-note{padding:9px}
+ .file-plan-note p,.file-plan-note small{font-size:8px}
+ .file-import-actions button{flex:1;min-width:0}
+}
