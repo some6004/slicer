@@ -382,6 +382,8 @@ function initViewer() {
   const syncViewerTouchMode = () => {
     // On phones, one-finger gestures must scroll the page, not be consumed by OrbitControls.
     orbitControls.enableRotate = !mobileViewerQuery.matches;
+    orbitControls.enableZoom = !mobileViewerQuery.matches;
+    orbitControls.enablePan = !mobileViewerQuery.matches;
     renderer.domElement.style.touchAction = mobileViewerQuery.matches ? 'pan-y pinch-zoom' : 'none';
   };
   syncViewerTouchMode();
