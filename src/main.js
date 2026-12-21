@@ -630,7 +630,7 @@ function calculateVolume(geometry) {
 }
 
 function makeThumbnail(geometry, colorHex = '#c4c8ce') {
-  const width = 124, height = 90;
+  const width = 161, height = 117;
   const baseColor = new THREE.Color(colorHex || '#c4c8ce');
   const canvas = document.createElement('canvas');
   canvas.width = width * 2;
@@ -646,7 +646,7 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   const size = new THREE.Vector3();
   box.getSize(size);
   const maxSize = Math.max(size.x, size.y, size.z, 1);
-  const scale = 80 / maxSize;
+  const scale = 104 / maxSize;
   const project = v => ({
     x: width / 2 + ((v.x - center.x) - (v.y - center.y)) * 0.7071 * scale,
     y: height / 2 + ((v.x - center.x) + (v.y - center.y)) * 0.27 * scale - (v.z - center.z) * 0.82 * scale,
