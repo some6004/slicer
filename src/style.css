@@ -1447,3 +1447,22 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
  .page-scroll,.settings-scroll{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 }
 #stage canvas{touch-action:pan-y pinch-zoom}
+
+/* Mobile experience page: keep the document itself scrollable beneath the sticky header. */
+@media(max-width:760px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body{min-height:100dvh!important;touch-action:pan-y pinch-zoom!important}
+ .top{position:sticky!important;top:0!important;z-index:60!important}
+ main{height:auto!important;min-height:calc(100dvh - 64px)!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:visible!important;padding-bottom:32px!important}
+ .workspace{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important}
+ .preview-column,.viewer-panel,.settings-panel,.quote-panel{height:auto!important;max-height:none!important;overflow:visible!important;min-height:0!important}
+ .viewer-panel{flex:0 0 auto!important}
+ #stage{height:clamp(220px,48vh,360px)!important;min-height:220px!important;flex:0 0 auto!important;touch-action:pan-y pinch-zoom!important}
+ #stage canvas{touch-action:pan-y pinch-zoom!important}
+ .settings-scroll,.quote-items{height:auto!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
+ .settings-panel{display:flex!important;flex-direction:column!important}
+ .settings-scroll{display:block!important;flex:0 0 auto!important}
+ .settings-bottom{position:static!important;flex:0 0 auto!important}
+ .quote-panel{display:flex!important;flex-direction:column!important}
+}
+#stage .viewer-view-tools .viewer-zoom-slider{touch-action:pan-y!important}
