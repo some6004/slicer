@@ -2060,7 +2060,7 @@ function serializeGeometry(g){const attributes={};for(const [name,a] of Object.e
 function typedArrayFrom(type,values){const types={Float32Array,Float64Array,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array};return new (types[type]||Float32Array)(values);}
 function deserializeGeometry(d){const g=new THREE.BufferGeometry();for(const [name,a] of Object.entries(d.attributes||{}))g.setAttribute(name,new THREE.BufferAttribute(typedArrayFrom(a.arrayType,a.array),a.itemSize,a.normalized));if(d.index)g.setIndex(new THREE.BufferAttribute(typedArrayFrom(d.index.arrayType,d.index.array),1));for(const x of d.groups||[])g.addGroup(x.start,x.count,x.materialIndex);g.computeBoundingBox();g.computeBoundingSphere();if(!g.attributes.normal&&g.attributes.position)g.computeVertexNormals();return g;}
 function collectDraftSnapshot(){
- const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
+ const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input,#machineName,#bedSizeX,#bedSizeY,#bedSizeZ,#nozzleDiameter').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
  const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:serializeGeometry(p.baseGeometry),geometry:serializeGeometry(p.geometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null}));
  return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'dark'};
 }
@@ -2099,7 +2099,7 @@ async function handleDraftOnReady(){
  if(snap?.savedAt){const choice=await showDraftChoice(snap);if(choice==='load'){restoreDraftSnapshot(snap);return;}await clearDraftStorage();draftDirty=false;updateDraftStatus('새 작업 시작 · 임시 저장 대기 중');openHowtoGuide();return;}
  updateDraftStatus('임시 저장 대기 중');openHowtoGuide();
 }
-document.addEventListener('input',e=>{if(e.target.closest('.settings-panel,.viewer-scale'))scheduleDraftSave();},true);
+document.addEventListener('input',e=>{if(e.target.closest('.settings-panel,.viewer-scale,#quoteItems,#splitPanel') || ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'].includes(e.target.id))scheduleDraftSave();},true);
 document.addEventListener('change',e=>{if(e.target.closest('.settings-panel,.viewer-scale'))scheduleDraftSave();},true);
 document.addEventListener('click',e=>{if(e.target.closest('.settings-panel,.viewer-toolbar,.viewer-model-list,.viewer-view-tools,.orientation-tools,#quoteItems,#splitPanel,#viewerScale'))setTimeout(scheduleDraftSave,100);},true);
 window.addEventListener('pagehide',()=>{if(draftDirty&&engineReady&&!busy)saveDraftNow();});
