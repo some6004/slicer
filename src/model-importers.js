@@ -52,7 +52,7 @@ async function loadOcct(){
   return occtPromise;
 }
 async function loadRhino(){
-  if(!rhinoLoaderPromise){const loader=new Rhino3dmLoader();loader.setLibraryPath('https://cdn.jsdelivr.net/npm/rhino3dm@8.32.1/');loader.setWorkerLimit(2);rhinoLoaderPromise=Promise.resolve(loader).catch(e=>{rhinoLoaderPromise=null;throw e;});}
+  if(!rhinoLoaderPromise){const loader=new Rhino3dmLoader();loader.setLibraryPath('https://cdn.jsdelivr.net/npm/rhino3dm@8.4.0/');loader.setWorkerLimit(2);rhinoLoaderPromise=Promise.resolve(loader).catch(e=>{rhinoLoaderPromise=null;throw e;});}
   return rhinoLoaderPromise;
 }
 function relatedFileMap(files=[]){const map=new Map();for(const f of files)map.set(f.name.toLowerCase().split('/').pop(),f);return map;}
@@ -87,7 +87,7 @@ async function convertOne(file,relatedFiles=[],cb=()=>{}){
   if(ext==='ply'){const g=new PLYLoader().parse(buffer);return [geometryFromPositions(g.attributes.position.array,g.index?.array||null)];}
   if(ext==='amf')return objectToGeometries(new AMFLoader().parse(buffer));
   if(ext==='glb'||ext==='gltf')return convertGltf(file,relatedFiles);
-  if(ext==='3dm'){progress(cb,25,'Rhino 형상 읽는 중');const loader=await loadRhino();return objectToGeometries(await loader.parseAsync(buffer));}
+  if(ext==='3dm'){progress(cb,25,'Rhino 형상 읽는 중');const loader=await loadRhino();const root=await new Promise((resolve,reject)=>loader.parse(buffer,resolve,reject));return objectToGeometries(root);}
   if(['step','stp','iges','igs'].includes(ext))return convertCad(file,ext,cb);
   if(ext==='svg')return convertSvg(file);
   throw new Error('지원하지 않는 파일 형식입니다.');
