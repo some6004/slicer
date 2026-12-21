@@ -1025,3 +1025,18 @@ body.process-help-open{overflow:hidden}
  .process-flow{gap:5px!important;margin:12px auto 8px!important}
  .process-step{min-height:0!important}
 }
+
+/* Single viewport height for the 3-step order walkthrough. */
+#process.process-section{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+#process .section-inner{height:100%!important;min-height:0!important;overflow:hidden!important}
+@media(max-width:760px){
+ #process.process-section{height:calc(100dvh - var(--header-h))!important;min-height:calc(100dvh - var(--header-h))!important;max-height:calc(100dvh - var(--header-h))!important}
+ #process .section-inner{height:100%!important;min-height:0!important;justify-content:center!important}
+ #process .process-stage{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:9px auto 0!important}
+ #process .process-step,#process .process-step.is-active{padding:7px 9px!important;gap:8px!important}
+ #process .process-step-visual{height:64px!important}
+}
+.hero-section .eyebrow i,.hero-section .hero-proof b{background:#777!important;color:#555!important}
+.hero-section .hero-actions .button-primary{background:#555!important;color:#fff!important;border-color:#555!important}
+.hero-section .hero-actions .button-text,.hero-section .hero-proof span{color:#555!important}
+.faq-item[open] p{animation:faqAnswerDrop .48s cubic-bezier(.2,.7,.2,1) both!important}
