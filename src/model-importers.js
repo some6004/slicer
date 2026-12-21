@@ -27,9 +27,12 @@ function geometryFromPositions(values,indexValues=null){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dst,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g;
 }
 function objectToGeometries(root,scale=1){
-  root.updateMatrixWorld(true);const out=[];const v=new THREE.Vector3();
+  root.updateMatrixWorld(true);const out=[];const v=new THREE.Vector3();const visibleInHierarchy=new WeakMap();
   root.traverse(o=>{
-    if(!o.isMesh||!o.geometry?.attributes?.position)return;
+    const parentVisible=o.parent?visibleInHierarchy.get(o.parent)!==false:true;
+    const isVisible=parentVisible&&o.visible!==false;
+    visibleInHierarchy.set(o,isVisible);
+    if(!isVisible||!o.isMesh||!o.geometry?.attributes?.position)return;
     const a=o.geometry.attributes.position,idx=o.geometry.index?.array,count=idx?idx.length:a.count,n=Math.floor(count/3)*3;
     if(n<3)return;
     const p=new Float32Array(n*3);let k=0;
@@ -90,7 +93,17 @@ async function convertOne(file,relatedFiles=[],cb=()=>{}){
   if(ext==='ply'){const g=new PLYLoader().parse(buffer);return [geometryFromPositions(g.attributes.position.array,g.index?.array||null)];}
   if(ext==='amf')return objectToGeometries(new AMFLoader().parse(buffer));
   if(ext==='glb'||ext==='gltf')return convertGltf(file,relatedFiles);
-  if(ext==='3dm'){progress(cb,25,'Rhino 형상 읽는 중');const loader=await loadRhino();const root=await new Promise((resolve,reject)=>loader.parse(buffer,resolve,reject));return objectToGeometries(root);}
+  if(ext==='3dm'){
+    progress(cb,25,'Rhino 형상 읽는 중');
+    const loader=await loadRhino();
+    const root=await new Promise((resolve,reject)=>loader.parse(buffer,resolve,reject));
+    // Convert the Rhino document's declared model units into the quote engine's millimeters.
+    const unitCode=root.userData?.settings?.modelUnitSystem?.value;
+    const unitToMm={1:0.001,2:1,3:10,4:1000,5:1000000,6:0.0000254,7:0.0254,8:25.4,9:304.8,10:1609344,12:1e-7,13:1e-6,14:100,15:10000,16:100000,17:1e9,18:1e12,19:914.4,20:25.4/72,21:25.4/6,22:1852000,23:149597870700000,24:9.460730472e18,25:3.085677581e19};
+    const scaleToMm=unitToMm[unitCode]||1; // None, custom, and unset units default to millimeters.
+    if(unitCode===0||unitCode===11||unitCode===255)console.warn('Rhino 3DM unit system is unspecified/custom; coordinates are interpreted as millimeters.');
+    return objectToGeometries(root,scaleToMm);
+  }
   if(['step','stp','iges','igs'].includes(ext))return convertCad(file,ext,cb);
   if(ext==='svg')return convertSvg(file);
   throw new Error('지원하지 않는 파일 형식입니다.');
