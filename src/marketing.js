@@ -56,6 +56,20 @@ function setFeature(key){
 }
 tabs.forEach(tab=>tab.addEventListener("click",()=>setFeature(tab.dataset.feature)));
 const scroller=document.querySelector("#pageScroll");
+// FAQ wheel routing: scroll the question list while it has room; at either edge,
+// allow the page-level section scroller to continue normally.
+const faqList=document.querySelector("#faq .faq-list");
+faqList?.addEventListener("wheel",event=>{
+ if(Math.abs(event.deltaY)<1)return;
+ const maxScroll=faqList.scrollHeight-faqList.clientHeight;
+ if(maxScroll<=1)return;
+ const canScrollDown=event.deltaY>0&&faqList.scrollTop<maxScroll-1;
+ const canScrollUp=event.deltaY<0&&faqList.scrollTop>1;
+ if(canScrollDown||canScrollUp){
+  event.preventDefault();
+  faqList.scrollTop+=event.deltaY;
+ }
+},{passive:false});
 const featureDetail=document.querySelector(".feature-detail");
 document.querySelector(".feature-explorer")?.addEventListener("wheel",event=>{
  if(!scroller||Math.abs(event.deltaY)<1)return;
