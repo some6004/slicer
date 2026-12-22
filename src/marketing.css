@@ -2174,3 +2174,12 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   .site-header .site-brand>.header-brand-copy>b{font-size:12px!important;letter-spacing:-.25px!important;line-height:1.2!important}
   .site-header .site-brand>.header-brand-copy>small{font-size:9px!important;line-height:1.2!important}
 }
+
+
+/* Fine-tune homepage header brand scale and copy spacing. */
+.site-header .site-brand>.brand-symbol{flex-basis:29.7px!important;width:29.7px!important;height:29.7px!important;min-width:29.7px!important;min-height:29.7px!important;max-width:29.7px!important;max-height:29.7px!important}
+.site-header .site-brand>.brand-name{font-size:23.1px!important}
+.site-header .site-brand>.header-brand-copy{margin-left:7px!important}
+@media(max-width:760px){
+ .site-header .site-brand>.header-brand-copy{margin-left:6px!important}
+}
