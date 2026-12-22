@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const release = 'wasm-v2.4.2-patch15-multithreaded';
 const outputDir = fileURLToPath(new URL('../public/engine/', import.meta.url));
+const apiDir = fileURLToPath(new URL('../api/', import.meta.url));
 
 const assets = [
   {
@@ -20,6 +21,7 @@ const assets = [
 ];
 
 await mkdir(outputDir, { recursive: true });
+await mkdir(apiDir, { recursive: true });
 
 for (const asset of assets) {
   const url = `https://github.com/Hiosdra/OrcaWasm/releases/download/${release}/${asset.name}`;
@@ -56,6 +58,7 @@ for (const asset of assets) {
     console.log('[engine] Sized OrcaWasm pthread pool to up to available CPU cores (min 2, max 4).');
   }
   await writeFile(join(outputDir, asset.name), outputBytes);
+  if (asset.name === 'slicer-mt.js') await writeFile(join(apiDir, 'slicer-mt.cjs'), outputBytes);
   console.log(`[engine] Verified upstream ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
 }
 
