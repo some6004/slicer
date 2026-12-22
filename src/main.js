@@ -166,6 +166,15 @@ function setStatus(message, kind = '') {
   quoteStatus.className = 'quote-status' + (kind ? ' ' + kind : '');
 }
 
+function setEngineStatus(message, kind = '') {
+  const el = document.getElementById('engineStatus');
+  if (!el) return;
+  const label = el.querySelector('span:last-child');
+  if (label) label.textContent = message;
+  el.classList.toggle('is-ready', kind === 'ready');
+  el.classList.toggle('is-error', kind === 'error');
+}
+
 let quoteLoadingOverlay;
 let quoteLoadingMessage;
 let quoteLoadingTitle;
@@ -2742,6 +2751,7 @@ document.addEventListener('keydown', event => {
 
 async function connectEngine() {
   engineReady = false;
+  setEngineStatus('견적 엔진 로딩 중…');
   showQuoteLoading('견적 프로그램을 처음 실행하고 있습니다. 엔진을 불러오는 동안 잠시 기다려 주세요.', '견적 프로그램을 로딩중입니다');
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
@@ -2750,9 +2760,11 @@ async function connectEngine() {
     }
     session = await OrcaSlicerEngine.create();
     engineReady = true;
+    setEngineStatus('견적 엔진 로딩 완료 · 사용 가능', 'ready');
     setStatus('모델링 파일을 추가하고 견적을 확인할 수 있습니다.');
   } catch (error) {
     engineReady = false;
+    setEngineStatus('견적 엔진 로딩 실패 · ' + (error?.message || String(error)), 'error');
     setStatus('견적 프로그램을 불러오지 못했습니다: ' + (error?.message || String(error)), 'error');
   } finally {
     hideQuoteLoading();
