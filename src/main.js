@@ -199,16 +199,26 @@ document.querySelector('#method')?.addEventListener('change', event => {
 });
 
 const themeButtons = document.querySelectorAll('[data-theme-choice]');
-function applyTheme(theme) {
-  const selected = theme === 'light' ? 'light' : 'dark';
+const QUOTE_THEME_KEY='slicer.quote.theme.v1';
+const QUOTE_THEME_LOCK_KEY='slicer.quote.theme.locked.v1';
+let quoteThemeLocked=false;
+try { quoteThemeLocked=localStorage.getItem(QUOTE_THEME_LOCK_KEY)==='true'; } catch {}
+function applyTheme(theme, persist = true) {
+  const lockedTheme=(()=>{try{return localStorage.getItem(QUOTE_THEME_KEY)||'light';}catch{return 'light';}})();
+  const selected = (quoteThemeLocked ? lockedTheme : theme) === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = selected;
+  document.documentElement.dataset.themeLocked = String(quoteThemeLocked);
   themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
-  try { localStorage.setItem('slicer.quote.theme.v1', selected); } catch {}
+  if(persist&&!quoteThemeLocked){try { localStorage.setItem(QUOTE_THEME_KEY, selected); } catch {}}
 }
 let savedTheme = 'light';
-try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'light'; } catch {}
-applyTheme(savedTheme);
-themeButtons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (scene) { scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); createBuildPlate(); } }));
+try { savedTheme = localStorage.getItem(QUOTE_THEME_KEY) || 'light'; } catch {}
+applyTheme(savedTheme,false);
+themeButtons.forEach(button => button.addEventListener('click', () => {
+  if(quoteThemeLocked)return;
+  applyTheme(button.dataset.themeChoice);
+  if (scene) { scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); createBuildPlate(); }
+}));
 
 
 let renderer, scene, camera, activeMesh, animationFrame, orbitControls, bedGroup;
