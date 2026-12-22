@@ -2129,8 +2129,8 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 @media(max-width:700px){
  .top{height:auto;min-height:64px;padding:8px 14px;gap:10px;align-items:center}
  .top-right{display:grid;flex:0 1 auto;grid-template-columns:max-content max-content max-content;min-width:0;max-width:76%;width:max-content;justify-content:end;align-content:center;gap:5px}
- .theme-switch{display:flex;grid-column:1/-1;justify-self:end;align-self:center;flex:0 0 auto;width:max-content;margin:0}
- .top-right>.contact-cta,.top-right>.ghost{justify-self:end}
+ .theme-switch{display:flex;grid-column:1/-1;grid-row:1;justify-self:end;align-self:center;flex:0 0 auto;width:max-content;margin:0}
+ .top-right>.contact-cta,.top-right>.ghost{grid-row:2;justify-self:end}
 }
 @media(max-width:430px){
  .top{padding:7px 10px;gap:7px}
