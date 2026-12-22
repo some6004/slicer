@@ -149,3 +149,29 @@
 @media(max-width:760px){
  .admin-tabs .tab{font-size:13px!important;font-weight:800!important;padding-left:12px!important;padding-right:12px!important}
 }
+
+/* Trial file retention management */
+.retention-policy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.retention-policy-item{display:flex;flex-direction:column;gap:7px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft)}
+.retention-policy-item>span{font-size:11px;color:var(--muted);font-weight:700}
+.retention-policy-item>b{font-size:19px;letter-spacing:-.5px}
+.retention-policy-item>small{font-size:10px;color:var(--muted);line-height:1.5}
+.retention-warning{margin-top:12px}
+.retention-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.retention-toolbar>div:first-child{display:flex;align-items:baseline;gap:9px}
+.retention-toolbar b{font-size:13px}.retention-toolbar span{font-size:10px;color:var(--muted)}
+.retention-legend{display:flex;gap:12px;flex-wrap:wrap}
+.retention-legend span{display:inline-flex;align-items:center;gap:5px}
+.state-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.state-dot.ready{background:#15966a}.state-dot.soon{background:#d99a2b}.state-dot.expired{background:#9aa4ad}
+.retention-table td{vertical-align:middle;white-space:nowrap}
+.retention-table td small{display:block;margin-top:4px;font-size:10px;color:var(--muted)}
+.download-state,.file-state{display:inline-flex;align-items:center;padding:5px 8px;border-radius:99px;font-size:10px;font-weight:800;background:#eef3f5;color:#60717b}
+.download-state.done,.file-state.ready{background:#e9f7ef;color:#25835b}
+.file-state.soon{background:#fff5df;color:#a56d13}
+.file-state.expired{background:#eef0f2;color:#78828c}
+.retention-table button:disabled{opacity:.55;cursor:not-allowed}
+.retention-checklist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.retention-checklist li{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.retention-checklist b{font-size:12px}.retention-checklist span{font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:760px){.retention-policy-grid{grid-template-columns:1fr}.retention-toolbar{align-items:flex-start;flex-direction:column}.retention-table{min-width:850px}.retention-checklist{grid-template-columns:1fr}}
