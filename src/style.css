@@ -2068,3 +2068,47 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
  .mesh-repair-card{grid-template-columns:82px minmax(0,1fr)}
  .mesh-repair-thumb{width:82px;height:76px}
 }
+
+
+/* Mesh inspection dialog readability and per-model removal controls. */
+.mesh-repair-card{grid-template-columns:142px minmax(0,1fr) auto}
+.mesh-repair-state.is-clean{color:#39d98a;font-size:14px;font-weight:900;line-height:1.45}
+.mesh-repair-state.is-needed{color:#ff626d;font-size:14px;font-weight:900;line-height:1.45}
+.mesh-repair-issue{color:#f1f5ff;font-size:13px;font-weight:700;line-height:1.55}
+.mesh-repair-remove{align-self:center;min-height:32px;padding:0 10px;border:1px solid #a84c59;border-radius:8px;background:#572630;color:#ffe5e8;font-size:11px;font-weight:850;white-space:nowrap;cursor:pointer}
+.mesh-repair-remove:hover{background:#78313d;border-color:#f08b96}
+.mesh-repair-warning{font-size:12px;line-height:1.75;color:#fff0d6}
+:root[data-theme=light] .mesh-repair-state.is-clean{color:#087b48}
+:root[data-theme=light] .mesh-repair-state.is-needed{color:#c62835}
+:root[data-theme=light] .mesh-repair-issue{color:#344054}
+:root[data-theme=light] .mesh-repair-remove{background:#fff1f2;color:#a51d2d;border-color:#e5a0a8}
+@media(max-width:700px){
+ .mesh-repair-card{grid-template-columns:104px minmax(0,1fr) auto;gap:8px}
+ .mesh-repair-state.is-clean,.mesh-repair-state.is-needed{font-size:12px}
+ .mesh-repair-issue{font-size:11px}
+ .mesh-repair-remove{padding:0 7px;font-size:10px}
+}
+@media(max-width:430px){
+ .mesh-repair-card{grid-template-columns:76px minmax(0,1fr);position:relative;padding:9px 9px 42px}
+ .mesh-repair-thumb{width:76px;height:72px}
+ .mesh-repair-remove{position:absolute;right:9px;bottom:8px;min-height:28px}
+ .mesh-repair-card-body{padding-right:2px}
+}
+
+/* Keep the over-limit notice translucent, single-line, and above the recenter control. */
+.viewer-overlimit-warning{
+ position:absolute!important;left:50%!important;top:auto!important;bottom:58px!important;
+ transform:translateX(-50%)!important;width:max-content!important;
+ max-width:calc(100% - 150px)!important;padding:7px 12px!important;
+ border:1px solid rgba(239,68,68,.75)!important;border-radius:9px!important;
+ background:rgba(153,27,27,.50)!important;color:#fff!important;
+ text-align:center!important;font-size:clamp(9px,1.05vw,13px)!important;
+ font-weight:850!important;line-height:1.25!important;white-space:nowrap!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.22)!important;pointer-events:none!important;
+}
+@media(max-width:760px){
+ .viewer-overlimit-warning{bottom:54px!important;max-width:calc(100% - 116px)!important;padding:6px 8px!important;font-size:9px!important}
+}
+@media(max-width:390px){
+ .viewer-overlimit-warning{bottom:51px!important;max-width:calc(100% - 104px)!important;padding:5px 6px!important;font-size:8px!important}
+}
