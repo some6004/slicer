@@ -1760,7 +1760,7 @@ function showMeshRepairDialog(entries) {
     const eyebrow = document.createElement('div'); eyebrow.className = 'mesh-repair-eyebrow'; eyebrow.textContent = 'MESH INSPECTION';
     const title = document.createElement('h2'); title.id = 'meshRepairTitle'; title.textContent = '출력 전 메쉬 수리가 필요합니다.';
     const lead = document.createElement('p'); lead.className = 'mesh-repair-lead';
-    lead.textContent = '검사 결과 문제가 확인된 모델입니다. 아래 오류 항목을 확인하고 자동수리를 진행해 주세요.';
+    lead.textContent = '아래 모델은 출력 전 자동수리가 필요합니다. 출력 가능한 형태로 자동수리를 실행합니다. 썸네일과 오류 개수를 확인한 뒤 진행해 주세요.';
     const list = document.createElement('div'); list.className = 'mesh-repair-list';
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
     warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 오류를 완전히 수정하지 못하거나 모델링 상태에 따라 실제 제작 모델이 원본과 약간 달라질 수 있습니다. 수리 후 반드시 3D 미리보기와 형상을 직접 확인해 주세요. 모델이 의도한 설계와 크게 달라졌다면 자동수리를 사용하지 말고 직접 모델링 도구에서 수정하는 것을 권장합니다. 수리되지 않은 모델 파일은 자동견적이 불가하므로 고객센터로 문의해 주세요.';
@@ -1850,7 +1850,7 @@ function showMeshRepairDialog(entries) {
       repair.disabled = false;
       if (failed) {
         repair.dataset.phase = 'upload';
-        repair.textContent = '복구된 모델만 업로드';
+        repair.textContent = '정상·복구된 모델만 업로드';
         if (!succeeded) repair.classList.add('is-limited');
       } else {
         finish({ proceed: true, failed: [] });
