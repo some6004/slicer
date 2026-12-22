@@ -60,9 +60,22 @@ function updateDocumentDate(value){
  $("#paperDate").textContent=formatted;$("#paperDateLabel").textContent=`${y}. ${m}. ${d}.`;
 }
 $("#documentDate").value=todayISO();updateDocumentDate($("#documentDate").value);
+function fitA4Preview(){
+ const viewport=$(".document-preview-viewport"),paper=$("#quotationPaper");if(!viewport||!paper)return;
+ const width=paper.offsetWidth,height=paper.offsetHeight;
+ if(!width||!height)return;
+ const scale=Math.min((viewport.clientWidth-24)/width,(viewport.clientHeight-24)/height,1);
+ paper.style.setProperty("--preview-scale",String(Math.max(.1,scale)));
+ viewport.style.setProperty("--preview-width",Math.round(width*scale)+"px");
+ viewport.style.setProperty("--preview-height",Math.round(height*scale)+"px");
+}
+const previewObserver=new ResizeObserver(()=>fitA4Preview());
+previewObserver.observe($(".document-preview-viewport"));
+window.addEventListener("resize",fitA4Preview);
+
 $("#documentDate").addEventListener("change",e=>updateDocumentDate(e.target.value));
 function renderDocument(index){const c=customers[index];$("#paperCustomer").textContent=c.name;const sub=index===0?35000:56364,tax=index===0?3500:5636,grand=index===0?38500:62000;$("#paperSubtotal").textContent=money(sub);$("#paperTax").textContent=money(tax);$("#paperGrandTotal").textContent=money(grand);$("#paperRows").innerHTML=c.items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><span class="paper-model-thumb">'+x.thumb+'</span><b>'+x.name+'</b><br><small>'+x.size+'</small></td><td>'+x.quantity+'</td><td>'+money(x.unit)+'</td><td>'+money(x.total)+'</td><td>'+x.material+' · '+x.color+'<br>'+x.density+' · '+x.layer+'<br>'+x.support+'</td></tr>').join("");}
-$$("[data-generate]").forEach(b=>b.addEventListener("click",()=>{renderDocument(Number(b.dataset.generate));$("#documentTitle").textContent="견 적 서";$$(".doc-type").forEach(t=>t.classList.toggle("active",t.dataset.docType==="견적서"));$("#quotePreviewModal").hidden=false;}));
+$$("[data-generate]").forEach(b=>b.addEventListener("click",()=>{renderDocument(Number(b.dataset.generate));$("#documentTitle").textContent="견 적 서";$$(".doc-type").forEach(t=>t.classList.toggle("active",t.dataset.docType==="견적서"));$("#quotePreviewModal").hidden=false;requestAnimationFrame(()=>{fitA4Preview();requestAnimationFrame(fitA4Preview);});}));
 $$(".doc-type").forEach(b=>b.addEventListener("click",()=>{$$(".doc-type").forEach(t=>t.classList.toggle("active",t===b));const t=b.dataset.docType;$("#documentTitle").textContent=t==="견적서"?"견 적 서":t==="거래명세서"?"거 래 명 세 서":"납 품 확 인 서";}));
 $("#saveDocumentPdf").addEventListener("click",()=>{toast("브라우저 인쇄창에서 'PDF로 저장'을 선택하세요.");setTimeout(()=>window.print(),250);});
 const ORCA_MACHINE_PROFILES=orcaMachineCatalog.profiles||[];
