@@ -2415,3 +2415,110 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 
 /* FAQ questions are part of the section, not an independent scroll area. */
 #faq .faq-list{height:auto!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}
+
+
+/* Mobile pricing layout: readable stacked plans with natural page flow. */
+@media(max-width:760px){
+  #pricing.pricing-section{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:22px!important;
+    width:100%!important;height:auto!important;min-height:calc(100dvh - var(--header-h))!important;
+    max-height:none!important;overflow:visible!important;
+    padding:30px 18px 22px!important;box-sizing:border-box!important;
+    scroll-snap-align:start!important;
+  }
+  #pricing .pricing-inner{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:18px!important;
+    width:100%!important;max-width:560px!important;height:auto!important;
+    min-height:0!important;max-height:none!important;margin:0 auto!important;
+    padding:0!important;overflow:visible!important;
+  }
+  #pricing .pricing-heading{
+    position:static!important;top:auto!important;width:100%!important;
+    text-align:center!important;margin:0!important;
+  }
+  #pricing .pricing-heading h2{
+    margin:0 0 10px!important;font-size:clamp(27px,7vw,34px)!important;
+    line-height:1.18!important;letter-spacing:-1.2px!important;
+  }
+  #pricing .pricing-heading>p{
+    max-width:420px!important;margin:0 auto!important;
+    font-size:13px!important;line-height:1.55!important;
+  }
+  #pricing .pricing-heading>.trial-event{
+    display:flex!important;position:static!important;
+    width:100%!important;max-width:420px!important;min-width:0!important;
+    margin:14px auto 0!important;padding:12px 14px!important;
+    text-align:left!important;border-radius:12px!important;
+    box-sizing:border-box!important;
+  }
+  #pricing .pricing-heading>.trial-event>b{font-size:10px!important}
+  #pricing .pricing-heading>.trial-event>strong{font-size:16px!important;line-height:1.35!important}
+  #pricing .pricing-heading>.trial-event p{font-size:11px!important;line-height:1.45!important}
+  #pricing .trial-apply{align-self:flex-start!important}
+  #pricing .pricing-cards{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:14px!important;width:100%!important;height:auto!important;
+    min-height:0!important;max-height:none!important;margin:0!important;
+    padding:0!important;align-self:stretch!important;position:static!important;
+  }
+  #pricing .price-card,
+  #pricing .premium-card{
+    display:flex!important;flex-direction:column!important;align-self:stretch!important;
+    width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+    padding:18px 17px 16px!important;border:1px solid #d9e8e6!important;
+    border-radius:15px!important;background:#fff!important;
+    box-shadow:0 5px 18px rgba(20,60,58,.06)!important;
+  }
+  #pricing .premium-card{border:1.5px solid #0f9f9a!important;background:#f3fbfa!important}
+  #pricing .plan-top{gap:5px!important}
+  #pricing .plan-name{font-size:13px!important;letter-spacing:1.5px!important}
+  #pricing .plan-caption{font-size:13px!important;line-height:1.4!important}
+  #pricing .plan-price{margin:10px 0 0!important;gap:4px!important}
+  #pricing .plan-price strong{font-size:39px!important;line-height:1.1!important;letter-spacing:-1.2px!important}
+  #pricing .plan-price span{font-size:13px!important}
+  #pricing .plan-summary{min-height:0!important;margin:7px 0 10px!important;font-size:12px!important;line-height:1.5!important}
+  #pricing .price-card ul{
+    display:flex!important;flex-direction:column!important;gap:7px!important;
+    flex:0 0 auto!important;margin:0!important;padding:13px 0!important;
+    border-top:1px solid #dce7e6!important;
+  }
+  #pricing .price-card li{
+    display:flex!important;align-items:flex-start!important;gap:7px!important;
+    font-size:12.5px!important;line-height:1.5!important;word-break:keep-all!important;
+  }
+  #pricing .price-card li:before{flex:0 0 auto!important}
+  #pricing .price-card .button{
+    display:flex!important;flex:0 0 auto!important;width:100%!important;
+    height:43px!important;margin-top:7px!important;padding:0 12px!important;
+    border-radius:9px!important;font-size:13px!important;white-space:normal!important;
+  }
+  #pricing .premium-ribbon{top:-10px!important;right:14px!important;font-size:9px!important;padding:4px 8px!important}
+  #pricing .pricing-disclaimer{
+    width:100%!important;margin:0!important;padding:0 2px!important;
+    text-align:center!important;font-size:10px!important;line-height:1.45!important;
+  }
+  #pricing>[data-shared-footer]{
+    display:block!important;position:static!important;width:100%!important;
+    max-width:560px!important;min-width:0!important;height:auto!important;
+    margin:0 auto!important;padding:0!important;
+  }
+  #pricing>[data-shared-footer]>.site-footer,
+  #pricing>.site-footer{
+    position:static!important;inset:auto!important;display:flex!important;
+    flex-direction:column!important;align-items:flex-start!important;
+    justify-content:flex-start!important;gap:10px!important;
+    width:100%!important;max-width:none!important;height:auto!important;
+    min-height:0!important;margin:0!important;padding:16px 0 4px!important;
+    border-top:1px solid #dce7e6!important;background:transparent!important;
+  }
+  #pricing .footer-brand{display:flex!important;flex-wrap:nowrap!important;gap:8px!important}
+  #pricing .footer-brand .brand-symbol{width:26px!important;height:26px!important;flex:0 0 26px!important}
+  #pricing .footer-brand-copy>b{font-size:12px!important;letter-spacing:1.5px!important}
+  #pricing .footer-brand-copy>small{font-size:10px!important}
+  #pricing .footer-links{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:7px 13px!important}
+  #pricing .footer-links button{font-size:10px!important;line-height:1.4!important}
+  #pricing .footer-meta{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;width:100%!important;font-size:9px!important;line-height:1.45!important}
+  #pricing .section-bottom{display:none!important}
+}
