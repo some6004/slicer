@@ -208,6 +208,7 @@ function applyTheme(theme, persist = true) {
   const selected = (quoteThemeLocked ? lockedTheme : theme) === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = selected;
   document.documentElement.dataset.themeLocked = String(quoteThemeLocked);
+  if(quoteThemeLocked) document.querySelector('.theme-switch')?.setAttribute('hidden','');
   themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
   if(persist&&!quoteThemeLocked){try { localStorage.setItem(QUOTE_THEME_KEY, selected); } catch {}}
 }
