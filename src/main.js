@@ -5,7 +5,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
-import { inspectMeshGeometry, repairMeshGeometry } from './mesh-repair.js';
+import { inspectMeshGeometry } from './mesh-repair.js';
 
 const diagnosticMode = new URLSearchParams(location.search).get('diag') === '1';
 const diagnosticEvents = [];
@@ -1922,6 +1922,7 @@ function prepareStagedMeshChecks(ready) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
         try {
+          if (item.orcaRepairError) throw new Error('OrcaSlicer 수리 실패: ' + item.orcaRepairError);
           const stats = inspectMeshGeometry(geometry);
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
@@ -2035,9 +2036,7 @@ function showMeshRepairDialog(entries) {
           continue;
         }
         try {
-          entry.repairResult = entry.inspectionError
-            ? { ok: false, reason: entry.inspectionError }
-            : repairMeshGeometry(entry.geometry);
+          entry.repairResult = { ok: false, reason: entry.inspectionError || 'OrcaSlicer 수리 후에도 메쉬 오류가 남아 있습니다.' };
           if (entry.repairResult.ok) {
             const repairedGeometry = entry.repairResult.geometry;
             const index = entry.converted.geometries.indexOf(entry.geometry);
