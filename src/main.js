@@ -5,6 +5,74 @@ import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
 import { inspectMeshGeometry, repairMeshGeometry } from './mesh-repair.js';
 
+const diagnosticMode = new URLSearchParams(location.search).get('diag') === '1';
+const diagnosticEvents = [];
+function recordDiagnostic(event, detail = {}) {
+  const item = { time: new Date().toISOString(), event, ...detail };
+  diagnosticEvents.push(item);
+  if (diagnosticEvents.length > 80) diagnosticEvents.shift();
+  if (diagnosticMode) {
+    const output = document.getElementById('slicerDiagnosticEvents');
+    if (output) output.textContent = JSON.stringify(diagnosticEvents.slice(-18), null, 2);
+  }
+}
+window.addEventListener('slicer-engine-diagnostic', event => recordDiagnostic(event.detail?.event || 'engine-event', event.detail || {}));
+window.addEventListener('error', event => recordDiagnostic('window-error', {
+  message: event.message, filename: event.filename, line: event.lineno, column: event.colno
+}));
+window.addEventListener('unhandledrejection', event => recordDiagnostic('unhandled-rejection', {
+  message: String(event.reason?.stack || event.reason?.message || event.reason || '')
+}));
+if (diagnosticMode) {
+  const panel = document.createElement('aside');
+  panel.id = 'slicerDiagnosticPanel';
+  panel.style.cssText = 'position:fixed;z-index:999999;right:12px;bottom:12px;width:min(520px,calc(100vw - 24px));max-height:48vh;overflow:auto;padding:12px;background:#111827;color:#f9fafb;border:1px solid #64748b;border-radius:10px;box-shadow:0 8px 30px #0006;font:12px/1.45 monospace;';
+  panel.innerHTML = '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px"><b style="font:700 13px sans-serif">자동견적 브라우저 진단</b><button id="copySlicerDiagnostic" type="button" style="padding:6px 10px;border:0;border-radius:6px;background:#fff;color:#111827;font-weight:700">진단정보 복사</button></div><pre id="slicerDiagnosticEvents" style="white-space:pre-wrap;word-break:break-word;margin:0">페이지 초기화 중…</pre>';
+  document.addEventListener('DOMContentLoaded', () => document.body.append(panel), { once: true });
+  window.addEventListener('load', () => recordDiagnostic('page-load', {}), { once: true });
+  document.addEventListener('click', async event => {
+    if (event.target.id !== 'copySlicerDiagnostic') return;
+    const report = {
+      browser: navigator.userAgent,
+      platform: navigator.platform,
+      language: navigator.language,
+      viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+      capabilities: {
+        crossOriginIsolated: window.crossOriginIsolated,
+        sharedArrayBuffer: typeof SharedArrayBuffer,
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        deviceMemory: navigator.deviceMemory || null,
+        wasm: typeof WebAssembly,
+        secureContext: window.isSecureContext
+      },
+      state: {
+        engineStatus: document.getElementById('engineStatus')?.innerText || '',
+        quoteStatus: document.getElementById('quoteStatus')?.innerText || '',
+        quoteButtonDisabled: document.getElementById('quoteButton')?.disabled ?? null,
+        loadingOverlayVisible: !!document.querySelector('.quote-loading-overlay.visible')
+      },
+      resources: performance.getEntriesByType('resource')
+        .filter(x => /orca-worker|slicer-mt|experience-.*\.js/.test(x.name))
+        .map(x => ({ name: x.name, duration: Math.round(x.duration), transferSize: x.transferSize || 0 })),
+      events: diagnosticEvents
+    };
+    const value = JSON.stringify(report, null, 2);
+    try {
+      await navigator.clipboard.writeText(value);
+      event.target.textContent = '복사 완료';
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.append(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      event.target.textContent = '복사 완료';
+    }
+  });
+}
+
 const brandHome = document.querySelector('#brandHome');
 brandHome?.addEventListener('click', () => window.location.reload());
 
@@ -2508,6 +2576,7 @@ function calculatePrice(metrics, options, rates) {
 
 async function createQuote() {
   if (!parts.length || busy) return;
+  recordDiagnostic('quote-start', { modelCount: parts.length, modelVertexCounts: parts.map(p => p.geometry?.attributes?.position?.count || 0) });
   if (!engineReady) { setStatus('견적 엔진을 준비하고 있습니다. 잠시 후 다시 시도해주세요.', 'error'); return; }
   if (parts.some(part => !isWithinBuildVolume(part.geometry))) { setStatus('출력 영역을 초과한 모델이 있습니다. 크기를 축소하거나 분할해 주세요.', 'error'); return; }
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
@@ -2550,9 +2619,14 @@ async function createQuote() {
           : null;
         if (!metrics) {
           showQuoteLoading(`${progressMessage} · 출력 경로 계산 중`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
+          recordDiagnostic('quote-init-start', { modelIndex: index, vertexCount: part.geometry?.attributes?.position?.count || 0 });
           await session.init(partConfig);
+          recordDiagnostic('quote-init-complete', { modelIndex: index });
           const stlBytes = toBinarySTL(part.geometry);
+          recordDiagnostic('quote-slice-start', { modelIndex: index, stlBytes: stlBytes.byteLength });
+          const sliceStartedAt = Date.now();
           const gcodeBytes = await session.slice(stlBytes);
+          recordDiagnostic('quote-slice-complete', { modelIndex: index, durationMs: Date.now() - sliceStartedAt, gcodeBytes: gcodeBytes.byteLength });
           metrics = extractSliceMetrics(gcodeBytes, partOptions.material);
           part.sliceCacheKey = sliceCacheKey;
           part.sliceMetrics = metrics;
@@ -2568,6 +2642,7 @@ async function createQuote() {
         };
         successCount++;
       } catch (error) {
+        recordDiagnostic('quote-model-failed', { modelIndex: index, message: error?.message || String(error), stack: error?.stack || '' });
         console.error('모델별 견적 산출 실패:', part.name, error);
         // A failed WASM slice can leave the worker/session unusable. Discard it
         // immediately so the next retry starts with a clean worker instance.
@@ -2596,8 +2671,10 @@ async function createQuote() {
     } else {
       setStatus(`일부 모델 산출불가 · 산출 가능한 ${successCount}개 모델 금액 ${formatMoney(total)} · 산출불가 모델은 문의해 주세요.`, 'error');
     }
+    recordDiagnostic('quote-finished', { successCount, failureCount, total });
     scheduleDraftSave();
   } catch (error) {
+    recordDiagnostic('quote-fatal-error', { message: error?.message || String(error), stack: error?.stack || '' });
     console.error(error);
     setStatus(error?.message || String(error), 'error');
   } finally {
@@ -2688,8 +2765,8 @@ function showDraftChoice(snap){
  return new Promise(resolve=>{load.onclick=()=>{overlay.remove();resolve('load');};fresh.onclick=()=>{overlay.remove();resolve('new');};});
 }
 async function handleDraftOnReady(){
- updateDraftStatus('임시 저장 확인 중…');let snap=null;try{snap=await readDraft();}catch(e){console.warn('임시 저장 확인 실패',e);}
- if(snap?.savedAt){const choice=await showDraftChoice(snap);if(choice==='load'){restoreDraftSnapshot(snap);return;}await clearDraftStorage();draftDirty=false;updateDraftStatus('새 작업 시작 · 임시 저장 대기 중');openHowtoGuide();return;}
+ updateDraftStatus('임시 저장 확인 중…');let snap=null;try{snap=await readDraft();}catch(e){recordDiagnostic('draft-read-failed',{message:e?.message||String(e)});console.warn('임시 저장 확인 실패',e);}
+ if(snap?.savedAt){recordDiagnostic('draft-found',{savedAt:snap.savedAt,partCount:snap.parts?.length||0,hasSliceMetrics:!!snap.parts?.some(p=>p.sliceMetrics)});const choice=await showDraftChoice(snap);if(choice==='load'){recordDiagnostic('draft-restored',{partCount:snap.parts?.length||0});restoreDraftSnapshot(snap);return;}recordDiagnostic('draft-discarded',{});await clearDraftStorage();draftDirty=false;updateDraftStatus('새 작업 시작 · 임시 저장 대기 중');openHowtoGuide();return;}
  updateDraftStatus('임시 저장 대기 중');openHowtoGuide();
 }
 document.addEventListener('input',e=>{if(e.target.closest('.settings-panel,.viewer-scale,#quoteItems,#splitPanel') || ['machineName','bedSizeX','bedSizeY','bedSizeZ','nozzleDiameter'].includes(e.target.id))scheduleDraftSave();},true);
@@ -2759,6 +2836,11 @@ document.addEventListener('keydown', event => {
 
 
 async function connectEngine() {
+  recordDiagnostic('engine-start', {
+    crossOriginIsolated: window.crossOriginIsolated,
+    sharedArrayBuffer: typeof SharedArrayBuffer,
+    hardwareConcurrency: navigator.hardwareConcurrency
+  });
   engineReady = false;
   setEngineStatus('견적 엔진 로딩 중…');
   showQuoteLoading('견적 프로그램을 처음 실행하고 있습니다. 엔진을 불러오는 동안 잠시 기다려 주세요.', '견적 프로그램을 로딩중입니다');
@@ -2769,10 +2851,12 @@ async function connectEngine() {
     }
     session = await OrcaSlicerEngine.create();
     engineReady = true;
+    recordDiagnostic('engine-ready', {});
     setEngineStatus('견적 엔진 로딩 완료 · 사용 가능', 'ready');
     setStatus('모델링 파일을 추가하고 견적을 확인할 수 있습니다.');
   } catch (error) {
     engineReady = false;
+    recordDiagnostic('engine-load-failed', { message: error?.message || String(error), stack: error?.stack || '' });
     setEngineStatus('견적 엔진 로딩 실패 · ' + (error?.message || String(error)), 'error');
     setStatus('견적 프로그램을 불러오지 못했습니다: ' + (error?.message || String(error)), 'error');
   } finally {
