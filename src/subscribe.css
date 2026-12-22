@@ -18,10 +18,6 @@
 .trial-choice .plan-choice-content em{font-size:10px}
 @media(max-width:760px){.plan-select{grid-template-columns:1fr 1fr}.trial-choice{grid-column:1/-1}}
 
-.subscribe-page .site-nav{display:flex;align-items:center;gap:14px}
-.subscribe-page .theme-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e5deef;border-radius:9px;background:#f5f2fa}
-.subscribe-page .theme-switch button{padding:6px 9px;border:0;border-radius:6px;background:transparent;color:#776b8d;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer}
-.subscribe-page .theme-switch button[aria-pressed=true]{background:#fff;color:#5d3da9;box-shadow:0 1px 5px #25144b18}
 html[data-subscribe-theme=dark] .subscribe-page{background:#111318;color:#f1f2f4}
 html[data-subscribe-theme=dark] .subscribe-intro h1{color:#f3f4f6}
 html[data-subscribe-theme=dark] .subscribe-intro h1 em{color:#c4c7ce}
@@ -33,10 +29,6 @@ html[data-subscribe-theme=dark] .plan-choice:has(input:checked) .plan-choice-con
 html[data-subscribe-theme=dark] .trial-choice .plan-choice-content{background:#292b35;border-color:#565d70}
 html[data-subscribe-theme=dark] .form-field input{background:#11151c;border-color:#454d5b;color:#f4f5f7}
 html[data-subscribe-theme=dark] .form-agree{color:#c5cad4}
-html[data-subscribe-theme=dark] .subscribe-page .theme-switch{background:#202530;border-color:#414957}
-html[data-subscribe-theme=dark] .subscribe-page .theme-switch button{color:#b7becb}
-html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-pressed=true]{background:#454d5c;color:#fff;box-shadow:none}
-@media(max-width:760px){.subscribe-page .site-nav{gap:7px}.subscribe-page .theme-switch button{padding:5px 6px;font-size:9px}}
 
 
 /* Subscription page uses the same neutral grayscale identity; no theme selector. */
@@ -56,15 +48,9 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .form-agree input{accent-color:#555!important}
 .subscribe-page .form-agree button{color:#444!important}
 .subscribe-page .subscribe-pay-button{background:#555!important;color:#fff!important}
-.subscribe-page .brand-mark{background:#666!important;box-shadow:none!important}
-.subscribe-page .nav-try{background:#555!important;box-shadow:none!important}
-.subscribe-page .theme-switch{display:none!important}
 
 /* Subscription signup page: one restrained neutral theme; no header theme control. */
 .subscribe-page,.subscribe-page .subscribe-main{background:#ededed!important;color:#222!important}
-.subscribe-page .brand-mark{background:#666!important;color:#fff!important}
-.subscribe-page .site-nav a{color:#444!important}
-.subscribe-page .site-nav .nav-try{background:#555!important;color:#fff!important}
 .subscribe-page .subscribe-intro h1,.subscribe-page .subscribe-intro h1 em{color:#222!important}
 .subscribe-page .subscribe-card,.subscribe-page .url-preview{background:#f8f8f8!important;border-color:#d0d0d0!important}
 .subscribe-page .plan-choice-content{background:#f1f1f1!important;border-color:#d0d0d0!important}
@@ -77,11 +63,9 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .form-field input{background:#fff!important;border-color:#ccc!important;color:#222!important}
 .subscribe-page .form-agree button{color:#444!important}
 .subscribe-page .subscribe-pay-button{background:#555!important;color:#fff!important}
-.subscribe-page .theme-switch{display:none!important}
 
 /* Subscription page uses the exact same neutral palette as the main site. */
 .subscribe-page,.subscribe-page .subscribe-main{background:#fff!important;color:#202020!important}
-.subscribe-page .brand-mark{background:#666!important;color:#fff!important;box-shadow:none!important}
 .subscribe-page .subscribe-intro h1,.subscribe-page .subscribe-intro h1 em{color:#202020!important}
 .subscribe-page .subscribe-intro>p{color:#555!important}
 .subscribe-page .url-preview,.subscribe-page .subscribe-card{background:#fafafa!important;border-color:#ddd!important;box-shadow:none!important}
@@ -97,13 +81,9 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .form-agree button{color:#444!important}
 .subscribe-page .subscribe-pay-button{background:#555!important;color:#fff!important}
 .subscribe-page .payment-hint{color:#777!important}
-.subscribe-page .site-nav a{color:#444!important}
-.subscribe-page .site-nav .nav-try{background:#555!important;color:#fff!important}
-.subscribe-page .theme-switch{display:none!important}
 
 /* Subscription page follows the homepage's teal-and-white visual identity. */
 .subscribe-page,.subscribe-page .subscribe-main{background:#fff!important;color:#173c3a!important}
-.subscribe-page .brand-mark{background:linear-gradient(140deg,#8ce0d9,#087e79)!important;color:#fff!important;box-shadow:none!important}
 .subscribe-page .subscribe-intro h1,.subscribe-page .subscribe-intro h1 em{color:#173c3a!important}
 .subscribe-page .subscribe-intro>p{color:#596d69!important}
 .subscribe-page .url-preview,.subscribe-page .subscribe-card{background:#f7fbfb!important;border-color:#dcebea!important;box-shadow:0 12px 35px #0d4b4610!important}
@@ -120,9 +100,6 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscribe-page .form-agree button{color:#0f817a!important}
 .subscribe-page .subscribe-pay-button{background:#0f9f9a!important;color:#fff!important}
 .subscribe-page .payment-hint{color:#7b8a88!important}
-.subscribe-page .site-nav a{color:#35534f!important}
-.subscribe-page .site-nav .nav-try{background:#103f3c!important;color:#fff!important}
-.subscribe-page .theme-switch{display:none!important}
 
 
 /* Subscription cards mirror the plan details listed on the homepage. */
@@ -136,7 +113,6 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .subscription-file-note p{margin:3px 0;color:#667573;font-size:9px;line-height:1.45}
 .subscription-file-note p strong{color:#0f817a}
 .subscription-file-note small{display:block;margin-top:6px;color:#82908e;font-size:8px;line-height:1.5}
-.subscribe-page .site-header{padding-left:max(20px,calc((100vw - 1240px)/2))!important;padding-right:max(20px,calc((100vw - 1240px)/2))!important}
 .subscribe-page .subscribe-shell{width:min(1240px,100%)!important}
 @media(max-width:760px){
  .plan-select{grid-template-columns:1fr 1fr!important}
@@ -146,17 +122,8 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
  .subscription-file-note{padding:9px 10px}
  .subscription-file-note p{font-size:8px}
  .subscription-file-note small{font-size:7px}
- .subscribe-page .site-header{padding-left:14px!important;padding-right:14px!important}
 }
 
-
-/* The subscription footer shares the same horizontal edges as the header. */
- padding-left:max(20px,calc((100vw - 1240px)/2))!important;
- padding-right:max(20px,calc((100vw - 1240px)/2))!important;
-}
-@media(max-width:760px){
- .subscribe-page .site-footer{padding-left:14px!important;padding-right:14px!important}
-}
 
 /* Payment/signup header is intentionally identical to the marketing header. */
 
@@ -215,4 +182,46 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
  .coupon-terms-heading span{display:block;margin-top:3px}
  .coupon-terms li{font-size:11.5px;line-height:1.55}
  .coupon-consent{padding:10px;gap:8px}
+}
+
+
+/* Subscription page layout: keep the shared site shell untouched and make the form responsive. */
+.subscribe-page .subscribe-shell{width:min(1240px,100%);margin-inline:auto}
+.coupon-terms{grid-column:1/-1;width:100%;min-width:0}
+.coupon-terms-inner{width:100%;box-sizing:border-box}
+@media(max-width:900px){
+ .subscribe-main{padding:34px 20px 30px}
+ .subscribe-shell{grid-template-columns:1fr;gap:20px;align-items:start;width:min(720px,100%)}
+ .subscribe-intro{padding:10px 0 0}
+ .subscribe-intro h1{font-size:clamp(30px,6vw,42px);letter-spacing:-1.4px}
+ .url-preview{margin-top:18px}
+ .subscribe-card{padding:22px}
+}
+@media(max-width:600px){
+ .subscribe-main{padding:24px 14px 24px}
+ .subscribe-shell{width:100%;gap:14px}
+ .subscribe-intro{padding:4px 2px 0}
+ .subscribe-intro h1{margin:12px 0;font-size:clamp(27px,8vw,34px);letter-spacing:-1.1px}
+ .subscribe-intro>p{font-size:12px;line-height:1.7}
+ .url-preview{margin-top:14px;padding:12px 14px}
+ .subscribe-card{padding:16px 13px;border-radius:15px}
+ .form-heading{gap:9px;margin-bottom:12px}
+ .form-heading small{font-size:11.5px;line-height:1.4}
+ .plan-select{grid-template-columns:1fr!important;gap:9px}
+ .plan-choice,.trial-choice{grid-column:1/-1!important;width:100%;min-width:0}
+ .plan-choice-content{padding:13px!important}
+ .plan-feature-list li{font-size:11.5px!important;line-height:1.5!important}
+ .subscription-file-note{padding:11px 12px}
+ .subscription-file-note>b,.subscription-file-note p,.subscription-file-note small{font-size:11.5px!important;line-height:1.5!important}
+ .coupon-terms{grid-column:1/-1;width:100%;max-width:100%}
+ .coupon-terms.is-open .coupon-terms-inner{padding:13px 11px}
+ .coupon-terms-heading{display:block}
+ .coupon-terms-heading span{display:block;margin-top:3px}
+ .coupon-terms li{font-size:11.5px;line-height:1.55}
+ .coupon-consent{padding:10px;gap:8px}
+ .coupon-consent span{font-size:11.5px}
+ .form-field{margin:12px 0}
+ .form-field>span,.form-field small,.form-agree,.form-agree button,.payment-hint{font-size:11.5px!important}
+ .form-field input{height:46px;font-size:16px}
+ .subscribe-pay-button{height:50px;font-size:14px}
 }
