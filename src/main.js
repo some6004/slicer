@@ -1786,14 +1786,10 @@ function prepareStagedMeshChecks(ready) {
     const itemRepairEntries = [];
     let modelNumber = 0;
     for (const converted of item.converted || []) {
-      const originals = converted.geometries || [];
-      const components = [];
-      for (const geometry of originals) {
-        try { components.push(...splitConnectedComponents(geometry)); }
-        finally { geometry.dispose?.(); }
-      }
-      converted.geometries = components;
-      components.forEach((geometry, geometryIndex) => {
+      // Inspect the imported source geometry BEFORE connected-component splitting.
+      // Splitting first can hide open edges and other defects at component boundaries.
+      for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
+        const geometry = converted.geometries[geometryIndex];
         modelNumber++;
         try {
           const stats = inspectMeshGeometry(geometry);
@@ -1801,25 +1797,24 @@ function prepareStagedMeshChecks(ready) {
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
           itemRepairEntries.push({
             item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(hasIssues),
-            name: (converted.name || item.file.name) + (components.length > 1 ? ' · 모델 ' + modelNumber : ''),
+            name: (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : ''),
             thumbnail: makeThumbnail(geometry)
           });
         } catch (error) {
           itemRepairEntries.push({
             item, converted, geometry, geometryIndex, stats: null, needsRepair: true,
-            name: (converted.name || item.file.name) + ' · 모델 ' + modelNumber,
+            name: (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : ''),
             thumbnail: makeThumbnail(geometry),
             inspectionError: error?.message || String(error)
           });
         }
-      });
+      }
     }
     item.meshRepairEntries = itemRepairEntries;
     repairEntries.push(...itemRepairEntries);
   }
   return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
 }
-
 function showMeshRepairDialog(entries) {
   return new Promise(resolve => {
     const overlay = document.createElement('div');
