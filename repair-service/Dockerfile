@@ -5,7 +5,7 @@ WORKDIR /opt/orca
 RUN curl -fL --retry 3 -o OrcaSlicer.AppImage https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.4/OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage \
  && echo "aea86c5739040cec064a9e39b60ed3ac2eaa9e8955d2f5a72a2dc021cb91f594  OrcaSlicer.AppImage" | sha256sum -c - \
  && chmod +x OrcaSlicer.AppImage && ./OrcaSlicer.AppImage --appimage-extract >/dev/null \
- && chmod -R a+rX squashfs-root && rm OrcaSlicer.AppImage
+ && chmod -R 755 squashfs-root && chmod +x squashfs-root/AppRun && rm OrcaSlicer.AppImage
 ENV ORCA_BIN=/opt/orca/squashfs-root/AppRun
 WORKDIR /app
 COPY requirements.txt .
