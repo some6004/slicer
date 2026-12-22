@@ -212,13 +212,13 @@ $("#sampleCubeDemo")?.addEventListener("click",async()=>{
  if(!enabled[matIndex]){toast("선택한 소재가 비활성화되어 있습니다.");return;}
  sampleBusy=true;button.disabled=true;button.textContent="서버 슬라이싱 중…";result.textContent="Vercel 서버에서 OrcaSlicer 엔진을 초기화하고 있습니다.";
  try{
-  const response=await fetch('/api/admin-sample-slice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({material})});
+  const response=await fetch('/api/admin-sample-slice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({material,profileName:profile.profileName})});
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||`서버 요청 실패 (${response.status})`);
   const values=allRateInputs.map(el=>Math.max(0,Number(el.value)||0));
   const rates={PLA:values[0]??40,PETG:values[1]??45,ABS:values[2]??45,"PLA-CF":values[3]??120,TPU:values[4]??100,machineRate:values[5]??3000,setupFee:values[6]??1000,supportBaseFee:values[7]??500,supportRate:values[8]??20,minimumFee:values[9]??3000};
   const materialCost=data.grams*rates[material],machineCost=data.seconds/3600*rates.machineRate,raw=materialCost+machineCost+rates.setupFee;
   const total=Math.max(rates.minimumFee,Math.ceil(raw/100)*100);
-  result.textContent=`서버 실제 결과 · 100mm 큐브 · 재료 ${data.grams.toFixed(2)}g · 출력 ${formatSeconds(data.seconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
+  result.textContent=`서버 실제 결과 · ${data.printer} · 기본값 적용 · 재료 ${data.grams.toFixed(2)}g · 출력 ${formatSeconds(data.seconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
  }catch(error){result.textContent="서버 슬라이싱 실패 · "+(error?.message||String(error));}
  finally{sampleBusy=false;button.disabled=false;button.textContent="서버에서 미리 계산";}
 });
