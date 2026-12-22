@@ -17,5 +17,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/admin-sample-slice.js": {
+      "maxDuration": 300,
+      "includeFiles": "public/engine/slicer-mt.wasm"
+    }
+  }
 }
