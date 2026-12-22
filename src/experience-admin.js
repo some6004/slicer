@@ -21,7 +21,7 @@ $$("[data-customer]").forEach(row=>{const open=()=>customerDetail(Number(row.dat
 // Live link preview for the two optional URL-based contact methods.
 $("[data-link-preview]").forEach(preview=>{
  const setting=preview.closest(".contact-setting");
- const fields=setting?.querySelectorAll("input");
+ const fields=setting?.querySelectorAll("input:not([type=checkbox])");
  if(!fields||fields.length<2)return;
  const [labelInput,urlInput]=fields;
  const update=()=>{
