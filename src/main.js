@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
+import { inspectMeshGeometry, repairMeshGeometry } from './mesh-repair.js';
 
 const brandHome = document.querySelector('#brandHome');
 brandHome?.addEventListener('click', () => window.location.reload());
@@ -1685,6 +1686,169 @@ function showModelArrangementChoice(fileName, modelCount) {
     overlay.querySelector('[data-choice="together"]').focus();
   });
 }
+function meshIssueSummary(stats) {
+  const issues = [];
+  if (stats.holeCount) issues.push('구멍 ' + stats.holeCount + '개');
+  if (stats.openBoundaryCount) issues.push('불규칙 열린 경계 ' + stats.openBoundaryCount + '개');
+  if (stats.misorientedFaces) issues.push('면 방향 오류 ' + stats.misorientedFaces + '개');
+  if (stats.nonManifoldEdges) issues.push('비정상 연결 모서리 ' + stats.nonManifoldEdges + '개');
+  if (stats.degenerateFaces) issues.push('퇴화 면 ' + stats.degenerateFaces + '개');
+  if (stats.duplicateFaces) issues.push('중복 면 ' + stats.duplicateFaces + '개');
+  if (stats.orientationConflicts) issues.push('방향 충돌 ' + stats.orientationConflicts + '개');
+  return issues.length ? issues.join(' · ') : '검사 통과';
+}
+
+function prepareStagedMeshChecks(ready) {
+  const repairEntries = [];
+  for (const item of ready) {
+    if (item.meshPrepared) continue;
+    item.meshPrepared = true;
+    let modelNumber = 0;
+    for (const converted of item.converted || []) {
+      const originals = converted.geometries || [];
+      const components = [];
+      for (const geometry of originals) {
+        try { components.push(...splitConnectedComponents(geometry)); }
+        finally { geometry.dispose?.(); }
+      }
+      converted.geometries = components;
+      components.forEach((geometry, geometryIndex) => {
+        modelNumber++;
+        try {
+          const stats = inspectMeshGeometry(geometry);
+          const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
+            stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
+          if (hasIssues) {
+            repairEntries.push({
+              item, converted, geometry, geometryIndex, stats,
+              name: (converted.name || item.file.name) + (components.length > 1 ? ' · 모델 ' + modelNumber : ''),
+              thumbnail: makeThumbnail(geometry)
+            });
+          }
+        } catch (error) {
+          repairEntries.push({
+            item, converted, geometry, geometryIndex, stats: null,
+            name: (converted.name || item.file.name) + ' · 모델 ' + modelNumber,
+            thumbnail: makeThumbnail(geometry),
+            inspectionError: error?.message || String(error)
+          });
+        }
+      });
+    }
+  }
+  return repairEntries;
+}
+
+function showMeshRepairDialog(entries) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'mesh-repair-overlay';
+    overlay.setAttribute('role', 'presentation');
+    const dialog = document.createElement('section');
+    dialog.className = 'mesh-repair-dialog';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'meshRepairTitle');
+
+    const close = document.createElement('button');
+    close.type = 'button'; close.className = 'mesh-repair-close'; close.textContent = '×';
+    close.setAttribute('aria-label', '메쉬 검사 창 닫기');
+    const eyebrow = document.createElement('div'); eyebrow.className = 'mesh-repair-eyebrow'; eyebrow.textContent = 'MESH INSPECTION';
+    const title = document.createElement('h2'); title.id = 'meshRepairTitle'; title.textContent = '출력 전 메쉬 수리가 필요합니다.';
+    const lead = document.createElement('p'); lead.className = 'mesh-repair-lead';
+    lead.textContent = '검사 결과 문제가 확인된 모델입니다. 아래 오류 항목을 확인하고 자동수리를 진행해 주세요.';
+    const list = document.createElement('div'); list.className = 'mesh-repair-list';
+    const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
+    warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 오류를 완전히 수정하지 못하거나 모델링 상태에 따라 실제 제작 모델이 원본과 약간 달라질 수 있습니다. 수리 후 반드시 3D 미리보기와 형상을 직접 확인해 주세요. 모델이 의도한 설계와 크게 달라졌다면 자동수리를 사용하지 말고 직접 모델링 도구에서 수정하는 것을 권장합니다. 수리되지 않은 모델 파일은 자동견적이 불가하므로 고객센터로 문의해 주세요.';
+    const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
+    const repair = document.createElement('button'); repair.type = 'button'; repair.className = 'mesh-repair-submit'; repair.textContent = '자동수리 및 업로드';
+
+    const cards = new Map();
+    for (const entry of entries) {
+      const card = document.createElement('article'); card.className = 'mesh-repair-card';
+      const thumb = document.createElement('img'); thumb.className = 'mesh-repair-thumb'; thumb.src = entry.thumbnail; thumb.alt = '메쉬 검사 대상 모델 미리보기';
+      const body = document.createElement('div'); body.className = 'mesh-repair-card-body';
+      const name = document.createElement('b'); name.textContent = entry.name;
+      const issue = document.createElement('p'); issue.className = 'mesh-repair-issue';
+      issue.textContent = entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
+      const state = document.createElement('small'); state.className = 'mesh-repair-state'; state.textContent = '자동수리 대기 중';
+      body.append(name, issue, state); card.append(thumb, body); list.append(card);
+      cards.set(entry, { card, state });
+    }
+    dialog.append(close, eyebrow, title, lead, list, warning, actions);
+    actions.append(cancel, repair);
+    overlay.append(dialog);
+    document.body.append(overlay);
+    document.body.classList.add('mesh-repair-open');
+
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      overlay.remove();
+      document.body.classList.remove('mesh-repair-open');
+      resolve(result);
+    };
+    close.addEventListener('click', () => finish({ proceed: false }));
+    cancel.addEventListener('click', () => finish({ proceed: false }));
+    overlay.addEventListener('click', event => { if (event.target === overlay) finish({ proceed: false }); });
+
+    repair.addEventListener('click', () => {
+      if (repair.dataset.phase === 'upload') {
+        finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
+        return;
+      }
+      repair.disabled = true;
+      repair.textContent = '메쉬 자동수리 중…';
+      for (const entry of entries) {
+        const card = cards.get(entry);
+        try {
+          entry.repairResult = entry.inspectionError
+            ? { ok: false, reason: entry.inspectionError }
+            : repairMeshGeometry(entry.geometry);
+          if (entry.repairResult.ok) {
+            const repairedGeometry = entry.repairResult.geometry;
+            const index = entry.converted.geometries.indexOf(entry.geometry);
+            if (index >= 0) entry.converted.geometries[index] = repairedGeometry;
+            entry.geometry.dispose?.();
+            entry.geometry = repairedGeometry;
+            entry.repaired = true;
+            card.state.textContent = '복구 완료 · ' + meshIssueSummary(entry.repairResult.after);
+            card.state.classList.add('is-success');
+            card.card.classList.add('is-repaired');
+            const thumb = card.card.querySelector('img');
+            thumb.src = makeThumbnail(repairedGeometry);
+          } else {
+            card.state.textContent = '자동 복구 불가 · ' + (entry.repairResult.reason || '메쉬 오류가 남아 있습니다.');
+            card.state.classList.add('is-failed');
+            card.card.classList.add('is-failed');
+          }
+        } catch (error) {
+          entry.repairResult = { ok: false, reason: error?.message || String(error) };
+          card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
+          card.state.classList.add('is-failed');
+          card.card.classList.add('is-failed');
+        }
+      }
+      const failed = entries.filter(x => !x.repairResult?.ok).length;
+      const succeeded = entries.length - failed;
+      lead.textContent = failed
+        ? '복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 복구된 모델만 업로드할 수 있으며, 복구되지 않은 모델은 고객센터로 문의해 주세요.'
+        : '모든 검사 대상 모델의 복구가 완료됐습니다. 복구된 모델을 업로드합니다.';
+      repair.disabled = false;
+      if (failed) {
+        repair.dataset.phase = 'upload';
+        repair.textContent = '복구된 모델만 업로드';
+        if (!succeeded) repair.classList.add('is-limited');
+      } else {
+        finish({ proceed: true, failed: [] });
+      }
+    });
+    repair.focus();
+  });
+}
+
 async function applyStagedFiles() {
   if (stagedApplying) return;
   const ready = stagedFileItems.filter(x => x.state === 'ready' && Array.isArray(x.converted));
@@ -1692,44 +1856,93 @@ async function applyStagedFiles() {
   stagedApplying = true;
   renderStagedFiles();
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  let applied = 0;
-  for (const item of ready) {
-    for (const converted of item.converted) {
-      try {
-        const sourceGeometries = converted.geometries || [];
-        let modelCount = 0;
-        for (const geometry of sourceGeometries) {
-          const components = splitConnectedComponents(geometry);
-          modelCount += components.length;
-          components.forEach(component => component.dispose());
+
+  try {
+    const repairEntries = prepareStagedMeshChecks(ready);
+    if (repairEntries.length) {
+      const decision = await showMeshRepairDialog(repairEntries);
+      if (!decision.proceed) {
+        stagedApplying = false;
+        renderStagedFiles();
+        return;
+      }
+      const failedGeometries = new Set(decision.failed.map(entry => entry.geometry));
+      for (const entry of decision.failed) {
+        entry.geometry.dispose?.();
+        const index = entry.converted.geometries.indexOf(entry.geometry);
+        if (index >= 0) entry.converted.geometries.splice(index, 1);
+        entry.item.meshRepairFailed = (entry.item.meshRepairFailed || 0) + 1;
+      }
+      for (const item of ready) {
+        const remaining = (item.converted || []).reduce((sum, converted) => sum + (converted.geometries || []).length, 0);
+        if (!remaining) {
+          item.state = 'error';
+          item.message = '자동 복구 불가';
+          item.error = '메쉬 자동 복구에 실패한 모델입니다. 자동견적은 불가하므로 고객센터로 문의해 주세요.';
+        } else if (item.meshRepairFailed) {
+          item.message = '복구 불가 모델 제외 · 나머지 업로드 가능';
+          item.error = '일부 모델은 자동 복구되지 않아 제외됩니다. 해당 모델은 직접 수정하거나 고객센터로 문의해 주세요.';
         }
-        let splitModels = true;
-        if (modelCount > 1) {
-          const choice = await showModelArrangementChoice(converted.name || item.file.name, modelCount);
-          if (!choice) {
-            sourceGeometries.forEach(geometry => geometry.dispose?.());
-            continue;
-          }
-          splitModels = choice === 'separate';
-        }
-        createPartsFromGeometries(converted.name || item.file.name, sourceGeometries, splitModels);
-        applied++;
-      } catch (error) {
-        console.error('변환 형상 적용 실패:', converted.name, error);
-        setStatus((converted.name || item.file.name) + ': ' + (error.message || String(error)), 'error');
       }
     }
-  }
-  stagedApplying = false;
-  renderStagedFiles();
-  closeFileImportModal();
-  if (applied) {
-    emptyDrop.hidden = true;
-    renderActivePart();
-    updateFileMeta();
-    invalidateQuotes();
-    setStatus('모델링 파일 ' + applied + '개를 불러왔습니다. 출력 옵션을 선택하고 견적을 확인하세요.', 'success');
-    scheduleDraftSave();
+
+    let applied = 0;
+    let failedFileCount = 0;
+    for (const item of ready) {
+      for (const converted of item.converted || []) {
+        const sourceGeometries = converted.geometries || [];
+        if (!sourceGeometries.length) continue;
+        try {
+          let modelCount = 0;
+          for (const geometry of sourceGeometries) {
+            const components = splitConnectedComponents(geometry);
+            modelCount += components.length;
+            components.forEach(component => component.dispose());
+          }
+          let splitModels = true;
+          if (modelCount > 1) {
+            const choice = await showModelArrangementChoice(converted.name || item.file.name, modelCount);
+            if (!choice) {
+              sourceGeometries.forEach(geometry => geometry.dispose?.());
+              converted.geometries = [];
+              continue;
+            }
+            splitModels = choice === 'separate';
+          }
+          createPartsFromGeometries(converted.name || item.file.name, sourceGeometries, splitModels);
+          converted.geometries = [];
+          applied++;
+        } catch (error) {
+          console.error('변환 형상 적용 실패:', converted.name, error);
+          setStatus((converted.name || item.file.name) + ': ' + (error.message || String(error)), 'error');
+          failedFileCount++;
+        }
+      }
+    }
+    stagedApplying = false;
+    renderStagedFiles();
+    closeFileImportModal();
+    if (applied) {
+      emptyDrop.hidden = true;
+      renderActivePart();
+      updateFileMeta();
+      invalidateQuotes();
+      const excluded = ready.reduce((sum, item) => sum + (item.meshRepairFailed || 0), 0);
+      setStatus('모델링 파일 ' + applied + '개를 불러왔습니다.' +
+        (excluded ? ' · 자동 복구 불가 모델 ' + excluded + '개 제외' : '') +
+        (failedFileCount ? ' · 적용 실패 ' + failedFileCount + '개' : '') +
+        ' 출력 옵션을 선택하고 견적을 확인하세요.', excluded ? 'error' : 'success');
+      scheduleDraftSave();
+    } else if (ready.every(item => item.state === 'error')) {
+      fileImportModal.hidden = false;
+      document.body.classList.add('file-import-open');
+      setStatus('자동 복구되지 않은 모델은 견적에 사용할 수 없습니다. 모델을 직접 수정하거나 고객센터로 문의해 주세요.', 'error');
+    }
+  } catch (error) {
+    console.error('메쉬 검사 또는 업로드 실패:', error);
+    stagedApplying = false;
+    renderStagedFiles();
+    setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
   }
 }
 // Disable the browser's native file-drop navigation; file selection is exclusively button-driven.
