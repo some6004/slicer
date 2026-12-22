@@ -2524,55 +2524,37 @@ const P2S_04_FILAMENTS = {
 function buildSlicerConfig(options) {
   const material = options.material;
   const machine = getMachineConfig();
-  const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : material === 'TPU' ? '230' : '220';
-  const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '75' : material === 'TPU' ? '45' : '55';
-  const base = {
-    ...(machine.profile?.settings || {}),
-    ...(machine.profile?.processSettings || {}),
+  if (!machine.profile?.settings || !machine.profile?.processSettings) {
+    throw new Error('선택한 장비의 기본 프로파일 설정을 불러오지 못했습니다.');
+  }
+
+  // 선택 장비의 원본 프린터·공정 프로파일을 기본값으로 사용한다.
+  // 고객이 선택한 출력 옵션과 소재별 설정만 해당 기본값 위에 반영한다.
+  const nozzleTemp = material === 'ABS' ? '260' : material === 'PETG' ? '245' : material === 'TPU' ? '230' : material === 'PLA-CF' ? '230' : '220';
+  const bedTemp = material === 'ABS' ? '100' : material === 'PETG' ? '70' : material === 'TPU' ? '35' : '55';
+
+  return {
+    ...machine.profile.settings,
+    ...machine.profile.processSettings,
     printer_model: machine.name,
+    printer_settings_id: machine.profileName,
     bed_size_x: String(machine.bedX),
     bed_size_y: String(machine.bedY),
     printable_height: String(machine.bedZ),
     nozzle_diameter: String(machine.nozzle),
     layer_height: String(options.layer),
     initial_layer_print_height: String(options.layer),
-    wall_loops: '2',
-    top_shell_layers: '4',
-    bottom_shell_layers: '4',
     sparse_infill_density: options.density + '%',
-    sparse_infill_pattern: 'gyroid',
     filament_type: material,
     filament_colour: options.colorHex || '#FFFFFF',
     nozzle_temperature: nozzleTemp,
     nozzle_temperature_initial_layer: nozzleTemp,
     bed_temperature: bedTemp,
+    bed_temperature_initial_layer: bedTemp,
+    eng_plate_temp: bedTemp,
+    eng_plate_temp_initial_layer: bedTemp,
     enable_support: options.support === 'none' ? '0' : '1',
     support_type: options.support === 'everywhere' ? 'normal' : 'tree(auto)',
-  };
-
-  // Apply the actual P2S system profile only when the selected machine/nozzle
-  // matches it. Do not silently use P2S speeds for a different printer.
-  const isP2S04 = machine.profileName === 'Bambu Lab P2S 0.4 nozzle';
-  if (!isP2S04) return base;
-
-  const filament = P2S_04_FILAMENTS[material] || P2S_04_FILAMENTS.PLA;
-  return {
-    ...base,
-    ...P2S_04_PROCESS,
-    ...filament,
-    // Preserve the user's selected layer, density, support and color while
-    // keeping P2S machine/process/filament constraints active.
-    printer_model: 'Bambu Lab P2S',
-    nozzle_diameter: '0.4',
-    bed_size_x: String(machine.bedX),
-    bed_size_y: String(machine.bedY),
-    printable_height: String(machine.bedZ),
-    layer_height: String(options.layer),
-    initial_layer_print_height: String(options.layer),
-    sparse_infill_density: options.density + '%',
-    enable_support: options.support === 'none' ? '0' : '1',
-    support_type: options.support === 'everywhere' ? 'normal' : 'tree(auto)',
-    filament_colour: options.colorHex || '#FFFFFF',
   };
 }
 
