@@ -263,6 +263,7 @@ body.subscribe-page>.subscribe-main{
  min-height:0!important;
 }
 body.subscribe-page>.site-footer{
+ position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
  display:block!important;flex:0 0 auto!important;
  width:min(1240px,calc(100% - 28px))!important;
  max-width:1240px!important;margin:auto auto 0!important;
