@@ -2939,6 +2939,7 @@ function installMaterialControls(){
   const previousSession=session;
   session=null;
   engineReady=false;
+  setEngineStatus('샘플 큐브 계산 중 · 엔진 메모리 확보');
   updateQuoteButton();
   let sampleSession=null;
   try{
@@ -2973,6 +2974,7 @@ function installMaterialControls(){
     session=await OrcaSlicerEngine.create();
     engineReady=true;
     setEngineStatus('견적 엔진 로딩 완료 · 사용 가능','ready');
+    result.textContent=result.textContent.replace(' · 견적 엔진 복구 중…','');
     recordDiagnostic('sample-main-engine-restored',{});
    }catch(error){
     session=null;
