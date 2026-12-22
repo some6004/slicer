@@ -246,3 +246,25 @@ html[data-subscribe-theme=dark] .form-agree{color:#c5cad4}
  .subscribe-page>[data-shared-footer]{width:calc(100% - 28px)!important}
  .account-url-inline{font-size:11.5px!important}
 }
+
+
+/* Sticky footer layout: the page, not the footer, owns the available viewport height. */
+html{min-height:100%;height:100%}
+body.subscribe-page{
+ min-height:100dvh!important;height:auto!important;
+ display:flex!important;flex-direction:column!important;
+}
+body.subscribe-page>[data-shared-header]{display:block!important;flex:0 0 auto!important;width:100%!important}
+body.subscribe-page>.subscribe-main{
+ display:block!important;flex:1 0 auto!important;
+ width:100%!important;box-sizing:border-box!important;
+ min-height:0!important;
+}
+body.subscribe-page>[data-shared-footer]{
+ display:block!important;flex:0 0 auto!important;
+ width:min(1240px,calc(100% - 28px))!important;
+ margin: auto auto 0!important;
+}
+body.subscribe-page>[data-shared-footer]>.site-footer{
+ width:100%!important;box-sizing:border-box!important;
+}
