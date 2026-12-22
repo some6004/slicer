@@ -1935,3 +1935,28 @@ body.file-import-open{overflow:hidden}
 /* DANCHU LAB animated brand loader used by engine initialization and quote calculation. */
 .quote-loading-brand{display:block;width:150px;height:auto;max-width:48vw;object-fit:contain;margin:0 auto 2px;flex:none}
 @media(max-width:760px){.quote-loading-brand{width:138px}}
+
+
+/* Experience-only admin rate settings: keep labels legible in both themes. */
+:root[data-theme="light"] #adminSettingsModal .app-dialog-card {
+  --text:#202938;
+  --muted:#667085;
+  --line:#dbe3eb;
+}
+:root[data-theme="dark"] #adminSettingsModal .app-dialog-card {
+  --text:#e8edf5;
+  --muted:#aebbd0;
+  --line:#44516a;
+}
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .rate-grid > label {
+  color:#202938 !important;
+}
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
+  color:#667085 !important;
+}
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label {
+  color:#e8edf5 !important;
+}
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
+  color:#aebbd0 !important;
+}
