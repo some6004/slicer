@@ -178,7 +178,6 @@ document.addEventListener('click', event => {
   }
   if (event.target === helpModal || event.target.closest('.option-help-close,.option-help-confirm')) closeOptionHelp();
 });
-
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !helpModal.hidden) closeOptionHelp(); });
 
 const modelInfo = document.querySelector('#modelInfo');
@@ -359,7 +358,6 @@ function hideQuoteLoading() {
 
 function formatMoney(value) {
   return Math.round(value || 0).toLocaleString('ko-KR') + '원';
-
 }
 
 function formatNumber(value, digits = 1) {
@@ -540,7 +538,6 @@ function initViewer() {
   createViewerOverlay();
   const resize = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight;
-
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -721,7 +718,6 @@ function splitConnectedComponents(sourceGeometry) {
     const root = find(triangle);
     if (!groups.has(root)) groups.set(root, []);
     groups.get(root).push(triangle);
-
   }
 
   const components = [];
@@ -901,7 +897,6 @@ function toBinarySTL(geometry) {
   }
   return new Uint8Array(buffer);
 }
-
 
 function fitCamera() {
  if (!camera || !orbitControls || !activeMesh) return;
@@ -1083,7 +1078,6 @@ function createViewerOverlay(){
  };
  viewTools.querySelector('.viewer-zoom-plus').addEventListener('click',()=>setZoom(currentZoom+4));
  viewTools.querySelector('.viewer-zoom-minus').addEventListener('click',()=>setZoom(currentZoom-4));
-
  zoomSlider.addEventListener('input',event=>setZoom(event.target.value));
  zoomSlider.addEventListener('change',event=>setZoom(event.target.value));
  viewTools.querySelector('#viewerCenter').addEventListener('click',()=>{if(activeMesh)fitCamera();});
@@ -1264,7 +1258,6 @@ function editPartOption(part, key, chip, requiresSlice) {
     select.className = 'option-inline-select option-quantity-select';
     for (let quantity = 1; quantity <= 100; quantity++) {
       const option = document.createElement('option');
-
       option.value = String(quantity);
       option.textContent = String(quantity) + '개';
       select.append(option);
@@ -1445,7 +1438,6 @@ function renderQuoteList() {
   const quotedParts = parts.filter(part => part.quote);
   const allQuoted = quotedParts.length === parts.length;
   const total = quotedParts.reduce((sum, part) => sum + part.quote.total, 0);
-
   const failedCount = parts.filter(part => part.quoteError).length;
 
   if (parts.some(part => !part.quote && !part.quoteError)) grandTotal.textContent = '재견적 필요';
@@ -1626,7 +1618,6 @@ function renderStagedFiles() {
       foot.append(kind, percent);
       row.append(foot);
       if (item.error) {
-
         const err = document.createElement('small');
         err.className = 'selected-file-error';
         err.textContent = item.error;
@@ -1807,7 +1798,6 @@ async function prepareStagedModelSplits(ready) {
         for (const geometry of sourceGeometries) components.push(...splitConnectedComponents(geometry));
       } catch (error) {
         components.forEach(component => component.dispose?.());
-
         throw error;
       } finally {
         sourceGeometries.forEach(geometry => geometry.dispose?.());
@@ -1817,21 +1807,16 @@ async function prepareStagedModelSplits(ready) {
         continue;
       }
       let choice = 'together';
-      if (components.length > 1) {
-        choice = await showModelArrangementChoice(converted.name || item.file.name, components.length);
-      }
+      if (components.length > 1) choice = await showModelArrangementChoice(converted.name || item.file.name, components.length);
       if (!choice) {
         components.forEach(component => component.dispose?.());
         converted.geometries = [];
         converted.cancelled = true;
         continue;
       }
-      if (choice === 'separate') {
+      if (choice === 'separate' || components.length === 1) {
         converted.geometries = components;
-        converted.keepSeparateModels = true;
-      } else if (components.length === 1) {
-        converted.geometries = components;
-        converted.keepSeparateModels = false;
+        converted.keepSeparateModels = choice === 'separate';
       } else {
         const arrays = components.map(g => g.attributes.position.array);
         const total = arrays.reduce((sum, array) => sum + array.length, 0);
@@ -1861,8 +1846,7 @@ function prepareStagedMeshChecks(ready) {
     const itemRepairEntries = [];
     let modelNumber = 0;
     for (const converted of item.converted || []) {
-      // Component splitting and the user's split/merge decision are complete.
-      // Inspect each final model independently, before any model is added to the viewer.
+      // The split/merge decision is complete; inspect each final model independently.
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
@@ -1890,7 +1874,6 @@ function prepareStagedMeshChecks(ready) {
   }
   return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
 }
-
 function showMeshRepairDialog(entries) {
   return new Promise(resolve => {
     const overlay = document.createElement('div');
@@ -1988,7 +1971,6 @@ function showMeshRepairDialog(entries) {
             const repairedGeometry = entry.repairResult.geometry;
             const index = entry.converted.geometries.indexOf(entry.geometry);
             if (index >= 0) entry.converted.geometries[index] = repairedGeometry;
-
             entry.geometry.dispose?.();
             entry.geometry = repairedGeometry;
             entry.repaired = true;
@@ -2169,7 +2151,6 @@ for (const id of rateFields) {
     saveRates();
     invalidateQuotes();
   });
-
 }
 
 function syncColorPicker(name, hex) {
@@ -2350,7 +2331,6 @@ function extractSliceMetrics(gcodeBytes, material) {
       /^\s*;\s*filament_diameter\s*[:=]\s*([^\r\n]+)/im,
       /^\s*;\s*filament diameter\s*[:=]\s*([^\r\n]+)/im,
     ]) || 1.75;
-
     const filamentVolumeCm3 = (Math.PI * Math.pow(filamentDiameter / 2, 2) * lengthMm) / 1000;
     calculatedGrams = filamentVolumeCm3 * density;
     weightSource = '필라멘트 길이·소재 밀도 환산';
@@ -2531,7 +2511,6 @@ const P2S_04_FILAMENTS = {
     filament_type: 'PLA-CF',
     filament_max_volumetric_speed: '15',
     filament_flow_ratio: '0.98',
-
     filament_density: '1.22',
     nozzle_temperature: '230',
     nozzle_temperature_initial_layer: '230',
@@ -2712,7 +2691,6 @@ async function createQuote() {
         // A failed WASM slice can leave the worker/session unusable. Discard it
         // immediately so the next retry starts with a clean worker instance.
         if (session) {
-
           const failedSession = session;
           session = null;
           try { await failedSession.dispose(); } catch (disposeError) {
@@ -2893,7 +2871,6 @@ contactModal?.querySelectorAll('[data-contact-close]').forEach(button => button.
   contactModal.hidden = true;
   document.body.classList.remove('contact-open');
 }));
-
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && contactModal && !contactModal.hidden) {
     contactModal.hidden = true;
