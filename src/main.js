@@ -1980,7 +1980,7 @@ function showMeshRepairDialog(entries) {
     lead.textContent = '아래 모델은 출력 전 자동수리가 필요합니다. 출력 가능한 형태로 자동수리를 실행합니다. 썸네일과 오류 개수를 확인한 뒤 진행해 주세요.';
     const list = document.createElement('div'); list.className = 'mesh-repair-list';
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
-    warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 오류를 완전히 수정하지 못하거나 모델링 상태에 따라 실제 제작 모델이 원본과 약간 달라질 수 있습니다. 수리 후 반드시 3D 미리보기와 형상을 직접 확인해 주세요. 모델이 의도한 설계와 크게 달라졌다면 자동수리를 사용하지 말고 직접 모델링 도구에서 수정하는 것을 권장합니다. 수리되지 않은 모델 파일은 자동견적이 불가하므로 고객센터로 문의해 주세요.';
+    warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 일부 오류가 남을 수 있고 모델링 상태에 따라 실제 제작 모델이 원본과 달라질 수 있습니다. 일부 복구된 모델은 업로드 후 3D 미리보기에서 형상과 출력 가능 여부를 반드시 확인해 주세요. 형상이 의도한 설계와 크게 다르거나 출력할 수 없는 상태라면 견적·주문을 진행하지 말고 모델을 직접 수정해 주세요. 수리 서버 오류로 복구 결과를 받지 못한 모델은 업로드 대상에서 제외됩니다.';
     const consent = document.createElement('label');
     consent.className = 'mesh-repair-consent';
     consent.style.cssText = 'display:none;align-items:flex-start;gap:10px;margin:14px 0;padding:14px;border:1px solid #d9a441;border-radius:12px;background:#fff8e8;color:#704f1c;font-size:14px;line-height:1.6;';
