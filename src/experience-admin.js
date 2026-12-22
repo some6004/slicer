@@ -1,3 +1,4 @@
+import orcaMachineCatalog from "./orca-machine-profiles.json";
 const tabInfo={settings:["기본설정","사업장 정보와 관리자 계정, 구독 상태를 확인하고 설정합니다."],customers:["고객관리","문의 접수 방법을 설정하고 고객이 보낸 견적 내역을 확인합니다."],rates:["견적단가설정","재료비와 작업·장비 비용 등 견적 산출 기준을 확인합니다."],machine:["장비설정","사용 장비의 프로파일과 출력 베드 크기를 확인합니다."],documents:["견적서","프리미엄 전용 문서 생성과 견적서 양식을 미리 확인합니다."]};
 const customers=[
 {name:"김민준",phone:"010-2345-6789",email:"minjun@example.com",date:"2026.12.21. 14:32",total:38500,items:[{name:"desk_holder.stl",size:"118 × 74 × 42 mm",quantity:2,material:"PLA",color:"블랙",density:"15%",layer:"0.20 mm",support:"자동 생성 · 제거 후 발송",unit:12500,total:25000,thumb:"▧"},{name:"cable_clip.stl",size:"52 × 24 × 18 mm",quantity:1,material:"PETG",color:"화이트",density:"20%",layer:"0.20 mm",support:"서포트 없음",unit:10000,total:10000,thumb:"⌁"}]},
@@ -23,7 +24,33 @@ function renderDocument(index){const c=customers[index];$("#paperCustomer").text
 $$("[data-generate]").forEach(b=>b.addEventListener("click",()=>{renderDocument(Number(b.dataset.generate));$("#documentTitle").textContent="견 적 서";$$(".doc-type").forEach(t=>t.classList.toggle("active",t.dataset.docType==="견적서"));$("#quotePreviewModal").hidden=false;}));
 $$(".doc-type").forEach(b=>b.addEventListener("click",()=>{$$(".doc-type").forEach(t=>t.classList.toggle("active",t===b));const t=b.dataset.docType;$("#documentTitle").textContent=t==="견적서"?"견 적 서":t==="거래명세서"?"거 래 명 세 서":"납 품 확 인 서";}));
 $("#saveDocumentPdf").addEventListener("click",()=>{toast("브라우저 인쇄창에서 'PDF로 저장'을 선택하세요.");setTimeout(()=>window.print(),250);});
-const profiles={"Bambu Lab P2S · 0.4mm 노즐":[256,256,256,"0.4 mm"],"Bambu Lab X1 Carbon · 0.4mm 노즐":[256,256,256,"0.4 mm"],"Bambu Lab P1S · 0.4mm 노즐":[256,256,256,"0.4 mm"],"Bambu Lab A1 · 0.4mm 노즐":[256,256,256,"0.4 mm"]};
-$("#machineModel").addEventListener("change",e=>{const p=profiles[e.target.value]||[256,256,256,"0.4 mm"];$("#bedX").value=p[0];$("#bedY").value=p[1];$("#bedZ").value=p[2];$("#nozzle").value=p[3];});
-$("#machineBrand").addEventListener("change",e=>{const names=e.target.value==="Bambu Lab"?Object.keys(profiles):["기본 프로파일 · 0.4mm 노즐"];$("#machineModel").innerHTML=names.map(n=>'<option>'+n+'</option>').join("");$("#machineModel").dispatchEvent(new Event("change"));});
+const ORCA_MACHINE_PROFILES=orcaMachineCatalog.profiles||[];
+const ORCA_PROFILE_BY_NAME=new Map(ORCA_MACHINE_PROFILES.map(profile=>[profile.profileName,profile]));
+function applySelectedMachineProfile(){
+ const profile=ORCA_PROFILE_BY_NAME.get($("#machineName")?.value);
+ if(!profile)return;
+ $("#bedSizeX").value=String(profile.x);$("#bedSizeY").value=String(profile.y);$("#bedSizeZ").value=String(profile.z);$("#nozzleDiameter").value=profile.nozzle+" mm";
+}
+function populateMachineProfiles(){
+ const brandSelect=$("#machineBrand"),modelSelect=$("#machineName");if(!brandSelect||!modelSelect)return;
+ const grouped=new Map();
+ for(const profile of ORCA_MACHINE_PROFILES){if(!grouped.has(profile.brand))grouped.set(profile.brand,[]);grouped.get(profile.brand).push(profile);}
+ const brands=[...grouped.keys()].sort((a,b)=>a.localeCompare(b));
+ brandSelect.replaceChildren(...brands.map(brand=>{const option=document.createElement("option");option.value=brand;option.textContent=brand;return option;}));
+ const populateModels=(brand,preferred="")=>{
+  const profiles=grouped.get(brand)||[];
+  modelSelect.replaceChildren(...profiles.map(profile=>{const option=document.createElement("option");option.value=profile.profileName;option.textContent=profile.name+" · "+profile.nozzle+"mm 노즐 ("+profile.x+"×"+profile.y+"×"+profile.z+"mm)";return option;}));
+  if(profiles.some(profile=>profile.profileName===preferred))modelSelect.value=preferred;
+  else if(profiles.some(profile=>profile.profileName==="Bambu Lab P2S 0.4 nozzle"))modelSelect.value="Bambu Lab P2S 0.4 nozzle";
+  else if(profiles.length)modelSelect.value=profiles[0].profileName;
+ };
+ const initial=ORCA_PROFILE_BY_NAME.get("Bambu Lab P2S 0.4 nozzle")||ORCA_MACHINE_PROFILES[0];
+ brandSelect.value=initial?.brand||brands[0]||"";
+ populateModels(brandSelect.value,initial?.profileName||"");
+ brandSelect.addEventListener("change",()=>{populateModels(brandSelect.value);applySelectedMachineProfile();});
+ modelSelect.addEventListener("change",applySelectedMachineProfile);
+ applySelectedMachineProfile();
+}
+populateMachineProfiles();
+$("#sampleCubeDemo")?.addEventListener("click",()=>toast("실제 슬라이싱 엔진은 체험 관리자 화면에 연결하지 않았습니다."));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal-backdrop:not([hidden])").forEach(m=>m.hidden=true);});
