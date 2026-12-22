@@ -2928,7 +2928,62 @@ function installMaterialControls(){
  const explanations={machineRate:'실제 슬라이싱으로 산출한 출력 시간에 시간당 적용하는 장비 가동·전력·유지관리 비용입니다.',setupFee:'파일 확인, 장비 준비, 출력 시작 등 모델 1개당 기본으로 발생하는 작업 비용입니다.',supportBaseFee:'서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.',supportRate:'슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.',minimumFee:'재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.'};
  for(const [id,description] of Object.entries(explanations)){const label=detail.querySelector('#'+id)?.closest('label');if(label){label.querySelector('small')?.remove();const small=document.createElement('small');small.textContent=description;label.append(small);}}
  const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
- document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{const button=document.querySelector('#calculateSampleCube'),result=document.querySelector('#sampleCubeResult');if(!engineReady||busy)return;button.disabled=true;button.textContent='잠시만 기다리세요';result.textContent='실제 슬라이싱 중…';try{const g=new THREE.BoxGeometry(100,100,100).toNonIndexed();normalizeOnBed(g);const bytes=toBinarySTL(g);g.dispose();const material=document.querySelector('#sampleCubeMaterial').value;const options={...readOptions(),material,quantity:1};await session.init(buildSlicerConfig(options));const gcode=await session.slice(bytes);const metrics=extractSliceMetrics(gcode,material);const price=calculatePrice(metrics,options,getRates());result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);}catch(error){result.textContent='계산 실패: '+explainQuoteFailure(error);}finally{button.disabled=false;button.textContent='예상금액 계산하기';}});
+ document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{
+  const button=document.querySelector('#calculateSampleCube');
+  const result=document.querySelector('#sampleCubeResult');
+  if(!engineReady||busy||!session)return;
+  button.disabled=true;
+  button.textContent='엔진 메모리 정리 중…';
+  result.textContent='기존 견적 엔진을 정리하고 안전하게 계산을 준비하고 있습니다…';
+  busy=true;
+  const previousSession=session;
+  session=null;
+  engineReady=false;
+  updateQuoteButton();
+  let sampleSession=null;
+  try{
+   // Release the normal quote WASM instance before starting the heavier 100mm
+   // sample. Keeping both initialized instances alive can exhaust mobile memory.
+   await previousSession.dispose();
+   recordDiagnostic('sample-engine-released',{});
+   sampleSession=await OrcaSlicerEngine.create();
+   recordDiagnostic('sample-engine-created',{});
+   const g=new THREE.BoxGeometry(100,100,100).toNonIndexed();
+   let bytes;
+   try{normalizeOnBed(g);bytes=toBinarySTL(g);}finally{g.dispose();}
+   const material=document.querySelector('#sampleCubeMaterial').value;
+   const options={...readOptions(),material,quantity:1};
+   result.textContent='100mm 큐브를 실제 슬라이싱하고 있습니다…';
+   await sampleSession.init(buildSlicerConfig(options));
+   const gcode=await sampleSession.slice(bytes);
+   const metrics=extractSliceMetrics(gcode,material);
+   const price=calculatePrice(metrics,options,getRates());
+   result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);
+   recordDiagnostic('sample-quote-complete',{material,grams:metrics.grams,seconds:metrics.seconds,gcodeBytes:gcode.byteLength,total:price.total});
+  }catch(error){
+   recordDiagnostic('sample-quote-failed',{message:error?.message||String(error),stack:error?.stack||''});
+   result.textContent='계산 실패: '+explainQuoteFailure(error);
+  }finally{
+   if(sampleSession){try{await sampleSession.dispose();}catch(error){recordDiagnostic('sample-session-dispose-failed',{message:error?.message||String(error)});}}
+   busy=false;
+   button.textContent='예상금액 계산하기';
+   button.disabled=false;
+   try{
+    result.textContent += ' · 견적 엔진 복구 중…';
+    session=await OrcaSlicerEngine.create();
+    engineReady=true;
+    setEngineStatus('견적 엔진 로딩 완료 · 사용 가능','ready');
+    recordDiagnostic('sample-main-engine-restored',{});
+   }catch(error){
+    session=null;
+    engineReady=false;
+    setEngineStatus('견적 엔진 복구 실패 · '+(error?.message||String(error)),'error');
+    recordDiagnostic('sample-main-engine-restore-failed',{message:error?.message||String(error),stack:error?.stack||''});
+    result.textContent += ' · 일반 견적 엔진을 다시 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
+   }
+   updateQuoteButton();
+  }
+ });
 }
 installMaterialControls();syncEnabledMaterials();
 document.querySelector('#machineName')?.addEventListener('change',()=>applySelectedMachineProfile(true));
