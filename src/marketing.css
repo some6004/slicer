@@ -2681,3 +2681,19 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
     height:100%!important;min-height:0!important;max-height:100%!important;
   }
 }
+
+
+/* Final mobile card proportion: compact plan cards below the taller benefit panel. */
+@media(max-width:760px){
+  #pricing .pricing-inner{
+    grid-template-rows:auto minmax(0,clamp(340px,48svh,405px)) auto!important;
+    align-content:center!important;
+  }
+  #pricing .pricing-heading>.trial-event{
+    height:68px!important;min-height:68px!important;
+    padding:10px 10px!important;
+  }
+  #pricing .pricing-heading>.trial-event p{
+    font-size:9px!important;line-height:1.3!important;
+  }
+}
