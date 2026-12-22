@@ -1408,7 +1408,7 @@ body.howto-open{overflow:hidden}
 @media(max-width:760px){
  .field:has(>.field-label-row){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:7px}
  .field-label-row{min-height:25px;gap:5px;margin:0}
- .field-label-row label{font-size:calc(8px * 1.25);white-space:normal;line-height:1.2}
+ .field-label-row label{font-size:calc(10px * 1.25);font-weight:700;white-space:normal;line-height:1.25}
  .field-help-trigger{width:16px;height:16px;flex-basis:16px;font-size:10px}
  .field:has(>.field-label-row)>.field-help{grid-column:1/-1}
 }
