@@ -81,8 +81,8 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
  const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
  if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.");return;}
  button.disabled=true;button.textContent="PDF 생성 중…";
- const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText+=";position:fixed;left:-10000px;top:0;width:210mm;height:297mm;min-height:297mm;max-width:none;transform:none;--preview-scale:1;overflow:hidden;box-shadow:none;margin:0;z-index:-1";
- document.body.append(clone);
+ const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText+=";position:absolute;left:0;top:0;width:210mm;height:297mm;min-height:297mm;max-width:none;transform:none;--preview-scale:1;overflow:hidden;box-shadow:none;margin:0;z-index:-1";
+ $(".quote-preview-modal").append(clone);
  try{
   const customer=$("#paperCustomer").textContent.trim()||"고객",date=$("#documentDate").value||todayISO();
   const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서";
