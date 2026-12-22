@@ -135,3 +135,11 @@
  .tab{padding-left:11px;padding-right:11px;font-size:12px}
  .header-quote-link{margin:0 14px 0 8px;padding:9px 10px;font-size:11px}
 }
+
+@media(min-width:761px){
+ .admin-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important}
+ .header-topline{width:190px!important;flex:0 0 190px!important;padding:0 8px 0 22px!important}
+ .admin-tabs{width:0!important;flex:1 1 0!important;min-width:0!important;overflow-x:auto!important;justify-content:flex-start!important;padding:0!important}
+ .tab{flex:0 0 auto!important;padding-left:9px!important;padding-right:9px!important}
+ .header-quote-link{flex:0 0 auto!important;margin:0 14px 0 8px!important}
+}
