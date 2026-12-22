@@ -1665,6 +1665,7 @@ html[data-theme="light"] .draft-restore-dialog{--panel:#fff;--text:#202938;--mut
 .file-import-kicker{color:#38bdb1;font-size:9px;font-weight:850;letter-spacing:1.8px}
 .file-import-heading h2{margin:5px 0 8px;font-size:21px;letter-spacing:-.6px}
 .file-import-heading p{margin:0;color:#9aa7bb;font-size:12px;line-height:1.6}
+.file-import-warning{display:block;margin-top:7px;color:#f0a0a0;font-size:11px;line-height:1.55}
 .file-import-toolbar{display:flex;align-items:center;gap:12px;margin:17px 0 11px}
 .file-import-toolbar .upload{padding:9px 15px}
 .file-import-toolbar>span{color:#9aa7bb;font-size:11px}
