@@ -6,6 +6,7 @@ export const OrcaSlicerEngine = {
     const worker = new Worker(WORKER_URL);
     let nextId = 1;
     const pending = new Map();
+    let workerFailed = false;
 
     worker.addEventListener('message', event => {
       const { id, ok, result, error } = event.data || {};
@@ -50,7 +51,6 @@ export const OrcaSlicerEngine = {
     }
 
     let disposed = false;
-    let workerFailed = false;
     const rejectPending = error => {
       for (const task of pending.values()) {
         clearTimeout(task.timer);
