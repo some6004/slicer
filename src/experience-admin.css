@@ -40,3 +40,15 @@
 .sample-cube-box>strong{display:block;margin-top:9px;font-size:10px;color:var(--muted)}
 :root[data-theme=dark] .material-rate-row{background:var(--surface)}
 @media(max-width:760px){.material-rate-grid{grid-template-columns:1fr}.material-rate-row{grid-template-columns:20px minmax(54px,1fr) minmax(110px,auto)}}
+
+/* Responsive administrator navigation: logo and tabs share one desktop row. */
+.admin-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.header-topline{flex:0 0 auto;width:auto;min-width:max-content;padding-right:10px}
+.admin-tabs{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:clamp(0px,.55vw,8px);padding-left:0}
+.tab{padding-left:clamp(9px,1.15vw,17px);padding-right:clamp(9px,1.15vw,17px)}
+@media(max-width:900px) and (min-width:761px){.brand-copy>b{font-size:18px}.brand-copy small{font-size:9px}.mark{width:36px;height:36px}.admin-header{gap:4px}.header-topline{padding-left:16px;padding-right:4px}.tab{font-size:11px;padding-left:7px;padding-right:7px}.admin-tabs{gap:0;padding-right:8px}}
+@media(max-width:760px){.admin-header{display:block}.header-topline{width:100%;height:57px;padding:0 15px}.admin-tabs{width:100%;height:45px;padding:0 8px;justify-content:flex-start;gap:0;overflow-x:auto;scrollbar-width:none}.admin-tabs::-webkit-scrollbar{display:none}.tab{flex:1 0 auto;padding:0 13px;font-size:11px}}
+.contact-link-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;padding:9px 11px;border:1px dashed var(--line);border-radius:8px;background:var(--surface-soft)}
+.contact-link-preview>span{color:var(--muted);font-size:9px;font-weight:800}
+.contact-link-preview a{color:var(--accent);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.contact-link-preview em{color:var(--muted);font-size:10px;font-style:normal}
