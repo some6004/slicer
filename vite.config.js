@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         experience: fileURLToPath(new URL("./experience/index.html", import.meta.url)),
+        experienceAdmin: fileURLToPath(new URL("./experience/admin/index.html", import.meta.url)),
         subscribe: fileURLToPath(new URL("./subscribe/index.html", import.meta.url)),
       },
     },
