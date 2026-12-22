@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="368" viewBox="0 0 185 184" role="img" aria-labelledby="title desc">
+<title id="title">DANCHU LAB loading</title><desc id="desc">Four dots animate clockwise, one at a time.</desc>
+<defs><style>
+.dot{fill:#7F7F7F;transform-box:fill-box;transform-origin:center;animation:clockwise-pulse 11.2s linear infinite}
+.d1{animation-delay:0s}.d2{animation-delay:2.8s}.d4{animation-delay:5.6s}.d3{animation-delay:8.4s}
+@keyframes clockwise-pulse{0%{transform:scale(1);fill:#7F7F7F}6.25%{transform:scale(1.2);fill:#6597C0}12.5%{transform:scale(1.3);fill:#4F9FC4}18.75%{transform:scale(1.2);fill:#6597C0}25%,100%{transform:scale(1);fill:#7F7F7F}}
+.ellipsis{fill:#999;opacity:0}.e1{animation:dot-one 1.5s steps(1,end) infinite}.e2{animation:dot-two 1.5s steps(1,end) infinite}.e3{animation:dot-three 1.5s steps(1,end) infinite}
+@keyframes dot-one{0%,100%{opacity:1}}@keyframes dot-two{0%,33.32%{opacity:0}33.33%,100%{opacity:1}}@keyframes dot-three{0%,66.65%{opacity:0}66.66%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dot,.ellipsis{animation:none}.dot{transform:none;fill:#7F7F7F}.e1{opacity:1}.e2,.e3{opacity:0}}
+</style></defs>
+<rect width="185" height="184" fill="#fff"/>
+<g><circle class="dot d1" cx="63" cy="42" r="15.5"/><circle class="dot d2" cx="122" cy="42" r="15.5"/><circle class="dot d3" cx="63" cy="98" r="15.5"/><circle class="dot d4" cx="122" cy="98" r="15.5"/></g>
+<text x="92.5" y="145" text-anchor="middle" fill="#555" font-family="Montserrat,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2.1">DANCHU LAB</text>
+<g font-family="Arial,sans-serif" font-size="7.2" font-weight="400" letter-spacing="2.3" fill="#999" text-anchor="middle"><text x="92.5" y="160">LOADING<tspan class="ellipsis e1">.</tspan><tspan class="ellipsis e2">.</tspan><tspan class="ellipsis e3">.</tspan></text></g>
+</svg>
