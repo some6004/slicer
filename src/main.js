@@ -2569,6 +2569,15 @@ async function createQuote() {
         successCount++;
       } catch (error) {
         console.error('모델별 견적 산출 실패:', part.name, error);
+        // A failed WASM slice can leave the worker/session unusable. Discard it
+        // immediately so the next retry starts with a clean worker instance.
+        if (session) {
+          const failedSession = session;
+          session = null;
+          try { await failedSession.dispose(); } catch (disposeError) {
+            console.warn('실패한 슬라이서 세션 정리 중 오류:', disposeError);
+          }
+        }
         part.quoteError = explainQuoteFailure(error);
         failureCount++;
       }
