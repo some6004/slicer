@@ -1722,16 +1722,14 @@ function prepareStagedMeshChecks(ready) {
           const stats = inspectMeshGeometry(geometry);
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
-          if (hasIssues) {
-            itemRepairEntries.push({
-              item, converted, geometry, geometryIndex, stats,
-              name: (converted.name || item.file.name) + (components.length > 1 ? ' · 모델 ' + modelNumber : ''),
-              thumbnail: makeThumbnail(geometry)
-            });
-          }
+          itemRepairEntries.push({
+            item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(hasIssues),
+            name: (converted.name || item.file.name) + (components.length > 1 ? ' · 모델 ' + modelNumber : ''),
+            thumbnail: makeThumbnail(geometry)
+          });
         } catch (error) {
           itemRepairEntries.push({
-            item, converted, geometry, geometryIndex, stats: null,
+            item, converted, geometry, geometryIndex, stats: null, needsRepair: true,
             name: (converted.name || item.file.name) + ' · 모델 ' + modelNumber,
             thumbnail: makeThumbnail(geometry),
             inspectionError: error?.message || String(error)
@@ -1742,7 +1740,7 @@ function prepareStagedMeshChecks(ready) {
     item.meshRepairEntries = itemRepairEntries;
     repairEntries.push(...itemRepairEntries);
   }
-  return repairEntries;
+  return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
 }
 
 function showMeshRepairDialog(entries) {
@@ -1778,7 +1776,9 @@ function showMeshRepairDialog(entries) {
       const name = document.createElement('b'); name.textContent = entry.name;
       const issue = document.createElement('p'); issue.className = 'mesh-repair-issue';
       issue.textContent = entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
-      const state = document.createElement('small'); state.className = 'mesh-repair-state'; state.textContent = '자동수리 대기 중';
+      const state = document.createElement('small'); state.className = 'mesh-repair-state';
+      state.textContent = entry.needsRepair ? '자동수리 대기 중' : '정상 · 수리 불필요';
+      if (!entry.needsRepair) card.classList.add('is-clean');
       body.append(name, issue, state); card.append(thumb, body); list.append(card);
       cards.set(entry, { card, state });
     }
@@ -1809,6 +1809,10 @@ function showMeshRepairDialog(entries) {
       repair.textContent = '메쉬 자동수리 중…';
       for (const entry of entries) {
         const card = cards.get(entry);
+        if (!entry.needsRepair) {
+          entry.repairResult = { ok: true, unchanged: true };
+          continue;
+        }
         try {
           entry.repairResult = entry.inspectionError
             ? { ok: false, reason: entry.inspectionError }
@@ -1837,11 +1841,12 @@ function showMeshRepairDialog(entries) {
           card.card.classList.add('is-failed');
         }
       }
-      const failed = entries.filter(x => !x.repairResult?.ok).length;
-      const succeeded = entries.length - failed;
+      const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
+      const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
+      const clean = entries.filter(x => !x.needsRepair).length;
       lead.textContent = failed
-        ? '복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 복구된 모델만 업로드할 수 있으며, 복구되지 않은 모델은 고객센터로 문의해 주세요.'
-        : '모든 검사 대상 모델의 복구가 완료됐습니다. 복구된 모델을 업로드합니다.';
+        ? '정상 ' + clean + '개 · 자동 복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 정상·복구된 모델만 업로드할 수 있으며, 복구되지 않은 모델은 고객센터로 문의해 주세요.'
+        : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드합니다.';
       repair.disabled = false;
       if (failed) {
         repair.dataset.phase = 'upload';
