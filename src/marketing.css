@@ -2412,3 +2412,6 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
  #pricing .site-footer .footer-links button,.site-footer .footer-links button{font-size:10px!important}
  #pricing .site-footer .footer-meta,.site-footer .footer-meta{width:100%!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;font-size:9px!important}
 }
+
+/* FAQ questions are part of the section, not an independent scroll area. */
+#faq .faq-list{height:auto!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}
