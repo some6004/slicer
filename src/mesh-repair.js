@@ -213,37 +213,11 @@ function pointInTriangle(p, a, b, c, sign, epsilon) {
 
 function triangulatePolygon(points) {
   if (points.length < 3) return null;
-  const area = polygonArea2(points);
-  if (Math.abs(area) < 1e-12) return null;
-  const sign = area > 0 ? 1 : -1;
-  const remaining = points.map((_, i) => i);
-  const triangles = [];
-  const epsilon = 1e-12;
-  let guard = points.length * points.length;
-  while (remaining.length > 3 && guard-- > 0) {
-    let clipped = false;
-    for (let i = 0; i < remaining.length; i++) {
-      const ia = remaining[(i + remaining.length - 1) % remaining.length];
-      const ib = remaining[i];
-      const ic = remaining[(i + 1) % remaining.length];
-      const a = points[ia], b = points[ib], c = points[ic];
-      const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-      if (cross * sign <= epsilon) continue;
-      let contains = false;
-      for (const ip of remaining) {
-        if (ip === ia || ip === ib || ip === ic) continue;
-        if (pointInTriangle(points[ip], a, b, c, sign, epsilon)) { contains = true; break; }
-      }
-      if (contains) continue;
-      triangles.push([ia, ib, ic]);
-      remaining.splice(i, 1);
-      clipped = true;
-      break;
-    }
-    if (!clipped) return null;
-  }
-  if (remaining.length === 3) triangles.push([remaining[0], remaining[1], remaining[2]]);
-  return triangles;
+  // Earcut 기반 Three.js 삼각분할을 사용해 공선 정점과 오목한 경계를 안정적으로 처리합니다.
+  const contour = points.map(point => new THREE.Vector2(point[0], point[1]));
+  const triangles = THREE.ShapeUtils.triangulateShape(contour, []);
+  if (!triangles?.length) return null;
+  return triangles.map(face => [face[0], face[1], face[2]]);
 }
 
 function orderedBoundaryLoops(topology) {
