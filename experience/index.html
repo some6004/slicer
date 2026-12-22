@@ -16,6 +16,7 @@
   <a class="brand" href="/" aria-label="기업명 메인으로"><span class="mark">3D</span><span class="brand-copy"><span class="brand-name">기업명</span><small>영문명</small></span></a>
   <div class="top-right">
     <button id="helpGuide" class="ghost" type="button">도움말</button>
+    <button id="contactSupport" class="contact-cta" type="button">기업명에게 문의하기</button>
     <button id="reset" class="ghost" type="button">초기화</button>
     <div class="theme-switch" role="group" aria-label="화면 테마"><button type="button" data-theme-choice="light" aria-pressed="false">☀ 화이트</button><button type="button" data-theme-choice="dark" aria-pressed="true">☾ 다크</button></div>
   </div>
@@ -214,6 +215,31 @@
       <button id="cancelFileImport" type="button" class="file-import-cancel">취소</button>
       <button id="uploadSelectedFiles" type="button" class="file-import-submit" disabled>선택파일 업로드</button>
     </div>
+  </section>
+</div>
+
+<div id="contactModal" class="contact-modal" hidden role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+  <div class="contact-backdrop" data-contact-close></div>
+  <section class="contact-dialog">
+    <button type="button" class="contact-close" aria-label="문의하기 닫기" data-contact-close>×</button>
+    <div class="contact-kicker">CONTACT US</div>
+    <h2 id="contactModalTitle">기업명에게 문의하기</h2>
+    <p class="contact-intro">견적이나 출력 관련 문의가 있으시면 아래 연락처를 이용해 주세요.</p>
+    <div class="contact-details">
+      <div class="contact-detail">
+        <span class="contact-icon">☎</span>
+        <div><small>고객센터 전화번호</small><strong>00-0000-0000</strong><span>00시~00시</span></div>
+      </div>
+      <div class="contact-detail">
+        <span class="contact-icon">✉</span>
+        <div><small>이메일 문의</small><strong>0000@0000</strong></div>
+      </div>
+      <div class="contact-detail">
+        <span class="contact-icon">↗</span>
+        <div><small>기타 문의</small><strong>00000</strong></div>
+      </div>
+    </div>
+    <p class="contact-placeholder-note">현재 연락처는 예시 정보로 표시되어 있습니다.</p>
   </section>
 </div>
 
