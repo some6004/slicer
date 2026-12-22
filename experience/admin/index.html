@@ -2,9 +2,9 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f8fa">
 <link rel="icon" type="image/svg+xml" href="/danchu-icon.svg"><title>관리자 페이지 체험하기 | 단추연구소</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/experience-admin.css?v=20261223-a4-fit-preview"></head><body>
-<header class="admin-header"><div class="header-topline"><a class="brand" href="/experience/" aria-label="체험하기로 이동"><span class="mark">3D</span><span class="brand-copy"><b>기업명</b><small>영문명</small></span></a></div>
-<nav class="admin-tabs" aria-label="관리자 메뉴"><button class="tab active" data-tab="settings">기본설정</button><button class="tab" data-tab="customers">고객관리</button><button class="tab" data-tab="rates">견적단가설정</button><button class="tab" data-tab="machine">장비설정</button><button class="tab" data-tab="documents">견적서</button></nav></header>
+<link rel="stylesheet" href="/src/experience-admin.css?v=20261223-admin-header-pdf-direct"></head><body>
+<header class="admin-header"><div class="header-topline"><a class="brand" href="/experience/admin/" aria-label="관리자 페이지 새로고침"><span class="mark">3D</span><span class="brand-copy"><b>기업명</b><small>영문명</small></span></a></div>
+<nav class="admin-tabs" aria-label="관리자 메뉴"><button class="tab active" data-tab="settings">기본설정</button><button class="tab" data-tab="customers">고객관리</button><button class="tab" data-tab="rates">견적단가설정</button><button class="tab" data-tab="machine">장비설정</button><button class="tab" data-tab="documents">견적서</button></nav><a class="header-quote-link" href="/experience/">자동견적페이지 <span aria-hidden="true">↗</span></a></header>
 <main class="admin-main">
 <div class="page-heading"><div><div class="eyebrow">OWNER DASHBOARD</div><h1 id="pageTitle">기본설정</h1><p id="pageDescription">사업장 정보와 관리자 계정, 구독 상태를 확인하고 설정합니다.</p></div><div class="demo-notice"><b>체험용 화면</b><span>입력·변경 사항은 저장되지 않으며 실제 고객·결제 데이터와 연결되지 않습니다.</span></div></div>
 
@@ -55,7 +55,7 @@
 <label class="rate-field"><b>서포트 제거 기본료</b><span><input type="number" value="500" min="0" step="100"> 원/모델</span><small>서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.</small></label>
 <label class="rate-field"><b>서포트 제거 단가</b><span><input type="number" value="20" min="0" step="1"> 원/g</span><small>슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.</small></label>
 <label class="rate-field"><b>최소 견적</b><span><input type="number" value="3000" min="0" step="100"> 원/개</span><small>재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.</small></label></div>
-<section class="sample-cube-box"><b>50 × 50 × 50 mm 큐브 실제 슬라이싱 견적</b><p>현재 선택한 장비 프로파일과 소재별 출력 설정으로 OrcaSlicer 엔진을 실행해 필라멘트 사용량과 출력 시간을 산출합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="sampleCubeDemo">미리 계산</button></div><strong id="sampleCubeResult">엔진 연결 대기 중</strong></section><div class="card-actions"><button type="button" class="primary" id="saveRates">견적단가 저장</button></div></article></section>
+<section class="sample-cube-box"><b>50 × 50 × 50 mm 큐브 실제 슬라이싱 견적</b><p>현재 선택한 <b id="cubeMachineName">Bambu Lab P2S</b> 장비의 기본 출력 설정을 기준으로 OrcaSlicer 엔진을 실행해 필라멘트 사용량과 출력 시간을 산출합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="sampleCubeDemo">미리 계산</button></div><strong id="sampleCubeResult">엔진 연결 대기 중</strong></section><div class="card-actions"><button type="button" class="primary" id="saveRates">견적단가 저장</button></div></article></section>
 
 <section class="tab-panel" data-panel="machine"><article class="card"><div class="card-heading"><div><span class="card-index">01</span><div><h2>장비 · 베드 설정</h2><p>체험하기 페이지의 옵션 아래에 있는 ‘장비 · 베드 설정’ 팝업과 같은 항목입니다.</p></div></div><span class="chip">관리자 전용</span></div>
 <div class="settings-warning"><span class="info-icon">i</span><p>장비 프로파일을 선택하면 베드 크기와 노즐 정보가 표시됩니다. 현재는 체험용 예시이며 입력값이 실제 견적이나 슬라이싱에 적용되거나 저장되지 않습니다.</p></div>
@@ -99,4 +99,5 @@
 <table class="paper-table"><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody id="paperRows"></tbody></table>
 <div class="paper-total"><span>공급가액 <b id="paperSubtotal">35,000원</b></span><span>세액 (10%) <b id="paperTax">3,500원</b></span><strong>총 합계 <b id="paperGrandTotal">38,500원</b></strong></div>
 <div class="paper-notes"><div><b>결제 방법</b><span>계좌이체 / 카드결제 협의</span></div><div><b>계좌 정보</b><span>국민은행 000-0000-0000 · 기업명</span></div><div><b>견적 유효기간</b><span>견적일로부터 30일 이내</span></div><div><b>비고</b><span>체험하기에서 생성한 문서 샘플이며 실제 발송·결제 효력이 없습니다.</span></div></div><footer class="paper-footer"><b>기업명</b><span>서울특별시 예시구 예시로 123 · 02-1234-5678 · print@example.com</span><i>대표자 홍길동</i></footer></div></div></section></div>
-<script type="module" src="/src/experience-admin.js?v=20261223-a4-fit-preview"></script></body></html>
+<script type="module" src="/src/experience-admin.js?v=20261223-admin-header-pdf-direct"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body></html>
