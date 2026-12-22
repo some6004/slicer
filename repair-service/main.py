@@ -75,6 +75,7 @@ async def license_info():
 
 @app.post("/repair")
 async def repair(request: Request, file: UploadFile = File(...)):
+    verify_token(request)
     if not file.filename or not file.filename.lower().endswith(".stl"):
         raise HTTPException(415, "현재 서버 수리는 STL 파일만 지원합니다.")
     data = await file.read(MAX_BYTES + 1)
