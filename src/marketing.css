@@ -2255,3 +2255,49 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
   .site-footer .footer-brand-copy b{font-size:13px!important;letter-spacing:1.7px!important}
   .site-footer .footer-brand-copy small{font-size:9px!important;color:#A0A0A0!important}
 }
+
+
+/* Header/footer brand lockup parity: identical English wordmark and Korean slogan typography. */
+.site-footer .footer-brand-copy>b{
+  font-family:"Montserrat",sans-serif!important;
+  display:block!important;
+  color:#666!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  letter-spacing:2.1px!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+}
+.site-footer .footer-brand-copy>small{
+  font-family:"Noto Sans KR",sans-serif!important;
+  display:block!important;
+  color:#777!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+  line-height:1.3!important;
+  white-space:nowrap!important;
+  margin:0!important;
+}
+#pricing .site-footer .footer-brand-copy>b,
+#pricing [data-shared-footer] .footer-brand-copy>b{
+  color:#666!important;font-family:"Montserrat",sans-serif!important;font-size:14px!important;
+  font-weight:600!important;letter-spacing:2.1px!important;
+}
+#pricing .site-footer .footer-brand-copy>small,
+#pricing [data-shared-footer] .footer-brand-copy>small{
+  color:#777!important;font-family:"Noto Sans KR",sans-serif!important;font-size:12px!important;
+  font-weight:900!important;letter-spacing:0!important;
+}
+@media(max-width:760px){
+  .site-footer .footer-brand-copy>b{
+    font-size:10px!important;font-weight:600!important;letter-spacing:1.45px!important;line-height:1.15!important;
+  }
+  .site-footer .footer-brand-copy>small{
+    font-size:9px!important;font-weight:900!important;letter-spacing:0!important;line-height:1.2!important;
+  }
+  #pricing .site-footer .footer-brand-copy>b,
+  #pricing [data-shared-footer] .footer-brand-copy>b{font-size:10px!important;letter-spacing:1.45px!important}
+  #pricing .site-footer .footer-brand-copy>small,
+  #pricing [data-shared-footer] .footer-brand-copy>small{font-size:9px!important}
+}
