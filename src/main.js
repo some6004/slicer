@@ -765,8 +765,18 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   }
   return canvas.toDataURL('image/png');
 }
+function geometryFingerprint(geometry) {
+  const positions = geometry?.attributes?.position?.array;
+  if (!positions) throw new Error('모델의 정점 데이터를 찾을 수 없습니다.');
+  const bytes = new Uint8Array(positions.buffer, positions.byteOffset, positions.byteLength);
+  let hash = 2166136261;
+  for (let i = 0; i < bytes.length; i++) hash = Math.imul(hash ^ bytes[i], 16777619);
+  return `${positions.length}:${(hash >>> 0).toString(16)}`;
+}
+
 function toBinarySTL(geometry) {
   const p = geometry.attributes.position;
+  const positions = p.array;
   const triangleCount = Math.floor(p.count / 3);
   const buffer = new ArrayBuffer(84 + triangleCount * 50);
   const view = new DataView(buffer);
@@ -775,15 +785,30 @@ function toBinarySTL(geometry) {
   view.setUint32(80, triangleCount, true);
   let offset = 84;
 
-  for (let i = 0; i < p.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(p, i);
-    const b = new THREE.Vector3().fromBufferAttribute(p, i + 1);
-    const c = new THREE.Vector3().fromBufferAttribute(p, i + 2);
-    const normal = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
-    for (const value of [normal.x, normal.y, normal.z, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]) {
-      view.setFloat32(offset, value, true);
-      offset += 4;
-    }
+  // Avoid allocating THREE.Vector3 objects for every triangle. High-poly STL
+  // files can contain millions of vertices, making per-triangle allocation costly.
+  for (let i = 0; i + 8 < positions.length; i += 9) {
+    const ax = positions[i], ay = positions[i + 1], az = positions[i + 2];
+    const bx = positions[i + 3], by = positions[i + 4], bz = positions[i + 5];
+    const cx = positions[i + 6], cy = positions[i + 7], cz = positions[i + 8];
+    const abx = bx - ax, aby = by - ay, abz = bz - az;
+    const acx = cx - ax, acy = cy - ay, acz = cz - az;
+    const nx = aby * acz - abz * acy;
+    const ny = abz * acx - abx * acz;
+    const nz = abx * acy - aby * acx;
+    const length = Math.hypot(nx, ny, nz) || 1;
+    view.setFloat32(offset, nx / length, true); offset += 4;
+    view.setFloat32(offset, ny / length, true); offset += 4;
+    view.setFloat32(offset, nz / length, true); offset += 4;
+    view.setFloat32(offset, ax, true); offset += 4;
+    view.setFloat32(offset, ay, true); offset += 4;
+    view.setFloat32(offset, az, true); offset += 4;
+    view.setFloat32(offset, bx, true); offset += 4;
+    view.setFloat32(offset, by, true); offset += 4;
+    view.setFloat32(offset, bz, true); offset += 4;
+    view.setFloat32(offset, cx, true); offset += 4;
+    view.setFloat32(offset, cy, true); offset += 4;
+    view.setFloat32(offset, cz, true); offset += 4;
     view.setUint16(offset, 0, true);
     offset += 2;
   }
@@ -2260,7 +2285,6 @@ async function createQuote() {
 
     for (let index = 0; index < parts.length; index++) {
       const part = parts[index];
-      part.quote = null;
       part.quoteError = null;
       const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
       showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
@@ -2270,10 +2294,25 @@ async function createQuote() {
       try {
         const partOptions = part.options || { ...options };
         const partConfig = buildSlicerConfig(partOptions);
-        await session.init(partConfig);
-        const stlBytes = toBinarySTL(part.geometry);
-        const gcodeBytes = await session.slice(stlBytes);
-        const metrics = extractSliceMetrics(gcodeBytes, partOptions.material);
+        // Quantity, color and post-processing fees do not change the sliced
+        // geometry. Reuse metrics whenever the model and actual slicer config match.
+        const cacheConfig = { ...partConfig };
+        delete cacheConfig.filament_colour; // Color changes do not alter toolpaths or print time.
+        const sliceCacheKey = JSON.stringify(cacheConfig) + ':' + geometryFingerprint(part.geometry);
+        let metrics = part.sliceCacheKey === sliceCacheKey && part.sliceMetrics
+          ? part.sliceMetrics
+          : null;
+        if (!metrics) {
+          showQuoteLoading(`${progressMessage} · 출력 경로 계산 중`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
+          await session.init(partConfig);
+          const stlBytes = toBinarySTL(part.geometry);
+          const gcodeBytes = await session.slice(stlBytes);
+          metrics = extractSliceMetrics(gcodeBytes, partOptions.material);
+          part.sliceCacheKey = sliceCacheKey;
+          part.sliceMetrics = metrics;
+        } else {
+          showQuoteLoading(`${progressMessage} · 이전 슬라이싱 결과 재사용`, '견적을 계산하고 있어요', quoteProgressValue);
+        }
         const price = calculatePrice(metrics, partOptions, rates);
         part.quote = {
           ...metrics,
