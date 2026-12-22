@@ -2675,7 +2675,6 @@ function calculatePrice(metrics, options, rates) {
 async function createQuote() {
   if (!parts.length || busy) return;
   recordDiagnostic('quote-start', { modelCount: parts.length, modelVertexCounts: parts.map(p => p.geometry?.attributes?.position?.count || 0) });
-  if (!engineReady) { setStatus('견적 엔진을 준비하고 있습니다. 잠시 후 다시 시도해주세요.', 'error'); return; }
   if (parts.some(part => !isWithinBuildVolume(part.geometry))) { setStatus('출력 영역을 초과한 모델이 있습니다. 크기를 축소하거나 분할해 주세요.', 'error'); return; }
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
   busy = true;
@@ -2688,14 +2687,11 @@ async function createQuote() {
 
   const options = readOptions();
   const rates = getRates();
-  const config = buildSlicerConfig(options);
   const quoteKey = optionFingerprint(options, rates);
   let successCount = 0;
   let failureCount = 0;
 
   try {
-    if (!session) session = await OrcaSlicerEngine.create();
-
     for (let index = 0; index < parts.length; index++) {
       const part = parts[index];
       part.quoteError = null;
@@ -2717,15 +2713,34 @@ async function createQuote() {
           : null;
         if (!metrics) {
           showQuoteLoading(`${progressMessage} · 출력 경로 계산 중`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
-          recordDiagnostic('quote-init-start', { modelIndex: index, vertexCount: part.geometry?.attributes?.position?.count || 0 });
-          await session.init(partConfig);
-          recordDiagnostic('quote-init-complete', { modelIndex: index });
           const stlBytes = toBinarySTL(part.geometry);
-          recordDiagnostic('quote-slice-start', { modelIndex: index, stlBytes: stlBytes.byteLength });
+          recordDiagnostic('quote-server-slice-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
           const sliceStartedAt = Date.now();
-          const gcodeBytes = await session.slice(stlBytes);
-          recordDiagnostic('quote-slice-complete', { modelIndex: index, durationMs: Date.now() - sliceStartedAt, gcodeBytes: gcodeBytes.byteLength });
-          metrics = extractSliceMetrics(gcodeBytes, partOptions.material);
+          const response = await fetch('/api/experience-slice', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/octet-stream',
+              'X-Profile-Name': encodeURIComponent(getMachineConfig().profileName),
+              'X-Slicer-Options': encodeURIComponent(JSON.stringify(partOptions)),
+            },
+            body: stlBytes,
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
+          metrics = {
+            grams: Number(payload.grams),
+            supportGrams: Number(payload.supportGrams) || 0,
+            seconds: Number(payload.seconds),
+            timeText: formatDuration(Number(payload.seconds)),
+          };
+          if (!Number.isFinite(metrics.grams) || metrics.grams <= 0 || !Number.isFinite(metrics.seconds) || metrics.seconds <= 0) {
+            throw new Error('서버 슬라이싱 결과에 재료 사용량 또는 출력시간이 없습니다.');
+          }
+          recordDiagnostic('quote-server-slice-complete', {
+            modelIndex: index, durationMs: Date.now() - sliceStartedAt,
+            serverDurationMs: payload.serverDurationMs, gcodeBytes: payload.gcodeBytes,
+            profileName: payload.profileName, appliedDefaults: payload.appliedDefaults,
+          });
           part.sliceCacheKey = sliceCacheKey;
           part.sliceMetrics = metrics;
         } else {
@@ -2742,15 +2757,6 @@ async function createQuote() {
       } catch (error) {
         recordDiagnostic('quote-model-failed', { modelIndex: index, message: error?.message || String(error), stack: error?.stack || '' });
         console.error('모델별 견적 산출 실패:', part.name, error);
-        // A failed WASM slice can leave the worker/session unusable. Discard it
-        // immediately so the next retry starts with a clean worker instance.
-        if (session) {
-          const failedSession = session;
-          session = null;
-          try { await failedSession.dispose(); } catch (disposeError) {
-            console.warn('실패한 슬라이서 세션 정리 중 오류:', disposeError);
-          }
-        }
         part.quoteError = explainQuoteFailure(error);
         failureCount++;
       }
