@@ -2218,3 +2218,40 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
     letter-spacing:1.45px!important;
   }
 }
+
+
+/* Footer brand hierarchy: English wordmark leads, Korean slogan is secondary. */
+.site-footer .footer-brand-copy b{
+  font-family:"Montserrat",sans-serif!important;
+  font-size:15px!important;
+  font-weight:600!important;
+  letter-spacing:2px!important;
+  line-height:1.15!important;
+  color:#343434!important;
+}
+.site-footer .footer-brand-copy small{
+  font-family:"Noto Sans KR",sans-serif!important;
+  font-size:10px!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+  line-height:1.25!important;
+  color:#9A9A9A!important;
+}
+#pricing .site-footer .footer-brand-copy b,
+#pricing [data-shared-footer] .footer-brand-copy b{
+  color:#343434!important;
+  font-family:"Montserrat",sans-serif!important;
+  font-weight:600!important;
+  letter-spacing:2px!important;
+}
+#pricing .site-footer .footer-brand-copy small,
+#pricing [data-shared-footer] .footer-brand-copy small{
+  color:#9A9A9A!important;
+  font-family:"Noto Sans KR",sans-serif!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  .site-footer .footer-brand-copy b{font-size:13px!important;letter-spacing:1.7px!important}
+  .site-footer .footer-brand-copy small{font-size:9px!important;color:#A0A0A0!important}
+}
