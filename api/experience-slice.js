@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { get as getBlob } from '@vercel/blob';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import profilesData from '../src/orca-machine-profiles.json' with { type: 'json' };
@@ -16,14 +17,22 @@ const materials = {
 let modulePromise;
 let active = false;
 
-async function readRequest(req, limit = 24 * 1024 * 1024) {
-  const chunks=[]; let size=0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > limit) throw new Error('모델 파일이 너무 큽니다. 24MB 이하 STL로 다시 시도해 주세요.');
-    chunks.push(chunk);
+async function readBlob(pathname) {
+  if (typeof pathname !== 'string' || !/^trial\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
+    throw new Error('업로드된 STL 파일 경로가 올바르지 않습니다.');
   }
-  return Buffer.concat(chunks, size);
+  const file = await getBlob(pathname, { access: 'private' });
+  if (!file?.stream) throw new Error('업로드 파일을 찾을 수 없습니다. 다시 파일을 추가해 주세요.');
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of file.stream) {
+    size += chunk.length;
+    if (size > 100 * 1024 * 1024) throw new Error('모델 파일이 너무 큽니다. 100MB 이하 STL로 다시 시도해 주세요.');
+    chunks.push(Buffer.from(chunk));
+  }
+  const bytes = Buffer.concat(chunks, size);
+  if (bytes.length < 84) throw new Error('STL 파일이 비어 있거나 손상되었습니다.');
+  return bytes;
 }
 async function loadEngine() {
   if (!modulePromise) modulePromise=(async()=>{
@@ -63,12 +72,15 @@ export default async function handler(req,res){
   active=true;let mod,session;
   const started=Date.now();
   try{
-    const profileName=decodeURIComponent(String(req.headers['x-profile-name']||''));
-    let options;try{options=JSON.parse(decodeURIComponent(String(req.headers['x-slicer-options']||'')));}catch{throw new Error('출력 옵션을 확인할 수 없습니다.');}
+    let requestBody = req.body;
+    if (typeof requestBody === 'string') { try { requestBody = JSON.parse(requestBody); } catch {} }
+    if (!requestBody || typeof requestBody !== 'object') throw new Error('슬라이싱 요청 정보를 확인할 수 없습니다.');
+    const profileName = String(requestBody.profileName || '');
+    const options = requestBody.options && typeof requestBody.options === 'object' ? requestBody.options : {};
     const profile=profilesData.profiles.find(p=>p.profileName===profileName);
     if(!profile?.settings||!profile?.processSettings)throw new Error('선택한 장비의 기본 프로파일을 찾지 못했습니다.');
     const material=String(options.material||'PLA');if(!materials[material])return res.status(400).json({error:'지원하지 않는 소재입니다.'});
-    const stl=await readRequest(req);if(stl.length<84)throw new Error('STL 파일이 비어 있거나 손상되었습니다.');
+    const stl = await readBlob(requestBody.pathname);
     const cfg={...profile.settings,...profile.processSettings,
       printer_model:profile.name,printer_settings_id:profile.profileName,
       bed_size_x:String(profile.x),bed_size_y:String(profile.y),printable_height:String(profile.z),nozzle_diameter:String(profile.nozzle),
