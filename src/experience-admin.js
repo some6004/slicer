@@ -77,9 +77,23 @@ $("#documentDate").addEventListener("change",e=>updateDocumentDate(e.target.valu
 function renderDocument(index){const c=customers[index];$("#paperCustomer").textContent=c.name;const sub=index===0?35000:56364,tax=index===0?3500:5636,grand=index===0?38500:62000;$("#paperSubtotal").textContent=money(sub);$("#paperTax").textContent=money(tax);$("#paperGrandTotal").textContent=money(grand);$("#paperRows").innerHTML=c.items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><span class="paper-model-thumb">'+x.thumb+'</span><b>'+x.name+'</b><br><small>'+x.size+'</small></td><td>'+x.quantity+'</td><td>'+money(x.unit)+'</td><td>'+money(x.total)+'</td><td>'+x.material+' · '+x.color+'<br>'+x.density+' · '+x.layer+'<br>'+x.support+'</td></tr>').join("");}
 $$("[data-generate]").forEach(b=>b.addEventListener("click",()=>{renderDocument(Number(b.dataset.generate));$("#documentTitle").textContent="견 적 서";$$(".doc-type").forEach(t=>t.classList.toggle("active",t.dataset.docType==="견적서"));$("#quotePreviewModal").hidden=false;requestAnimationFrame(()=>{fitA4Preview();requestAnimationFrame(fitA4Preview);});}));
 $$(".doc-type").forEach(b=>b.addEventListener("click",()=>{$$(".doc-type").forEach(t=>t.classList.toggle("active",t===b));const t=b.dataset.docType;$("#documentTitle").textContent=t==="견적서"?"견 적 서":t==="거래명세서"?"거 래 명 세 서":"납 품 확 인 서";}));
-$("#saveDocumentPdf").addEventListener("click",()=>{toast("브라우저 인쇄창에서 'PDF로 저장'을 선택하세요.");setTimeout(()=>window.print(),250);});
+$("#saveDocumentPdf").addEventListener("click",async()=>{
+ const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
+ if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.");return;}
+ button.disabled=true;button.textContent="PDF 생성 중…";
+ const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText+=";position:fixed;left:-10000px;top:0;width:210mm;height:297mm;min-height:297mm;max-width:none;transform:none;--preview-scale:1;overflow:hidden;box-shadow:none;margin:0;z-index:-1";
+ document.body.append(clone);
+ try{
+  const customer=$("#paperCustomer").textContent.trim()||"고객",date=$("#documentDate").value||todayISO();
+  const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서";
+  await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["avoid-all","css","legacy"]}}).from(clone).save();
+  toast("PDF 파일 다운로드를 시작했습니다.");
+ }catch(error){console.error(error);toast("PDF 생성에 실패했습니다. 다시 시도해 주세요.");}
+ finally{clone.remove();button.disabled=false;button.textContent="PDF 저장";}
+});
 const ORCA_MACHINE_PROFILES=orcaMachineCatalog.profiles||[];
 const ORCA_PROFILE_BY_NAME=new Map(ORCA_MACHINE_PROFILES.map(profile=>[profile.profileName,profile]));
+function updateCubeMachineLabel(){const profile=ORCA_PROFILE_BY_NAME.get($("#machineName")?.value);$("#cubeMachineName").textContent=profile?.name||$("#machineName")?.selectedOptions?.[0]?.textContent||"선택 장비";}
 function applySelectedMachineProfile(){
  const profile=ORCA_PROFILE_BY_NAME.get($("#machineName")?.value);
  if(!profile)return;
@@ -102,8 +116,8 @@ function populateMachineProfiles(){
  brandSelect.value=initial?.brand||brands[0]||"";
  populateModels(brandSelect.value,initial?.profileName||"");
  brandSelect.addEventListener("change",()=>{populateModels(brandSelect.value);applySelectedMachineProfile();});
- modelSelect.addEventListener("change",applySelectedMachineProfile);
- applySelectedMachineProfile();
+ modelSelect.addEventListener("change",()=>{applySelectedMachineProfile();updateCubeMachineLabel();});
+ applySelectedMachineProfile();updateCubeMachineLabel();
 }
 populateMachineProfiles();
 
