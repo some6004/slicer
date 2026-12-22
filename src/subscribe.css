@@ -163,3 +163,10 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 
 
 /* Subscription page uses the exact sharedHeader/sharedFooter markup and brand styles from marketing.css. Only page-specific outer spacing remains here. */
+
+/* Plan cards: no text smaller than 11.5px, including compact mobile layouts. */
+.plan-choice-content>b{font-size:11.5px!important}
+.plan-choice-content strong{font-size:19px!important}
+.plan-choice-content strong small{font-size:11.5px!important}
+.plan-choice-content em{font-size:11.5px!important;line-height:1.45!important}
+.plan-feature-list li{font-size:11.5px!important;line-height:1.45!important}
