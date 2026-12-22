@@ -3,19 +3,19 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const release = 'wasm-v2.4.2-patch24';
+const release = 'wasm-v2.4.2-patch15';
 const outputDir = fileURLToPath(new URL('../public/engine/', import.meta.url));
 
 const assets = [
   {
     name: 'slicer.js',
-    size: 101200,
-    sha256: '14f811376d71bdfee6703cc57ff96e06d9e9f95c987434c1638d3398593e295b',
+    size: 227243,
+    sha256: 'dc377dfcbb0dfecfcf753170830476cf93f270329d20065036213dc7473941d4',
   },
   {
     name: 'slicer.wasm',
-    size: 28664673,
-    sha256: 'd245cfb01d20dfe964f54a5146c1362ed7bc4dc53c595338d9cb39f99910b8cf',
+    size: 38072552,
+    sha256: '1a3c6fc7197f6029207410297e27a93ab4c1bb2f9b72745162052ba42236187c',
   },
 ];
 
@@ -50,4 +50,4 @@ for (const asset of assets) {
   console.log(`[engine] Verified upstream ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
 }
 
-console.log('[engine] Both verified single-threaded OrcaWasm assets are ready for same-origin deployment.');
+console.log('[engine] Both verified single-threaded Orca API-compatible OrcaWasm assets are ready for same-origin deployment.');
