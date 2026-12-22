@@ -272,3 +272,7 @@ body.subscribe-page>.site-footer{
 body.subscribe-page>.site-footer .site-footer{
  width:100%!important;box-sizing:border-box!important;
 }
+
+/* Signup privacy and public account-name guidance */
+.subscribe-page .account-heading>div>small{font-size:11px;line-height:1.65;color:#777!important}
+.subscribe-page .account-name-field>span .account-name-hint{display:block;margin-top:4px;font-size:10px;line-height:1.6;font-weight:500;color:#777!important}
