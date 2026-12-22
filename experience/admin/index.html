@@ -39,20 +39,28 @@
 
 <section class="tab-panel" data-panel="rates"><article class="card"><div class="card-heading"><div><span class="card-index">01</span><div><h2>견적 단가 설정</h2><p>체험하기 페이지의 옵션 아래에 있는 ‘견적 단가 설정’ 팝업과 같은 항목입니다.</p></div></div><span class="chip">관리자 전용</span></div>
 <div class="settings-warning"><span class="info-icon">i</span><p>초기 예시 단가입니다. 실제 판매 단가에 맞게 조정하세요. 이 체험 화면에서는 값을 입력해 볼 수 있지만 저장되거나 견적 엔진에 반영되지는 않습니다.</p></div>
-<h3 class="setting-group-title">재료비</h3><div class="rate-grid">
-<label class="rate-field"><b>PLA</b><span><input type="number" value="40" min="0" step="1"> 원/g</span></label><label class="rate-field"><b>TPU</b><span><input type="number" value="100" min="0" step="1"> 원/g</span></label><label class="rate-field"><b>PLA-CF (카본)</b><span><input type="number" value="120" min="0" step="1"> 원/g</span></label><label class="rate-field"><b>PETG</b><span><input type="number" value="45" min="0" step="1"> 원/g</span></label><label class="rate-field"><b>ABS</b><span><input type="number" value="45" min="0" step="1"> 원/g</span></label></div>
+<h3 class="setting-group-title">재료비</h3>
+<div class="material-rate-grid">
+<label class="material-rate-row"><input type="checkbox" checked><b>PLA</b><span><input id="ratePLA" type="number" value="40" min="0" step="1"> 원/g</span></label>
+<label class="material-rate-row"><input type="checkbox" checked><b>PETG</b><span><input id="ratePETG" type="number" value="45" min="0" step="1"> 원/g</span></label>
+<label class="material-rate-row"><input type="checkbox" checked><b>ABS</b><span><input id="rateABS" type="number" value="45" min="0" step="1"> 원/g</span></label>
+<label class="material-rate-row"><input type="checkbox" checked><b>PLA-CF</b><span><input id="ratePLACF" type="number" value="120" min="0" step="1"> 원/g</span></label>
+<label class="material-rate-row"><input type="checkbox" checked><b>TPU</b><span><input id="rateTPU" type="number" value="100" min="0" step="1"> 원/g</span></label>
+</div>
+<p class="setting-description">체크한 소재만 고객의 출력 옵션에서 선택할 수 있습니다. 단가는 필라멘트 구매가와 운영 기준에 맞춰 입력하세요. 체험 화면에서는 저장되지 않습니다.</p>
 <div class="section-divider"></div><h3 class="setting-group-title">작업 및 장비 비용</h3><div class="rate-grid">
 <label class="rate-field"><b>장비 사용료</b><span><input type="number" value="3000" min="0" step="100"> 원/시간</span><small>실제 슬라이싱으로 산출한 출력 시간에 시간당 적용하는 장비 가동·전력·유지관리 비용입니다.</small></label>
 <label class="rate-field"><b>기본 작업비</b><span><input type="number" value="1000" min="0" step="100"> 원/모델</span><small>파일 확인, 장비 준비, 출력 시작 등 모델 1개당 기본으로 발생하는 작업 비용입니다.</small></label>
 <label class="rate-field"><b>서포트 제거 기본료</b><span><input type="number" value="500" min="0" step="100"> 원/모델</span><small>서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.</small></label>
 <label class="rate-field"><b>서포트 제거 단가</b><span><input type="number" value="20" min="0" step="1"> 원/g</span><small>슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.</small></label>
-<label class="rate-field"><b>최소 견적</b><span><input type="number" value="3000" min="0" step="100"> 원/개</span><small>재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.</small></label></div></article></section>
+<label class="rate-field"><b>최소 견적</b><span><input type="number" value="3000" min="0" step="100"> 원/개</span><small>재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.</small></label></div>
+<section class="sample-cube-box"><b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산하는 항목입니다. 관리자 체험 화면에는 계산 엔진이 연결되어 있지 않아 실제 견적을 산출하지 않습니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="sampleCubeDemo">예상금액 계산하기</button></div><strong id="sampleCubeResult">체험용 화면 · 실제 계산 미지원</strong></section></article></section>
 
 <section class="tab-panel" data-panel="machine"><article class="card"><div class="card-heading"><div><span class="card-index">01</span><div><h2>장비 · 베드 설정</h2><p>체험하기 페이지의 옵션 아래에 있는 ‘장비 · 베드 설정’ 팝업과 같은 항목입니다.</p></div></div><span class="chip">관리자 전용</span></div>
 <div class="settings-warning"><span class="info-icon">i</span><p>장비 프로파일을 선택하면 베드 크기와 노즐 정보가 표시됩니다. 현재는 체험용 예시이며 입력값이 실제 견적이나 슬라이싱에 적용되거나 저장되지 않습니다.</p></div>
-<div class="machine-grid"><label class="field"><span>제조사</span><select id="machineBrand"><option selected>Bambu Lab</option><option>Creality</option><option>Prusa</option><option>Anycubic</option><option>기타</option></select></label>
-<label class="field"><span>모델명</span><select id="machineModel"><option selected>Bambu Lab P2S · 0.4mm 노즐</option><option>Bambu Lab X1 Carbon · 0.4mm 노즐</option><option>Bambu Lab P1S · 0.4mm 노즐</option><option>Bambu Lab A1 · 0.4mm 노즐</option></select></label>
-<label class="field"><span>베드 가로 X (mm)</span><input id="bedX" type="number" value="256" readonly></label><label class="field"><span>베드 세로 Y (mm)</span><input id="bedY" type="number" value="256" readonly></label><label class="field"><span>출력 높이 Z (mm)</span><input id="bedZ" type="number" value="256" readonly></label><label class="field"><span>노즐 직경 (mm)</span><input id="nozzle" type="text" value="0.4 mm" readonly></label></div>
+<div class="machine-grid"><label class="field"><span>제조사</span><select id="machineBrand" required></select></label>
+<label class="field"><span>모델명</span><select id="machineName" required><option value="Bambu Lab P2S 0.4 nozzle" selected>Bambu Lab P2S · 0.4mm 노즐</option></select></label>
+<label class="field"><span>베드 가로 X (mm)</span><input id="bedSizeX" type="number" min="10" max="2000" step="1" value="256" readonly></label><label class="field"><span>베드 세로 Y (mm)</span><input id="bedSizeY" type="number" min="10" max="2000" step="1" value="256" readonly></label><label class="field"><span>출력 높이 Z (mm)</span><input id="bedSizeZ" type="number" min="10" max="3000" step="1" value="256" readonly></label><label class="field"><span>노즐 직경 (mm)</span><input id="nozzleDiameter" type="text" value="0.4 mm" readonly></label></div>
 <p class="setting-footnote">치수를 바꾸면 미리보기 베드와 슬라이싱 출력 가능 영역이 함께 변경됩니다. 선택한 OrcaSlicer 공식 장비 프로파일의 베드 크기와 장비별 출력 한계가 미리보기 및 실제 슬라이싱 견적에 적용됩니다.</p></article></section>
 
 <section class="tab-panel" data-panel="documents">
