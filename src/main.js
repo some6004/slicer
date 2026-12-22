@@ -1883,9 +1883,13 @@ async function repairStagedModelsWithOrca(ready) {
     }
   }
   let completed = 0;
+  const status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 36px));padding:22px 20px;border-radius:14px;background:#fff;color:#172b2a;box-shadow:0 12px 48px #0003;text-align:center;font-size:14px;font-weight:700;';
+  status.textContent = 'OrcaSlicer 모델 검사 및 수리 준비 중…';
+  document.body.append(status);
   for (const job of jobs) {
-    const status = document.getElementById('stagedFilesStatus');
-    if (status) status.textContent = 'OrcaSlicer 모델 검사 및 수리 중… ' + (completed + 1) + '/' + jobs.length;
+    status.textContent = 'OrcaSlicer 모델 검사 및 수리 중… ' + (completed + 1) + '/' + jobs.length;
     try {
       const result = await repairGeometryWithOrca(job.geometry, job.name);
       const currentIndex = job.converted.geometries.indexOf(job.geometry);
@@ -1900,10 +1904,7 @@ async function repairStagedModelsWithOrca(ready) {
     }
     completed++;
   }
-  if (jobs.length) {
-    const status = document.getElementById('stagedFilesStatus');
-    if (status) status.textContent = '';
-  }
+  status.remove();
 }
 
 function prepareStagedMeshChecks(ready) {
