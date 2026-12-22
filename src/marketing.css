@@ -2324,3 +2324,10 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 
 /* Subscription title follows the same responsive heading scale as the other homepage sections. */
 #pricing .pricing-heading h2{font-size:clamp(30px,3.6vw,48px)!important;}
+
+/* Subscription cards: enforce readable minimum type size across desktop and mobile. */
+#pricing .price-card .plan-caption{font-size:11.5px!important}
+#pricing .price-card .plan-price span{font-size:12px!important}
+#pricing .price-card .plan-summary{font-size:11.5px!important;line-height:1.45!important}
+#pricing .price-card li{font-size:11.5px!important;line-height:1.4!important}
+#pricing .price-card .button{font-size:12px!important}
