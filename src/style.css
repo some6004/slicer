@@ -1909,3 +1909,6 @@ body.file-import-open{overflow:hidden}
 #adminSettingsModal .machine-grid input[readonly]{opacity:.85;cursor:default}
 #adminSettingsModal .rate-grid label small{font-size:11px;line-height:1.5}
 .file-import-submit.is-processing,.file-import-submit:disabled.is-processing{background:#64748b!important;border-color:#64748b!important;color:#fff!important;opacity:1!important;cursor:wait;box-shadow:none}
+
+/* Model-list remove control: plain X only, without a circular button. */
+.viewer-chip-remove{width:auto!important;height:auto!important;min-width:18px;flex:0 0 18px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:19px!important;font-weight:500!important;line-height:1!important;padding:0!important;}
