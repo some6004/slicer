@@ -1913,3 +1913,21 @@ body.file-import-open{overflow:hidden}
 
 /* Model-list remove control: plain X only, without a circular button. */
 .viewer-chip-remove{width:auto!important;height:auto!important;min-width:18px;flex:0 0 18px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:19px!important;font-weight:500!important;line-height:1!important;padding:0!important;}
+
+
+/* Multiple-model selection dialog on the experience page. */
+.model-arrangement-overlay{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:20px;background:rgba(15,20,32,.58);backdrop-filter:blur(5px)}
+.model-arrangement-dialog{position:relative;width:min(760px,100%);padding:34px;border-radius:22px;background:var(--panel,#fff);color:var(--text,#202532);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.model-arrangement-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:inherit;font-size:30px;cursor:pointer}
+.model-arrangement-eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#8270e8}
+.model-arrangement-dialog h2{margin:10px 34px 8px 0;font-size:22px;line-height:1.4}
+.model-arrangement-description{margin:0 0 22px;color:var(--muted,#707887);font-size:14px;line-height:1.7}
+.model-arrangement-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.model-arrangement-option{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px;border:1.5px solid var(--line,#e2e5ec);border-radius:15px;background:var(--surface,#fff);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.model-arrangement-option:hover,.model-arrangement-option:focus-visible{border-color:#8270e8;background:rgba(130,112,232,.055);outline:none}
+.model-arrangement-illustration{display:grid;place-items:center;min-height:145px;border-radius:10px;background:#f7f8fb;color:#667085}
+.model-arrangement-illustration svg{width:100%;max-width:260px;height:145px}
+.model-arrangement-option b{font-size:15px}
+.model-arrangement-option small{font-size:12px;line-height:1.5;color:var(--muted,#707887)}
+.model-arrangement-footnote{margin:16px 0 0;text-align:center;font-size:11px;color:var(--muted,#858b98)}
+@media(max-width:600px){.model-arrangement-dialog{padding:26px 16px 20px}.model-arrangement-dialog h2{font-size:18px}.model-arrangement-options{grid-template-columns:1fr;gap:10px}.model-arrangement-option{display:grid;grid-template-columns:116px 1fr;column-gap:12px;align-items:center}.model-arrangement-illustration{grid-row:span 2;min-height:94px}.model-arrangement-illustration svg{height:94px}.model-arrangement-option b{align-self:end}.model-arrangement-option small{align-self:start}}
