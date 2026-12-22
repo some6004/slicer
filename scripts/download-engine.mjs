@@ -50,7 +50,7 @@ for (const asset of assets) {
     const source = new TextDecoder().decode(bytes);
     const poolNeedle = 'var pthreadPoolSize=navigator.hardwareConcurrency+4;';
     if (!source.includes(poolNeedle)) throw new Error('[engine] Expected OrcaWasm pthread pool declaration was not found.');
-    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=Math.min(4,Math.max(2,(navigator.hardwareConcurrency||2)));');
+    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4))?2:Math.min(4,Math.max(2,(navigator.hardwareConcurrency||2)));');
     if (patched === source || patched.includes(poolNeedle)) throw new Error('[engine] Failed to cap OrcaWasm worker pool.');
     outputBytes = new TextEncoder().encode(patched);
     console.log('[engine] Capped OrcaWasm pthread pool at 4 workers (was hardwareConcurrency + 4).');
