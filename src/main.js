@@ -26,8 +26,8 @@ window.addEventListener('unhandledrejection', event => recordDiagnostic('unhandl
 if (diagnosticMode) {
   const panel = document.createElement('aside');
   panel.id = 'slicerDiagnosticPanel';
-  panel.style.cssText = 'position:fixed;z-index:999999;right:12px;bottom:12px;width:min(520px,calc(100vw - 24px));max-height:48vh;overflow:auto;padding:12px;background:#111827;color:#f9fafb;border:1px solid #64748b;border-radius:10px;box-shadow:0 8px 30px #0006;font:12px/1.45 monospace;';
-  panel.innerHTML = '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px"><b style="font:700 13px sans-serif">자동견적 브라우저 진단</b><button id="copySlicerDiagnostic" type="button" style="padding:6px 10px;border:0;border-radius:6px;background:#fff;color:#111827;font-weight:700">진단정보 복사</button></div><pre id="slicerDiagnosticEvents" style="white-space:pre-wrap;word-break:break-word;margin:0">페이지 초기화 중…</pre>';
+  panel.style.cssText = 'position:fixed;z-index:999999;right:12px;top:12px;width:min(420px,calc(100vw - 24px));max-height:42vh;overflow:auto;padding:8px;background:#111827;color:#f9fafb;border:1px solid #64748b;border-radius:10px;box-shadow:0 8px 30px #0006;font:12px/1.45 monospace;';
+  panel.innerHTML = '<details><summary style="cursor:pointer;font:700 13px sans-serif;padding:5px">자동견적 진단 도구 · 오류 재현 후 열기</summary><div style="padding:6px"><button id="copySlicerDiagnostic" type="button" style="padding:6px 10px;border:0;border-radius:6px;background:#fff;color:#111827;font-weight:700">진단정보 복사</button><pre id="slicerDiagnosticEvents" style="white-space:pre-wrap;word-break:break-word;margin:8px 0 0">페이지 초기화 중…</pre></div></details>';
   document.addEventListener('DOMContentLoaded', () => document.body.append(panel), { once: true });
   window.addEventListener('load', () => recordDiagnostic('page-load', {}), { once: true });
   document.addEventListener('click', async event => {
