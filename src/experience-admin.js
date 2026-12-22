@@ -210,19 +210,17 @@ $("#sampleCubeDemo")?.addEventListener("click",async()=>{
  const enabled=rateIds.map(id=>!!$("#"+id)?.closest(".material-rate-row")?.querySelector('input[type=checkbox]')?.checked);
  const matIndex={PLA:0,PETG:1,ABS:2,"PLA-CF":3,TPU:4}[material];
  if(!enabled[matIndex]){toast("선택한 소재가 비활성화되어 있습니다.");return;}
- sampleBusy=true;button.disabled=true;button.textContent="실제 슬라이싱 중…";result.textContent="OrcaSlicer 엔진을 초기화하고 있습니다.";
- let engine=null;
+ sampleBusy=true;button.disabled=true;button.textContent="서버 슬라이싱 중…";result.textContent="Vercel 서버에서 OrcaSlicer 엔진을 초기화하고 있습니다.";
  try{
-  engine=await OrcaSlicerEngine.create();await engine.init(cubeSliceConfig(material,profile));
-  result.textContent="50 × 50 × 50 mm 모델을 실제 슬라이싱하고 있습니다…";
-  const stats=parseCubeStats(await engine.slice(cubeBinarySTL(50)),material);
+  const response=await fetch('/api/admin-sample-slice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({material})});
+  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||`서버 요청 실패 (${response.status})`);
   const values=allRateInputs.map(el=>Math.max(0,Number(el.value)||0));
   const rates={PLA:values[0]??40,PETG:values[1]??45,ABS:values[2]??45,"PLA-CF":values[3]??120,TPU:values[4]??100,machineRate:values[5]??3000,setupFee:values[6]??1000,supportBaseFee:values[7]??500,supportRate:values[8]??20,minimumFee:values[9]??3000};
-  const materialCost=stats.grams*rates[material],machineCost=stats.seconds/3600*rates.machineRate,raw=materialCost+machineCost+rates.setupFee;
+  const materialCost=data.grams*rates[material],machineCost=data.seconds/3600*rates.machineRate,raw=materialCost+machineCost+rates.setupFee;
   const total=Math.max(rates.minimumFee,Math.ceil(raw/100)*100);
-  result.textContent=`실제 엔진 결과 · 재료 ${stats.grams.toFixed(2)}g · 출력 ${formatSeconds(stats.seconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원`;
- }catch(error){result.textContent="계산 실패 · "+(error?.message||String(error));}
- finally{if(engine)await engine.dispose().catch(()=>{});sampleBusy=false;button.disabled=false;button.textContent="미리 계산";}
+  result.textContent=`서버 실제 결과 · 100mm 큐브 · 재료 ${data.grams.toFixed(2)}g · 출력 ${formatSeconds(data.seconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
+ }catch(error){result.textContent="서버 슬라이싱 실패 · "+(error?.message||String(error));}
+ finally{sampleBusy=false;button.disabled=false;button.textContent="서버에서 미리 계산";}
 });
 function formatSeconds(seconds){const n=Math.round(seconds),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return [h?h+"시간":"",m?m+"분":"",(!h&&!m)||s?s+"초":""].filter(Boolean).join(" ");}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$(".modal-backdrop:not([hidden])").forEach(m=>m.hidden=true);});
