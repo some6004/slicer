@@ -19,7 +19,7 @@ $$(".switch input").forEach(i=>i.addEventListener("change",()=>i.closest(".conta
 function customerDetail(index){const c=customers[index];$("#customerModalTitle").textContent=c.name+" 고객 견적 상세";const items=c.items.map((x,i)=>'<div class="model-item"><div class="model-thumb '+(i?"robot":"")+'">'+x.thumb+'</div><div class="model-info"><b>'+x.name+'</b><small>크기 '+x.size+' · 수량 '+x.quantity+'개</small><small>'+x.material+' · '+x.color+' · 밀도 '+x.density+' · 레이어 '+x.layer+'</small><small>'+x.support+'</small></div><div class="model-price"><small>모델 합계</small>'+money(x.total)+'</div></div>').join("");$("#customerDetailContent").innerHTML='<div class="customer-profile"><span>견적 일시 <b>'+c.date+'</b></span><span>고객명 <b>'+c.name+'</b></span><span>전화번호 <b>'+c.phone+'</b></span><span>이메일 <b>'+c.email+'</b></span></div><div class="model-list">'+items+'</div><div class="customer-total"><span>접수 견적 합계</span><b>'+money(c.total)+'</b></div><p class="sample-caption">※ 고객 정보와 모델 정보는 이해를 돕기 위한 가상 예시입니다.</p>';$("#customerModal").hidden=false;}
 $$("[data-customer]").forEach(row=>{const open=()=>customerDetail(Number(row.dataset.customer));row.addEventListener("click",open);row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});});
 // Live link preview for the two optional URL-based contact methods.
-$("[data-link-preview]").forEach(preview=>{
+$$("[data-link-preview]").forEach(preview=>{
  const setting=preview.closest(".contact-setting");
  const fields=setting?.querySelectorAll("input:not([type=checkbox])");
  if(!fields||fields.length<2)return;
