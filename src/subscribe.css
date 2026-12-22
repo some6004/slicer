@@ -170,3 +170,49 @@ html[data-subscribe-theme=dark] .subscribe-page .theme-switch button[aria-presse
 .plan-choice-content strong small{font-size:11.5px!important}
 .plan-choice-content em{font-size:11.5px!important;line-height:1.45!important}
 .plan-feature-list li{font-size:11.5px!important;line-height:1.45!important}
+
+/* Expandable premium coupon recurring-payment disclosure. */
+.coupon-terms{
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  transition:grid-template-rows .48s cubic-bezier(.22,.61,.36,1),opacity .32s ease,margin .32s ease;
+  margin:0;
+  min-width:0;
+}
+.coupon-terms.is-open{
+  grid-template-rows:1fr;
+  opacity:1;
+  margin:10px 0 4px;
+}
+.coupon-terms-inner{
+  min-height:0;
+  overflow:hidden;
+  padding:0 15px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:#eff9f8;
+  transition:padding .42s ease,border-color .3s ease;
+}
+.coupon-terms.is-open .coupon-terms-inner{
+  padding:16px 15px;
+  border-color:#b9deda;
+}
+.coupon-terms-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.coupon-terms-heading b{font-size:14px;color:#126f69}
+.coupon-terms-heading span{font-size:11.5px;color:#71827f}
+.coupon-terms ul{margin:0;padding:0 0 0 17px}
+.coupon-terms li{margin:5px 0;color:#506763;font-size:11.5px;line-height:1.65;word-break:keep-all}
+.coupon-terms li strong{color:#174f4b}
+.coupon-consent{display:flex;align-items:flex-start;gap:9px;margin-top:13px;padding:12px;border:1px solid #a9d5d0;border-radius:9px;background:#fff;cursor:pointer}
+.coupon-consent input{width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:#0f9f9a}
+.coupon-consent span{color:#365b57;font-size:12px;line-height:1.55;word-break:keep-all}
+.coupon-consent span b{color:#087e79}
+@media(max-width:760px){
+ .coupon-terms.is-open{margin-top:8px}
+ .coupon-terms.is-open .coupon-terms-inner{padding:13px 11px}
+ .coupon-terms-heading{display:block}
+ .coupon-terms-heading span{display:block;margin-top:3px}
+ .coupon-terms li{font-size:11.5px;line-height:1.55}
+ .coupon-consent{padding:10px;gap:8px}
+}
