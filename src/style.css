@@ -437,6 +437,9 @@ input[type=file]{display:none}
 #stage { position:relative; }
 .viewer-overlay { position:absolute;inset:10px;z-index:8;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start; }
 .viewer-model-list { display:flex;flex-direction:column;gap:5px;max-width:155px;max-height:72%;overflow:auto;pointer-events:auto; }
+/* Keep the model list scrollbar on its left edge without reversing chip content. */
+.viewer-model-list{direction:rtl;scrollbar-gutter:stable;}
+.viewer-model-chip{direction:ltr;}
 .viewer-model-chip { display:flex;align-items:center;gap:6px;width:145px;min-height:42px;padding:4px 6px;border:1px solid #64748b88;border-radius:7px;background:#101827dc;color:#e7edf7;text-align:left;font-size:calc(9px * 1.25);cursor:pointer;backdrop-filter:blur(5px); }
 .viewer-model-chip.active { border-color:#9baeff;background:#29385bdc; }
 .viewer-model-chip img { width:36px;height:32px;object-fit:contain;border-radius:4px;background:#0b1220;flex:0 0 36px; }
@@ -2112,3 +2115,12 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 @media(max-width:390px){
  .viewer-overlimit-warning{bottom:51px!important;max-width:calc(100% - 104px)!important;padding:5px 6px!important;font-size:8px!important}
 }
+
+
+/* Live slicer engine status shown directly beneath the local draft status. */
+.engine-status{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:var(--muted,#94a3b8);font-size:12px;font-weight:650;line-height:1.5}
+.engine-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d69e36}
+.engine-status.is-ready .engine-status-dot{background:#16a085;box-shadow:0 0 0 3px rgba(22,160,133,.12)}
+.engine-status.is-error{color:#dc5555}
+.engine-status.is-error .engine-status-dot{background:#dc5555}
+@media(max-width:600px){.engine-status{font-size:11px}}
