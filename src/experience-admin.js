@@ -88,9 +88,16 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
  exportHost.append(clone);document.body.append(exportHost);
  try{
   const customer=$("#paperCustomer").textContent.trim()||"고객",date=$("#documentDate").value||todayISO();
-  const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서";
+  const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서",filename=title+"_"+customer+"_"+date+".pdf";
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:794,height:1123,windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:["avoid-all"]}}).from(clone).save();
+  const worker=window.html2pdf().set({html2canvas:{scale:2,width:794,height:1123,windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false}}).from(clone).toCanvas();
+  await worker;
+  const canvas=await worker.get("canvas");
+  const pdfWorker=await worker.toPdf(),pdfTemplate=await pdfWorker.get("pdf");
+  const PdfConstructor=pdfTemplate.constructor;
+  const pdf=new PdfConstructor({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+  pdf.addImage(canvas.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297);
+  pdf.save(filename);
   toast("A4 PDF 파일 다운로드를 시작했습니다.");
  }catch(error){console.error(error);toast("PDF 생성에 실패했습니다. 다시 시도해 주세요.");}
  finally{exportHost.remove();button.disabled=false;button.textContent="PDF 저장";fitA4Preview();}
