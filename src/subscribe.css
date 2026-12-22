@@ -229,3 +229,20 @@ html[data-subscribe-theme=dark] .form-agree{color:#c5cad4}
 /* Labels identify the two generated URLs without a generic example caption. */
 .url-preview-label{font-size:11.5px;letter-spacing:0;color:#647a76;font-weight:700}
 .url-preview .admin-url-label{margin-top:7px}
+
+/* Align the subscription footer to the same centered content edges as the homepage. */
+.subscribe-page>[data-shared-footer]{
+ display:block!important;width:min(1240px,calc(100% - 28px))!important;
+ max-width:1240px!important;margin:0 auto!important;padding:0!important;
+ box-sizing:border-box!important;
+}
+.subscribe-page>[data-shared-footer]>.site-footer{
+ width:100%!important;max-width:none!important;margin:0!important;
+ box-sizing:border-box!important;
+}
+.account-url-inline{display:block!important;margin-top:1px!important;color:#647572!important;font-size:11.5px!important;line-height:1.5!important;word-break:break-all}
+.account-url-inline span{color:#087e79!important;font-weight:700!important}
+@media(max-width:600px){
+ .subscribe-page>[data-shared-footer]{width:calc(100% - 28px)!important}
+ .account-url-inline{font-size:11.5px!important}
+}
