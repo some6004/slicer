@@ -1,4 +1,4 @@
-import asyncio, json, os, re, shutil, struct, tempfile, time, uuid
+import asyncio, json, os, re, shutil, struct, tempfile, time, uuid, hmac, hashlib, base64
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,7 +12,7 @@ app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=
 MAX_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
 _slots = asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_REPAIRS", "1")))
 ORCA = os.getenv("ORCA_BIN", "/opt/orca/squashfs-root/AppRun")
-VERSION = "2.5.4"
+VERSION = "2.5.4"\nREPAIR_TOKEN_SECRET = os.getenv("REPAIR_TOKEN_SECRET", "")\ndef verify_token(request: Request):\n    if not REPAIR_TOKEN_SECRET: raise HTTPException(503, "수리 서비스 인증 설정이 없습니다.")\n    value = request.headers.get("authorization", "")\n    if not value.startswith("Bearer "): raise HTTPException(401, "수리 인증이 필요합니다.")\n    token = value[7:].split(".")\n    if len(token) != 2: raise HTTPException(401, "수리 인증 형식이 올바르지 않습니다.")\n    payload, signature = token\n    expected = hmac.new(REPAIR_TOKEN_SECRET.encode(), payload.encode(), hashlib.sha256).digest()\n    try: supplied = base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4))\n    except Exception: raise HTTPException(401, "수리 인증이 올바르지 않습니다.")\n    if not hmac.compare_digest(expected, supplied): raise HTTPException(401, "수리 인증이 올바르지 않습니다.")\n    try: claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))\n    except Exception: raise HTTPException(401, "수리 인증이 올바르지 않습니다.")\n    if claims.get("exp", 0) < int(time.time()) or claims.get("iat", 0) > int(time.time()) + 30: raise HTTPException(401, "수리 인증이 만료되었습니다.")\n    if claims.get("origin") not in ALLOWED_ORIGINS: raise HTTPException(403, "허용되지 않은 사이트입니다.")
 
 def validate_stl(data: bytes):
     if len(data) < 84: raise ValueError("STL 파일 헤더가 손상되었습니다.")
