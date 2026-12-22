@@ -50,10 +50,10 @@ for (const asset of assets) {
     const source = new TextDecoder().decode(bytes);
     const poolNeedle = 'var pthreadPoolSize=navigator.hardwareConcurrency+4;';
     if (!source.includes(poolNeedle)) throw new Error('[engine] Expected OrcaWasm pthread pool declaration was not found.');
-    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=4;');
+    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=Math.max(2,Math.min(4,(navigator.hardwareConcurrency||2)));');
     if (patched === source || patched.includes(poolNeedle)) throw new Error('[engine] Failed to size OrcaWasm worker pool.');
     outputBytes = new TextEncoder().encode(patched);
-    console.log('[engine] Sized OrcaWasm pthread pool to fixed 4 workers for the experience slicing benchmark.');
+    console.log('[engine] Sized OrcaWasm pthread pool to up to available CPU cores (min 2, max 4).');
   }
   await writeFile(join(outputDir, asset.name), outputBytes);
   console.log(`[engine] Verified upstream ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
