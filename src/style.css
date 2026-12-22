@@ -1960,3 +1960,27 @@ body.file-import-open{overflow:hidden}
 :root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
   color:#aebbd0 !important;
 }
+
+/* Ensure dynamically moved pricing labels and material headings retain contrast. */
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .material-rate-section h3,
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .material-rate-row b,
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .setting-description,
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .rate-grid > label,
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .machine-grid > label {
+  color:#202938 !important;
+}
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .setting-description,
+:root[data-theme="light"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
+  color:#667085 !important;
+}
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .material-rate-section h3,
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .material-rate-row b,
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .setting-description,
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label,
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .machine-grid > label {
+  color:#e8edf5 !important;
+}
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .setting-description,
+:root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
+  color:#aebbd0 !important;
+}
