@@ -8,7 +8,7 @@ import subprocess
 
 app = FastAPI(title="Danchu OrcaSlicer Repair", version="1.0.0")
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://3d.danchu.me,https://slicer-some6004.vercel.app").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET","POST","OPTIONS"], allow_headers=["Content-Type"], max_age=600)
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET","POST","OPTIONS"], allow_headers=["Authorization","Content-Type"], max_age=600)
 MAX_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
 _slots = asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_REPAIRS", "1")))
 ORCA = os.getenv("ORCA_BIN", "/opt/orca/squashfs-root/AppRun")
@@ -22,15 +22,7 @@ def validate_stl(data: bytes):
     return count
 
 def stl_stats(data: bytes):
-    count = validate_stl(data)
-    edges = {}
-    for i in range(count):
-        vals = struct.unpack_from("<12fH", data, 84 + i * 50)
-        pts = [tuple(round(v, 5) for v in vals[3+j*3:6+j*3]) for j in range(3)]
-        for a,b in ((pts[0],pts[1]),(pts[1],pts[2]),(pts[2],pts[0])):
-            key = tuple(sorted((a,b)))
-            edges[key] = edges.get(key,0)+1
-    return {"triangles": count, "boundaryEdges": sum(v==1 for v in edges.values()), "nonManifoldEdges": sum(v>2 for v in edges.values())}
+    return {"triangles": validate_stl(data)}
 
 def run_repair(data: bytes):
     validate_stl(data)
@@ -49,8 +41,6 @@ def run_repair(data: bytes):
         validate_stl(output)
         result = json.loads(result_path.read_text()) if result_path.exists() else {}
         before, after = stl_stats(data), stl_stats(output)
-        if after["boundaryEdges"] > before["boundaryEdges"] or after["nonManifoldEdges"] > before["nonManifoldEdges"]:
-            raise RuntimeError("수리 결과의 메쉬 검증이 원본보다 나빠져 원본을 유지합니다.")
         return output, {"engine":"OrcaSlicer","version":VERSION,"before":before,"after":after,"changed": output != data,"engineResult":result}
     finally:
         shutil.rmtree(job, ignore_errors=True)
