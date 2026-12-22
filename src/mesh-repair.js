@@ -213,11 +213,51 @@ function pointInTriangle(p, a, b, c, sign, epsilon) {
 
 function triangulatePolygon(points) {
   if (points.length < 3) return null;
-  // Earcut 기반 Three.js 삼각분할을 사용해 공선 정점과 오목한 경계를 안정적으로 처리합니다.
-  const contour = points.map(point => new THREE.Vector2(point[0], point[1]));
-  const triangles = THREE.ShapeUtils.triangulateShape(contour, []);
-  if (!triangles?.length) return null;
-  return triangles.map(face => [face[0], face[1], face[2]]);
+  const bounds = points.reduce((b, p) => ({ minX: Math.min(b.minX, p[0]), minY: Math.min(b.minY, p[1]), maxX: Math.max(b.maxX, p[0]), maxY: Math.max(b.maxY, p[1]) }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+  const scale = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY, 1e-9);
+  const epsilon = Math.max(1e-14, scale * scale * 1e-12);
+  // Remove duplicate and collinear boundary vertices before ear clipping.
+  const clean = [];
+  for (const point of points) {
+    const previous = clean[clean.length - 1];
+    if (!previous || Math.hypot(point[0] - previous[0], point[1] - previous[1]) > scale * 1e-10) clean.push(point);
+  }
+  if (clean.length > 2 && Math.hypot(clean[0][0] - clean[clean.length - 1][0], clean[0][1] - clean[clean.length - 1][1]) <= scale * 1e-10) clean.pop();
+  let changed = true;
+  while (changed && clean.length > 3) {
+    changed = false;
+    for (let i = 0; i < clean.length; i++) {
+      const a = clean[(i + clean.length - 1) % clean.length], b = clean[i], c = clean[(i + 1) % clean.length];
+      const cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      const dot = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]);
+      if (Math.abs(cross) <= epsilon && dot >= 0) { clean.splice(i, 1); changed = true; break; }
+    }
+  }
+  const area = polygonArea2(clean);
+  if (clean.length < 3 || Math.abs(area) <= epsilon) return null;
+  const sign = area > 0 ? 1 : -1;
+  const remaining = clean.map((_, i) => i), triangles = [];
+  let guard = clean.length * clean.length;
+  while (remaining.length > 3 && guard-- > 0) {
+    let clipped = false;
+    for (let i = 0; i < remaining.length; i++) {
+      const ia = remaining[(i + remaining.length - 1) % remaining.length], ib = remaining[i], ic = remaining[(i + 1) % remaining.length];
+      const a = clean[ia], b = clean[ib], c = clean[ic];
+      const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (cross * sign <= epsilon) continue;
+      let contains = false;
+      for (const ip of remaining) {
+        if (ip === ia || ip === ib || ip === ic) continue;
+        if (pointInTriangle(clean[ip], a, b, c, sign, epsilon)) { contains = true; break; }
+      }
+      if (contains) continue;
+      triangles.push([ia, ib, ic]); remaining.splice(i, 1); clipped = true; break;
+    }
+    if (!clipped) return null;
+  }
+  if (remaining.length === 3) triangles.push([remaining[0], remaining[1], remaining[2]]);
+  // Preserve original loop indices after collinear vertices were removed.
+  return triangles.map(face => face.map(index => points.indexOf(clean[index])));
 }
 
 function orderedBoundaryLoops(topology) {
