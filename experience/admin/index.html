@@ -78,16 +78,16 @@
 <div class="modal-backdrop" id="documentSettingsModal" hidden><section class="modal-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="documentSettingsTitle"><div class="modal-heading"><div><span class="eyebrow">DOCUMENT SETTINGS · DEMO</span><h2 id="documentSettingsTitle">견적서 설정</h2><p>문서에 표시할 사업자 정보와 항목을 선택합니다.</p></div><button class="icon-close" data-close="documentSettingsModal" aria-label="닫기">×</button></div>
 <div class="modal-form-grid"><label class="field"><span>회사명</span><input value="기업명"></label><label class="field"><span>대표자</span><input value="홍길동"></label><label class="field"><span>사업자등록번호</span><input value="123-45-67890"></label><label class="field"><span>연락처</span><input value="02-1234-5678"></label><label class="field full"><span>사업장 주소</span><input value="서울특별시 예시구 예시로 123"></label><label class="field full"><span>이메일</span><input value="print@example.com"></label><label class="field"><span>계좌 정보</span><input value="국민은행 000-0000-0000"></label><label class="field"><span>예금주</span><input value="기업명"></label></div>
 <div class="section-divider"></div><h3 class="setting-group-title">문서에 표시할 항목</h3><div class="document-toggle-list">
-<label class="document-toggle-row"><span>회사 로고</span><label class="switch"><input type="checkbox" data-document-field="0" checked><span></span></label></label>
-<label class="document-toggle-row"><span>회사명 및 영문명</span><label class="switch"><input type="checkbox" data-document-field="1" checked><span></span></label></label>
-<label class="document-toggle-row"><span>대표자 및 사업자등록번호</span><label class="switch"><input type="checkbox" data-document-field="2" checked><span></span></label></label>
-<label class="document-toggle-row"><span>주소 및 연락처</span><label class="switch"><input type="checkbox" data-document-field="3" checked><span></span></label></label>
-<label class="document-toggle-row"><span>고객명 및 고객 정보</span><label class="switch"><input type="checkbox" data-document-field="4" checked><span></span></label></label>
-<label class="document-toggle-row"><span>모델 썸네일</span><label class="switch"><input type="checkbox" data-document-field="5" checked><span></span></label></label>
-<label class="document-toggle-row"><span>출력 옵션 및 수량</span><label class="switch"><input type="checkbox" data-document-field="6" checked><span></span></label></label>
-<label class="document-toggle-row"><span>공급가액 및 세액</span><label class="switch"><input type="checkbox" data-document-field="7" checked><span></span></label></label>
-<label class="document-toggle-row"><span>계좌 정보</span><label class="switch"><input type="checkbox" data-document-field="8" checked><span></span></label></label>
-<label class="document-toggle-row"><span>견적 유효기간</span><label class="switch"><input type="checkbox" data-document-field="9" checked><span></span></label></label>
+<div class="document-toggle-row"><span>회사 로고</span><label class="switch"><input type="checkbox" data-document-field="0" checked><span></span></label></div>
+<div class="document-toggle-row"><span>회사명 및 영문명</span><label class="switch"><input type="checkbox" data-document-field="1" checked><span></span></label></label>
+<div class="document-toggle-row"><span>대표자 및 사업자등록번호</span><label class="switch"><input type="checkbox" data-document-field="2" checked><span></span></label></label>
+<div class="document-toggle-row"><span>주소 및 연락처</span><label class="switch"><input type="checkbox" data-document-field="3" checked><span></span></label></label>
+<div class="document-toggle-row"><span>고객명 및 고객 정보</span><label class="switch"><input type="checkbox" data-document-field="4" checked><span></span></label></label>
+<div class="document-toggle-row"><span>모델 썸네일</span><label class="switch"><input type="checkbox" data-document-field="5" checked><span></span></label></label>
+<div class="document-toggle-row"><span>출력 옵션 및 수량</span><label class="switch"><input type="checkbox" data-document-field="6" checked><span></span></label></label>
+<div class="document-toggle-row"><span>공급가액 및 세액</span><label class="switch"><input type="checkbox" data-document-field="7" checked><span></span></label></label>
+<div class="document-toggle-row"><span>계좌 정보</span><label class="switch"><input type="checkbox" data-document-field="8" checked><span></span></label></label>
+<div class="document-toggle-row"><span>견적 유효기간</span><label class="switch"><input type="checkbox" data-document-field="9" checked><span></span></label></label>
 </div>
 <label class="field full note-field"><span>문서 하단 안내 문구 / 비고</span><textarea rows="3">견적 유효기간은 발행일로부터 30일입니다. 제작 일정은 협의 후 확정합니다.</textarea></label>
 <div class="modal-footer"><span>체험용 설정으로 저장되지 않습니다.</span><button class="primary" data-close="documentSettingsModal">확인</button></div></section></div>
@@ -99,4 +99,4 @@
 <table class="paper-table"><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody id="paperRows"></tbody></table>
 <div class="paper-total"><span>공급가액 <b id="paperSubtotal">35,000원</b></span><span>세액 (10%) <b id="paperTax">3,500원</b></span><strong>총 합계 <b id="paperGrandTotal">38,500원</b></strong></div>
 <div class="paper-notes"><div><b>결제 방법</b><span>계좌이체 / 카드결제 협의</span></div><div><b>계좌 정보</b><span>국민은행 000-0000-0000 · 기업명</span></div><div><b>견적 유효기간</b><span>견적일로부터 30일 이내</span></div><div><b>비고</b><span>체험하기에서 생성한 문서 샘플이며 실제 발송·결제 효력이 없습니다.</span></div></div><footer class="paper-footer"><b>기업명</b><span>서울특별시 예시구 예시로 123 · 02-1234-5678 · print@example.com</span><i>대표자 홍길동</i></footer></div></div></section></div>
-<script type="module" src="/src/experience-admin.js?v=20261222-customer-theme-engine"></script></body></html>
+<script type="module" src="/src/experience-admin.js?v=20261222-theme-engine-search-date"></script></body></html>
