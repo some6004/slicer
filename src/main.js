@@ -1937,7 +1937,6 @@ function prepareStagedMeshChecks(ready) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
         try {
-          if (item.orcaRepairError) throw new Error('OrcaSlicer 수리 실패: ' + item.orcaRepairError);
           const stats = inspectMeshGeometry(geometry);
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
@@ -2036,60 +2035,47 @@ function showMeshRepairDialog(entries) {
     cancel.addEventListener('click', () => finish({ proceed: false }));
     overlay.addEventListener('click', event => { if (event.target === overlay) finish({ proceed: false }); });
 
-    repair.addEventListener('click', () => {
+    repair.addEventListener('click', async () => {
       if (!entries.length) return;
       if (repair.dataset.phase === 'upload') {
         finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
         return;
       }
-      repair.disabled = true;
-      repair.textContent = '메쉬 자동수리 중…';
+      repair.disabled = true; cancel.disabled = true; close.disabled = true;
+      let processed = 0;
       for (const entry of entries) {
         const card = cards.get(entry);
-        if (!entry.needsRepair) {
-          entry.repairResult = { ok: true, unchanged: true };
-          continue;
-        }
+        if (!entry.needsRepair) { entry.repairResult = { ok: true, unchanged: true }; continue; }
+        processed++;
+        repair.textContent = 'OrcaSlicer 수리 중… ' + processed + '/' + entries.filter(x => x.needsRepair).length;
+        card.state.textContent = 'OrcaSlicer 수리 진행 중…';
         try {
-          entry.repairResult = { ok: false, reason: entry.inspectionError || 'OrcaSlicer 수리 후에도 메쉬 오류가 남아 있습니다.' };
-          if (entry.repairResult.ok) {
-            const repairedGeometry = entry.repairResult.geometry;
-            const index = entry.converted.geometries.indexOf(entry.geometry);
-            if (index >= 0) entry.converted.geometries[index] = repairedGeometry;
-            entry.geometry.dispose?.();
-            entry.geometry = repairedGeometry;
-            entry.repaired = true;
-            card.state.textContent = '복구 완료 · ' + meshIssueSummary(entry.repairResult.after);
-            card.state.classList.add('is-success');
-            card.card.classList.add('is-repaired');
-            const thumb = card.card.querySelector('img');
-            thumb.src = makeThumbnail(repairedGeometry);
-          } else {
-            card.state.textContent = '자동 복구 불가 · ' + (entry.repairResult.reason || '메쉬 오류가 남아 있습니다.');
-            card.state.classList.add('is-failed');
-            card.card.classList.add('is-failed');
-          }
+          const result = await repairGeometryWithOrca(entry.geometry, entry.name);
+          const after = inspectMeshGeometry(result.geometry);
+          const bad = after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts;
+          if (bad) { result.geometry.dispose?.(); throw new Error('수리 후에도 오류가 남아 있습니다: ' + meshIssueSummary(after)); }
+          entry.repairResult = { ok: true, geometry: result.geometry, after, changed: result.changed };
+          const index = entry.converted.geometries.indexOf(entry.geometry);
+          if (index >= 0) entry.converted.geometries[index] = result.geometry;
+          entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
+          card.state.textContent = '복구 완료 · ' + meshIssueSummary(after);
+          card.state.classList.add('is-success'); card.card.classList.add('is-repaired');
+          card.card.querySelector('img').src = makeThumbnail(result.geometry);
+          recordDiagnostic('orca-repair-success', { file: entry.name, changed: result.changed });
         } catch (error) {
           entry.repairResult = { ok: false, reason: error?.message || String(error) };
           card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
-          card.state.classList.add('is-failed');
-          card.card.classList.add('is-failed');
+          card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
+          recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
         }
       }
       const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
       const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
       const clean = entries.filter(x => !x.needsRepair).length;
-      lead.textContent = failed
-        ? '정상 ' + clean + '개 · 자동 복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 정상·복구된 모델만 업로드할 수 있으며, 복구되지 않은 모델은 고객센터로 문의해 주세요.'
-        : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드합니다.';
-      repair.disabled = false;
-      if (failed) {
-        repair.dataset.phase = 'upload';
-        repair.textContent = '정상·복구된 모델만 업로드';
-        if (!succeeded) repair.classList.add('is-limited');
-      } else {
-        finish({ proceed: true, failed: [] });
-      }
+      lead.textContent = failed ? '정상 ' + clean + '개 · 자동 복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 정상·복구된 모델만 업로드하며 복구 불가 모델은 제외합니다.' : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드합니다.';
+      repair.disabled = false; cancel.disabled = false; close.disabled = false;
+      if (failed) { repair.dataset.phase = 'upload'; repair.textContent = '정상·복구된 모델만 업로드'; if (!succeeded) repair.classList.add('is-limited'); }
+      else finish({ proceed: true, failed: [] });
     });
     repair.focus();
   });
@@ -2105,7 +2091,6 @@ async function applyStagedFiles() {
 
   try {
     await prepareStagedModelSplits(ready);
-    await repairStagedModelsWithOrca(ready);
     const repairEntries = prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
       const decision = await showMeshRepairDialog(repairEntries);
