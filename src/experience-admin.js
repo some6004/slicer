@@ -82,22 +82,15 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
  if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.");return;}
  button.disabled=true;button.textContent="PDF 생성 중…";
  const exportHost=document.createElement("div");
- exportHost.style.cssText="position:fixed;left:0;top:0;width:794px;height:1123px;overflow:visible;z-index:-1000;background:#fff;pointer-events:none";
+ exportHost.style.cssText="position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff;pointer-events:none";
  const clone=paper.cloneNode(true);clone.id="quotationPdfExport";
- clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:794px!important;height:1123px!important;min-height:1123px!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:53px 49px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important;flex:none!important";
+ clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important;flex:none!important";
  exportHost.append(clone);document.body.append(exportHost);
  try{
   const customer=$("#paperCustomer").textContent.trim()||"고객",date=$("#documentDate").value||todayISO();
-  const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서",filename=title+"_"+customer+"_"+date+".pdf";
+  const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서";
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const worker=window.html2pdf().set({html2canvas:{scale:2,width:794,height:1123,windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false}}).from(clone).toCanvas();
-  await worker;
-  const canvas=await worker.get("canvas");
-  const pdfWorker=await worker.toPdf(),pdfTemplate=await pdfWorker.get("pdf");
-  const PdfConstructor=pdfTemplate.constructor;
-  const pdf=new PdfConstructor({unit:"mm",format:"a4",orientation:"portrait",compress:true});
-  pdf.addImage(canvas.toDataURL("image/jpeg",.98),"JPEG",0,0,210,297);
-  pdf.save(filename);
+  await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:["avoid-all"]}}).from(clone).save();
   toast("A4 PDF 파일 다운로드를 시작했습니다.");
  }catch(error){console.error(error);toast("PDF 생성에 실패했습니다. 다시 시도해 주세요.");}
  finally{exportHost.remove();button.disabled=false;button.textContent="PDF 저장";fitA4Preview();}
