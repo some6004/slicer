@@ -9,9 +9,9 @@ function loadModule() {
     if (!self.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
       throw new Error('슬라이서 워커에서 SharedArrayBuffer를 사용할 수 없습니다. COOP/COEP 설정을 확인하세요.');
     }
-    importScripts('/engine/slicer-mt.js');
-    if (typeof self.OrcaModule !== 'function') throw new Error('OrcaWasm 팩토리를 찾을 수 없습니다.');
     const scriptUrl = new URL('/engine/slicer-mt.js', self.location.origin).href;
+    importScripts(scriptUrl);
+    if (typeof self.OrcaModule !== 'function') throw new Error('OrcaWasm 팩토리를 찾을 수 없습니다.');
     const wasmUrl = new URL('/engine/slicer-mt.wasm', self.location.origin).href;
     const loaded = await self.OrcaModule({
       locateFile(path) {
