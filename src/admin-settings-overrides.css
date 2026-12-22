@@ -12,3 +12,11 @@
 #adminSettingsBody .machine-grid select{min-height:38px}
 .quote-item.unquotable .item-price small{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45;color:#fca5a5}
 @media(max-width:760px){#adminSettingsBody .material-rate-grid{grid-template-columns:1fr}#adminSettingsBody .rate-grid>label{grid-template-columns:minmax(110px,1fr) minmax(115px,auto);gap:4px 8px}#adminSettingsBody .rate-grid>label input{width:88px}}
+
+
+/* Experience page heading and trial admin shortcut. */
+.experience-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+.experience-title-row h1{margin:0}
+.trial-admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid var(--line,#536078);border-radius:8px;color:var(--text,#e8edf5);background:var(--surface,#182338);font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.trial-admin-link:hover{border-color:#8798ff;background:rgba(135,152,255,.12)}
+@media(max-width:600px){.experience-title-row{gap:8px 10px}.trial-admin-link{min-height:30px;padding:0 9px;font-size:11px}}
