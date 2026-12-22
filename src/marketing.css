@@ -2321,3 +2321,6 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 
 /* Match subscription heading typography to the other section headings. */
 .pricing-section .pricing-heading h2{font-size:clamp(30px,3.6vw,48px)!important;}
+
+/* Subscription title follows the same responsive heading scale as the other homepage sections. */
+#pricing .pricing-heading h2{font-size:clamp(30px,3.6vw,48px)!important;}
