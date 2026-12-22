@@ -24,7 +24,7 @@
 
 <main>
   <section class="intro">
-    <div><h1>3D 프린팅 자동견적 체험하기</h1><p class="sub"><span class="desktop-only">모델링 파일을 올리고 출력 조건을 선택하면 예상 제작비를 확인할 수 있습니다.</span><span class="mobile-only">모바일에서도 견적을 이용할 수 있어요. 다만 더 편리한 확인과 조작을 위해 PC 사용을 권장합니다.</span></p></div>
+    <div><div class="experience-title-row"><h1>3D 프린팅 자동견적 체험하기</h1><a class="trial-admin-link" href="/experience/admin/">관리자페이지 체험판</a></div><p class="sub"><span class="desktop-only">모델링 파일을 올리고 출력 조건을 선택하면 예상 제작비를 확인할 수 있습니다.</span><span class="mobile-only">모바일에서도 견적을 이용할 수 있어요. 다만 더 편리한 확인과 조작을 위해 PC 사용을 권장합니다.</span></p></div>
     <div class="intro-meta">
       <div class="draft-status" id="draftStatus" aria-live="polite"><span class="draft-status-dot"></span><span>임시 저장 대기 중</span></div>
       <div class="engine-status" id="engineStatus" aria-live="polite"><span class="engine-status-dot"></span><span>견적 엔진 상태 확인 중…</span></div>
@@ -130,7 +130,7 @@
           <div class="field-label-row"><label for="quantity">수량</label></div>
           <div class="quantity-control"><button id="qtyMinus" type="button" aria-label="수량 감소">−</button><input id="quantity" type="number" min="1" max="999" value="1"><button id="qtyPlus" type="button" aria-label="수량 증가">＋</button></div>
         </div>
-        <div class="admin-config-actions"><button type="button" id="openRateSettings">견적 단가 설정</button><button type="button" id="openMachineSettings">장비 · 베드 설정</button><small>관리자 전용 설정이며 고객 화면에는 표시되지 않습니다.</small></div>
+        
         <div class="pricing-config">
           <details hidden>
             <summary>견적 단가 설정 <span>관리자용 · 수정 가능</span></summary>
