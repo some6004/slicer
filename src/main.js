@@ -136,8 +136,8 @@ function applyTheme(theme) {
   themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
   try { localStorage.setItem('slicer.quote.theme.v1', selected); } catch {}
 }
-let savedTheme = 'dark';
-try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'dark'; } catch {}
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('slicer.quote.theme.v1') || 'light'; } catch {}
 applyTheme(savedTheme);
 themeButtons.forEach(button => button.addEventListener('click', () => { applyTheme(button.dataset.themeChoice); if (scene) { scene.background = new THREE.Color(button.dataset.themeChoice === 'light' ? '#e5e7eb' : '#111827'); createBuildPlate(); } }));
 
@@ -1644,23 +1644,13 @@ function showModelArrangementChoice(fileName, modelCount) {
         <div class="model-arrangement-options">
           <button type="button" class="model-arrangement-option" data-choice="together">
             <span class="model-arrangement-illustration">
-              <svg viewBox="0 0 240 145" role="img" aria-label="한 베드 안에 여러 모델 배치">
-                <path d="M25 24 L190 24 L216 43 L216 119 L51 119 L25 100 Z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="2"/>
-                <path d="M25 24 L51 43 L216 43 M51 43 L51 119" fill="none" stroke="#b3bac5" stroke-width="1.5"/>
-                <g fill="#9b8af4" stroke="#6856d9" stroke-width="1.5"><path d="M66 73 l16 -9 16 9 -16 9z M66 73v20l16 9V82z M82 82v20l16 -9V73z"/><path d="M116 58 l13 -8 13 8 -13 8z M116 58v17l13 8V66z M129 66v17l13 -8V58z"/><path d="M157 82 l15 -9 15 9 -15 9z M157 82v18l15 9V91z M172 91v18l15 -9V82z"/></g>
-                <text x="120" y="139" text-anchor="middle" fill="currentColor" font-size="10">ONE BUILD PLATE</text>
-              </svg>
+              <svg viewBox="0 0 240 145" role="img" aria-label="하나의 출력 플레이트 위에 여러 모델 배치"><path d="M22 35 178 35 218 58 62 58Z" fill="#eef1f6" stroke="#8b95a5" stroke-width="1.8"/><path d="M22 35v66l40 23V58" fill="#e2e7ef" stroke="#8b95a5" stroke-width="1.8"/><path d="M62 58h156v66H62z" fill="#f7f8fb" stroke="#8b95a5" stroke-width="1.8"/><path d="M22 101 178 101 218 124" fill="none" stroke="#c1c8d3" stroke-dasharray="3 4"/><g stroke="#6555c8" stroke-width="1.5"><path d="M78 76 92 68 106 76 92 84Z" fill="#b9aef8"/><path d="M78 76v19l14 8V84Z" fill="#9686eb"/><path d="M92 84v19l14-8V76Z" fill="#7d6bdd"/><path d="M126 68 139 61 152 68 139 76Z" fill="#b9aef8"/><path d="M126 68v16l13 8V76Z" fill="#9686eb"/><path d="M139 76v16l13-8V68Z" fill="#7d6bdd"/><path d="M169 84 181 77 193 84 181 91Z" fill="#b9aef8"/><path d="M169 84v14l12 7V91Z" fill="#9686eb"/><path d="M181 91v14l12-7V84Z" fill="#7d6bdd"/></g><text x="120" y="142" text-anchor="middle" fill="currentColor" font-size="9">ONE BUILD PLATE</text></svg>
             </span>
             <b>한 베드에 함께 배치</b><small>여러 모델을 하나의 출력 작업으로 묶습니다.</small>
           </button>
           <button type="button" class="model-arrangement-option" data-choice="separate">
             <span class="model-arrangement-illustration">
-              <svg viewBox="0 0 240 145" role="img" aria-label="모델마다 별도 베드에 하나씩 배치">
-                <g transform="translate(4 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
-                <g transform="translate(86 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
-                <g transform="translate(168 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
-                <text x="120" y="139" text-anchor="middle" fill="currentColor" font-size="10">SEPARATE BUILD PLATES</text>
-              </svg>
+              <svg viewBox="0 0 240 145" role="img" aria-label="모델마다 별도 출력 플레이트에 하나씩 배치"><g transform="translate(2 0)"><path d="M2 33 61 33 76 42 17 42Z" fill="#eef1f6" stroke="#8b95a5"/><path d="M2 33v62l15 9V42" fill="#e2e7ef" stroke="#8b95a5"/><path d="M17 42h59v62H17z" fill="#f7f8fb" stroke="#8b95a5"/><path d="M28 65 41 58 54 65 41 72Z" fill="#b9aef8" stroke="#6555c8"/><path d="M28 65v17l13 8V72Z" fill="#9686eb" stroke="#6555c8"/><path d="M41 72v18l13-8V65Z" fill="#7d6bdd" stroke="#6555c8"/></g><g transform="translate(82 0)"><path d="M2 33 61 33 76 42 17 42Z" fill="#eef1f6" stroke="#8b95a5"/><path d="M2 33v62l15 9V42" fill="#e2e7ef" stroke="#8b95a5"/><path d="M17 42h59v62H17z" fill="#f7f8fb" stroke="#8b95a5"/><path d="M28 65 41 58 54 65 41 72Z" fill="#b9aef8" stroke="#6555c8"/><path d="M28 65v17l13 8V72Z" fill="#9686eb" stroke="#6555c8"/><path d="M41 72v18l13-8V65Z" fill="#7d6bdd" stroke="#6555c8"/></g><g transform="translate(162 0)"><path d="M2 33 61 33 76 42 17 42Z" fill="#eef1f6" stroke="#8b95a5"/><path d="M2 33v62l15 9V42" fill="#e2e7ef" stroke="#8b95a5"/><path d="M17 42h59v62H17z" fill="#f7f8fb" stroke="#8b95a5"/><path d="M28 65 41 58 54 65 41 72Z" fill="#b9aef8" stroke="#6555c8"/><path d="M28 65v17l13 8V72Z" fill="#9686eb" stroke="#6555c8"/><path d="M41 72v18l13-8V65Z" fill="#7d6bdd" stroke="#6555c8"/></g><text x="120" y="142" text-anchor="middle" fill="currentColor" font-size="9">SEPARATE BUILD PLATES</text></svg>
             </span>
             <b>모델 분리</b><small>모델을 각각 별도 항목으로 나눠 견적을 계산합니다.</small>
           </button>
