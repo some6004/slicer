@@ -1633,6 +1633,8 @@ function showModelArrangementChoice(fileName, modelCount) {
   return new Promise(resolve => {
     const overlay = document.createElement('div');
     overlay.className = 'model-arrangement-overlay';
+    const wasImportModalHidden = fileImportModal.hidden;
+    fileImportModal.hidden = true;
     overlay.innerHTML = `
       <section class="model-arrangement-dialog" role="dialog" aria-modal="true" aria-labelledby="modelArrangementTitle">
         <button type="button" class="model-arrangement-close" aria-label="닫기">×</button>
@@ -1667,7 +1669,7 @@ function showModelArrangementChoice(fileName, modelCount) {
       </section>`;
     const title = overlay.querySelector('#modelArrangementTitle');
     title.textContent = fileName + ' 파일에 여러 개의 모델이 발견되었습니다.';
-    const finish = choice => { overlay.remove(); resolve(choice); };
+    const finish = choice => { overlay.remove(); fileImportModal.hidden = wasImportModalHidden; resolve(choice); };
     overlay.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => finish(button.dataset.choice)));
     overlay.querySelector('.model-arrangement-close').addEventListener('click', () => finish(null));
     document.body.append(overlay);
