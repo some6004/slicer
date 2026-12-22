@@ -1981,6 +1981,12 @@ function showMeshRepairDialog(entries) {
     const list = document.createElement('div'); list.className = 'mesh-repair-list';
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
     warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 오류를 완전히 수정하지 못하거나 모델링 상태에 따라 실제 제작 모델이 원본과 약간 달라질 수 있습니다. 수리 후 반드시 3D 미리보기와 형상을 직접 확인해 주세요. 모델이 의도한 설계와 크게 달라졌다면 자동수리를 사용하지 말고 직접 모델링 도구에서 수정하는 것을 권장합니다. 수리되지 않은 모델 파일은 자동견적이 불가하므로 고객센터로 문의해 주세요.';
+    const consent = document.createElement('label');
+    consent.className = 'mesh-repair-consent';
+    consent.style.cssText = 'display:none;align-items:flex-start;gap:10px;margin:14px 0;padding:14px;border:1px solid #d9a441;border-radius:12px;background:#fff8e8;color:#704f1c;font-size:14px;line-height:1.6;';
+    const consentInput = document.createElement('input'); consentInput.type = 'checkbox'; consentInput.style.cssText = 'width:20px;height:20px;flex:0 0 20px;margin-top:2px;';
+    const consentText = document.createElement('span'); consentText.textContent = '수리 후에도 메쉬 오류가 남아 있을 수 있음을 확인했습니다. 업로드 후 3D 미리보기에서 형상과 출력 가능 여부를 반드시 직접 확인하겠습니다.';
+    consent.append(consentInput, consentText);
     const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
     const repair = document.createElement('button'); repair.type = 'button'; repair.className = 'mesh-repair-submit'; repair.textContent = '자동수리 및 업로드';
@@ -2017,7 +2023,7 @@ function showMeshRepairDialog(entries) {
       });
       cards.set(entry, { card, state });
     }
-    dialog.append(close, eyebrow, title, lead, list, warning, actions);
+    dialog.append(close, eyebrow, title, lead, list, warning, consent, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
@@ -2038,6 +2044,11 @@ function showMeshRepairDialog(entries) {
     repair.addEventListener('click', async () => {
       if (!entries.length) return;
       if (repair.dataset.phase === 'upload') {
+        if (consentInput.checked === false && consent.style.display !== 'none') {
+          consentText.textContent = '업로드하려면 잔여 오류와 형상 확인에 동의해 주세요.';
+          consentText.style.fontWeight = '700';
+          return;
+        }
         finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
         return;
       }
@@ -2053,15 +2064,17 @@ function showMeshRepairDialog(entries) {
           const result = await repairGeometryWithOrca(entry.geometry, entry.name);
           const after = inspectMeshGeometry(result.geometry);
           const bad = after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts;
-          if (bad) { result.geometry.dispose?.(); throw new Error('수리 후에도 오류가 남아 있습니다: ' + meshIssueSummary(after)); }
-          entry.repairResult = { ok: true, geometry: result.geometry, after, changed: result.changed };
+          entry.repairResult = { ok: true, partial: Boolean(bad), geometry: result.geometry, after, changed: result.changed };
           const index = entry.converted.geometries.indexOf(entry.geometry);
           if (index >= 0) entry.converted.geometries[index] = result.geometry;
           entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
-          card.state.textContent = '복구 완료 · ' + meshIssueSummary(after);
-          card.state.classList.add('is-success'); card.card.classList.add('is-repaired');
+          card.state.textContent = bad
+            ? '일부 복구 완료 · 잔여 오류: ' + meshIssueSummary(after)
+            : '복구 완료 · ' + meshIssueSummary(after);
+          card.state.classList.add(bad ? 'is-needed' : 'is-success');
+          card.card.classList.add(bad ? 'is-failed' : 'is-repaired');
           card.card.querySelector('img').src = makeThumbnail(result.geometry);
-          recordDiagnostic('orca-repair-success', { file: entry.name, changed: result.changed });
+          recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', { file: entry.name, changed: result.changed, remaining: meshIssueSummary(after) });
         } catch (error) {
           entry.repairResult = { ok: false, reason: error?.message || String(error) };
           card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
@@ -2071,11 +2084,22 @@ function showMeshRepairDialog(entries) {
       }
       const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
       const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
+      const partial = entries.filter(x => x.repairResult?.partial).length;
       const clean = entries.filter(x => !x.needsRepair).length;
-      lead.textContent = failed ? '정상 ' + clean + '개 · 자동 복구 성공 ' + succeeded + '개 · 복구 불가 ' + failed + '개입니다. 정상·복구된 모델만 업로드하며 복구 불가 모델은 제외합니다.' : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드합니다.';
+      if (partial) {
+        lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있습니다. 3D 미리보기에서 형상을 반드시 확인한 뒤 동의하고 업로드해 주세요.';
+        consent.style.display = 'flex';
+      } else {
+        lead.textContent = failed
+          ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
+          : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
+      }
       repair.disabled = false; cancel.disabled = false; close.disabled = false;
-      if (failed) { repair.dataset.phase = 'upload'; repair.textContent = '정상·복구된 모델만 업로드'; if (!succeeded) repair.classList.add('is-limited'); }
-      else finish({ proceed: true, failed: [] });
+      if (failed || partial) {
+        repair.dataset.phase = 'upload';
+        repair.textContent = partial ? '확인 동의 후 업로드' : '정상·복구된 모델만 업로드';
+        if (failed && !succeeded) repair.classList.add('is-limited');
+      } else finish({ proceed: true, failed: [] });
     });
     repair.focus();
   });
