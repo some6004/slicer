@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import profilesData from '../src/orca-machine-profiles.json' with { type: 'json' };
 
-export const config = { api: { bodyParser: false }, maxDuration: 300 };
+export const config = { maxDuration: 300 };
 const require = createRequire(import.meta.url);
 const OrcaModule = require('./slicer-mt.cjs');
 const materials = {
