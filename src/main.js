@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
@@ -1835,6 +1837,75 @@ async function prepareStagedModelSplits(ready) {
   }
 }
 
+async function repairGeometryWithOrca(geometry, name) {
+  const exporter = new STLExporter();
+  const loader = new STLLoader();
+  const exported = exporter.parse(new THREE.Mesh(geometry), { binary: true });
+  const buffer = exported instanceof ArrayBuffer
+    ? exported
+    : exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
+  const tokenResponse = await fetch('/api/repair-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin }) });
+  if (!tokenResponse.ok) throw new Error('수리 인증을 발급하지 못했습니다. (' + tokenResponse.status + ')');
+  const { token, repairUrl } = await tokenResponse.json();
+  const form = new FormData();
+  form.append('file', new Blob([buffer], { type: 'model/stl' }), (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl');
+  const response = await fetch(repairUrl + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+  if (!response.ok) {
+    let message = 'OrcaSlicer 수리 실패 (' + response.status + ')';
+    try { const detail = await response.json(); message = detail.detail || message; } catch {}
+    throw new Error(message);
+  }
+  const repairedBuffer = await response.arrayBuffer();
+  const repairedGeometry = loader.parse(repairedBuffer);
+  repairedGeometry.computeBoundingBox();
+  repairedGeometry.computeBoundingSphere();
+  const originalBox = geometry.boundingBox || (geometry.computeBoundingBox(), geometry.boundingBox);
+  const repairedBox = repairedGeometry.boundingBox;
+  const scale = Math.max(originalBox.max.distanceTo(originalBox.min), 1e-6);
+  const delta = Math.max(
+    originalBox.min.distanceTo(repairedBox.min),
+    originalBox.max.distanceTo(repairedBox.max)
+  ) / scale;
+  if (!Number.isFinite(delta) || delta > 0.02) {
+    repairedGeometry.dispose();
+    throw new Error('수리 결과의 외형 크기가 원본과 크게 달라 원본을 유지합니다.');
+  }
+  return { geometry: repairedGeometry, changed: response.headers.get('X-Repair-Changed') === 'true' };
+}
+
+async function repairStagedModelsWithOrca(ready) {
+  const jobs = [];
+  for (const item of ready) {
+    for (const converted of item.converted || []) {
+      for (let i = 0; i < (converted.geometries || []).length; i++) {
+        jobs.push({ item, converted, index: i, geometry: converted.geometries[i], name: converted.name || item.file.name });
+      }
+    }
+  }
+  let completed = 0;
+  for (const job of jobs) {
+    const status = document.getElementById('stagedFilesStatus');
+    if (status) status.textContent = 'OrcaSlicer 모델 검사 및 수리 중… ' + (completed + 1) + '/' + jobs.length;
+    try {
+      const result = await repairGeometryWithOrca(job.geometry, job.name);
+      const currentIndex = job.converted.geometries.indexOf(job.geometry);
+      if (currentIndex >= 0) job.converted.geometries[currentIndex] = result.geometry;
+      job.geometry.dispose?.();
+      job.geometry = result.geometry;
+      job.item.orcaRepairApplied = true;
+      recordDiagnostic('orca-repair-success', { file: job.name, changed: result.changed, triangles: result.geometry.attributes.position?.count / 3 });
+    } catch (error) {
+      job.item.orcaRepairError = error?.message || String(error);
+      recordDiagnostic('orca-repair-failed', { file: job.name, message: job.item.orcaRepairError });
+    }
+    completed++;
+  }
+  if (jobs.length) {
+    const status = document.getElementById('stagedFilesStatus');
+    if (status) status.textContent = '';
+  }
+}
+
 function prepareStagedMeshChecks(ready) {
   const repairEntries = [];
   for (const item of ready) {
@@ -2020,6 +2091,7 @@ async function applyStagedFiles() {
 
   try {
     await prepareStagedModelSplits(ready);
+    await repairStagedModelsWithOrca(ready);
     const repairEntries = prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
       const decision = await showMeshRepairDialog(repairEntries);
