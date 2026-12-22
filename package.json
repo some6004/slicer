@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@vercel/blob": "^2.9.0"
   },
   "devDependencies": {
     "vite": "^7.1.12"
