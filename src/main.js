@@ -1583,22 +1583,36 @@ async function processStagedFiles() {
     }
   }
 }
-function addConvertedGeometry(fileName, geometries) {
+function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true) {
   const allParts = [];
-  for (const convertedGeometry of geometries || []) {
+  for (const convertedGeometry of sourceGeometries || []) {
     try {
-      const split = splitConnectedComponents(convertedGeometry);
-      allParts.push(...split);
+      if (splitModels) allParts.push(...splitConnectedComponents(convertedGeometry));
+      else allParts.push(convertedGeometry.clone());
     } finally {
       if (convertedGeometry && convertedGeometry.dispose) convertedGeometry.dispose();
     }
   }
   if (!allParts.length) throw new Error('분리할 수 있는 출력 형상이 없습니다.');
+  let outputGeometries = allParts;
+  if (!splitModels && allParts.length > 1) {
+    const arrays = allParts.map(g => g.attributes.position.array);
+    const total = arrays.reduce((n, a) => n + a.length, 0);
+    const merged = new Float32Array(total);
+    let offset = 0;
+    for (const array of arrays) { merged.set(array, offset); offset += array.length; }
+    const combined = new THREE.BufferGeometry();
+    combined.setAttribute('position', new THREE.BufferAttribute(merged, 3));
+    combined.computeVertexNormals();
+    combined.computeBoundingBox();
+    outputGeometries = [combined];
+    allParts.forEach(g => g.dispose());
+  }
   const fileId = 'file-' + (sourceFileCount++);
-  const filePartCount = allParts.length;
-  allParts.forEach((sourceGeometry, index) => {
+  const filePartCount = outputGeometries.length;
+  outputGeometries.forEach((sourceGeometry, index) => {
     const autoGeometry = autoOrientGeometry(sourceGeometry);
-    const baseName = fileName.replace(/\.[^.]+$/, '');
+    const baseName = fileName.replace(/\\.[^.]+$/, '');
     const name = filePartCount > 1 ? baseName + ' · 모델 ' + String(index + 1).padStart(2, '0') : baseName;
     const part = {
       id: nextPartId++, fileId, fileName, filePartCount, name,
@@ -1615,6 +1629,51 @@ function addConvertedGeometry(fileName, geometries) {
     if (!activePartId) activePartId = part.id;
   });
 }
+function showModelArrangementChoice(fileName, modelCount) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'model-arrangement-overlay';
+    overlay.innerHTML = `
+      <section class="model-arrangement-dialog" role="dialog" aria-modal="true" aria-labelledby="modelArrangementTitle">
+        <button type="button" class="model-arrangement-close" aria-label="닫기">×</button>
+        <div class="model-arrangement-eyebrow">MULTIPLE MODELS DETECTED</div>
+        <h2 id="modelArrangementTitle"></h2>
+        <p class="model-arrangement-description">파일 하나에 서로 분리된 모델 <b>${modelCount}개</b>가 있습니다.<br>출력 방식을 선택해 주세요.</p>
+        <div class="model-arrangement-options">
+          <button type="button" class="model-arrangement-option" data-choice="together">
+            <span class="model-arrangement-illustration">
+              <svg viewBox="0 0 240 145" role="img" aria-label="한 베드 안에 여러 모델 배치">
+                <path d="M25 24 L190 24 L216 43 L216 119 L51 119 L25 100 Z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="2"/>
+                <path d="M25 24 L51 43 L216 43 M51 43 L51 119" fill="none" stroke="#b3bac5" stroke-width="1.5"/>
+                <g fill="#9b8af4" stroke="#6856d9" stroke-width="1.5"><path d="M66 73 l16 -9 16 9 -16 9z M66 73v20l16 9V82z M82 82v20l16 -9V73z"/><path d="M116 58 l13 -8 13 8 -13 8z M116 58v17l13 8V66z M129 66v17l13 -8V58z"/><path d="M157 82 l15 -9 15 9 -15 9z M157 82v18l15 9V91z M172 91v18l15 -9V82z"/></g>
+                <text x="120" y="139" text-anchor="middle" fill="currentColor" font-size="10">ONE BUILD PLATE</text>
+              </svg>
+            </span>
+            <b>한 베드에 함께 배치</b><small>여러 모델을 하나의 출력 작업으로 묶습니다.</small>
+          </button>
+          <button type="button" class="model-arrangement-option" data-choice="separate">
+            <span class="model-arrangement-illustration">
+              <svg viewBox="0 0 240 145" role="img" aria-label="모델마다 별도 베드에 하나씩 배치">
+                <g transform="translate(4 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
+                <g transform="translate(86 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
+                <g transform="translate(168 10)"><path d="M3 17h62l12 9v48H15L3 65z" fill="#f4f6fa" stroke="#8c96a5" stroke-width="1.5"/><path d="M3 17l12 9h62M15 26v48" fill="none" stroke="#b3bac5"/><path d="M25 47l12 -7 12 7 -12 7z M25 47v14l12 7V54z M37 54v14l12 -7V47z" fill="#9b8af4" stroke="#6856d9"/></g>
+                <text x="120" y="139" text-anchor="middle" fill="currentColor" font-size="10">SEPARATE BUILD PLATES</text>
+              </svg>
+            </span>
+            <b>모델 분리</b><small>모델을 각각 별도 항목으로 나눠 견적을 계산합니다.</small>
+          </button>
+        </div>
+        <p class="model-arrangement-footnote">선택한 방식은 이 파일에만 적용됩니다.</p>
+      </section>`;
+    const title = overlay.querySelector('#modelArrangementTitle');
+    title.textContent = fileName + ' 파일에 여러 개의 모델이 발견되었습니다.';
+    const finish = choice => { overlay.remove(); resolve(choice); };
+    overlay.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => finish(button.dataset.choice)));
+    overlay.querySelector('.model-arrangement-close').addEventListener('click', () => finish(null));
+    document.body.append(overlay);
+    overlay.querySelector('[data-choice="together"]').focus();
+  });
+}
 async function applyStagedFiles() {
   if (stagedApplying) return;
   const ready = stagedFileItems.filter(x => x.state === 'ready' && Array.isArray(x.converted));
@@ -1626,7 +1685,23 @@ async function applyStagedFiles() {
   for (const item of ready) {
     for (const converted of item.converted) {
       try {
-        addConvertedGeometry(converted.name || item.file.name, converted.geometries);
+        const sourceGeometries = converted.geometries || [];
+        let modelCount = 0;
+        for (const geometry of sourceGeometries) {
+          const components = splitConnectedComponents(geometry);
+          modelCount += components.length;
+          components.forEach(component => component.dispose());
+        }
+        let splitModels = true;
+        if (modelCount > 1) {
+          const choice = await showModelArrangementChoice(converted.name || item.file.name, modelCount);
+          if (!choice) {
+            sourceGeometries.forEach(geometry => geometry.dispose?.());
+            continue;
+          }
+          splitModels = choice === 'separate';
+        }
+        createPartsFromGeometries(converted.name || item.file.name, sourceGeometries, splitModels);
         applied++;
       } catch (error) {
         console.error('변환 형상 적용 실패:', converted.name, error);
