@@ -1246,7 +1246,7 @@ function invalidateQuotes() {
 
 function updateQuoteButton() {
   const oversized=parts.some(p=>!isWithinBuildVolume(p.geometry));
-  quoteButton.disabled=busy||!engineReady||parts.length===0||oversized;
+  quoteButton.disabled=busy||parts.length===0||oversized;
   if(oversized&&!busy)setStatus('출력 영역 초과 모델이 있습니다. 크기를 축소하거나 분할해 주세요.','error');
   quoteButton.textContent = busy ? '견적 확인 중…' : '견적 확인';
 }
@@ -2939,35 +2939,16 @@ document.addEventListener('keydown', event => {
 });
 
 
-async function connectEngine() {
-  recordDiagnostic('engine-start', {
-    crossOriginIsolated: window.crossOriginIsolated,
-    sharedArrayBuffer: typeof SharedArrayBuffer,
-    hardwareConcurrency: navigator.hardwareConcurrency
-  });
-  engineReady = false;
-  setEngineStatus('견적 엔진 로딩 중…');
-  showQuoteLoading('견적 프로그램을 처음 실행하고 있습니다. 엔진을 불러오는 동안 잠시 기다려 주세요.', '견적 프로그램을 로딩중입니다');
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  try {
-    if (!window.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
-      throw new Error('브라우저의 보안 격리 설정을 사용할 수 없습니다.');
-    }
-    session = await OrcaSlicerEngine.create();
-    engineReady = true;
-    recordDiagnostic('engine-ready', {});
-    setEngineStatus('견적 엔진 로딩 완료 · 사용 가능', 'ready');
-    setStatus('모델링 파일을 추가하고 견적을 확인할 수 있습니다.');
-  } catch (error) {
-    engineReady = false;
-    recordDiagnostic('engine-load-failed', { message: error?.message || String(error), stack: error?.stack || '' });
-    setEngineStatus('견적 엔진 로딩 실패 · ' + (error?.message || String(error)), 'error');
-    setStatus('견적 프로그램을 불러오지 못했습니다: ' + (error?.message || String(error)), 'error');
-  } finally {
-    hideQuoteLoading();
-    updateQuoteButton();
-    if (engineReady) await handleDraftOnReady();
-  }
+function connectEngine() {
+  // The browser only prepares model geometry. All production slicing runs in
+  // the Vercel Node.js API so device memory and browser WASM do not affect quotes.
+  engineReady = true;
+  session = null;
+  recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
+  setEngineStatus('서버 슬라이싱 사용 가능 · Vercel', 'ready');
+  setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
+  updateQuoteButton();
+  handleDraftOnReady();
 }
 connectEngine();
 
