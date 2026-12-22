@@ -2140,3 +2140,6 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
  .contact-cta{padding:0 7px;font-size:9px}
  .ghost{padding:6px 7px;font-size:9px}
 }
+
+/* When the owner locks a global theme, hide the customer-facing theme picker. */
+.theme-switch[hidden]{display:none!important}
