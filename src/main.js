@@ -1861,15 +1861,29 @@ async function repairGeometryWithOrca(geometry, name) {
   repairedGeometry.computeBoundingSphere();
   const originalBox = geometry.boundingBox || (geometry.computeBoundingBox(), geometry.boundingBox);
   const repairedBox = repairedGeometry.boundingBox;
-  const scale = Math.max(originalBox.max.distanceTo(originalBox.min), 1e-6);
+  const originalSize = new THREE.Vector3();
+  const repairedSize = new THREE.Vector3();
+  const originalCenter = new THREE.Vector3();
+  const repairedCenter = new THREE.Vector3();
+  originalBox.getSize(originalSize);
+  repairedBox.getSize(repairedSize);
+  originalBox.getCenter(originalCenter);
+  repairedBox.getCenter(repairedCenter);
   const delta = Math.max(
-    originalBox.min.distanceTo(repairedBox.min),
-    originalBox.max.distanceTo(repairedBox.max)
-  ) / scale;
+    Math.abs(originalSize.x - repairedSize.x) / Math.max(originalSize.x, 1e-6),
+    Math.abs(originalSize.y - repairedSize.y) / Math.max(originalSize.y, 1e-6),
+    Math.abs(originalSize.z - repairedSize.z) / Math.max(originalSize.z, 1e-6)
+  );
   if (!Number.isFinite(delta) || delta > 0.02) {
     repairedGeometry.dispose();
     throw new Error('수리 결과의 외형 크기가 원본과 크게 달라 원본을 유지합니다.');
   }
+  // OrcaSlicer places exported models at the center of its virtual bed.
+  // Restore the source model's original position before replacing its geometry.
+  repairedCenter.sub(originalCenter);
+  repairedGeometry.translate(-repairedCenter.x, -repairedCenter.y, -repairedCenter.z);
+  repairedGeometry.computeBoundingBox();
+  repairedGeometry.computeBoundingSphere();
   return { geometry: repairedGeometry, changed: response.headers.get('X-Repair-Changed') === 'true' };
 }
 
