@@ -96,7 +96,7 @@ populateMachineProfiles();
 
 const DEMO_RATES_KEY="danchu.admin.demo.rates.v1",DEMO_MACHINE_KEY="danchu.admin.demo.machine.v1";
 const rateIds=["ratePLA","ratePETG","rateABS","ratePLACF","rateTPU"];
-const workRateInputs=$(".rate-field input[type=number]");
+const workRateInputs=$$(".rate-field input[type=number]");
 const allRateInputs=[...rateIds.map(id=>$("#"+id)),...workRateInputs].filter(Boolean);
 function loadDemoSettings(){
  try{
