@@ -2318,3 +2318,6 @@ html,body,.page-scroll{touch-action:pan-y pinch-zoom!important;-webkit-overflow-
 .model-arrangement-option small{font-size:12px;line-height:1.5;color:var(--muted,#707887)}
 .model-arrangement-footnote{margin:16px 0 0;text-align:center;font-size:11px;color:var(--muted,#858b98)}
 @media(max-width:600px){.model-arrangement-dialog{padding:26px 16px 20px}.model-arrangement-dialog h2{font-size:18px}.model-arrangement-options{grid-template-columns:1fr;gap:10px}.model-arrangement-option{display:grid;grid-template-columns:116px 1fr;column-gap:12px;align-items:center}.model-arrangement-illustration{grid-row:span 2;min-height:94px}.model-arrangement-illustration svg{height:94px}.model-arrangement-option b{align-self:end}.model-arrangement-option small{align-self:start}}
+
+/* Match subscription heading typography to the other section headings. */
+.pricing-section .pricing-heading h2{font-size:clamp(30px,3.6vw,48px)!important;}
