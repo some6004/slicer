@@ -3,19 +3,19 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const release = 'wasm-v2.4.2-patch5-multithreaded';
+const release = 'wasm-v2.4.2-patch24';
 const outputDir = fileURLToPath(new URL('../public/engine/', import.meta.url));
 
 const assets = [
   {
-    name: 'slicer-mt.js',
-    size: 247758,
-    sha256: '33c5635b3a9db7a2288446a1ddb0dabcfd0aba2574326246b4ab61cbb3014b64',
+    name: 'slicer.js',
+    size: 101200,
+    sha256: '14f811376d71bdfee6703cc57ff96e06d9e9f95c987434c1638d3398593e295b',
   },
   {
-    name: 'slicer-mt.wasm',
-    size: 37138860,
-    sha256: 'dfa1b4cd7de78df732d0faab93e076dca976cc308a3eb5c56aff2dbefe80299d',
+    name: 'slicer.wasm',
+    size: 28664673,
+    sha256: 'd245cfb01d20dfe964f54a5146c1362ed7bc4dc53c595338d9cb39f99910b8cf',
   },
 ];
 
@@ -45,18 +45,9 @@ for (const asset of assets) {
     throw new Error(`[engine] SHA-256 mismatch for ${asset.name}: ${digest}`);
   }
 
-  let outputBytes = bytes;
-  if (asset.name === 'slicer-mt.js') {
-    const source = new TextDecoder().decode(bytes);
-    const poolNeedle = 'var pthreadPoolSize=navigator.hardwareConcurrency+4;';
-    if (!source.includes(poolNeedle)) throw new Error('[engine] Expected OrcaWasm pthread pool declaration was not found.');
-    const patched = source.replace(poolNeedle, 'var pthreadPoolSize=0;');
-    if (patched === source || patched.includes(poolNeedle)) throw new Error('[engine] Failed to cap OrcaWasm worker pool.');
-    outputBytes = new TextEncoder().encode(patched);
-    console.log('[engine] Disabled eager OrcaWasm pthread pool startup to test and avoid browser initialization deadlock.');
-  }
+  const outputBytes = bytes;
   await writeFile(join(outputDir, asset.name), outputBytes);
   console.log(`[engine] Verified upstream ${asset.name}: ${bytes.byteLength.toLocaleString()} bytes, SHA-256 OK`);
 }
 
-console.log('[engine] Both verified OrcaWasm assets are ready for same-origin deployment.');
+console.log('[engine] Both verified single-threaded OrcaWasm assets are ready for same-origin deployment.');
