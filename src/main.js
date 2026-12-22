@@ -1777,9 +1777,27 @@ function showMeshRepairDialog(entries) {
       const issue = document.createElement('p'); issue.className = 'mesh-repair-issue';
       issue.textContent = entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
       const state = document.createElement('small'); state.className = 'mesh-repair-state';
-      state.textContent = entry.needsRepair ? '자동수리 대기 중' : '정상 · 수리 불필요';
-      if (!entry.needsRepair) card.classList.add('is-clean');
-      body.append(name, issue, state); card.append(thumb, body); list.append(card);
+      state.textContent = entry.needsRepair ? '수리 필요' : '정상 · 수리 불필요';
+      state.classList.add(entry.needsRepair ? 'is-needed' : 'is-clean');
+      if (!entry.needsRepair) { card.classList.add('is-clean'); issue.hidden = true; }
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'mesh-repair-remove';
+      remove.textContent = '모델 제거'; remove.setAttribute('aria-label', entry.name + ' 제거');
+      body.append(name, state, issue); card.append(thumb, body, remove); list.append(card);
+      remove.addEventListener('click', () => {
+        const index = entry.converted.geometries.indexOf(entry.geometry);
+        if (index >= 0) entry.converted.geometries.splice(index, 1);
+        entry.geometry.dispose?.();
+        const entryIndex = entries.indexOf(entry);
+        if (entryIndex >= 0) entries.splice(entryIndex, 1);
+        card.remove();
+        if (!entries.length) {
+          lead.textContent = '모든 모델이 제거되었습니다. 파일을 다시 선택해 주세요.';
+          repair.disabled = true;
+        } else {
+          lead.textContent = '선택한 모델을 제거했습니다. 남은 ' + entries.length + '개 모델을 확인해 주세요.';
+        }
+      });
       cards.set(entry, { card, state });
     }
     dialog.append(close, eyebrow, title, lead, list, warning, actions);
@@ -1801,6 +1819,7 @@ function showMeshRepairDialog(entries) {
     overlay.addEventListener('click', event => { if (event.target === overlay) finish({ proceed: false }); });
 
     repair.addEventListener('click', () => {
+      if (!entries.length) return;
       if (repair.dataset.phase === 'upload') {
         finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
         return;
