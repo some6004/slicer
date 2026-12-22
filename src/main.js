@@ -2695,7 +2695,26 @@ function openHowtoGuide() {
   document.addEventListener('keydown', onKey);
 }
 
+
 document.querySelector("#helpGuide")?.addEventListener("click", openHowtoGuide);
+
+const contactModal = document.querySelector('#contactModal');
+document.querySelector('#contactSupport')?.addEventListener('click', () => {
+  if (!contactModal) return;
+  contactModal.hidden = false;
+  document.body.classList.add('contact-open');
+});
+contactModal?.querySelectorAll('[data-contact-close]').forEach(button => button.addEventListener('click', () => {
+  contactModal.hidden = true;
+  document.body.classList.remove('contact-open');
+}));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && contactModal && !contactModal.hidden) {
+    contactModal.hidden = true;
+    document.body.classList.remove('contact-open');
+  }
+});
+
 
 async function connectEngine() {
   engineReady = false;
