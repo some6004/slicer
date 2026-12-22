@@ -71,6 +71,25 @@
 <div class="table-wrap"><table class="data-table customer-table"><thead><tr><th>견적 일시</th><th>고객명</th><th class="align-right">견적 금액</th><th></th></tr></thead><tbody>
 <tr><td>2026.12.21. 14:32</td><td><b>김민준</b></td><td class="align-right"><b>38,500원</b></td><td><button class="mini-primary" data-generate="0">견적서 생성</button></td></tr>
 <tr><td>2026.12.20. 10:08</td><td><b>이서연</b></td><td class="align-right"><b>62,000원</b></td><td><button class="mini-primary" data-generate="1">견적서 생성</button></td></tr></tbody></table></div><p class="sample-caption">※ 고객 정보와 주문 내용은 모두 시연을 위한 가상 예시입니다.</p></article></section>
+
+<section class="tab-panel" data-panel="files">
+<article class="card"><div class="card-heading"><div><span class="card-index">01</span><div><h2>견적 파일 보존 정책</h2><p>고객 업로드 STL 원본과 수리 파일을 임시 보관하고, 관리자가 내려받을 수 있는 기간을 관리합니다.</p></div></div><span class="chip soft">체험용 정책</span></div>
+<div class="retention-policy-grid">
+<div class="retention-policy-item"><span>견적 확정 전</span><b>임시 보관 1일</b><small>미확정 견적 파일 자동 정리 기준</small></div>
+<div class="retention-policy-item"><span>견적 확정 후</span><b>7일 보관</b><small>관리자가 원본·수리 파일을 내려받는 기간</small></div>
+<div class="retention-policy-item"><span>견적서 PDF</span><b>30일 보관</b><small>문서 파일은 STL과 별도 보존 정책 적용</small></div>
+</div>
+<div class="settings-warning retention-warning"><span class="info-icon">i</span><p>현재 체험하기 업로드 파일은 비공개 Vercel Blob에 저장되며 업로드 시점부터 7일 후 자동 삭제됩니다. 실제 운영에서는 견적 확정 시점에 보존기간을 다시 설정해 확정 후 7일간 다운로드할 수 있도록 연결합니다. 삭제된 STL은 복구할 수 없습니다.</p></div></article>
+<article class="card"><div class="card-heading"><div><span class="card-index">02</span><div><h2>견적 파일 관리</h2><p>견적에 포함된 원본 파일과 수리 파일, 다운로드 및 만료 상태를 확인합니다.</p></div></div><span class="chip soft">샘플 3건</span></div>
+<div class="retention-toolbar"><div><b>파일 보관 현황</b><span>총 5개 파일 · 예시 데이터</span></div><div class="retention-legend"><span><i class="state-dot ready"></i>다운로드 가능</span><span><i class="state-dot soon"></i>만료 임박</span><span><i class="state-dot expired"></i>만료</span></div></div>
+<div class="table-wrap"><table class="data-table retention-table"><thead><tr><th>견적번호 / 고객</th><th>파일</th><th>보관 만료일</th><th>다운로드</th><th>상태</th><th>관리</th></tr></thead><tbody>
+<tr><td><b>DQ-20261223-003</b><small>김민준 · 견적 확정</small></td><td><b>desk_holder.stl</b><small>원본 · 18.4 MB</small></td><td>2026.12.30.<small>7일 보관</small></td><td><span class="download-state done">다운로드 완료</span><small>2026.12.23. 14:32</small></td><td><span class="file-state ready">보관 중</span></td><td><button type="button" class="mini-secondary" disabled>기간 연장</button></td></tr>
+<tr><td><b>DQ-20261223-002</b><small>이서연 · 견적 확정</small></td><td><b>mini_robot_fixed.stl</b><small>수리 파일 · 42.8 MB</small></td><td>2026.12.24.<small>1일 이내</small></td><td><span class="download-state pending">다운로드 대기</span></td><td><span class="file-state soon">만료 임박</span></td><td><button type="button" class="mini-secondary" disabled>기간 연장</button></td></tr>
+<tr><td><b>DQ-20261218-001</b><small>박지훈 · 미확정</small></td><td><b>bracket.stl</b><small>원본 · 6.2 MB</small></td><td>2026.12.22.<small>보존기간 종료</small></td><td><span class="download-state pending">다운로드 이력 없음</span></td><td><span class="file-state expired">만료됨</span></td><td><button type="button" class="mini-secondary" disabled>다운로드 불가</button></td></tr>
+</tbody></table></div><p class="sample-caption">※ 고객·파일·일시는 가상 예시입니다. 현재 체험하기에서는 다운로드, 삭제, 보존기간 연장 기능이 실제 Blob 파일과 연결되지 않습니다.</p></article>
+<article class="card"><div class="card-heading"><div><span class="card-index">03</span><div><h2>파일 관리 기준</h2><p>운영 시 관리자가 확인할 주요 항목입니다.</p></div></div></div>
+<ul class="retention-checklist"><li><b>만료일 표시</b><span>파일별 만료 예정일과 남은 보관 기간 표시</span></li><li><b>만료 임박 안내</b><span>만료 24시간 전 경고 표시</span></li><li><b>다운로드 이력</b><span>다운로드 여부와 마지막 다운로드 시각 기록</span></li><li><b>보존기간 연장</b><span>만료 전에 관리자가 보관 기간을 연장</span></li><li><b>만료 후 접근 차단</b><span>만료된 파일은 다운로드 버튼 비활성화</span></li></ul></article>
+</section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
