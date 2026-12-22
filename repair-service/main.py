@@ -42,7 +42,7 @@ def stl_stats(data: bytes):
 
 def run_repair(data: bytes):
     validate_stl(data)
-    job = Path(tempfile.mkdtemp(prefix="danchu-orca-", dir="/tmp/orca-jobs"))
+    job = Path(tempfile.mkdtemp(prefix="danchu-orca-", dir="/tmp"))
     try:
         src = job / "input.stl"; src.write_bytes(data)
         cfg = job / "config"; cfg.mkdir()
