@@ -71,18 +71,23 @@ export default async function handler(req,res) {
   busy=true; let mod,session;
   const started=Date.now();
   try {
-    const profile=profilesData.profiles.find(p=>p.profileName==='Bambu Lab P2S 0.4 nozzle');
-    if(!profile) throw new Error('P2S 0.4mm 프로파일을 찾지 못했습니다.');
+    const requestedProfile=typeof req.body?.profileName==='string'?req.body.profileName:'';
+    const profile=profilesData.profiles.find(p=>p.profileName===requestedProfile);
+    if(!profile) return res.status(400).json({error:'관리자페이지에서 장비 프로파일을 선택해 주세요.'});
+    if(!profile.settings||!profile.processSettings) throw new Error('선택한 장비의 기본 설정값을 불러오지 못했습니다.');
+    if(profile.x<100||profile.y<100||profile.z<100) return res.status(400).json({error:'선택한 장비의 출력 영역이 100mm 큐브보다 작습니다.'});
     mod=await loadEngine(); session=mod._orc_session_create();
     if(!session) throw new Error('슬라이서 세션 생성 실패');
-    const cfg={...profile.settings,...profile.processSettings,printer_model:profile.name,printer_settings_id:profile.profileName,print_settings_id:profile.processSettings?.print_settings_id||'0.20mm Standard',bed_size_x:String(profile.x),bed_size_y:String(profile.y),printable_height:String(profile.z),nozzle_diameter:String(profile.nozzle),layer_height:'0.2',initial_layer_print_height:'0.2',wall_loops:'2',top_shell_layers:'4',bottom_shell_layers:'4',sparse_infill_density:'15%',sparse_infill_pattern:'gyroid',filament_type:material,filament_colour:'#FFFFFF',nozzle_temperature:materials[material].temps[0],nozzle_temperature_initial_layer:materials[material].temps[0],bed_temperature:materials[material].temps[1],bed_temperature_initial_layer:materials[material].temps[1],enable_support:'0',support_type:'tree(auto)',center_object:'1'};
+    // 장비 및 공정 기본값은 프로파일 원본을 그대로 사용한다.
+    // 소재별 필라멘트 종류와 온도만 선택 소재에 맞춰 지정한다.
+    const cfg={...profile.settings,...profile.processSettings,printer_model:profile.name,printer_settings_id:profile.profileName,bed_size_x:String(profile.x),bed_size_y:String(profile.y),printable_height:String(profile.z),nozzle_diameter:String(profile.nozzle),filament_type:material,filament_colour:'#FFFFFF',nozzle_temperature:materials[material].temps[0],nozzle_temperature_initial_layer:materials[material].temps[0],bed_temperature:materials[material].temps[1],bed_temperature_initial_layer:materials[material].temps[1],center_object:'1'};
     const json=Buffer.from(JSON.stringify(cfg)), ptr=mod._malloc(json.length); mod.HEAPU8.set(json,ptr);
     try { const rc=mod._orc_init(session,ptr,json.length); if(rc!==0) throw new Error('엔진 설정 초기화 실패: '+mod.UTF8ToString(mod._orc_decode_exception(session))); } finally { mod._free(ptr); }
     const stl=makeCube(100), input=mod._malloc(stl.length), outPtrPtr=mod._malloc(4), outLenPtr=mod._malloc(4); mod.HEAPU8.set(stl,input); mod.HEAPU32[outPtrPtr>>2]=0; mod.HEAPU32[outLenPtr>>2]=0;
     let outputPtr=0, stats;
     try { const rc=mod._orc_slice(session,input,stl.length,outPtrPtr,outLenPtr); outputPtr=mod.HEAPU32[outPtrPtr>>2]; const len=mod.HEAPU32[outLenPtr>>2]; if(rc!==0||!outputPtr||!len) throw new Error('100mm 큐브 슬라이싱 실패: '+mod.UTF8ToString(mod._orc_decode_exception(session))); stats=readStats(mod.HEAPU8.slice(outputPtr,outputPtr+len),material); }
     finally { if(outputPtr)mod._orc_free(outputPtr); mod._free(input); mod._free(outPtrPtr); mod._free(outLenPtr); }
-    return res.status(200).json({ok:true,sizeMm:100,material,printer:profile.name,grams:stats.grams,seconds:stats.seconds,gcodeBytes:stats.gcodeBytes,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
+    return res.status(200).json({ok:true,sizeMm:100,material,printer:profile.name,profileName:profile.profileName,appliedDefaults:{layerHeight:cfg.layer_height,initialLayerHeight:cfg.initial_layer_print_height,infillDensity:cfg.sparse_infill_density,infillPattern:cfg.sparse_infill_pattern,wallLoops:cfg.wall_loops,topShellLayers:cfg.top_shell_layers,bottomShellLayers:cfg.bottom_shell_layers,support:cfg.enable_support,nozzleDiameter:cfg.nozzle_diameter},grams:stats.grams,seconds:stats.seconds,gcodeBytes:stats.gcodeBytes,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
   } catch(e) { console.error('[admin 100mm cube slice]',e); return res.status(500).json({error:e?.message||String(e),serverDurationMs:Date.now()-started}); }
   finally { if(mod&&session)try{mod._orc_session_destroy(session);}catch{} busy=false; }
 }
