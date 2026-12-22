@@ -1984,3 +1984,87 @@ body.file-import-open{overflow:hidden}
 :root[data-theme="dark"] #adminSettingsModal #adminSettingsBody .rate-grid > label > span {
   color:#aebbd0 !important;
 }
+
+
+/* Experience page: prominent contact entry and conservative mesh repair dialog. */
+.contact-cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid #8c85ff;border-radius:9px;background:linear-gradient(135deg,#7770ed,#9274ec);color:#fff;font-size:calc(11px * 1.25);font-weight:850;white-space:nowrap;box-shadow:0 5px 16px rgba(113,97,222,.28);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.contact-cta:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(113,97,222,.38)}
+.contact-modal[hidden]{display:none!important}
+.contact-modal{position:fixed;inset:0;z-index:15000;display:grid;place-items:center;padding:20px}
+.contact-backdrop{position:absolute;inset:0;background:rgba(3,8,20,.76);backdrop-filter:blur(8px)}
+.contact-dialog{position:relative;width:min(460px,100%);padding:30px;border:1px solid #3a4760;border-radius:18px;background:#111a2b;color:#edf2ff;box-shadow:0 28px 90px #0009}
+.contact-close{position:absolute;right:15px;top:13px;width:34px;height:34px;border:1px solid #3a4965;border-radius:50%;background:#202d44;color:#d5dced;font-size:24px;line-height:1;cursor:pointer}
+.contact-kicker{color:#a9a0ff;font-size:10px;font-weight:850;letter-spacing:2px}
+.contact-dialog h2{margin:9px 38px 7px 0;font-size:23px;letter-spacing:-.6px}
+.contact-intro{margin:0;color:#a8b4c8;font-size:12px;line-height:1.65}
+.contact-details{display:grid;gap:9px;margin-top:20px}
+.contact-detail{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #2e3d57;border-radius:11px;background:#172238}
+.contact-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#2b3158;color:#c3c8ff;font-size:19px}
+.contact-detail small,.contact-detail strong,.contact-detail span{display:block}
+.contact-detail small{margin-bottom:4px;color:#99a8bf;font-size:10px}
+.contact-detail strong{color:#f0f3fa;font-size:15px;font-weight:800}
+.contact-detail div>span{margin-top:3px;color:#9baac0;font-size:10px}
+.contact-placeholder-note{margin:14px 0 0;color:#8290a7;font-size:10px;text-align:right}
+body.contact-open,body.mesh-repair-open{overflow:hidden}
+:root[data-theme=light] .contact-dialog{background:#fff;color:#202938;border-color:#dbe2ec}
+:root[data-theme=light] .contact-close{background:#f3f5f9;color:#475467;border-color:#dbe2ec}
+:root[data-theme=light] .contact-intro{color:#667085}
+:root[data-theme=light] .contact-detail{background:#f8faff;border-color:#e0e6ef}
+:root[data-theme=light] .contact-detail small,:root[data-theme=light] .contact-detail div>span{color:#667085}
+:root[data-theme=light] .contact-detail strong{color:#202938}
+:root[data-theme=light] .contact-placeholder-note{color:#7d8798}
+
+.mesh-repair-overlay{position:fixed;inset:0;z-index:14000;display:grid;place-items:center;padding:18px;background:rgba(3,8,20,.78);backdrop-filter:blur(8px)}
+.mesh-repair-dialog{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:94dvh;padding:27px;border:1px solid #3b4963;border-radius:18px;background:#111a2b;color:#edf2ff;box-shadow:0 30px 100px #000a;overflow:hidden}
+.mesh-repair-close{position:absolute;right:15px;top:12px;width:34px;height:34px;border:1px solid #3b4963;border-radius:50%;background:#202d44;color:#d5dced;font-size:24px;line-height:1;cursor:pointer}
+.mesh-repair-eyebrow{color:#a7a0ff;font-size:10px;font-weight:850;letter-spacing:2px}
+.mesh-repair-dialog h2{margin:9px 42px 6px 0;font-size:22px;letter-spacing:-.5px}
+.mesh-repair-lead{margin:0 0 15px;color:#aab6c9;font-size:12px;line-height:1.65}
+.mesh-repair-list{display:flex;flex-direction:column;gap:9px;max-height:36dvh;overflow:auto;padding:2px 5px 2px 0}
+.mesh-repair-card{display:grid;grid-template-columns:142px minmax(0,1fr);gap:13px;align-items:center;padding:10px;border:1px solid #35435b;border-radius:12px;background:#172238}
+.mesh-repair-thumb{display:block;width:142px;height:104px;object-fit:contain;border-radius:8px;background:#e7ebf2}
+.mesh-repair-card-body{min-width:0}
+.mesh-repair-card-body>b{display:block;overflow-wrap:anywhere;color:#edf2fa;font-size:12px}
+.mesh-repair-issue{margin:7px 0 6px;color:#ffcb91;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.mesh-repair-state{display:block;color:#aab6c9;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.mesh-repair-state.is-success{color:#58d7aa}
+.mesh-repair-state.is-failed{color:#ff8f96}
+.mesh-repair-card.is-repaired{border-color:#277e65}
+.mesh-repair-card.is-failed{border-color:#a64b58}
+.mesh-repair-warning{margin-top:14px;padding:12px 14px;border:1px solid #765b38;border-radius:10px;background:#302719;color:#f2d2a7;font-size:10px;line-height:1.7;overflow:auto;max-height:19dvh}
+.mesh-repair-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px;padding-top:13px;border-top:1px solid #2e3b53}
+.mesh-repair-cancel,.mesh-repair-submit{min-height:40px;padding:0 16px;border:1px solid #46536b;border-radius:9px;background:transparent;color:#d9e1ed;font-size:11px;font-weight:800;cursor:pointer}
+.mesh-repair-submit{border-color:#0e948a;background:#0e948a;color:#fff}
+.mesh-repair-submit:disabled{opacity:.55;cursor:wait}
+.mesh-repair-submit.is-limited{border-color:#8e713f;background:#8e713f}
+:root[data-theme=light] .mesh-repair-dialog{background:#fff;color:#202938;border-color:#dbe2ec}
+:root[data-theme=light] .mesh-repair-lead{color:#667085}
+:root[data-theme=light] .mesh-repair-card{background:#f8faff;border-color:#e0e6ef}
+:root[data-theme=light] .mesh-repair-card-body>b{color:#202938}
+:root[data-theme=light] .mesh-repair-state{color:#667085}
+:root[data-theme=light] .mesh-repair-state.is-success{color:#087b57}
+:root[data-theme=light] .mesh-repair-state.is-failed{color:#b42332}
+:root[data-theme=light] .mesh-repair-warning{background:#fff8eb;color:#815318;border-color:#ead4ac}
+:root[data-theme=light] .mesh-repair-cancel{color:#344054;border-color:#d0d7e2}
+:root[data-theme=light] .mesh-repair-actions{border-color:#e2e7ef}
+@media(max-width:700px){
+ .contact-cta{min-height:32px;padding:0 9px;font-size:10px}
+ .top-right{gap:7px}
+ .contact-dialog{padding:25px 18px}
+ .contact-dialog h2{font-size:20px}
+ .mesh-repair-dialog{padding:23px 14px 15px}
+ .mesh-repair-dialog h2{font-size:18px}
+ .mesh-repair-card{grid-template-columns:104px minmax(0,1fr);gap:9px;padding:8px}
+ .mesh-repair-thumb{width:104px;height:86px}
+ .mesh-repair-issue{font-size:10px}
+ .mesh-repair-warning{font-size:9px}
+ .mesh-repair-actions button{flex:1;padding:0 8px}
+}
+@media(max-width:430px){
+ .top-right{gap:5px}
+ .contact-cta{padding:0 7px;font-size:9px}
+ .ghost{padding:7px 8px;font-size:10px}
+ .theme-switch{display:none}
+ .mesh-repair-card{grid-template-columns:82px minmax(0,1fr)}
+ .mesh-repair-thumb{width:82px;height:76px}
+}
