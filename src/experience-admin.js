@@ -54,7 +54,7 @@ $$("[data-link-preview]").forEach(preview=>{
 $("#openDocumentSettings").addEventListener("click",()=>$("#documentSettingsModal").hidden=false);
 $$("[data-close]").forEach(b=>b.addEventListener("click",()=>$("#"+b.dataset.close).hidden=true));
 $$(".modal-backdrop").forEach(b=>b.addEventListener("click",e=>{if(e.target===b)b.hidden=true;}));
-function todayISO(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function todayISO(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));return values.year+"-"+values.month+"-"+values.day;}
 function updateDocumentDate(value){
  const iso=value||todayISO();const [y,m,d]=iso.split("-");const formatted=`${y}.${m}.${d}.`;
  $("#paperDate").textContent=formatted;$("#paperDateLabel").textContent=`${y}. ${m}. ${d}.`;
