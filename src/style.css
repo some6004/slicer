@@ -2128,9 +2128,9 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 /* Mobile header: theme selector on the first row, actions on the second row. */
 @media(max-width:700px){
  .top{height:auto;min-height:64px;padding:8px 14px;gap:10px;align-items:center}
- .top-right{display:flex;flex:0 1 auto;min-width:0;max-width:72%;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:6px}
- .theme-switch{display:flex;order:-1;flex:0 0 auto;align-self:flex-end;justify-content:flex-end;width:max-content;margin-left:auto}
- .top-right>.contact-cta,.top-right>.ghost{order:0}
+ .top-right{display:grid;flex:0 1 auto;grid-template-columns:max-content max-content max-content;min-width:0;max-width:76%;width:max-content;justify-content:end;align-content:center;gap:5px}
+ .theme-switch{display:flex;grid-column:1/-1;justify-self:end;align-self:center;flex:0 0 auto;width:max-content;margin:0}
+ .top-right>.contact-cta,.top-right>.ghost{justify-self:end}
 }
 @media(max-width:430px){
  .top{padding:7px 10px;gap:7px}
