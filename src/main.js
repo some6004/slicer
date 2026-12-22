@@ -182,13 +182,7 @@ function showQuoteLoading(message = '모델 형상과 출력 조건을 분석하
     quoteLoadingOverlay.setAttribute('aria-live', 'polite');
     quoteLoadingOverlay.innerHTML = `
       <div class="quote-loading-dialog">
-        <div class="quote-scan-visual" aria-hidden="true">
-          <svg class="quote-scan-icon" viewBox="0 0 48 48" role="presentation">
-            <path class="scan-cube" d="m24 5 16 9v20l-16 9-16-9V14Z M8 14l16 9 16-9M24 23v20"/>
-            <path class="scan-cube-detail" d="m16 10 16 9v9l-16-9Z"/>
-            <circle class="scan-orbit-dot" cx="39" cy="10" r="3"/>
-          </svg>
-        </div>
+        <img class="quote-loading-brand" src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중">
         <strong class="quote-loading-title">견적을 계산하고 있어요</strong>
         <span class="quote-loading-message"></span>
         <div class="quote-loading-percent">0%</div>
