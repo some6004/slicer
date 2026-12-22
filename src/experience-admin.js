@@ -83,7 +83,7 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
  button.disabled=true;button.textContent="PDF 생성 중…";
  const originalStyle=paper.getAttribute("style")||"";
  try{
-  paper.style.width="210mm";paper.style.height="297mm";paper.style.minHeight="297mm";paper.style.maxWidth="none";paper.style.transform="none";paper.style.position="relative";paper.style.left="auto";paper.style.top="auto";paper.style.overflow="hidden";paper.style.boxShadow="none";paper.style.margin="0";
+  paper.style.width="210mm";paper.style.height="296mm";paper.style.minHeight="296mm";paper.style.maxWidth="none";paper.style.transform="none";paper.style.position="relative";paper.style.left="auto";paper.style.top="auto";paper.style.overflow="hidden";paper.style.boxShadow="none";paper.style.margin="0";
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const customer=$("#paperCustomer").textContent.trim()||"고객",date=$("#documentDate").value||todayISO();
   const title=$("#documentTitle").textContent.replace(/\\s/g,"")||"견적서";
