@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { upload as uploadToBlob } from '@vercel/blob/client';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
@@ -2737,16 +2738,27 @@ async function createQuote() {
         if (!metrics) {
           showQuoteLoading(`${progressMessage} · 출력 경로 계산 중`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
           const stlBytes = toBinarySTL(part.geometry);
-          recordDiagnostic('quote-server-slice-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
+          recordDiagnostic('quote-blob-upload-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
           const sliceStartedAt = Date.now();
+          const uploadFile = new File([stlBytes], (part.name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl', { type: 'model/stl' });
+          const blobPath = 'trial/' + crypto.randomUUID() + '-' + uploadFile.name;
+          const uploadedBlob = await uploadToBlob(blobPath, uploadFile, {
+            access: 'private',
+            handleUploadUrl: '/api/experience-upload',
+            multipart: uploadFile.size > 5 * 1024 * 1024,
+            onUploadProgress: event => {
+              recordDiagnostic('quote-blob-upload-progress', { modelIndex: index, percentage: Math.round(event.percentage || 0) });
+            },
+          });
+          recordDiagnostic('quote-blob-upload-complete', { modelIndex: index, pathname: uploadedBlob.pathname, size: uploadedBlob.size });
           const response = await fetch('/api/experience-slice', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/octet-stream',
-              'X-Profile-Name': encodeURIComponent(getMachineConfig().profileName),
-              'X-Slicer-Options': encodeURIComponent(JSON.stringify(partOptions)),
-            },
-            body: stlBytes,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pathname: uploadedBlob.pathname,
+              profileName: getMachineConfig().profileName,
+              options: partOptions,
+            }),
           });
           const payload = await response.json().catch(() => ({}));
           if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
