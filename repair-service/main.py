@@ -83,7 +83,6 @@ async def repair(request: Request, file: UploadFile = File(...)):
     if not data: raise HTTPException(400, "빈 STL 파일입니다.")
     try: validate_stl(data)
     except ValueError as e: raise HTTPException(400,str(e))
-    if _slots.locked(): raise HTTPException(429,"다른 모델을 수리 중입니다. 잠시 후 다시 시도해 주세요.")
     async with _slots:
         try:
             output, info = await run_in_threadpool(run_repair, data)
