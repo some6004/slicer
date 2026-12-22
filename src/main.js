@@ -3016,61 +3016,26 @@ function installMaterialControls(){
  document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{
   const button=document.querySelector('#calculateSampleCube');
   const result=document.querySelector('#sampleCubeResult');
-  if(!engineReady||busy||!session)return;
-  button.disabled=true;
-  button.textContent='엔진 메모리 정리 중…';
-  result.textContent='기존 견적 엔진을 정리하고 안전하게 계산을 준비하고 있습니다…';
+  if(busy)return;
+  button.disabled=true;button.textContent='서버에서 슬라이싱 중…';result.textContent='선택한 장비 프로파일로 Vercel 서버에서 100mm 큐브를 슬라이싱하고 있습니다…';
   busy=true;
-  const previousSession=session;
-  session=null;
-  engineReady=false;
-  setEngineStatus('샘플 큐브 계산 중 · 엔진 메모리 확보');
-  updateQuoteButton();
-  let sampleSession=null;
   try{
-   // Release the normal quote WASM instance before starting the heavier 100mm
-   // sample. Keeping both initialized instances alive can exhaust mobile memory.
-   await previousSession.dispose();
-   recordDiagnostic('sample-engine-released',{});
-   sampleSession=await OrcaSlicerEngine.create();
-   recordDiagnostic('sample-engine-created',{});
-   const g=new THREE.BoxGeometry(100,100,100).toNonIndexed();
-   let bytes;
-   try{normalizeOnBed(g);bytes=toBinarySTL(g);}finally{g.dispose();}
    const material=document.querySelector('#sampleCubeMaterial').value;
+   const response=await fetch('/api/admin-sample-slice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({material,profileName:getMachineConfig().profileName})});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.ok)throw new Error(payload.error||'서버 슬라이싱에 실패했습니다.');
    const options={...readOptions(),material,quantity:1};
-   result.textContent='100mm 큐브를 실제 슬라이싱하고 있습니다…';
-   await sampleSession.init(buildSlicerConfig(options));
-   const gcode=await sampleSession.slice(bytes);
-   const metrics=extractSliceMetrics(gcode,material);
+   const metrics={grams:Number(payload.grams),seconds:Number(payload.seconds),supportGrams:0};
    const price=calculatePrice(metrics,options,getRates());
-   result.textContent='예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);
-   recordDiagnostic('sample-quote-complete',{material,grams:metrics.grams,seconds:metrics.seconds,gcodeBytes:gcode.byteLength,total:price.total});
+   result.textContent='서버 실제 결과 · '+payload.printer+' · 기본값 적용 · 예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);
+   recordDiagnostic('sample-server-quote-complete',{material,profileName:payload.profileName,grams:metrics.grams,seconds:metrics.seconds,total:price.total,serverDurationMs:payload.serverDurationMs});
   }catch(error){
-   recordDiagnostic('sample-quote-failed',{message:error?.message||String(error),stack:error?.stack||''});
+   recordDiagnostic('sample-server-quote-failed',{message:error?.message||String(error)});
    result.textContent='계산 실패: '+explainQuoteFailure(error);
   }finally{
-   if(sampleSession){try{await sampleSession.dispose();}catch(error){recordDiagnostic('sample-session-dispose-failed',{message:error?.message||String(error)});}}
-   busy=false;
-   button.textContent='예상금액 계산하기';
-   button.disabled=false;
-   try{
-    result.textContent += ' · 견적 엔진 복구 중…';
-    session=await OrcaSlicerEngine.create();
-    engineReady=true;
-    setEngineStatus('견적 엔진 로딩 완료 · 사용 가능','ready');
-    result.textContent=result.textContent.replace(' · 견적 엔진 복구 중…','');
-    recordDiagnostic('sample-main-engine-restored',{});
-   }catch(error){
-    session=null;
-    engineReady=false;
-    setEngineStatus('견적 엔진 복구 실패 · '+(error?.message||String(error)),'error');
-    recordDiagnostic('sample-main-engine-restore-failed',{message:error?.message||String(error),stack:error?.stack||''});
-    result.textContent += ' · 일반 견적 엔진을 다시 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
-   }
-   updateQuoteButton();
+   busy=false;button.disabled=false;button.textContent='예상금액 계산하기';updateQuoteButton();
   }
- });
+ });;
 }
 installMaterialControls();syncEnabledMaterials();
 document.querySelector('#machineName')?.addEventListener('change',()=>applySelectedMachineProfile(true));
