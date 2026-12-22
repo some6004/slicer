@@ -15,23 +15,23 @@ const THEME_KEY="slicer.quote.theme.v1",THEME_LOCK_KEY="slicer.quote.theme.locke
 function applyLockedTheme(theme,save=true){
  const selected=theme==="dark"?"dark":"light";
  document.documentElement.dataset.theme=selected;
- $('input[name="theme"]').forEach(i=>i.checked=i.value===selected);
+ $$('input[name="theme"]').forEach(i=>i.checked=i.value===selected);
  if(save){try{localStorage.setItem(THEME_KEY,selected);localStorage.setItem(THEME_LOCK_KEY,"true");}catch{}}
 }
 let initialTheme="light";try{initialTheme=localStorage.getItem(THEME_KEY)||"light";}catch{}
 applyLockedTheme(initialTheme,false);
-$('input[name="theme"]').forEach(i=>i.addEventListener("change",()=>applyLockedTheme(i.value,true)));
+$$('input[name="theme"]').forEach(i=>i.addEventListener("change",()=>applyLockedTheme(i.value,true)));
 $("#companyName").addEventListener("input",e=>$("#companyPreview").textContent=e.target.value||"회사명");
 $("#companyEnglish").addEventListener("input",e=>$("#englishPreview").textContent=e.target.value||"영문명");
 $("#companyLogo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){toast("이미지 파일을 선택해 주세요.");return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.src=reader.result;$("#logoPreview").innerHTML="";$("#logoPreview").append(img);};reader.readAsDataURL(f);});
 $$(".demo-action").forEach(b=>b.addEventListener("click",()=>toast("체험 화면입니다. 실제 구독·결제 변경은 이루어지지 않습니다.")));
 $$(".switch input").forEach(i=>i.addEventListener("change",()=>i.closest(".contact-setting").classList.toggle("contact-disabled",!i.checked)));
 function customerDetail(index){const c=customers[index];$("#customerModalTitle").textContent=c.name+" 고객 견적 상세";const items=c.items.map((x,i)=>'<div class="model-item"><div class="model-thumb '+(i?"robot":"")+'">'+x.thumb+'</div><div class="model-info"><b>'+x.name+'</b><small>크기 '+x.size+' · 수량 '+x.quantity+'개</small><small>'+x.material+' · '+x.color+' · 밀도 '+x.density+' · 레이어 '+x.layer+'</small><small>'+x.support+'</small></div><div class="model-price"><small>모델 합계</small>'+money(x.total)+'</div></div>').join("");$("#customerDetailContent").innerHTML='<div class="customer-profile"><span>견적 일시 <b>'+c.date+'</b></span><span>고객명 <b>'+c.name+'</b></span><span>전화번호 <b>'+c.phone+'</b></span><span>이메일 <b>'+c.email+'</b></span></div><div class="model-list">'+items+'</div><div class="customer-total"><span>접수 견적 합계</span><b>'+money(c.total)+'</b></div><p class="sample-caption">※ 고객 정보와 모델 정보는 이해를 돕기 위한 가상 예시입니다.</p>';$("#customerModal").hidden=false;}
-$("[data-customer-detail]").forEach(button=>button.addEventListener("click",()=>customerDetail(Number(button.dataset.customerDetail))));
+$$("[data-customer-detail]").forEach(button=>button.addEventListener("click",()=>customerDetail(Number(button.dataset.customerDetail))));
 const searchInput=$("#customerSearch");
 searchInput?.addEventListener("input",()=>{
  const q=searchInput.value.trim().toLocaleLowerCase("ko-KR");let visible=0;
- $('.customer-table [data-customer]').forEach(row=>{const c=customers[Number(row.dataset.customer)];const hay=[c.name,c.phone,c.email].join(" ").toLocaleLowerCase("ko-KR");const show=!q||hay.includes(q);row.hidden=!show;if(show)visible++;});
+ $$('.customer-table [data-customer]').forEach(row=>{const c=customers[Number(row.dataset.customer)];const hay=[c.name,c.phone,c.email].join(" ").toLocaleLowerCase("ko-KR");const show=!q||hay.includes(q);row.hidden=!show;if(show)visible++;});
  $("#customerSearchCount").textContent="검색 결과 "+visible+"건";
 });
 // Live link preview for the two optional URL-based contact methods.
