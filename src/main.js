@@ -1701,8 +1701,12 @@ function meshIssueSummary(stats) {
 function prepareStagedMeshChecks(ready) {
   const repairEntries = [];
   for (const item of ready) {
-    if (item.meshPrepared) continue;
+    if (item.meshPrepared) {
+      repairEntries.push(...(item.meshRepairEntries || []));
+      continue;
+    }
     item.meshPrepared = true;
+    const itemRepairEntries = [];
     let modelNumber = 0;
     for (const converted of item.converted || []) {
       const originals = converted.geometries || [];
@@ -1719,14 +1723,14 @@ function prepareStagedMeshChecks(ready) {
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
           if (hasIssues) {
-            repairEntries.push({
+            itemRepairEntries.push({
               item, converted, geometry, geometryIndex, stats,
               name: (converted.name || item.file.name) + (components.length > 1 ? ' · 모델 ' + modelNumber : ''),
               thumbnail: makeThumbnail(geometry)
             });
           }
         } catch (error) {
-          repairEntries.push({
+          itemRepairEntries.push({
             item, converted, geometry, geometryIndex, stats: null,
             name: (converted.name || item.file.name) + ' · 모델 ' + modelNumber,
             thumbnail: makeThumbnail(geometry),
@@ -1735,6 +1739,8 @@ function prepareStagedMeshChecks(ready) {
         }
       });
     }
+    item.meshRepairEntries = itemRepairEntries;
+    repairEntries.push(...itemRepairEntries);
   }
   return repairEntries;
 }
@@ -1921,8 +1927,8 @@ async function applyStagedFiles() {
     }
     stagedApplying = false;
     renderStagedFiles();
-    closeFileImportModal();
     if (applied) {
+      closeFileImportModal();
       emptyDrop.hidden = true;
       renderActivePart();
       updateFileMeta();
@@ -1933,7 +1939,7 @@ async function applyStagedFiles() {
         (failedFileCount ? ' · 적용 실패 ' + failedFileCount + '개' : '') +
         ' 출력 옵션을 선택하고 견적을 확인하세요.', excluded ? 'error' : 'success');
       scheduleDraftSave();
-    } else if (ready.every(item => item.state === 'error')) {
+    } else {
       fileImportModal.hidden = false;
       document.body.classList.add('file-import-open');
       setStatus('자동 복구되지 않은 모델은 견적에 사용할 수 없습니다. 모델을 직접 수정하거나 고객센터로 문의해 주세요.', 'error');
