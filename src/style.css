@@ -2018,6 +2018,10 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 :root[data-theme=light] .contact-detail strong{color:#202938}
 :root[data-theme=light] .contact-placeholder-note{color:#7d8798}
 
+.mesh-repair-brand-motion{display:flex;justify-content:center;align-items:center;min-height:54px;margin:2px 0 10px;overflow:hidden}
+.mesh-repair-brand-motion img{display:block;width:clamp(150px,28vw,210px);height:auto;animation:danchu-loader-breathe 1.7s ease-in-out infinite;transform-origin:center;will-change:transform,opacity}
+@keyframes danchu-loader-breathe{0%,100%{transform:translate3d(0,0,0) scale(.94);opacity:.76}50%{transform:translate3d(0,-3px,0) scale(1.04);opacity:1}}
+.import-loading-dialog img{animation:danchu-loader-breathe 1.7s ease-in-out infinite;transform-origin:center;will-change:transform,opacity}
 .mesh-repair-overlay{position:fixed;inset:0;z-index:14000;display:grid;place-items:center;padding:18px;background:rgba(3,8,20,.78);backdrop-filter:blur(8px)}
 .mesh-repair-dialog{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:94dvh;padding:27px;border:1px solid #3b4963;border-radius:18px;background:#111a2b;color:#edf2ff;box-shadow:0 30px 100px #000a;overflow:hidden}
 .mesh-repair-close{position:absolute;right:15px;top:12px;width:34px;height:34px;border:1px solid #3b4963;border-radius:50%;background:#202d44;color:#d5dced;font-size:24px;line-height:1;cursor:pointer}
