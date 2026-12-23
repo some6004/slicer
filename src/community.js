@@ -1,7 +1,7 @@
 import { sharedHeader, sharedFooter } from "./site-shell.js";
 
 const SUPABASE_URL = "https://wcoyotoqymjimwqioawt.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indjb3lvdG9xeW1qaW13cWlvYXd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzUxMDcsImV4cCI6MjExMzExMTA3fQ.iJfvDmSMX16zovDHDWbyI9AzvaoAB3VhN6T47llF1uA";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indjb3lvdG9xeW1qaW13cWlvYXd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzUxMDcsImV4cCI6MjExMzExMTEwN30.iJfvDmSMX16zovDHDWbyI9AzvaoAB3VhN6T47llF1uA";
 const board = document.body.dataset.board === "community" ? "community" : "inquiry";
 const isInquiry = board === "inquiry";
 const $ = (s) => document.querySelector(s);
