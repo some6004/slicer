@@ -66,9 +66,9 @@ def stl_stats(data: bytes):
     }
 
 def validate_repaired_mesh(data: bytes, before):
+    # Accept a readable, structurally valid STL even when topology defects remain.
+    # The browser performs the detailed mesh inspection and labels partial repairs.
     stats = stl_stats(data)
-    if not stats["watertight"] or not stats["windingConsistent"] or not stats["volume"]:
-        raise RuntimeError("서버 수리 후에도 열린 경계, 면 방향 또는 솔리드 오류가 남아 있습니다.")
     before_size = before["extents"]
     after_size = stats["extents"]
     model_scale = max(before_size or [0.0])
