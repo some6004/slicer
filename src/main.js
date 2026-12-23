@@ -2927,34 +2927,8 @@ async function createQuote() {
 }
 quoteButton.addEventListener('click', createQuote);
 
-document.querySelector('#reset').addEventListener('click', async () => {
-  for (const part of parts) {
-    part.geometry.dispose();
-    part.baseGeometry.dispose();
-    part.originalGeometry.dispose();
-  }
-  parts = [];
-  activePartId = null;
-  sourceFileCount = 0;
-  nextPartId = 1;
-  if (activeMesh) {
-    scene.remove(activeMesh);
-    activeMesh.material.dispose();
-    activeMesh = null;
-  }
-  fileInput.value = '';
-  emptyDrop.hidden = false;
-  fileMeta.textContent = '파일 추가 버튼에서 모델링 파일을 선택하세요';
-  modelInfo.textContent = '모델 없음';
-  document.querySelector('#quoteTimestamp').textContent = '';
-  setStatus('모델링 파일을 추가하면 견적을 확인할 수 있습니다.');
-  renderQuoteList();
-  updateQuoteButton();
-  clearTimeout(draftSaveTimer);
-  await clearDraftStorage();
-  draftDirty = false;
-  draftSaveQueued = false;
-  updateDraftStatus("임시 저장 내용 없음");
+document.querySelector('#reset').addEventListener('click', () => {
+  window.location.reload();
 });
 
 
