@@ -1953,11 +1953,11 @@ async function repairStagedModelsWithOrca(ready) {
   let completed = 0;
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
-  status.style.cssText = 'position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 36px));padding:22px 20px;border-radius:14px;background:#fff;color:#172b2a;box-shadow:0 12px 48px #0003;text-align:center;font-size:14px;font-weight:700;';
-  status.textContent = 'OrcaSlicer 모델 검사 및 수리 준비 중…';
+  status.style.cssText = 'position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 36px));padding:22px 20px;border-radius:14px;background:#fff;color:#7c3aed;box-shadow:0 12px 48px #0003;text-align:center;font-size:14px;font-weight:800;';
+  status.textContent = '모델 수정 중…';
   document.body.append(status);
   for (const job of jobs) {
-    status.textContent = 'OrcaSlicer 모델 검사 및 수리 중… ' + (completed + 1) + '/' + jobs.length;
+    status.textContent = '모델 수정 중… ' + (completed + 1) + '/' + jobs.length;
     try {
       const result = await repairGeometryWithOrca(job.geometry, job.name);
       const currentIndex = job.converted.geometries.indexOf(job.geometry);
@@ -2129,43 +2129,60 @@ function showMeshRepairDialog(entries) {
       progress.hidden = false;
       updateRepairProgress(0, repairTotal);
       entries.filter(x => !x.needsRepair).forEach(entry => { entry.repairResult = { ok: true, unchanged: true }; });
-      for (let offset = 0; offset < repairJobs.length; offset += repairConcurrency) {
-        const batch = repairJobs.slice(offset, offset + repairConcurrency);
-        batch.forEach(entry => {
+      let nextRepairIndex = 0;
+      const updateRepairButton = () => {
+        repair.textContent = '모델 수정 중… ' + processed + '/' + repairTotal;
+      };
+      const repairWorker = async () => {
+        while (nextRepairIndex < repairJobs.length) {
+          const entry = repairJobs[nextRepairIndex++];
           const card = cards.get(entry);
-          card.state.textContent = 'OrcaSlicer 수리 진행 중…';
-        });
-        repair.textContent = 'OrcaSlicer 수리 중… ' + Math.min(offset + batch.length, repairTotal) + '/' + repairTotal + ' · 최대 4개 동시 처리';
-        await Promise.all(batch.map(async entry => {
-          const card = cards.get(entry);
+          card.state.textContent = '모델 수정 중…';
+          card.state.classList.remove('is-success', 'is-partial', 'is-failed');
+          updateRepairButton();
           try {
             const result = await repairGeometryWithOrca(entry.geometry, entry.name);
-            // Server validates the repaired mesh; avoid a second heavy browser-side topology pass.
-            entry.repairResult = { ok: true, partial: false, geometry: result.geometry, changed: result.changed };
+            const remainingStats = inspectMeshGeometry(result.geometry);
+            const hasRemainingIssues = Boolean(
+              remainingStats.holeCount || remainingStats.openBoundaryCount || remainingStats.misorientedFaces ||
+              remainingStats.nonManifoldEdges || remainingStats.degenerateFaces || remainingStats.duplicateFaces ||
+              remainingStats.orientationConflicts
+            );
             const index = entry.converted.geometries.indexOf(entry.geometry);
             if (index >= 0) entry.converted.geometries[index] = result.geometry;
             entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
-            card.state.textContent = result.changed ? '서버 자동수리 완료' : '서버 검사 완료 · 변경 없음';
-            card.state.classList.add('is-success');
-            card.card.classList.add('is-repaired');
+            entry.repairResult = {
+              ok: true, partial: hasRemainingIssues, geometry: result.geometry, changed: result.changed,
+              remainingIssues: hasRemainingIssues ? meshIssueSummary(remainingStats) : ''
+            };
             card.card.querySelector('img').src = makeThumbnail(result.geometry);
-            recordDiagnostic('orca-repair-success', {
-              file: entry.name, changed: result.changed, verification: 'server-topology'
-            });
+            if (hasRemainingIssues) {
+              card.state.textContent = '수리 일부 완료 · 남은 오류: ' + entry.repairResult.remainingIssues;
+              card.state.classList.add('is-partial');
+              card.card.classList.add('is-partial');
+              recordDiagnostic('orca-repair-partial', { file: entry.name, remainingIssues: entry.repairResult.remainingIssues });
+            } else {
+              card.state.textContent = '수리완료';
+              card.state.classList.add('is-success');
+              card.card.classList.add('is-repaired');
+              recordDiagnostic('orca-repair-success', { file: entry.name, changed: result.changed, verification: 'client-topology' });
+            }
           } catch (error) {
             entry.repairResult = { ok: false, reason: error?.message || String(error) };
-            card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
+            card.state.textContent = '수리불가 · ' + entry.repairResult.reason;
             card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
             recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
           } finally {
             processed++;
             updateRepairProgress(processed, repairTotal);
+            updateRepairButton();
           }
-        }));
-      }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(repairConcurrency, repairTotal) }, () => repairWorker()));
       const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
       const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
-      const partial = 0;
+      const partial = entries.filter(x => x.needsRepair && x.repairResult?.ok && x.repairResult.partial).length;
       const clean = entries.filter(x => !x.needsRepair).length;
       if (partial) {
         lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있으므로 3D 미리보기에서 형상을 확인해 주세요.';
