@@ -16,14 +16,16 @@ export default async function handler(req, res) {
       body,
       request: req,
       onBeforeGenerateToken: async (pathname) => {
-        if (!pathname.startsWith('trial/') || !/\.stl$/i.test(pathname)) {
-          throw new Error('체험하기 STL 파일만 업로드할 수 있습니다.');
+        const isTrialStl = /^trial\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) && !pathname.includes('..');
+        const isQuoteStl = /^quotes\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) && !pathname.includes('..');
+        if (!isTrialStl && !isQuoteStl) {
+          throw new Error('체험용 STL 또는 견적 접수용 STL만 업로드할 수 있습니다.');
         }
         return {
           allowedContentTypes: ['model/stl', 'application/octet-stream'],
           maximumSizeInBytes: 100 * 1024 * 1024,
           addRandomSuffix: true,
-          ttlDays: 7,
+          ttlDays: isQuoteStl ? 30 : 1,
         };
       },
     });
