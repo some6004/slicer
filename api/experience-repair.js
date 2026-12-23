@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(175000),
     });
     res.statusCode = upstream.status;
-    for (const name of ['content-type', 'content-length', 'x-orca-engine', 'x-repair-changed', 'x-repair-triangles']) {
+    for (const name of ['content-type', 'content-length', 'x-orca-engine', 'x-repair-changed', 'x-repair-triangles', 'x-repair-verified']) {
       const value = upstream.headers.get(name);
       if (value) res.setHeader(name, value);
     }
