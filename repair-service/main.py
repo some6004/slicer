@@ -105,11 +105,10 @@ def run_repair(data: bytes):
 
 @app.get("/health")
 async def health():
-    try:
-        p = subprocess.run([ORCA,"--help"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, env={**os.environ,"QT_QPA_PLATFORM":"offscreen"})
-        ok = p.returncode == 0 and b"OrcaSlicer" in p.stdout
-        return {"ok":ok,"engine":"OrcaSlicer","version":VERSION}
-    except Exception as e: return {"ok":False,"error":str(e),"engine":"OrcaSlicer","version":VERSION}
+    # Keep platform health checks lightweight. Do not spawn OrcaSlicer here:
+    # Render polls this endpoint frequently and a CLI process can exhaust the
+    # 512 MiB free-instance memory budget while repair jobs are running.
+    return {"ok":True,"service":"repair-api","engine":"OrcaSlicer","version":VERSION}
 
 @app.get("/license")
 async def license_info():
