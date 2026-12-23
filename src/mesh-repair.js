@@ -6,7 +6,6 @@ function readMesh(geometry) {
   const index = geometry.index?.array;
   const count = index ? geometry.index.count : position.count;
   const triangleCount = Math.floor(count / 3);
-  const raw = new Array(triangleCount * 3);
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (let i = 0; i < position.count; i++) {
@@ -51,7 +50,6 @@ function readMesh(geometry) {
     faceKeys.add(canonical);
     faces.push(ids);
   }
-  raw.length = 0;
   return { vertices, faces, diagonal, degenerateFaces, duplicateFaces };
 }
 
