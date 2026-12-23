@@ -437,6 +437,11 @@ function getMachineConfig() {
 function restoreMachineSettings() {
   try {
     const values = JSON.parse(localStorage.getItem(machineStorageKey) || '{}');
+    // 체험하기의 슬라이싱 장비는 관리자페이지에서 저장한 장비를 우선 사용한다.
+    const adminMachine = JSON.parse(localStorage.getItem('danchu.admin.demo.machine.v1') || 'null');
+    if (adminMachine?.profileName && ORCA_PROFILE_BY_NAME.has(adminMachine.profileName)) {
+      values.machineName = adminMachine.profileName;
+    }
     for (const id of machineFieldIds) {
       if (values[id] !== undefined && document.getElementById(id) && id !== 'bedSizeX' && id !== 'bedSizeY' && id !== 'bedSizeZ' && id !== 'nozzleDiameter') { const field=document.getElementById(id); if(id==='machineName' && !ORCA_PROFILE_BY_NAME.has(values[id])) { const legacy=ORCA_MACHINE_PROFILES.find(p=>p.name===values[id]); field.value=legacy?.profileName || 'Bambu Lab P2S 0.4 nozzle'; } else field.value=values[id]; }
     }
