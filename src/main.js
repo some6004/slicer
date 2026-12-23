@@ -1711,6 +1711,12 @@ async function processStagedFiles() {
   renderStagedFiles();
   const pending = stagedFileItems.filter(x => x.state === 'queued');
   const relatedFiles = stagedFileItems.map(x => x.file);
+  // Show the brand loader during the actual file read / conversion stage,
+  // then always remove it before the user continues in the import dialog.
+  if (pending.length) {
+    showImportLoading();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
   try {
     for (const item of pending) {
       item.state = 'converting';
@@ -1739,6 +1745,7 @@ async function processStagedFiles() {
     }
   } finally {
     stagedProcessing = false;
+    hideImportLoading();
     renderStagedFiles();
     if (stagedFileItems.some(item => item.state === 'queued')) {
       queueMicrotask(processStagedFiles);
