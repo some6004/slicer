@@ -2143,3 +2143,25 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 
 /* When the owner locks a global theme, hide the customer-facing theme picker. */
 .theme-switch[hidden]{display:none!important}
+
+
+/* Compact mesh repair rows without changing thumbnail dimensions; show aggregate repair progress. */
+.mesh-repair-summary{font-size:13px!important}
+.mesh-repair-summary span,.mesh-repair-summary strong{font-size:13px!important}
+.mesh-repair-card{padding:6px 9px;gap:9px}
+.mesh-repair-card-body>b{font-size:11px}
+.mesh-repair-state.is-clean,.mesh-repair-state.is-needed{font-size:11px;line-height:1.35}
+.mesh-repair-issue{margin:3px 0;font-size:10px;line-height:1.35}
+.mesh-repair-progress{flex:0 0 auto;margin:10px 0 0;padding:10px 12px;border:1px solid #35435b;border-radius:10px;background:#172238;color:#edf2ff}
+.mesh-repair-progress[hidden]{display:none}
+.mesh-repair-progress-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:12px;font-weight:750}
+.mesh-repair-progress-label strong{color:#54d6b0;font-size:14px;font-variant-numeric:tabular-nums}
+.mesh-repair-progress-track{height:9px;overflow:hidden;border-radius:99px;background:#34435b}
+.mesh-repair-progress-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0e948a,#55d6ad);transition:width .2s ease}
+:root[data-theme=light] .mesh-repair-progress{background:#f8faff;color:#202938;border-color:#dbe2ec}
+:root[data-theme=light] .mesh-repair-progress-track{background:#e2e8f0}
+@media(max-width:700px){
+ .mesh-repair-card{padding:5px 7px;gap:7px}
+ .mesh-repair-state.is-clean,.mesh-repair-state.is-needed{font-size:10px}
+ .mesh-repair-issue{font-size:9px;margin:2px 0}
+}
