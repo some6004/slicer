@@ -1981,11 +1981,11 @@ function showMeshRepairDialog(entries) {
     lead.textContent = '아래 모델은 출력 전 자동수리가 필요합니다. 출력 가능한 형태로 자동수리를 실행합니다. 썸네일과 오류 개수를 확인한 뒤 진행해 주세요.';
     const summary = document.createElement('div');
     summary.className = 'mesh-repair-summary';
-    summary.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 12px;padding:14px 12px;border:1px solid #f0b6b6;border-radius:12px;background:#fff5f5;color:#263238;text-align:center;';
+    summary.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 8px;padding:7px 10px;border:1px solid #f0b6b6;border-radius:9px;background:#fff5f5;color:#263238;text-align:center;font-size:13px;line-height:1.35;';
     const totalCount = entries.length;
     const defectiveCount = entries.filter(entry => entry.needsRepair).length;
     const cleanCount = totalCount - defectiveCount;
-    summary.innerHTML = '<span style="font-size:15px;font-weight:700;">전체 <strong data-count="total" style="font-size:23px;color:#172b2a;">' + totalCount + '</strong>개 모델</span><span style="color:#9ca3af;">|</span><span style="font-size:15px;font-weight:700;color:#c62828;">불량 <strong data-count="defective" style="font-size:25px;">' + defectiveCount + '</strong>개</span><span style="color:#9ca3af;">|</span><span style="font-size:15px;font-weight:700;color:#16834a;">정상 <strong data-count="clean" style="font-size:23px;">' + cleanCount + '</strong>개</span>';
+    summary.innerHTML = '<span style="font-size:13px;font-weight:700;">전체 <strong data-count="total" style="font-size:13px;color:#172b2a;">' + totalCount + '</strong>개 모델</span><span style="color:#9ca3af;">|</span><span style="font-size:13px;font-weight:700;color:#c62828;">불량 <strong data-count="defective" style="font-size:13px;">' + defectiveCount + '</strong>개</span><span style="color:#9ca3af;">|</span><span style="font-size:13px;font-weight:700;color:#16834a;">정상 <strong data-count="clean" style="font-size:13px;">' + cleanCount + '</strong>개</span>';
     const updateSummary = () => {
       const total = entries.length;
       const defective = entries.filter(entry => entry.needsRepair).length;
@@ -1994,6 +1994,17 @@ function showMeshRepairDialog(entries) {
       summary.querySelector('[data-count="clean"]').textContent = total - defective;
     };
     const list = document.createElement('div'); list.className = 'mesh-repair-list';
+    const progress = document.createElement('div'); progress.className = 'mesh-repair-progress'; progress.hidden = true;
+    progress.innerHTML = '<div class="mesh-repair-progress-label"><span>전체 수리 진행률</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="전체 메쉬 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
+    const progressPercent = progress.querySelector('[data-progress-percent]');
+    const progressTrack = progress.querySelector('[role="progressbar"]');
+    const progressFill = progress.querySelector('[data-progress-fill]');
+    const updateRepairProgress = (done, total) => {
+      const percent = total ? Math.round(done / total * 100) : 100;
+      progressPercent.textContent = percent + '%';
+      progressTrack.setAttribute('aria-valuenow', String(percent));
+      progressFill.style.width = percent + '%';
+    };
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
     warning.textContent = '자동수리는 출력 가능한 형태를 만들기 위한 보정입니다. 일부 오류가 남을 수 있고 모델링 상태에 따라 실제 제작 모델이 원본과 달라질 수 있습니다. 일부 복구된 모델은 업로드 후 3D 미리보기에서 형상과 출력 가능 여부를 반드시 확인해 주세요. 형상이 의도한 설계와 크게 다르거나 출력할 수 없는 상태라면 견적·주문을 진행하지 말고 모델을 직접 수정해 주세요. 수리 서버 오류로 복구 결과를 받지 못한 모델은 업로드 대상에서 제외됩니다.';
     const consent = document.createElement('label');
@@ -2039,7 +2050,7 @@ function showMeshRepairDialog(entries) {
       });
       cards.set(entry, { card, state });
     }
-    dialog.append(close, eyebrow, title, lead, summary, list, warning, consent, actions);
+    dialog.append(close, eyebrow, title, lead, summary, list, progress, warning, consent, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
@@ -2070,6 +2081,9 @@ function showMeshRepairDialog(entries) {
       }
       repair.disabled = true; cancel.disabled = true; close.disabled = true;
       let processed = 0;
+      const repairTotal = entries.filter(x => x.needsRepair).length;
+      progress.hidden = false;
+      updateRepairProgress(0, repairTotal);
       for (const entry of entries) {
         const card = cards.get(entry);
         if (!entry.needsRepair) { entry.repairResult = { ok: true, unchanged: true }; continue; }
@@ -2091,11 +2105,13 @@ function showMeshRepairDialog(entries) {
           card.card.classList.add(bad ? 'is-failed' : 'is-repaired');
           card.card.querySelector('img').src = makeThumbnail(result.geometry);
           recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', { file: entry.name, changed: result.changed, remaining: meshIssueSummary(after) });
+          updateRepairProgress(processed, repairTotal);
         } catch (error) {
           entry.repairResult = { ok: false, reason: error?.message || String(error) };
           card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
           card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
           recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
+          updateRepairProgress(processed, repairTotal);
         }
       }
       const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
