@@ -80,6 +80,9 @@ export default async function handler(req, res) {
       onResume: startRepairServer,
     });
     const repairUrl = await ensureRepairServer(sandbox);
+    if (req.body?.warmup === true) {
+      return res.status(200).json({ ok: true, ready: true });
+    }
     const now = Math.floor(Date.now() / 1000);
     const claims = Buffer.from(JSON.stringify({
       iat: now,
