@@ -2815,92 +2815,100 @@ async function createQuote() {
   let failureCount = 0;
 
   try {
-    for (let index = 0; index < parts.length; index++) {
-      const part = parts[index];
-      part.quoteError = null;
-      const progressMessage = `${index + 1} / ${parts.length}개 모델 분석 중 · ${part.name}`;
-      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
-      startQuoteProgressSegment(index, parts.length);
-      await new Promise(resolve => requestAnimationFrame(resolve));
-
-      try {
-        const partOptions = part.options || { ...options };
-        const partConfig = buildSlicerConfig(partOptions);
-        // Quantity, color and post-processing fees do not change the sliced
-        // geometry. Reuse metrics whenever the model and actual slicer config match.
-        const cacheConfig = { ...partConfig };
-        delete cacheConfig.filament_colour; // Color changes do not alter toolpaths or print time.
-        const sliceCacheKey = JSON.stringify(cacheConfig) + ':' + geometryFingerprint(part.geometry);
-        let metrics = part.sliceCacheKey === sliceCacheKey && part.sliceMetrics
-          ? part.sliceMetrics
-          : null;
-        if (!metrics) {
-          showQuoteLoading(`${progressMessage} · 출력 경로 계산 중`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
-          const stlBytes = toBinarySTL(part.geometry);
-          recordDiagnostic('quote-blob-upload-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
-          const sliceStartedAt = Date.now();
-          const uploadFile = new File([stlBytes], (part.name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl', { type: 'model/stl' });
-          const blobPath = 'trial/' + crypto.randomUUID() + '-' + uploadFile.name;
-          const uploadedBlob = await uploadToBlob(blobPath, uploadFile, {
-            access: 'private',
-            handleUploadUrl: '/api/experience-upload',
-            multipart: uploadFile.size > 5 * 1024 * 1024,
-            onUploadProgress: event => {
-              recordDiagnostic('quote-blob-upload-progress', { modelIndex: index, percentage: Math.round(event.percentage || 0) });
-            },
-          });
-          recordDiagnostic('quote-blob-upload-complete', { modelIndex: index, pathname: uploadedBlob.pathname, size: uploadedBlob.size });
-          const response = await fetch('/api/experience-slice', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              pathname: uploadedBlob.pathname,
-              profileName: getMachineConfig().profileName,
-              options: partOptions,
-            }),
-          });
-          const payload = await response.json().catch(() => ({}));
-          if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
-          // Experience quote adjustment: use one-third of the slicer's estimated
-          // print duration for both the displayed time and machine-time pricing.
-          const adjustedSeconds = Number(payload.seconds) / 3;
-          metrics = {
-            grams: Number(payload.grams),
-            supportGrams: Number(payload.supportGrams) || 0,
-            seconds: adjustedSeconds,
-            timeText: formatDuration(adjustedSeconds),
-          };
-          if (!Number.isFinite(metrics.grams) || metrics.grams <= 0 || !Number.isFinite(metrics.seconds) || metrics.seconds <= 0) {
-            throw new Error('서버 슬라이싱 결과에 재료 사용량 또는 출력시간이 없습니다.');
+    const maxConcurrentSlices = 4;
+    let nextIndex = 0;
+    let completedCount = 0;
+    let activeCount = 0;
+    const processNextPart = async () => {
+      while (nextIndex < parts.length) {
+        const index = nextIndex++;
+        const part = parts[index];
+        part.quoteError = null;
+        activeCount++;
+        const progressMessage = `모델 ${completedCount} / ${parts.length}개 완료 · 최대 ${maxConcurrentSlices}개 동시 처리 · 진행 ${part.name}`;
+        showQuoteLoading(progressMessage, '견적을 계산하고 있어요', (completedCount / parts.length) * 100);
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        try {
+          const partOptions = part.options || { ...options };
+          const partConfig = buildSlicerConfig(partOptions);
+          // Quantity, color and post-processing fees do not change the sliced
+          // geometry. Reuse metrics whenever the model and actual slicer config match.
+          const cacheConfig = { ...partConfig };
+          delete cacheConfig.filament_colour;
+          const sliceCacheKey = JSON.stringify(cacheConfig) + ':' + geometryFingerprint(part.geometry);
+          let metrics = part.sliceCacheKey === sliceCacheKey && part.sliceMetrics
+            ? part.sliceMetrics
+            : null;
+          if (!metrics) {
+            showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 동시 처리 중 ${activeCount}개 · ${part.name}`, '모델을 슬라이싱하고 있어요', (completedCount / parts.length) * 100);
+            const stlBytes = toBinarySTL(part.geometry);
+            recordDiagnostic('quote-blob-upload-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
+            const sliceStartedAt = Date.now();
+            const uploadFile = new File([stlBytes], (part.name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl', { type: 'model/stl' });
+            const blobPath = 'trial/' + crypto.randomUUID() + '-' + uploadFile.name;
+            const uploadedBlob = await uploadToBlob(blobPath, uploadFile, {
+              access: 'private',
+              handleUploadUrl: '/api/experience-upload',
+              multipart: uploadFile.size > 5 * 1024 * 1024,
+              onUploadProgress: event => {
+                recordDiagnostic('quote-blob-upload-progress', { modelIndex: index, percentage: Math.round(event.percentage || 0) });
+              },
+            });
+            recordDiagnostic('quote-blob-upload-complete', { modelIndex: index, pathname: uploadedBlob.pathname, size: uploadedBlob.size });
+            const response = await fetch('/api/experience-slice', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                pathname: uploadedBlob.pathname,
+                profileName: getMachineConfig().profileName,
+                options: partOptions,
+              }),
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
+            const adjustedSeconds = Number(payload.seconds) / 3;
+            metrics = {
+              grams: Number(payload.grams),
+              supportGrams: Number(payload.supportGrams) || 0,
+              seconds: adjustedSeconds,
+              timeText: formatDuration(adjustedSeconds),
+            };
+            if (!Number.isFinite(metrics.grams) || metrics.grams <= 0 || !Number.isFinite(metrics.seconds) || metrics.seconds <= 0) {
+              throw new Error('서버 슬라이싱 결과에 재료 사용량 또는 출력시간이 없습니다.');
+            }
+            recordDiagnostic('quote-server-slice-complete', {
+              modelIndex: index, durationMs: Date.now() - sliceStartedAt,
+              serverDurationMs: payload.serverDurationMs, gcodeBytes: payload.gcodeBytes,
+              profileName: payload.profileName, appliedDefaults: payload.appliedDefaults,
+            });
+            part.sliceCacheKey = sliceCacheKey;
+            part.sliceMetrics = metrics;
+          } else {
+            showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 저장된 슬라이싱 결과 재사용 · ${part.name}`, '견적을 계산하고 있어요', (completedCount / parts.length) * 100);
           }
-          recordDiagnostic('quote-server-slice-complete', {
-            modelIndex: index, durationMs: Date.now() - sliceStartedAt,
-            serverDurationMs: payload.serverDurationMs, gcodeBytes: payload.gcodeBytes,
-            profileName: payload.profileName, appliedDefaults: payload.appliedDefaults,
-          });
-          part.sliceCacheKey = sliceCacheKey;
-          part.sliceMetrics = metrics;
-        } else {
-          showQuoteLoading(`${progressMessage} · 이전 슬라이싱 결과 재사용`, '견적을 계산하고 있어요', quoteProgressValue);
+          const price = calculatePrice(metrics, partOptions, rates);
+          part.quote = {
+            ...metrics,
+            ...price,
+            timeText: formatDuration(metrics.seconds),
+            options: { ...partOptions },
+          };
+          successCount++;
+        } catch (error) {
+          recordDiagnostic('quote-model-failed', { modelIndex: index, message: error?.message || String(error), stack: error?.stack || '' });
+          console.error('모델별 견적 산출 실패:', part.name, error);
+          part.quoteError = explainQuoteFailure(error);
+          failureCount++;
+        } finally {
+          activeCount--;
+          completedCount++;
+          renderQuoteList();
+          setQuoteLoadingProgress((completedCount / parts.length) * 100);
+          showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 동시 처리 중 ${activeCount}개 · 최대 ${maxConcurrentSlices}개 병렬 처리`, '견적을 계산하고 있어요', (completedCount / parts.length) * 100);
         }
-        const price = calculatePrice(metrics, partOptions, rates);
-        part.quote = {
-          ...metrics,
-          ...price,
-          timeText: formatDuration(metrics.seconds),
-          options: { ...partOptions },
-        };
-        successCount++;
-      } catch (error) {
-        recordDiagnostic('quote-model-failed', { modelIndex: index, message: error?.message || String(error), stack: error?.stack || '' });
-        console.error('모델별 견적 산출 실패:', part.name, error);
-        part.quoteError = explainQuoteFailure(error);
-        failureCount++;
       }
-      renderQuoteList();
-      await completeQuoteProgressSegment(index, parts.length);
-      showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(maxConcurrentSlices, parts.length) }, () => processNextPart()));
 
     quoteOptionsKey = quoteKey;
     renderQuoteList();
