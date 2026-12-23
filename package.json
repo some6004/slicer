@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "three": "^0.180.0",
-    "@vercel/blob": "^2.9.0"
+    "@vercel/blob": "^2.9.0",
+    "@vercel/sandbox": "^1.8.0"
   },
   "devDependencies": {
     "vite": "^7.1.12"
