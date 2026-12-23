@@ -3026,9 +3026,14 @@ function openHowtoGuide() {
   const counter = modal.querySelector('#howtoCounter');
   const next = modal.querySelector('#howtoNext');
   const skip = modal.querySelector('#howtoSkip');
+  const hideForDay = modal.querySelector('#howtoHideForDay');
+  const hideKey = 'danchu-howto-hidden-until';
   let current = 0;
   let onKey;
   const close = () => {
+    if (hideForDay?.checked) {
+      try { localStorage.setItem(hideKey, String(Date.now() + 24 * 60 * 60 * 1000)); } catch {}
+    }
     modal.hidden = true;
     document.body.classList.remove('howto-open');
     if (onKey) document.removeEventListener('keydown', onKey);
@@ -3044,6 +3049,10 @@ function openHowtoGuide() {
     if (skip) skip.hidden = current === 2;
   };
   const advance = () => { if (current === 2) close(); else { current += 1; render(); } };
+  let hiddenUntil = 0;
+  try { hiddenUntil = Number(localStorage.getItem(hideKey) || 0); } catch {}
+  if (hiddenUntil > Date.now()) return;
+  if (hideForDay) hideForDay.checked = false;
   modal.hidden = false;
   document.body.classList.add('howto-open');
   render();
