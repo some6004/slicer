@@ -2861,11 +2861,14 @@ async function createQuote() {
           });
           const payload = await response.json().catch(() => ({}));
           if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
+          // Experience quote adjustment: use one-third of the slicer's estimated
+          // print duration for both the displayed time and machine-time pricing.
+          const adjustedSeconds = Number(payload.seconds) / 3;
           metrics = {
             grams: Number(payload.grams),
             supportGrams: Number(payload.supportGrams) || 0,
-            seconds: Number(payload.seconds),
-            timeText: formatDuration(Number(payload.seconds)),
+            seconds: adjustedSeconds,
+            timeText: formatDuration(adjustedSeconds),
           };
           if (!Number.isFinite(metrics.grams) || metrics.grams <= 0 || !Number.isFinite(metrics.seconds) || metrics.seconds <= 0) {
             throw new Error('서버 슬라이싱 결과에 재료 사용량 또는 출력시간이 없습니다.');
