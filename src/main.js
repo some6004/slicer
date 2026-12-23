@@ -580,92 +580,137 @@ function normalizeOnBed(geometry) {
 }
 
 function autoOrientGeometry(sourceGeometry) {
+  // Select a bed face by measuring the actual triangle area that touches the
+  // lowest support plane for each candidate orientation. This avoids relying
+  // on STL winding or the model centroid (both are unreliable for many STLs).
   const geometry = sourceGeometry.clone();
   const positions = geometry.attributes.position;
-  const sourceIndices = geometry.index;
-  const triangleCount = Math.floor((sourceIndices?.count || positions.count) / 3);
-  const sampleTriangleCount = Math.min(triangleCount, 20000);
-  const sampleStep = triangleCount / Math.max(1, sampleTriangleCount);
-  geometry.computeBoundingBox();
-  const objectCenter = new THREE.Vector3();
-  geometry.boundingBox.getCenter(objectCenter);
-  const boxSize = new THREE.Vector3();
-  geometry.boundingBox.getSize(boxSize);
-  const diagonal = Math.max(boxSize.length(), 1);
-  const planeTolerance = Math.max(0.05, diagonal * 0.00025);
-  const normalTolerance = 0.035;
-  const groups = new Map();
-  const fallback = { area: 0, normal: new THREE.Vector3(0, 0, 1) };
-  // Reuse scratch vectors for every triangle instead of allocating several
-  // Vector3 objects per face. Large STL imports otherwise create huge GC churn.
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
-  const edgeAB = new THREE.Vector3(), edgeAD = new THREE.Vector3();
-  const inwardNormal = new THREE.Vector3(), faceCenter = new THREE.Vector3();
-  const towardCenter = new THREE.Vector3();
+  const indices = geometry.index;
+  const triangleCount = Math.floor((indices ? indices.count : positions.count) / 3);
+  if (!triangleCount) {
+    normalizeOnBed(geometry);
+    return geometry;
+  }
 
-  for (let sample = 0; sample < sampleTriangleCount; sample++) {
-    const offset = Math.floor(sample * sampleStep) * 3;
-    const ia = sourceIndices ? sourceIndices.getX(offset) : offset;
-    const ib = sourceIndices ? sourceIndices.getX(offset + 1) : offset + 1;
-    const ic = sourceIndices ? sourceIndices.getX(offset + 2) : offset + 2;
+  const sampleCount = Math.min(triangleCount, 30000);
+  const step = triangleCount / sampleCount;
+  const normalTolerance = 0.025;
+  const candidates = new Map();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+
+  const vertexIndex = (offset) => indices ? indices.getX(offset) : offset;
+  for (let sample = 0; sample < sampleCount; sample++) {
+    const offset = Math.floor(sample * step) * 3;
+    const ia = vertexIndex(offset);
+    const ib = vertexIndex(offset + 1);
+    const ic = vertexIndex(offset + 2);
     a.fromBufferAttribute(positions, ia);
     b.fromBufferAttribute(positions, ib);
-    d.fromBufferAttribute(positions, ic);
-    edgeAB.subVectors(b, a);
-    edgeAD.subVectors(d, a);
-    inwardNormal.crossVectors(edgeAB, edgeAD);
-    const twiceArea = inwardNormal.length();
+    c.fromBufferAttribute(positions, ic);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    normal.crossVectors(ab, ac);
+    const twiceArea = normal.length();
     if (twiceArea < 1e-10) continue;
-    const area = twiceArea / 2;
-    inwardNormal.multiplyScalar(1 / twiceArea);
-    faceCenter.copy(a).add(b).add(d).multiplyScalar(1 / 3);
+    const area = twiceArea * 0.5;
+    normal.multiplyScalar(1 / twiceArea);
 
-    // Orient each triangle normal toward the model interior, independent of STL winding.
-    towardCenter.subVectors(objectCenter, faceCenter);
-    if (inwardNormal.dot(towardCenter) < 0) inwardNormal.negate();
-    if (area > fallback.area) {
-      fallback.area = area;
-      fallback.normal.copy(inwardNormal);
+    // Canonicalize the sign so opposite STL winding maps to the same plane.
+    if (normal.x < -1e-8 ||
+        (Math.abs(normal.x) <= 1e-8 && normal.y < -1e-8) ||
+        (Math.abs(normal.x) <= 1e-8 && Math.abs(normal.y) <= 1e-8 && normal.z < 0)) {
+      normal.negate();
     }
-
-    // Coplanar, similarly oriented triangles are grouped as candidate bed-contact faces.
-    const nx = Math.round(inwardNormal.x / normalTolerance);
-    const ny = Math.round(inwardNormal.y / normalTolerance);
-    const nz = Math.round(inwardNormal.z / normalTolerance);
-    const planeDistance = inwardNormal.dot(faceCenter);
-    const plane = Math.round(planeDistance / planeTolerance);
-    const key = nx + ':' + ny + ':' + nz + ':' + plane;
-    let group = groups.get(key);
-    if (!group) {
-      group = { area: 0, normal: new THREE.Vector3(), weightedPlane: 0, weightedCenter: new THREE.Vector3() };
-      groups.set(key, group);
+    const qx = Math.round(normal.x / normalTolerance);
+    const qy = Math.round(normal.y / normalTolerance);
+    const qz = Math.round(normal.z / normalTolerance);
+    const key = qx + ':' + qy + ':' + qz;
+    let candidate = candidates.get(key);
+    if (!candidate) {
+      candidate = { area: 0, normal: new THREE.Vector3() };
+      candidates.set(key, candidate);
     }
-    group.area += area;
-    group.normal.addScaledVector(inwardNormal, area);
-    group.weightedPlane += planeDistance * area;
-    group.weightedCenter.addScaledVector(faceCenter, area);
+    candidate.area += area;
+    candidate.normal.addScaledVector(normal, area);
   }
 
-  let best = null;
-  let bestScore = -Infinity;
-  for (const group of groups.values()) {
-    if (group.normal.lengthSq() < 1e-10 || group.area <= 0) continue;
-    const normal = group.normal.clone().normalize();
-    const faceCenter = group.weightedCenter.clone().multiplyScalar(1 / group.area);
-    const plane = group.weightedPlane / group.area;
-    const deviation = Math.abs(normal.dot(faceCenter) - plane);
-    const flatness = 1 / (1 + deviation / planeTolerance);
-    const score = group.area * flatness;
-    if (score > bestScore) { best = { area: group.area, normal }; bestScore = score; }
+  const ranked = [...candidates.values()]
+    .filter(item => item.normal.lengthSq() > 1e-12)
+    .sort((left, right) => right.area - left.area)
+    .slice(0, 40);
+
+  let bestNormal = null;
+  let bestContactArea = -1;
+  const projectionTolerance = Math.max(
+    0.02,
+    (() => {
+      geometry.computeBoundingBox();
+      const size = new THREE.Vector3();
+      geometry.boundingBox.getSize(size);
+      return size.length() * 0.0001;
+    })()
+  );
+
+  // Test both sides of each candidate plane. The winning direction is the
+  // one whose lowest support plane contains the greatest real triangle area.
+  for (const candidate of ranked) {
+    const base = candidate.normal.clone().normalize();
+    for (const sign of [1, -1]) {
+      const axis = base.clone().multiplyScalar(sign);
+      let minProjection = Infinity;
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        const projection =
+          positions.getX(vertex) * axis.x +
+          positions.getY(vertex) * axis.y +
+          positions.getZ(vertex) * axis.z;
+        if (projection < minProjection) minProjection = projection;
+      }
+
+      let contactArea = 0;
+      for (let triangle = 0; triangle < triangleCount; triangle++) {
+        const offset = triangle * 3;
+        const ia = vertexIndex(offset);
+        const ib = vertexIndex(offset + 1);
+        const ic = vertexIndex(offset + 2);
+        const ax = positions.getX(ia), ay = positions.getY(ia), az = positions.getZ(ia);
+        const bx = positions.getX(ib), by = positions.getY(ib), bz = positions.getZ(ib);
+        const cx = positions.getX(ic), cy = positions.getY(ic), cz = positions.getZ(ic);
+        const pa = ax * axis.x + ay * axis.y + az * axis.z;
+        const pb = bx * axis.x + by * axis.y + bz * axis.z;
+        const pc = cx * axis.x + cy * axis.y + cz * axis.z;
+        if (pa - minProjection > projectionTolerance ||
+            pb - minProjection > projectionTolerance ||
+            pc - minProjection > projectionTolerance) continue;
+        ab.set(bx - ax, by - ay, bz - az);
+        ac.set(cx - ax, cy - ay, cz - az);
+        contactArea += ab.cross(ac).length() * 0.5;
+      }
+
+      if (contactArea > bestContactArea) {
+        bestContactArea = contactArea;
+        bestNormal = axis;
+      }
+    }
   }
 
-  const baseNormal = (best?.normal || fallback.normal).clone().normalize();
-  // Face normal points into the model. Align it with +Z so the detected face sits on Z=0.
-  const rotation = new THREE.Quaternion().setFromUnitVectors(baseNormal, new THREE.Vector3(0, 0, 1));
-  geometry.applyQuaternion(rotation);
+  if (bestNormal && bestContactArea > 1e-8) {
+    const rotation = new THREE.Quaternion().setFromUnitVectors(
+      bestNormal,
+      new THREE.Vector3(0, 0, 1)
+    );
+    geometry.applyQuaternion(rotation);
+    geometry.userData.autoOrientation = 'maximum-contact-area';
+    geometry.userData.baseFaceArea = bestContactArea;
+  } else {
+    geometry.userData.autoOrientation = 'fallback';
+  }
+
   normalizeOnBed(geometry);
-  geometry.userData.baseFaceArea = best?.area || fallback.area;
-  geometry.userData.autoOrientation = best ? 'planar-face' : 'largest-triangle';
   return geometry;
 }
 function splitConnectedComponents(sourceGeometry) {
