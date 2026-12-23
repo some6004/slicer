@@ -2185,3 +2185,72 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 :root[data-theme="dark"] #fileImportModal p + p{
   color:#ff8a80!important;
 }
+
+
+/* Compact centered DANCHU LAB loader while selected models are being imported. */
+.import-loading-overlay{
+  position:fixed;inset:0;z-index:15000;display:grid;place-items:center;
+  padding:16px;background:rgba(5,10,22,.58);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.import-loading-overlay[hidden]{display:none!important}
+.import-loading-dialog{
+  width:20vw;min-width:110px;max-width:210px;
+  padding:5px;border:1px solid rgba(255,255,255,.8);border-radius:11px;
+  background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.3);overflow:hidden;
+}
+.import-loading-dialog img{display:block;width:100%;height:auto;object-fit:contain}
+body.import-loading-open{overflow:hidden}
+
+/* Optional per-model repair switch, stacked above the remove button. */
+.mesh-repair-summary{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  margin:8px 0;padding:10px 12px;border:1px solid #6654ac;border-radius:10px;
+  background:rgba(124,58,237,.10);color:#eeeaff;text-align:center;
+}
+.mesh-repair-summary strong{font-size:13px;font-weight:850;line-height:1.4}
+.mesh-repair-summary span{font-size:11px;line-height:1.4;color:#bdb3ee}
+.mesh-repair-card-actions{
+  min-width:68px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;
+}
+.mesh-repair-toggle-row{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mesh-repair-toggle-text{color:#bdc8d9;font-size:10px;font-weight:750}
+.mesh-repair-switch{position:relative;display:inline-flex;width:36px;height:20px;flex:0 0 20px;cursor:pointer}
+.mesh-repair-switch input{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2;
+}
+.mesh-repair-switch>span{
+  position:absolute;inset:0;border-radius:99px;background:#596579;
+  transition:background .16s ease;
+}
+.mesh-repair-switch>span::after{
+  content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;
+  transition:transform .16s ease;
+}
+.mesh-repair-switch input:checked+span{background:#7c3aed}
+.mesh-repair-switch input:checked+span::after{transform:translateX(16px)}
+.mesh-repair-switch input:focus-visible+span{outline:2px solid #a78bfa;outline-offset:3px}
+.mesh-repair-switch input:disabled{cursor:wait}
+.mesh-repair-card-actions .mesh-repair-remove{min-width:62px;min-height:29px;padding:0 6px;font-size:10px}
+:root[data-theme=light] .mesh-repair-summary{background:#f5f1ff;border-color:#d7c9ff;color:#30245b}
+:root[data-theme=light] .mesh-repair-summary span{color:#67579a}
+:root[data-theme=light] .mesh-repair-toggle-text{color:#475467}
+@media(max-width:700px){
+  .mesh-repair-card{grid-template-columns:104px minmax(0,1fr) 64px}
+  .mesh-repair-card-actions{min-width:60px;gap:6px}
+  .mesh-repair-card-actions .mesh-repair-remove{min-width:56px;font-size:9px}
+}
+@media(max-width:430px){
+  .mesh-repair-card{grid-template-columns:70px minmax(0,1fr) 58px;position:relative;padding:7px;gap:6px}
+  .mesh-repair-thumb{width:70px;height:68px}
+  .mesh-repair-card-actions{min-width:54px;gap:6px}
+  .mesh-repair-card-actions .mesh-repair-remove{min-width:52px;min-height:27px;padding:0 3px;font-size:8px}
+  .mesh-repair-switch{width:33px;height:19px}
+  .mesh-repair-switch>span::after{width:13px;height:13px}
+  .mesh-repair-switch input:checked+span::after{transform:translateX(14px)}
+  .mesh-repair-toggle-text{font-size:9px}
+  .mesh-repair-summary strong{font-size:12px}
+  .mesh-repair-summary span{font-size:10px}
+}
