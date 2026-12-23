@@ -1697,11 +1697,16 @@ async function processStagedFiles() {
 function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true, keepSeparate = false) {
   const allParts = [];
   for (const convertedGeometry of sourceGeometries || []) {
-    try {
-      if (splitModels) allParts.push(...splitConnectedComponents(convertedGeometry));
-      else allParts.push(convertedGeometry.clone());
-    } finally {
-      if (convertedGeometry && convertedGeometry.dispose) convertedGeometry.dispose();
+    if (splitModels) {
+      try {
+        allParts.push(...splitConnectedComponents(convertedGeometry));
+      } finally {
+        if (convertedGeometry && convertedGeometry.dispose) convertedGeometry.dispose();
+      }
+    } else {
+      // The staged geometry is already owned by this import flow; transfer it
+      // directly instead of cloning a potentially very large STL buffer.
+      allParts.push(convertedGeometry);
     }
   }
   if (!allParts.length) throw new Error('분리할 수 있는 출력 형상이 없습니다.');
@@ -2143,22 +2148,15 @@ async function applyStagedFiles() {
         renderStagedFiles();
         return;
       }
-      const failedGeometries = new Set(decision.failed.map(entry => entry.geometry));
+      // Failed repairs are not discarded: retain the original geometry so it
+      // can still be shown in the viewer. Quote calculation may reject it later.
       for (const entry of decision.failed) {
-        entry.geometry.dispose?.();
-        const index = entry.converted.geometries.indexOf(entry.geometry);
-        if (index >= 0) entry.converted.geometries.splice(index, 1);
         entry.item.meshRepairFailed = (entry.item.meshRepairFailed || 0) + 1;
       }
       for (const item of ready) {
-        const remaining = (item.converted || []).reduce((sum, converted) => sum + (converted.geometries || []).length, 0);
-        if (!remaining) {
-          item.state = 'error';
-          item.message = '자동 복구 불가';
-          item.error = '메쉬 자동 복구에 실패한 모델입니다. 자동견적은 불가하므로 고객센터로 문의해 주세요.';
-        } else if (item.meshRepairFailed) {
-          item.message = '복구 불가 모델 제외 · 나머지 업로드 가능';
-          item.error = '일부 모델은 자동 복구되지 않아 제외됩니다. 해당 모델은 직접 수정하거나 고객센터로 문의해 주세요.';
+        if (item.meshRepairFailed) {
+          item.message = '수리 실패 모델 포함 · 견적 산출 불가 가능';
+          item.error = '자동 수리에 실패한 모델도 뷰어에 표시됩니다. 메쉬 오류가 남아 있으면 견적 산정이 불가할 수 있습니다.';
         }
       }
     }
@@ -2193,11 +2191,11 @@ async function applyStagedFiles() {
       renderActivePart();
       updateFileMeta();
       invalidateQuotes();
-      const excluded = ready.reduce((sum, item) => sum + (item.meshRepairFailed || 0), 0);
+      const repairFailed = ready.reduce((sum, item) => sum + (item.meshRepairFailed || 0), 0);
       setStatus('모델링 파일 ' + applied + '개를 불러왔습니다.' +
-        (excluded ? ' · 자동 복구 불가 모델 ' + excluded + '개 제외' : '') +
+        (repairFailed ? ' · 수리 실패 모델 ' + repairFailed + '개 포함(견적 산출이 불가할 수 있음)' : '') +
         (failedFileCount ? ' · 적용 실패 ' + failedFileCount + '개' : '') +
-        ' 출력 옵션을 선택하고 견적을 확인하세요.', excluded ? 'error' : 'success');
+        ' 출력 옵션을 선택하고 견적을 확인하세요.', repairFailed || failedFileCount ? 'error' : 'success');
       scheduleDraftSave();
     } else {
       fileImportModal.hidden = false;
