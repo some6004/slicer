@@ -3180,12 +3180,12 @@ function installMaterialControls(){
  section.append(heading,grid,desc);detail.querySelector('.rate-grid')?.before(section);
  const explanations={machineRate:'실제 슬라이싱으로 산출한 출력 시간에 시간당 적용하는 장비 가동·전력·유지관리 비용입니다.',setupFee:'파일 확인, 장비 준비, 출력 시작 등 모델 1개당 기본으로 발생하는 작업 비용입니다.',supportBaseFee:'서포트 제거를 선택한 모델에 1회 적용하는 기본 후처리 비용입니다.',supportRate:'슬라이싱 결과에 포함된 서포트 중량 1g당 추가되는 제거 작업 비용입니다.',minimumFee:'재료비와 장비료 등을 합산한 금액이 이 값보다 낮으면 모델 1개당 최소 견적을 적용합니다.'};
  for(const [id,description] of Object.entries(explanations)){const label=detail.querySelector('#'+id)?.closest('label');if(label){label.querySelector('small')?.remove();const small=document.createElement('small');small.textContent=description;label.append(small);}}
- const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>100 × 100 × 100 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
+ const sample=document.createElement('section');sample.className='sample-cube-box';sample.innerHTML='<b>50 × 50 × 50 mm 큐브 예상 견적</b><p>선택한 장비 프로파일과 출력 조건으로 실제 슬라이싱해 계산합니다.</p><div class="sample-cube-controls"><select id="sampleCubeMaterial"><option>PLA</option><option>PETG</option><option>ABS</option><option>PLA-CF</option><option>TPU</option></select><button type="button" id="calculateSampleCube">예상금액 계산하기</button></div><strong id="sampleCubeResult"></strong>';detail.append(sample);
  document.querySelector('#calculateSampleCube').addEventListener('click',async()=>{
   const button=document.querySelector('#calculateSampleCube');
   const result=document.querySelector('#sampleCubeResult');
   if(busy)return;
-  button.disabled=true;button.textContent='서버에서 슬라이싱 중…';result.textContent='선택한 장비 프로파일로 Vercel 서버에서 100mm 큐브를 슬라이싱하고 있습니다…';
+  button.disabled=true;button.textContent='서버에서 슬라이싱 중…';result.textContent='선택한 장비 프로파일로 Vercel 서버에서 50mm 큐브를 슬라이싱하고 있습니다…';
   busy=true;
   try{
    const material=document.querySelector('#sampleCubeMaterial').value;
