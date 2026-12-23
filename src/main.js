@@ -587,23 +587,35 @@ function autoOrientGeometry(sourceGeometry) {
   const planeTolerance = Math.max(0.05, diagonal * 0.00025);
   const normalTolerance = 0.035;
   const groups = new Map();
-  let fallback = { area: 0, normal: new THREE.Vector3(0, 0, 1) };
+  const fallback = { area: 0, normal: new THREE.Vector3(0, 0, 1) };
+  // Reuse scratch vectors for every triangle instead of allocating several
+  // Vector3 objects per face. Large STL imports otherwise create huge GC churn.
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
+  const edgeAB = new THREE.Vector3(), edgeAD = new THREE.Vector3();
+  const inwardNormal = new THREE.Vector3(), faceCenter = new THREE.Vector3();
+  const towardCenter = new THREE.Vector3();
 
   for (let i = 0; i < triangleCount; i++) {
     const offset = i * 3;
-    const a = new THREE.Vector3().fromBufferAttribute(positions, offset);
-    const b = new THREE.Vector3().fromBufferAttribute(positions, offset + 1);
-    const d = new THREE.Vector3().fromBufferAttribute(positions, offset + 2);
-    const cross = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(b, a), new THREE.Vector3().subVectors(d, a));
-    const twiceArea = cross.length();
+    a.fromBufferAttribute(positions, offset);
+    b.fromBufferAttribute(positions, offset + 1);
+    d.fromBufferAttribute(positions, offset + 2);
+    edgeAB.subVectors(b, a);
+    edgeAD.subVectors(d, a);
+    inwardNormal.crossVectors(edgeAB, edgeAD);
+    const twiceArea = inwardNormal.length();
     if (twiceArea < 1e-10) continue;
     const area = twiceArea / 2;
-    let inwardNormal = cross.multiplyScalar(1 / twiceArea);
-    const faceCenter = new THREE.Vector3().add(a).add(b).add(d).multiplyScalar(1 / 3);
+    inwardNormal.multiplyScalar(1 / twiceArea);
+    faceCenter.copy(a).add(b).add(d).multiplyScalar(1 / 3);
 
     // Orient each triangle normal toward the model interior, independent of STL winding.
-    if (inwardNormal.dot(new THREE.Vector3().subVectors(objectCenter, faceCenter)) < 0) inwardNormal.negate();
-    if (area > fallback.area) fallback = { area, normal: inwardNormal.clone() };
+    towardCenter.subVectors(objectCenter, faceCenter);
+    if (inwardNormal.dot(towardCenter) < 0) inwardNormal.negate();
+    if (area > fallback.area) {
+      fallback.area = area;
+      fallback.normal.copy(inwardNormal);
+    }
 
     // Coplanar, similarly oriented triangles are grouped as candidate bed-contact faces.
     const nx = Math.round(inwardNormal.x / normalTolerance);
@@ -1874,15 +1886,20 @@ async function prepareStagedModelSplits(ready) {
 async function repairGeometryWithOrca(geometry, name) {
   const exporter = new STLExporter();
   const loader = new STLLoader();
-  const exported = exporter.parse(new THREE.Mesh(geometry), { binary: true });
-  const buffer = exported instanceof ArrayBuffer
-    ? exported
-    : exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
+  let exported = exporter.parse(new THREE.Mesh(geometry), { binary: true });
+  let buffer;
+  if (exported instanceof ArrayBuffer) buffer = exported;
+  else if (exported.byteOffset === 0 && exported.byteLength === exported.buffer.byteLength) buffer = exported.buffer;
+  else buffer = exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
   const tokenResponse = await fetch('/api/repair-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin }) });
   if (!tokenResponse.ok) throw new Error('수리 인증을 발급하지 못했습니다. (' + tokenResponse.status + ')');
   const { token, repairUrl } = await tokenResponse.json();
   const form = new FormData();
-  form.append('file', new Blob([buffer], { type: 'model/stl' }), (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl');
+  const uploadBlob = new Blob([buffer], { type: 'model/stl' });
+  form.append('file', uploadBlob, (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl');
+  // The Blob owns the request payload now; release temporary references before awaiting the network.
+  buffer = null;
+  exported = null;
   const response = await fetch(repairUrl + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
   if (!response.ok) {
     let message = 'OrcaSlicer 수리 실패 (' + response.status + ')';
@@ -1970,20 +1987,29 @@ function prepareStagedMeshChecks(ready) {
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
+        const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
+        const triangleCount = Math.floor((geometry.index?.count || geometry.attributes.position?.count || 0) / 3);
+        // The JS topology checker stores maps and per-face objects. Above this
+        // threshold, bypass it entirely and let OrcaSlicer inspect/repair server-side.
+        if (triangleCount > 50000) {
+          itemRepairEntries.push({
+            item, converted, geometry, geometryIndex, stats: null, needsRepair: true,
+            deferredInspection: true, name, thumbnail: makeThumbnail(geometry)
+          });
+          continue;
+        }
         try {
           const stats = inspectMeshGeometry(geometry);
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
           itemRepairEntries.push({
             item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(hasIssues),
-            name: (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : ''),
-            thumbnail: makeThumbnail(geometry)
+            name, thumbnail: makeThumbnail(geometry)
           });
         } catch (error) {
           itemRepairEntries.push({
             item, converted, geometry, geometryIndex, stats: null, needsRepair: true,
-            name: (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : ''),
-            thumbnail: makeThumbnail(geometry),
+            name, thumbnail: makeThumbnail(geometry),
             inspectionError: error?.message || String(error)
           });
         }
@@ -2051,9 +2077,11 @@ function showMeshRepairDialog(entries) {
       const body = document.createElement('div'); body.className = 'mesh-repair-card-body';
       const name = document.createElement('b'); name.textContent = entry.name;
       const issue = document.createElement('p'); issue.className = 'mesh-repair-issue';
-      issue.textContent = entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
+      issue.textContent = entry.deferredInspection
+        ? '대용량 모델은 브라우저 정밀검사를 생략하고 OrcaSlicer 서버에서 검사 및 수리합니다.'
+        : entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
       const state = document.createElement('small'); state.className = 'mesh-repair-state';
-      state.textContent = entry.needsRepair ? '수리 필요' : '정상 · 수리 불필요';
+      state.textContent = entry.deferredInspection ? '서버 검사 및 수리 대상' : entry.needsRepair ? '수리 필요' : '정상 · 수리 불필요';
       state.classList.add(entry.needsRepair ? 'is-needed' : 'is-clean');
       if (!entry.needsRepair) { card.classList.add('is-clean'); issue.hidden = true; }
       const remove = document.createElement('button');
@@ -2114,19 +2142,27 @@ function showMeshRepairDialog(entries) {
         card.state.textContent = 'OrcaSlicer 수리 진행 중…';
         try {
           const result = await repairGeometryWithOrca(entry.geometry, entry.name);
-          const after = inspectMeshGeometry(result.geometry);
-          const bad = after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts;
+          // Re-running the browser's topology scan after repair defeats the
+          // large-mesh safeguard. Large meshes are reviewed in the 3D viewer.
+          const after = entry.deferredInspection ? null : inspectMeshGeometry(result.geometry);
+          const bad = after && (after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts);
           entry.repairResult = { ok: true, partial: Boolean(bad), geometry: result.geometry, after, changed: result.changed };
           const index = entry.converted.geometries.indexOf(entry.geometry);
           if (index >= 0) entry.converted.geometries[index] = result.geometry;
           entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
-          card.state.textContent = bad
-            ? '일부 복구 완료 · 잔여 오류: ' + meshIssueSummary(after)
-            : '복구 완료 · ' + meshIssueSummary(after);
+          card.state.textContent = entry.deferredInspection
+            ? (result.changed ? '서버 자동수리 완료 · 정밀검사 생략' : '서버 처리 완료 · 원본 유지 · 정밀검사 생략')
+            : bad
+              ? '일부 복구 완료 · 잔여 오류: ' + meshIssueSummary(after)
+              : '복구 완료 · ' + meshIssueSummary(after);
           card.state.classList.add(bad ? 'is-needed' : 'is-success');
           card.card.classList.add(bad ? 'is-failed' : 'is-repaired');
           card.card.querySelector('img').src = makeThumbnail(result.geometry);
-          recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', { file: entry.name, changed: result.changed, remaining: meshIssueSummary(after) });
+          recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', {
+            file: entry.name, changed: result.changed,
+            verification: entry.deferredInspection ? 'server-only; viewer check required' : 'browser-topology',
+            remaining: after ? meshIssueSummary(after) : '대용량 모델 브라우저 정밀검사 생략'
+          });
           updateRepairProgress(processed, repairTotal);
         } catch (error) {
           entry.repairResult = { ok: false, reason: error?.message || String(error) };
@@ -2140,6 +2176,7 @@ function showMeshRepairDialog(entries) {
       const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
       const partial = entries.filter(x => x.repairResult?.partial).length;
       const clean = entries.filter(x => !x.needsRepair).length;
+      const deferredCount = entries.filter(x => x.deferredInspection && x.repairResult?.ok).length;
       if (partial) {
         lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있으므로 3D 미리보기에서 형상을 확인해 주세요.';
       } else {
@@ -2147,6 +2184,7 @@ function showMeshRepairDialog(entries) {
           ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
           : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
       }
+      if (deferredCount) lead.textContent += ' 대용량 모델 ' + deferredCount + '개는 브라우저 정밀검사를 생략했으므로 3D 미리보기에서 반드시 확인해 주세요.';
       repair.disabled = false; cancel.disabled = false; close.disabled = false;
       if (failed || partial) {
         repair.dataset.phase = 'upload';
