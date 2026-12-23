@@ -1912,7 +1912,7 @@ async function repairGeometryWithOrca(geometry, name) {
   // The Blob owns the request payload now; release temporary references before awaiting the network.
   buffer = null;
   exported = null;
-  const response = await fetch(repairUrl + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+  const response = await fetch('/api/experience-repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
   if (!response.ok) {
     let message = 'OrcaSlicer 수리 실패 (' + response.status + ')';
     try { const detail = await response.json(); message = detail.detail || message; } catch {}
@@ -2221,8 +2221,8 @@ async function applyStagedFiles() {
       }
       for (const item of ready) {
         if (item.meshRepairFailed) {
-          item.message = '수리 실패 모델 포함 · 견적 산출 불가 가능';
-          item.error = '자동 수리에 실패한 모델도 뷰어에 표시됩니다. 메쉬 오류가 남아 있으면 견적 산정이 불가할 수 있습니다.';
+          item.message = '수리 실패 모델 제외';
+          item.error = '수리에 실패한 모델은 뷰어와 견적에서 제외했습니다.';
         }
       }
     }
