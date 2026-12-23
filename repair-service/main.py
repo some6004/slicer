@@ -1,10 +1,11 @@
-import asyncio, json, os, re, shutil, struct, tempfile, time, uuid, hmac, hashlib, base64
+import asyncio, io, json, os, re, shutil, struct, tempfile, time, uuid, hmac, hashlib, base64
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 import subprocess
+import trimesh
 
 app = FastAPI(title="Danchu OrcaSlicer Repair", version="1.0.0")
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://3d.danchu.me,https://slicer-some6004.vercel.app").split(",") if x.strip()]
@@ -38,7 +39,23 @@ def validate_stl(data: bytes):
     return count
 
 def stl_stats(data: bytes):
-    return {"triangles": validate_stl(data)}
+    triangles = validate_stl(data)
+    mesh = trimesh.load(io.BytesIO(data), file_type="stl", force="mesh", process=True)
+    if not isinstance(mesh, trimesh.Trimesh) or len(mesh.faces) == 0:
+        raise ValueError("STL 메시를 읽을 수 없습니다.")
+    import numpy as np
+    return {
+        "triangles": triangles,
+        "watertight": bool(mesh.is_watertight),
+        "windingConsistent": bool(mesh.is_winding_consistent),
+        "finite": bool(mesh.vertices.size and np.isfinite(mesh.vertices).all()),
+    }
+
+def validate_repaired_mesh(data: bytes):
+    stats = stl_stats(data)
+    if not stats["finite"] or not stats["watertight"] or not stats["windingConsistent"]:
+        raise RuntimeError("서버 수리 후에도 열린 경계 또는 면 방향 오류가 남아 있습니다.")
+    return stats
 
 def run_repair(data: bytes):
     validate_stl(data)
@@ -56,7 +73,8 @@ def run_repair(data: bytes):
         output = max(outputs, key=lambda p:p.stat().st_size).read_bytes()
         validate_stl(output)
         result = json.loads(result_path.read_text()) if result_path.exists() else {}
-        before, after = stl_stats(data), stl_stats(output)
+        before = stl_stats(data)
+        after = validate_repaired_mesh(output)
         return output, {"engine":"OrcaSlicer","version":VERSION,"before":before,"after":after,"changed": output != data,"engineResult":result}
     finally:
         shutil.rmtree(job, ignore_errors=True)
