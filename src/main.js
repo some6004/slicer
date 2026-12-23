@@ -2840,7 +2840,7 @@ async function createQuote() {
         const part = parts[index];
         part.quoteError = null;
         activeCount++;
-        const progressMessage = `모델 ${completedCount} / ${parts.length}개 완료 · 최대 ${maxConcurrentSlices}개 동시 처리 · 진행 ${part.name}`;
+        const progressMessage = `${part.name} · ${completedCount} / ${parts.length}개 완료`;
         showQuoteLoading(progressMessage, '견적을 계산하고 있어요', quoteProgressValue);
         await new Promise(resolve => requestAnimationFrame(resolve));
         try {
@@ -2855,7 +2855,7 @@ async function createQuote() {
             ? part.sliceMetrics
             : null;
           if (!metrics) {
-            showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 동시 처리 중 ${activeCount}개 · ${part.name}`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
+            showQuoteLoading(`${part.name} · ${completedCount} / ${parts.length}개 완료`, '모델을 슬라이싱하고 있어요', quoteProgressValue);
             const stlBytes = toBinarySTL(part.geometry);
             recordDiagnostic('quote-blob-upload-start', { modelIndex: index, stlBytes: stlBytes.byteLength, profileName: getMachineConfig().profileName });
             const sliceStartedAt = Date.now();
@@ -2899,7 +2899,7 @@ async function createQuote() {
             part.sliceCacheKey = sliceCacheKey;
             part.sliceMetrics = metrics;
           } else {
-            showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 저장된 슬라이싱 결과 재사용 · ${part.name}`, '견적을 계산하고 있어요', quoteProgressValue);
+            showQuoteLoading(`${part.name} · ${completedCount} / ${parts.length}개 완료`, '견적을 계산하고 있어요', quoteProgressValue);
           }
           const price = calculatePrice(metrics, partOptions, rates);
           part.quote = {
@@ -2925,7 +2925,7 @@ async function createQuote() {
             await animateQuoteProgressTo(boundary, 360);
             if (completedSnapshot === completedCount) startProgressCreep();
           });
-          showQuoteLoading(`모델 ${completedCount} / ${parts.length}개 완료 · 동시 처리 중 ${activeCount}개 · 최대 ${maxConcurrentSlices}개 병렬 처리`, '견적을 계산하고 있어요', quoteProgressValue);
+          showQuoteLoading(`${part.name} · ${completedCount} / ${parts.length}개 완료`, '견적을 계산하고 있어요', quoteProgressValue);
         }
       }
     };
