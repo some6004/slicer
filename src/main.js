@@ -2059,7 +2059,7 @@ function showMeshRepairDialog(entries) {
       progressFill.style.width = percent + '%';
     };
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
-    warning.textContent = '자동 메쉬 수리는 완벽한 복구를 보장하지 않으며, 오류가 남거나 형상이 변형될 수 있습니다. 3D 미리보기에서 반드시 확인하고, 문제가 있으면 모델링 툴에서 직접 수정해 주세요. 수리에 실패한 모델도 업로드될 수 있으나, 메쉬 오류로 견적 산정이 불가할 수 있습니다.';
+    warning.textContent = '일부 모델은 오류가 남을 수 있습니다. 수리완료·수리 일부 완료 모델은 3D 미리보기에서 형상을 확인해 주세요. 수리불가 모델은 업로드 및 견적에서 제외됩니다.';
     const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
     const repair = document.createElement('button'); repair.type = 'button'; repair.className = 'mesh-repair-submit'; repair.textContent = '자동수리 및 업로드';
