@@ -2175,7 +2175,7 @@ function showMeshRepairDialog(entries) {
         return;
       }
       if (mode === 'complete' && result) {
-        summaryMain.textContent = '수리 완료 · ' + result.succeeded + ' / ' + total + '개';
+        summaryMain.textContent = '수리 처리 완료 · ' + result.succeeded + ' / ' + total + '개 성공';
         const notes = [];
         if (result.partial) notes.push('일부 완료 ' + result.partial + '개');
         if (result.failed) notes.push('수리불가 ' + result.failed + '개');
