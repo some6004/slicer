@@ -2166,3 +2166,11 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
  .mesh-repair-state.is-clean,.mesh-repair-state.is-needed{font-size:10px}
  .mesh-repair-issue{font-size:9px;margin:2px 0}
 }
+
+/* Mesh repair state colors and active processing indicator */
+.mesh-repair-state.is-partial{color:#f59e0b;font-weight:850}
+.mesh-repair-card.is-partial{border-color:#c98224}
+.mesh-repair-submit{border-color:#7c3aed;background:#7c3aed}
+.mesh-repair-progress-label strong{color:#a78bfa}
+.mesh-repair-progress-track>span{background:#8b5cf6}
+:root[data-theme=light] .mesh-repair-state.is-partial{color:#b96b08}
