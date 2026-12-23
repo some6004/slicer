@@ -796,7 +796,7 @@ function calculateVolume(geometry) {
 }
 
 function makeThumbnail(geometry, colorHex = '#c4c8ce') {
-  const width = 161, height = 117, pixelRatio = 2;
+  const width = 161, height = 117, pixelRatio = 1;
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
@@ -808,7 +808,7 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   const sourcePosition = geometry.attributes.position;
   const sourceIndices = geometry.index;
   const sourceTriangles = Math.floor((sourceIndices?.count || sourcePosition.count) / 3);
-  const maxThumbnailTriangles = 20000;
+  const maxThumbnailTriangles = 5000;
   if (sourceTriangles > maxThumbnailTriangles) {
     const sampled = new Float32Array(maxThumbnailTriangles * 9);
     const stride = sourceTriangles / maxThumbnailTriangles;
@@ -2966,7 +2966,7 @@ function collectDraftSnapshot(){
 async function saveDraftNow(){
  if(draftRestoring||!engineReady||busy){if(busy)draftSaveQueued=true;return;}if(!parts.length&&!draftDirty)return;if(draftSaveInProgress){draftSaveQueued=true;return;}
  const geometryBytes=parts.reduce((total,p)=>total+(p.originalGeometry?.attributes?.position?.array?.byteLength||0)+((p.orientationMode||'auto')==='auto'?0:(p.baseGeometry?.attributes?.position?.array?.byteLength||0)),0);
- if(geometryBytes>64*1024*1024){draftDirty=false;updateDraftStatus('대용량 모델은 메모리 보호를 위해 자동 임시 저장을 건너뜁니다.');return;}
+ if(geometryBytes>16*1024*1024){draftDirty=false;updateDraftStatus('대용량 모델은 메모리 보호를 위해 자동 임시 저장을 건너뜁니다.');return;}
  draftSaveInProgress=true;try{const snap=collectDraftSnapshot();await writeDraft(snap);draftDirty=false;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);}catch(e){console.warn('임시 저장 실패',e);updateDraftStatus('임시 저장 실패 · 브라우저 저장 공간을 확인해 주세요');}finally{draftSaveInProgress=false;if(draftSaveQueued){draftSaveQueued=false;scheduleDraftSave();}}
 }
 function scheduleDraftSave(){if(draftRestoring||!engineReady)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,350);}
