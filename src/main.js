@@ -2348,7 +2348,7 @@ function showMeshRepairDialog(entries) {
 
       let processed = 0;
       const repairTotal = repairJobs.length;
-      const repairConcurrency = 4;
+      const repairConcurrency = 5;
       let progressQueue = Promise.resolve();
 
       progress.hidden = false;
@@ -3074,7 +3074,7 @@ async function createQuote() {
   let failureCount = 0;
 
   try {
-    const maxConcurrentSlices = 4;
+    const maxConcurrentSlices = 5;
     let nextIndex = 0;
     let completedCount = 0;
     let activeCount = 0;
