@@ -38,43 +38,61 @@ def validate_stl(data: bytes):
     if 84 + count * 50 > len(data): raise ValueError("STL 삼각형 데이터가 잘렸습니다.")
     return count
 
-def stl_stats(data: bytes):
-    triangles = validate_stl(data)
+def load_stl_mesh(data: bytes):
+    validate_stl(data)
     mesh = trimesh.load(io.BytesIO(data), file_type="stl", force="mesh", process=True)
     if not isinstance(mesh, trimesh.Trimesh) or len(mesh.faces) == 0:
         raise ValueError("STL 메시를 읽을 수 없습니다.")
     import numpy as np
+    if not mesh.vertices.size or not np.isfinite(mesh.vertices).all():
+        raise ValueError("STL 메시의 좌표 데이터가 올바르지 않습니다.")
+    return mesh
+
+def stl_stats(data: bytes):
+    triangles = validate_stl(data)
+    mesh = load_stl_mesh(data)
     return {
         "triangles": triangles,
         "watertight": bool(mesh.is_watertight),
         "windingConsistent": bool(mesh.is_winding_consistent),
-        "finite": bool(mesh.vertices.size and np.isfinite(mesh.vertices).all()),
+        "volume": bool(mesh.is_volume),
+        "extents": [float(value) for value in mesh.extents],
     }
 
-def validate_repaired_mesh(data: bytes):
+def validate_repaired_mesh(data: bytes, before):
     stats = stl_stats(data)
-    if not stats["finite"] or not stats["watertight"] or not stats["windingConsistent"]:
-        raise RuntimeError("서버 수리 후에도 열린 경계 또는 면 방향 오류가 남아 있습니다.")
+    if not stats["watertight"] or not stats["windingConsistent"] or not stats["volume"]:
+        raise RuntimeError("서버 수리 후에도 열린 경계, 면 방향 또는 솔리드 오류가 남아 있습니다.")
+    before_size = before["extents"]
+    after_size = stats["extents"]
+    model_scale = max(before_size or [0.0])
+    for axis, (original, repaired) in enumerate(zip(before_size, after_size)):
+        tolerance = max(abs(original) * 0.02, model_scale * 1e-5, 1e-4)
+        if abs(repaired - original) > tolerance:
+            raise RuntimeError("수리 결과의 외형 크기가 원본과 크게 달라 원본 모델을 유지합니다.")
     return stats
 
 def run_repair(data: bytes):
     validate_stl(data)
+    before = stl_stats(data)
     job = Path(tempfile.mkdtemp(prefix="danchu-orca-", dir="/tmp"))
     try:
         src = job / "input.stl"; src.write_bytes(data)
         cfg = job / "config"; cfg.mkdir()
-        cmd = [ORCA, "--datadir", str(cfg), "--repair", "--export-stl", str(src)]
+        output_dir = job / "output"; output_dir.mkdir()
+        cmd = [ORCA, "--datadir", str(cfg), "--outputdir", str(output_dir), "--repair", "--export-stl", str(src)]
         proc = subprocess.run(cmd, cwd=job, env={**os.environ, "QT_QPA_PLATFORM":"offscreen"}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, check=False)
-        result_path = job / "result.json"
-        outputs = list((job / "stl").glob("*.stl")) if (job / "stl").exists() else []
+        result_path = output_dir / "result.json"
+        outputs = list(output_dir.rglob("*.stl"))
         if proc.returncode != 0 or not outputs:
             detail = (proc.stderr + proc.stdout).decode("utf-8","replace")[-1200:]
             raise RuntimeError("OrcaSlicer 수리 결과를 생성하지 못했습니다: " + detail)
         output = max(outputs, key=lambda p:p.stat().st_size).read_bytes()
         validate_stl(output)
         result = json.loads(result_path.read_text()) if result_path.exists() else {}
-        before = stl_stats(data)
-        after = validate_repaired_mesh(output)
+        if result.get("return_code", 0) not in (0, None):
+            raise RuntimeError("OrcaSlicer에서 모델 수리에 실패했습니다: " + str(result.get("error_string", "")))
+        after = validate_repaired_mesh(output, before)
         return output, {"engine":"OrcaSlicer","version":VERSION,"before":before,"after":after,"changed": output != data,"engineResult":result}
     finally:
         shutil.rmtree(job, ignore_errors=True)
@@ -106,5 +124,5 @@ async def repair(request: Request, file: UploadFile = File(...)):
             output, info = await run_in_threadpool(run_repair, data)
         except subprocess.TimeoutExpired: raise HTTPException(504,"모델 수리 시간이 초과되었습니다.")
         except RuntimeError as e: raise HTTPException(422,str(e))
-        headers = {"X-Orca-Engine":f"OrcaSlicer-{VERSION}","X-Repair-Changed":"true" if info["changed"] else "false","X-Repair-Triangles":str(info["after"]["triangles"])}
+        headers = {"X-Orca-Engine":f"OrcaSlicer-{VERSION}","X-Repair-Changed":"true" if info["changed"] else "false","X-Repair-Triangles":str(info["after"]["triangles"]),"X-Repair-Verified":"true"}
         return Response(content=output, media_type="model/stl", headers=headers)
