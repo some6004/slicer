@@ -3475,17 +3475,42 @@ document.querySelector('#saveTrialQuote')?.addEventListener('click',renderQuotat
 document.querySelector('#trialMessageClose')?.addEventListener('click',()=>document.querySelector('#trialMessageModal').hidden=true);
 document.querySelector('#quotationClose')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
 document.querySelector('#quotationBackdrop')?.addEventListener('click',()=>document.querySelector('#quotationModal').hidden=true);
-document.querySelector('#quotationPdf')?.addEventListener('click',()=>{const paper=document.querySelector('#quotationPaper');const win=window.open('','_blank');if(!win){window.print();return;}win.document.write('<!doctype html><html lang=ko><head><meta charset=utf-8><title>견적서</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial;color:#18232d}.quotation-paper{width:100%}.quotation-paper table{width:100%;border-collapse:collapse;table-layout:fixed}.quotation-paper th,.quotation-paper td{border:1px solid #ccd4da;padding:5px;overflow-wrap:anywhere}.quotation-paper th{background:#18394b;color:white}.quotation-paper img{width:42px;height:36px;object-fit:contain}.quotation-paper tr,.quotation-total,.quotation-notes,footer{break-inside:avoid;page-break-inside:avoid}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>'+paper.outerHTML+'</body></html>');win.document.close();win.focus();setTimeout(()=>win.print(),300);});
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function renderQuotationPreview(){
- const target=document.querySelector('#quotationPaper');const date=new Date().toLocaleDateString('ko-KR');
- const rows=parts.filter(p=>p.quote).map((p,i)=>{const q=p.quote,o=p.options||q.options||{},s=geometryBounds(p.geometry).size,support=o.support==='none'?'서포트 없음':o.support==='everywhere'?'전체 서포트':'자동 서포트',handling=o.supportHandling==='remove'?'서포트 제거':'서포트 미제거';return '<tr><td>'+(i+1)+'</td><td><img src="'+p.thumbnail+'" alt=""><b>'+escapeHtml(p.name)+'</b><small>'+formatNumber(s.x)+' × '+formatNumber(s.y)+' × '+formatNumber(s.z)+' mm</small></td><td>'+formatNumber(o.quantity||1)+'</td><td>'+formatMoney(q.unitPrice)+'</td><td>'+formatMoney(q.total)+'</td><td><small>'+escapeHtml(o.material||'PLA')+' · '+escapeHtml(o.color||'기본')+' · 밀도 '+escapeHtml(o.density??'15')+'% · 레이어 '+escapeHtml(o.layer??'0.2')+'mm</small><small>'+support+' · '+handling+'</small></td></tr>';}).join('');
- const subtotal=parts.filter(p=>p.quote).reduce((s,p)=>s+p.quote.total,0),tax=Math.round(subtotal*.1),grand=subtotal+tax;
- target.innerHTML='<div class="quotation-brand"><div class="quotation-logo"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 29 32 4 60 29M12 23v29h40V23M27 52V35h11v17" fill="none" stroke="#e52b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>(회사명)</span></div><div><b>(회사명)</b><small>3D PRINTING SERVICE</small></div><strong>견적샘플</strong></div><div class="quotation-rule"></div><div class="quotation-title"><h1>견 적 서</h1><span>QUOTATION · '+date+'</span></div><div class="quotation-meta"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>(회사명) · (대표자)</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="quotation-recipient"><b>(고객명)</b> 귀하 <small>사업자등록번호 (고객 사업자등록번호) · 건명 3D프린터 출력물 제작</small></div><table><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="quotation-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 (10%) <b>'+formatMoney(tax)+'</b></span><strong>총 합계 <b>'+formatMoney(grand)+'</b></strong></div><div class="quotation-notes"><div><b>결제 방법</b><span>(결제 방법)</span></div><div><b>계좌 정보</b><span>(은행명 · 계좌번호 · 예금주)</span></div><div><b>견적 유효기간</b><span>견적일로부터 30일 이내</span></div><div><b>비고</b><span>체험하기에서 생성한 견적 샘플이며 실제 발송·결제 효력이 없습니다.</span></div></div><footer><b>(회사명)</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>(대표자 서명)</i></footer>';
- document.querySelector('#quotationModal').hidden=false;
+function fitQuotationPreview(){
+ const viewport=document.querySelector('.quotation-preview-viewport'),paper=document.querySelector('#quotationPaper');
+ if(!viewport||!paper)return;
+ const scale=Math.min((viewport.clientWidth-20)/743,(viewport.clientHeight-20)/1050,1);
+ paper.style.setProperty('--quotation-preview-scale',String(Math.max(.1,scale)));
+ viewport.style.setProperty('--quotation-preview-width',Math.round(743*scale)+'px');
+ viewport.style.setProperty('--quotation-preview-height',Math.round(1050*scale)+'px');
 }
-
-
+window.addEventListener('resize',fitQuotationPreview);
+function renderQuotationPreview(){
+ const target=document.querySelector('#quotationPaper'),date=new Date().toLocaleDateString('ko-KR');
+ const quoted=parts.filter(p=>p.quote);
+ const rows=quoted.map((p,i)=>{const q=p.quote,o=p.options||q.options||{},s=geometryBounds(p.geometry).size,support=o.support==='none'?'서포트 없음':o.support==='everywhere'?'전체 서포트':'자동 서포트',handling=o.supportHandling==='remove'?'서포트 제거':'서포트 미제거';return '<tr><td>'+(i+1)+'</td><td><span class="paper-model-thumb">3D</span><b>'+escapeHtml(p.name)+'</b><br><small>'+formatNumber(s.x)+' × '+formatNumber(s.y)+' × '+formatNumber(s.z)+' mm</small></td><td>'+formatNumber(o.quantity||1)+'</td><td>'+formatMoney(q.unitPrice)+'</td><td>'+formatMoney(q.total)+'</td><td>'+escapeHtml(o.material||'PLA')+' · '+escapeHtml(o.color||'기본')+'<br>'+escapeHtml(o.density??'15')+'% · '+escapeHtml(o.layer??'0.2')+'mm<br>'+support+' · '+handling+'</td></tr>';}).join('');
+ const subtotal=quoted.reduce((sum,p)=>sum+p.quote.total,0),tax=Math.round(subtotal*.1),grand=subtotal+tax;
+ target.innerHTML='<div class="paper-brand"><div class="paper-company-logo">3D</div><div><b>회사명</b><small>영문명 · 3D PRINTING SERVICE</small></div><strong class="paper-stamp">견적샘플</strong></div><div class="paper-rule"></div><div class="paper-title"><h1>견 적 서</h1><span>DOCUMENT · <b>'+date+'</b></span></div><div class="paper-info"><span>문서번호 <b>DQ-'+Date.now().toString().slice(-8)+'</b></span><span>작성일 <b>'+date+'</b></span><span>공급자 <b>회사명 · 대표자</b></span><span>사업자등록번호 <b>(사업자등록번호)</b></span></div><div class="paper-recipient"><b>고객명</b> 귀하 <small>건명 3D 프린터 출력물 제작</small></div><table class="paper-table"><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>공급가액</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="paper-total"><span>공급가액 <b>'+formatMoney(subtotal)+'</b></span><span>세액 (10%) <b>'+formatMoney(tax)+'</b></span><strong>총 합계 <b>'+formatMoney(grand)+'</b></strong></div><div class="paper-notes"><div><b>결제 방법</b><span>(결제 방법)</span></div><div><b>계좌 정보</b><span>(은행명 · 계좌번호 · 예금주)</span></div><div><b>견적 유효기간</b><span>견적일로부터 30일 이내</span></div><div><b>비고</b><span>체험하기에서 생성한 견적 샘플이며 실제 발송·결제 효력이 없습니다.</span></div></div><footer class="paper-footer"><b>회사명</b><span>주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)</span><i>대표자</i></footer>';
+ const modal=document.querySelector('#quotationModal');modal.hidden=false;
+ requestAnimationFrame(()=>{fitQuotationPreview();requestAnimationFrame(fitQuotationPreview);});
+}
+document.querySelector('#quotationPdf')?.addEventListener('click',async()=>{
+ const button=document.querySelector('#quotationPdf'),paper=document.querySelector('#quotationPaper');
+ if(typeof window.html2pdf!=='function'){setStatus('PDF 생성 모듈을 불러오지 못했습니다. 다시 시도해 주세요.','error');return;}
+ button.disabled=true;button.textContent='PDF 생성 중…';
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff;pointer-events:none';
+ const clone=paper.cloneNode(true);clone.id='quotationPdfExport';
+ clone.style.cssText='display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important;flex:none!important';
+ host.append(clone);document.body.append(host);
+ try{
+  const date=new Date().toISOString().slice(0,10),customer='고객';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  await window.html2pdf().set({margin:0,filename:'견적서_'+customer+'_'+date+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},pagebreak:{mode:['avoid-all']}}).from(clone).save();
+  setStatus('A4 견적서 PDF 저장을 시작했습니다.','success');
+ }catch(error){console.error(error);setStatus('PDF 생성에 실패했습니다. 다시 시도해 주세요.','error');}
+ finally{host.remove();button.disabled=false;button.textContent='PDF 저장';fitQuotationPreview();}
+});
 /* Admin settings enhancements */
 const enabledMaterialKey='slicer.quote.enabled-materials.v1';
 function getEnabledMaterials(){try{return JSON.parse(localStorage.getItem(enabledMaterialKey)||'{"PLA":true,"PETG":true,"ABS":true,"PLA-CF":true,"TPU":true}')}catch{return {PLA:true,PETG:true,ABS:true,'PLA-CF':true,TPU:true}}}
