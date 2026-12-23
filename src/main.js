@@ -2045,6 +2045,7 @@ function showMeshRepairDialog(entries) {
     const overlay = document.createElement('div');
     overlay.className = 'mesh-repair-overlay';
     overlay.setAttribute('role', 'presentation');
+
     const dialog = document.createElement('section');
     dialog.className = 'mesh-repair-dialog';
     dialog.setAttribute('role', 'dialog');
@@ -2052,61 +2053,227 @@ function showMeshRepairDialog(entries) {
     dialog.setAttribute('aria-labelledby', 'meshRepairTitle');
 
     const close = document.createElement('button');
-    close.type = 'button'; close.className = 'mesh-repair-close'; close.textContent = '×';
+    close.type = 'button';
+    close.className = 'mesh-repair-close';
+    close.textContent = '×';
     close.setAttribute('aria-label', '메쉬 검사 창 닫기');
-    const eyebrow = document.createElement('div'); eyebrow.className = 'mesh-repair-eyebrow'; eyebrow.textContent = 'MESH INSPECTION';
-    const title = document.createElement('h2'); title.id = 'meshRepairTitle'; title.textContent = '출력 전 메쉬 수리가 필요합니다.';
-    const lead = document.createElement('p'); lead.className = 'mesh-repair-lead';
-    lead.textContent = '아래 모델은 출력 전 자동수리가 필요합니다. 출력 가능한 형태로 자동수리를 실행합니다. 썸네일과 오류 개수를 확인한 뒤 진행해 주세요.';
+
+    const eyebrow = document.createElement('div');
+    eyebrow.className = 'mesh-repair-eyebrow';
+    eyebrow.textContent = 'MESH INSPECTION';
+
+    const title = document.createElement('h2');
+    title.id = 'meshRepairTitle';
+    title.textContent = '모델 형상을 확인해 주세요.';
+
+    const lead = document.createElement('p');
+    lead.className = 'mesh-repair-lead';
+    lead.textContent = '수리는 선택 사항입니다. 미리보기에서 원본 형상을 확인하고 필요한 모델만 선택하세요. 자동 수리 과정에서 일부 형상이 달라질 수 있습니다.';
+
     const summary = document.createElement('div');
     summary.className = 'mesh-repair-summary';
-    summary.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 8px;padding:7px 10px;border:1px solid #f0b6b6;border-radius:9px;background:#fff5f5;color:#263238;text-align:center;font-size:13px;line-height:1.35;';
+    summary.setAttribute('aria-live', 'polite');
+    summary.innerHTML = '<strong data-summary-main></strong><span data-summary-sub></span>';
+
     const totalCount = entries.length;
     const defectiveCount = entries.filter(entry => entry.needsRepair).length;
-    const cleanCount = totalCount - defectiveCount;
-    summary.innerHTML = '<span style="font-size:13px;font-weight:700;">전체 <strong data-count="total" style="font-size:13px;color:#172b2a;">' + totalCount + '</strong>개 모델</span><span style="color:#9ca3af;">|</span><span style="font-size:13px;font-weight:700;color:#c62828;">불량 <strong data-count="defective" style="font-size:13px;">' + defectiveCount + '</strong>개</span><span style="color:#9ca3af;">|</span><span style="font-size:13px;font-weight:700;color:#16834a;">정상 <strong data-count="clean" style="font-size:13px;">' + cleanCount + '</strong>개</span>';
-    const updateSummary = () => {
-      const total = entries.length;
-      const defective = entries.filter(entry => entry.needsRepair).length;
-      summary.querySelector('[data-count="total"]').textContent = total;
-      summary.querySelector('[data-count="defective"]').textContent = defective;
-      summary.querySelector('[data-count="clean"]').textContent = total - defective;
-    };
-    const list = document.createElement('div'); list.className = 'mesh-repair-list';
-    const progress = document.createElement('div'); progress.className = 'mesh-repair-progress'; progress.hidden = true;
-    progress.innerHTML = '<div class="mesh-repair-progress-label"><span>전체 수리 진행률</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="전체 메쉬 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
+    for (const entry of entries) {
+      if (typeof entry.repairSelected !== 'boolean') entry.repairSelected = Boolean(entry.needsRepair);
+    }
+
+    const summaryMain = summary.querySelector('[data-summary-main]');
+    const summarySub = summary.querySelector('[data-summary-sub]');
+
+    const list = document.createElement('div');
+    list.className = 'mesh-repair-list';
+
+    const progress = document.createElement('div');
+    progress.className = 'mesh-repair-progress';
+    progress.hidden = true;
+    progress.innerHTML = '<div class="mesh-repair-progress-label"><span>선택 모델 수리 진행률</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="선택 모델 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
+
     const progressPercent = progress.querySelector('[data-progress-percent]');
     const progressTrack = progress.querySelector('[role="progressbar"]');
     const progressFill = progress.querySelector('[data-progress-fill]');
-    const updateRepairProgress = (done, total) => {
-      const percent = total ? Math.round(done / total * 100) : 100;
-      progressPercent.textContent = percent + '%';
-      progressTrack.setAttribute('aria-valuenow', String(percent));
-      progressFill.style.width = percent + '%';
+
+    let progressValue = 0;
+    let progressTimer = null;
+
+    const setRepairProgress = value => {
+      progressValue = Math.max(progressValue, Math.min(100, Number(value) || 0));
+      const shown = Math.round(progressValue);
+      progressPercent.textContent = shown + '%';
+      progressTrack.setAttribute('aria-valuenow', String(shown));
+      progressFill.style.width = shown + '%';
     };
-    const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
-    warning.textContent = '일부 모델은 오류가 남을 수 있습니다. 수리완료·수리 일부 완료 모델은 3D 미리보기에서 형상을 확인해 주세요. 수리불가 모델은 업로드 및 견적에서 제외됩니다.';
-    const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
-    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
-    const repair = document.createElement('button'); repair.type = 'button'; repair.className = 'mesh-repair-submit'; repair.textContent = '자동수리 및 업로드';
+
+    const stopRepairProgressCreep = () => {
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = null;
+    };
+
+    const startRepairProgressCreep = (done, total) => {
+      stopRepairProgressCreep();
+      if (!total || done >= total) return;
+      const nextBoundary = ((done + 1) / total) * 100;
+      const ceiling = Math.max(progressValue, Math.ceil(nextBoundary) - 1);
+      progressTimer = setInterval(() => {
+        if (progressValue >= ceiling) {
+          setRepairProgress(ceiling);
+          stopRepairProgressCreep();
+          return;
+        }
+        setRepairProgress(Math.min(ceiling, progressValue + 1));
+      }, 250);
+    };
+
+    const animateRepairProgressTo = (target, duration = 360) => {
+      stopRepairProgressCreep();
+      const from = progressValue;
+      const to = Math.max(from, Math.min(100, Number(target) || 0));
+      if (to <= from) {
+        setRepairProgress(to);
+        return Promise.resolve();
+      }
+      return new Promise(done => {
+        const startedAt = performance.now();
+        const tick = now => {
+          const elapsed = Math.min(1, (now - startedAt) / duration);
+          const eased = 1 - Math.pow(1 - elapsed, 2);
+          setRepairProgress(from + (to - from) * eased);
+          if (elapsed < 1) requestAnimationFrame(tick);
+          else {
+            setRepairProgress(to);
+            done();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    };
+
+    const warning = null;
+    const actions = document.createElement('div');
+    actions.className = 'mesh-repair-actions';
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'mesh-repair-cancel';
+    cancel.textContent = '취소';
+
+    const repair = document.createElement('button');
+    repair.type = 'button';
+    repair.className = 'mesh-repair-submit';
+    repair.dataset.phase = 'choose';
 
     const cards = new Map();
+
+    const selectedEntries = () => entries.filter(entry => entry.repairSelected);
+
+    const updateSummary = (mode = 'choose', done = 0, total = 0, result = null) => {
+      if (mode === 'running') {
+        summaryMain.textContent = '수리 진행 중 · ' + done + ' / ' + total + '개 완료';
+        summarySub.textContent = '전체 ' + entries.length + '개 모델 중 선택한 모델만 수리하고 있습니다.';
+        return;
+      }
+      if (mode === 'complete' && result) {
+        summaryMain.textContent = '수리 완료 · ' + result.succeeded + ' / ' + total + '개';
+        const notes = [];
+        if (result.partial) notes.push('일부 완료 ' + result.partial + '개');
+        if (result.failed) notes.push('수리불가 ' + result.failed + '개');
+        summarySub.textContent = notes.length ? notes.join(' · ') : '수리 결과를 미리보기에서 확인해 주세요.';
+        return;
+      }
+      const selected = selectedEntries().length;
+      summaryMain.textContent = '전체 ' + entries.length + '개 모델 중 불량 ' + entries.filter(entry => entry.needsRepair).length + '개 감지';
+      summarySub.textContent = '수리 선택 ' + selected + '개 · 미선택 모델은 원본 그대로 업로드';
+    };
+
+    const updateRepairButton = () => {
+      if (repair.dataset.phase === 'running') return;
+      const selected = selectedEntries().length;
+      if (repair.dataset.phase === 'upload') {
+        repair.textContent = '선택 결과 업로드';
+        repair.disabled = entries.length === 0;
+        return;
+      }
+      repair.textContent = selected ? selected + '개 수리 후 업로드' : '수리 없이 업로드';
+      repair.disabled = entries.length === 0;
+    };
+
+    const cardsByEntry = new Map();
     for (const entry of entries) {
-      const card = document.createElement('article'); card.className = 'mesh-repair-card';
-      const thumb = document.createElement('img'); thumb.className = 'mesh-repair-thumb'; thumb.src = entry.thumbnail; thumb.alt = '메쉬 검사 대상 모델 미리보기';
-      const body = document.createElement('div'); body.className = 'mesh-repair-card-body';
-      const name = document.createElement('b'); name.textContent = entry.name;
-      const issue = document.createElement('p'); issue.className = 'mesh-repair-issue';
+      const card = document.createElement('article');
+      card.className = 'mesh-repair-card';
+
+      const thumb = document.createElement('img');
+      thumb.className = 'mesh-repair-thumb';
+      thumb.src = entry.thumbnail;
+      thumb.alt = '메쉬 검사 대상 모델 미리보기';
+
+      const body = document.createElement('div');
+      body.className = 'mesh-repair-card-body';
+
+      const name = document.createElement('b');
+      name.textContent = entry.name;
+
+      const issue = document.createElement('p');
+      issue.className = 'mesh-repair-issue';
       issue.textContent = entry.stats ? meshIssueSummary(entry.stats) : '메쉬 검사 오류: ' + entry.inspectionError;
-      const state = document.createElement('small'); state.className = 'mesh-repair-state';
+
+      const state = document.createElement('small');
+      state.className = 'mesh-repair-state';
       state.textContent = entry.needsRepair ? '수리 필요' : '정상 · 수리 불필요';
       state.classList.add(entry.needsRepair ? 'is-needed' : 'is-clean');
-      if (!entry.needsRepair) { card.classList.add('is-clean'); issue.hidden = true; }
+      if (!entry.needsRepair) {
+        card.classList.add('is-clean');
+        issue.hidden = true;
+      }
+
+      body.append(name, state, issue);
+
+      const controls = document.createElement('div');
+      controls.className = 'mesh-repair-card-actions';
+
+      const toggleRow = document.createElement('div');
+      toggleRow.className = 'mesh-repair-toggle-row';
+
+      const toggleText = document.createElement('small');
+      toggleText.className = 'mesh-repair-toggle-text';
+      toggleText.textContent = '수리';
+
+      const toggleLabel = document.createElement('label');
+      toggleLabel.className = 'mesh-repair-switch';
+      toggleLabel.setAttribute('aria-label', entry.name + ' 수리 선택');
+
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = entry.repairSelected;
+      toggle.setAttribute('aria-label', entry.name + ' 수리 여부');
+
+      const switchTrack = document.createElement('span');
+      switchTrack.setAttribute('aria-hidden', 'true');
+      toggleLabel.append(toggle, switchTrack);
+      toggleRow.append(toggleText, toggleLabel);
+
       const remove = document.createElement('button');
-      remove.type = 'button'; remove.className = 'mesh-repair-remove';
-      remove.textContent = '모델 제거'; remove.setAttribute('aria-label', entry.name + ' 제거');
-      body.append(name, state, issue); card.append(thumb, body, remove); list.append(card);
+      remove.type = 'button';
+      remove.className = 'mesh-repair-remove';
+      remove.textContent = '모델 제거';
+      remove.setAttribute('aria-label', entry.name + ' 제거');
+
+      controls.append(toggleRow, remove);
+      card.append(thumb, body, controls);
+      list.append(card);
+
+      toggle.addEventListener('change', () => {
+        if (repair.dataset.phase !== 'choose') return;
+        entry.repairSelected = toggle.checked;
+        updateSummary();
+        updateRepairButton();
+      });
+
       remove.addEventListener('click', () => {
+        if (repair.dataset.phase === 'running') return;
         const index = entry.converted.geometries.indexOf(entry.geometry);
         if (index >= 0) entry.converted.geometries.splice(index, 1);
         entry.geometry.dispose?.();
@@ -2114,16 +2281,20 @@ function showMeshRepairDialog(entries) {
         if (entryIndex >= 0) entries.splice(entryIndex, 1);
         card.remove();
         updateSummary();
+        updateRepairButton();
         if (!entries.length) {
           lead.textContent = '모든 모델이 제거되었습니다. 파일을 다시 선택해 주세요.';
-          repair.disabled = true;
-        } else {
-          lead.textContent = '선택한 모델을 제거했습니다. 남은 ' + entries.length + '개 모델을 확인해 주세요.';
         }
       });
-      cards.set(entry, { card, state });
+
+      cards.set(entry, { card, state, toggle, remove });
+      cardsByEntry.set(entry, card);
     }
-    dialog.append(close, eyebrow, title, lead, summary, list, progress, warning, actions);
+
+    updateSummary();
+    updateRepairButton();
+
+    dialog.append(close, eyebrow, title, lead, summary, list, progress, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
@@ -2133,39 +2304,71 @@ function showMeshRepairDialog(entries) {
     const finish = result => {
       if (settled) return;
       settled = true;
+      stopRepairProgressCreep();
       overlay.remove();
       document.body.classList.remove('mesh-repair-open');
       resolve(result);
     };
+
     close.addEventListener('click', () => finish({ proceed: false }));
     cancel.addEventListener('click', () => finish({ proceed: false }));
-    overlay.addEventListener('click', event => { if (event.target === overlay) finish({ proceed: false }); });
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay && repair.dataset.phase !== 'running') finish({ proceed: false });
+    });
 
     repair.addEventListener('click', async () => {
       if (!entries.length) return;
+
       if (repair.dataset.phase === 'upload') {
-        finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
+        finish({ proceed: true, failed: [] });
         return;
       }
-      repair.disabled = true; cancel.disabled = true; close.disabled = true;
+
+      const repairJobs = selectedEntries();
+      if (!repairJobs.length) {
+        lead.textContent = '수리하지 않은 모델은 원본 형상 그대로 업로드합니다. 3D 미리보기에서 확인해 주세요.';
+        finish({ proceed: true, failed: [] });
+        return;
+      }
+
+      repair.dataset.phase = 'running';
+      repair.disabled = true;
+      cancel.disabled = true;
+      close.disabled = true;
+      for (const entry of entries) {
+        const card = cards.get(entry);
+        card.toggle.disabled = true;
+        card.remove.disabled = true;
+      }
+
       let processed = 0;
-      const repairJobs = entries.filter(x => x.needsRepair);
       const repairTotal = repairJobs.length;
       const repairConcurrency = 4;
+      let progressQueue = Promise.resolve();
+
       progress.hidden = false;
-      updateRepairProgress(0, repairTotal);
-      entries.filter(x => !x.needsRepair).forEach(entry => { entry.repairResult = { ok: true, unchanged: true }; });
-      let nextRepairIndex = 0;
-      const updateRepairButton = () => {
+      progressValue = 0;
+      setRepairProgress(0);
+      updateSummary('running', 0, repairTotal);
+      startRepairProgressCreep(0, repairTotal);
+      entries.filter(entry => !entry.repairSelected).forEach(entry => {
+        entry.repairResult = { ok: true, unchanged: true };
+      });
+
+      const updateRunningButton = () => {
         repair.textContent = '모델 수정 중… ' + processed + '/' + repairTotal;
       };
+
       const repairWorker = async () => {
-        while (nextRepairIndex < repairJobs.length) {
-          const entry = repairJobs[nextRepairIndex++];
+        while (true) {
+          const entry = repairJobs.shift();
+          if (!entry) return;
           const card = cards.get(entry);
           card.state.textContent = '모델 수정 중…';
           card.state.classList.remove('is-success', 'is-partial', 'is-failed');
-          updateRepairButton();
+          card.card.classList.remove('is-repaired', 'is-partial', 'is-failed');
+          updateRunningButton();
+
           try {
             const result = await repairGeometryWithOrca(entry.geometry, entry.name);
             const remainingStats = inspectMeshGeometry(result.geometry);
@@ -2176,9 +2379,14 @@ function showMeshRepairDialog(entries) {
             );
             const index = entry.converted.geometries.indexOf(entry.geometry);
             if (index >= 0) entry.converted.geometries[index] = result.geometry;
-            entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
+            entry.geometry.dispose?.();
+            entry.geometry = result.geometry;
+            entry.repaired = true;
             entry.repairResult = {
-              ok: true, partial: hasRemainingIssues, geometry: result.geometry, changed: result.changed,
+              ok: true,
+              partial: hasRemainingIssues,
+              geometry: result.geometry,
+              changed: result.changed,
               remainingIssues: hasRemainingIssues ? meshIssueSummary(remainingStats) : ''
             };
             card.card.querySelector('img').src = makeThumbnail(result.geometry);
@@ -2194,38 +2402,73 @@ function showMeshRepairDialog(entries) {
               recordDiagnostic('orca-repair-success', { file: entry.name, changed: result.changed, verification: 'client-topology' });
             }
           } catch (error) {
-            entry.repairResult = { ok: false, reason: error?.message || String(error) };
-            card.state.textContent = '수리불가 · ' + entry.repairResult.reason;
-            card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
-            recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
+            // Repair is optional. Preserve the original geometry when repair fails.
+            entry.repairResult = { ok: false, reason: error?.message || String(error), unchanged: true };
+            card.state.textContent = '수리불가 · 원본 유지';
+            card.state.classList.add('is-failed');
+            card.card.classList.add('is-failed');
+            recordDiagnostic('orca-repair-failed-original-kept', { file: entry.name, message: entry.repairResult.reason });
           } finally {
-            processed++;
-            updateRepairProgress(processed, repairTotal);
-            updateRepairButton();
+            const doneSnapshot = ++processed;
+            updateRunningButton();
+            progressQueue = progressQueue.then(async () => {
+              await animateRepairProgressTo((doneSnapshot / repairTotal) * 100, 360);
+              updateSummary('running', doneSnapshot, repairTotal);
+              if (doneSnapshot < repairTotal && doneSnapshot === processed) {
+                startRepairProgressCreep(doneSnapshot, repairTotal);
+              }
+            });
+            await progressQueue;
           }
         }
       };
+
       await Promise.all(Array.from({ length: Math.min(repairConcurrency, repairTotal) }, () => repairWorker()));
-      const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
-      const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
-      const partial = entries.filter(x => x.needsRepair && x.repairResult?.ok && x.repairResult.partial).length;
-      const clean = entries.filter(x => !x.needsRepair).length;
-      if (partial) {
-        lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있으므로 3D 미리보기에서 형상을 확인해 주세요.';
-      } else {
-        lead.textContent = failed
-          ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
-          : '정상 모델 ' + clean + '개와 수리완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
+      await progressQueue;
+      stopRepairProgressCreep();
+      await animateRepairProgressTo(100, 180);
+
+      const failed = repairJobs.filter(entry => entry.repairResult && !entry.repairResult.ok).length;
+      const succeeded = repairJobs.filter(entry => entry.repairResult?.ok && !entry.repairResult?.unchanged).length;
+      const partial = repairJobs.filter(entry => entry.repairResult?.ok && entry.repairResult.partial).length;
+
+      updateSummary('complete', repairTotal, repairTotal, { succeeded, failed, partial });
+      lead.textContent = '전체 ' + entries.length + '개 모델 중 선택한 ' + repairTotal + '개를 처리했습니다. 수리 과정에서 형상이 달라질 수 있으니 3D 미리보기에서 반드시 확인한 뒤 업로드하세요.' +
+        (failed ? ' 수리불가 ' + failed + '개는 원본 형상을 유지했습니다.' : '') +
+        (partial ? ' 일부 완료 모델에도 오류가 남아 있을 수 있습니다.' : '');
+
+      repair.dataset.phase = 'upload';
+      repair.disabled = entries.length === 0;
+      repair.textContent = '선택 결과 업로드';
+      cancel.disabled = false;
+      close.disabled = false;
+      for (const entry of entries) {
+        const card = cards.get(entry);
+        card.remove.disabled = false;
       }
-      repair.disabled = false; cancel.disabled = false; close.disabled = false;
-      if (failed || partial) {
-        repair.dataset.phase = 'upload';
-        repair.textContent = '업로드';
-        if (failed && !succeeded) repair.classList.add('is-limited');
-      } else finish({ proceed: true, failed: [] });
     });
+
     repair.focus();
   });
+}
+
+let importLoadingOverlay = null;
+function showImportLoading() {
+  if (!importLoadingOverlay) {
+    importLoadingOverlay = document.createElement('div');
+    importLoadingOverlay.className = 'import-loading-overlay';
+    importLoadingOverlay.setAttribute('role', 'dialog');
+    importLoadingOverlay.setAttribute('aria-modal', 'true');
+    importLoadingOverlay.setAttribute('aria-label', '모델 파일 업로드 준비 중');
+    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><img src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중"></div>';
+    document.body.append(importLoadingOverlay);
+  }
+  importLoadingOverlay.hidden = false;
+  document.body.classList.add('import-loading-open');
+}
+function hideImportLoading() {
+  if (importLoadingOverlay) importLoadingOverlay.hidden = true;
+  document.body.classList.remove('import-loading-open');
 }
 
 async function applyStagedFiles() {
@@ -2234,31 +2477,23 @@ async function applyStagedFiles() {
   if (!ready.length) return;
   stagedApplying = true;
   renderStagedFiles();
+  showImportLoading();
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   try {
     await prepareStagedModelSplits(ready);
     const repairEntries = prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
+      hideImportLoading();
       const decision = await showMeshRepairDialog(repairEntries);
       if (!decision.proceed) {
         stagedApplying = false;
         renderStagedFiles();
         return;
       }
-      // Failed repairs are removed before viewer handoff; only server-returned models proceed.
-      for (const entry of decision.failed) {
-        entry.item.meshRepairFailed = (entry.item.meshRepairFailed || 0) + 1;
-        const index = entry.converted.geometries.indexOf(entry.geometry);
-        if (index >= 0) entry.converted.geometries.splice(index, 1);
-        entry.geometry.dispose?.();
-      }
-      for (const item of ready) {
-        if (item.meshRepairFailed) {
-          item.message = '수리 실패 모델 제외';
-          item.error = '수리에 실패한 모델은 뷰어와 견적에서 제외했습니다.';
-        }
-      }
+      // Models not selected for repair, or whose repair failed, continue with their current geometry.
+      showImportLoading();
+      await new Promise(resolve => requestAnimationFrame(resolve));
     }
 
     let applied = 0;
@@ -2285,30 +2520,31 @@ async function applyStagedFiles() {
     }
     stagedApplying = false;
     renderStagedFiles();
+    hideImportLoading();
     if (applied) {
       closeFileImportModal();
       emptyDrop.hidden = true;
       renderActivePart();
       updateFileMeta();
       invalidateQuotes();
-      const repairFailed = ready.reduce((sum, item) => sum + (item.meshRepairFailed || 0), 0);
       setStatus('모델링 파일 ' + applied + '개를 불러왔습니다.' +
-        (repairFailed ? ' · 수리 실패 모델 ' + repairFailed + '개 제외' : '') +
         (failedFileCount ? ' · 적용 실패 ' + failedFileCount + '개' : '') +
-        ' 출력 옵션을 선택하고 견적을 확인하세요.', repairFailed || failedFileCount ? 'error' : 'success');
+        ' 출력 옵션을 선택하고 견적을 확인하세요.', failedFileCount ? 'error' : 'success');
       scheduleDraftSave();
     } else {
       fileImportModal.hidden = false;
       document.body.classList.add('file-import-open');
-      setStatus('자동 복구되지 않은 모델은 견적에 사용할 수 없습니다. 모델을 직접 수정하거나 고객센터로 문의해 주세요.', 'error');
+      setStatus('불러올 수 있는 모델이 없습니다. 파일을 확인해 주세요.', 'error');
     }
   } catch (error) {
     console.error('메쉬 검사 또는 업로드 실패:', error);
     stagedApplying = false;
     renderStagedFiles();
+    hideImportLoading();
     setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
   }
 }
+
 // Disable the browser's native file-drop navigation; file selection is exclusively button-driven.
 document.addEventListener('dragover', event => {
   if (event.dataTransfer?.types?.includes('Files')) event.preventDefault();
