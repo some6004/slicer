@@ -2011,7 +2011,7 @@ function showMeshRepairDialog(entries) {
     consent.className = 'mesh-repair-consent';
     consent.style.cssText = 'display:none;align-items:flex-start;gap:10px;margin:14px 0;padding:14px;border:1px solid #d9a441;border-radius:12px;background:#fff8e8;color:#704f1c;font-size:14px;line-height:1.6;';
     const consentInput = document.createElement('input'); consentInput.type = 'checkbox'; consentInput.style.cssText = 'width:20px;height:20px;flex:0 0 20px;margin-top:2px;';
-    const consentText = document.createElement('span'); consentText.textContent = '자동 메쉬 수리가 완벽하지 않아 오류가 남거나 모델 형상이 달라질 수 있음을 확인했습니다. 업로드 후 3D 미리보기에서 형상과 출력 가능 여부를 반드시 직접 확인하고, 문제가 있으면 모델링 툴에서 직접 수정하겠습니다.';
+    const consentText = document.createElement('span'); consentText.textContent = '당사의 자동 메쉬 수리는 출력 가능 형태를 위한 보정 기능으로, 모든 오류의 완전한 제거 또는 원본 설계의 완벽한 복원을 보장하지 않습니다. 수리 후에도 잔여 오류나 형상 변형이 발생할 수 있으며, 최종 모델의 형상 및 출력 적합성 확인과 필요한 추가 수정은 고객의 확인이 필요합니다.';
     consent.append(consentInput, consentText);
     const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
