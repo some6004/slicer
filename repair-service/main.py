@@ -9,7 +9,7 @@ import trimesh
 
 app = FastAPI(title="Danchu OrcaSlicer Repair", version="1.0.0")
 ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://3d.danchu.me,https://slicer-some6004.vercel.app").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET","POST","OPTIONS"], allow_headers=["Authorization","Content-Type"], max_age=600)
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET","POST","OPTIONS"], allow_headers=["Authorization","Content-Type"], expose_headers=["X-Orca-Engine","X-Repair-Changed","X-Repair-Triangles","X-Repair-Verified"], max_age=600)
 MAX_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
 _slots = asyncio.Semaphore(int(os.getenv("MAX_CONCURRENT_REPAIRS", "1")))
 ORCA = os.getenv("ORCA_BIN", "/opt/orca/squashfs-root/AppRun")
