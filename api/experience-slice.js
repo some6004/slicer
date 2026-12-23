@@ -15,7 +15,6 @@ const materials = {
   TPU: { temps: ['230','35'], density: 1.22 },
 };
 let modulePromise;
-let active = false;
 
 async function readBlob(pathname) {
   if (typeof pathname !== 'string' || !/^trial\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
@@ -68,8 +67,7 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
   const origin=req.headers.origin;if(origin&&origin!==`https://${req.headers.host}`)return res.status(403).json({error:'Same-origin request required'});
-  if(active)return res.status(429).json({error:'다른 슬라이싱 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.'});
-  active=true;let mod,session;
+  let mod,session;
   const started=Date.now();
   try{
     let requestBody = req.body;
@@ -99,5 +97,5 @@ export default async function handler(req,res){
     finally{if(outputPtr)mod._orc_free(outputPtr);mod._free(input);mod._free(outPtrPtr);mod._free(outLenPtr);}
     return res.status(200).json({ok:true,printer:profile.name,profileName,appliedDefaults:{layerHeight:cfg.layer_height,infillDensity:cfg.sparse_infill_density,infillPattern:cfg.sparse_infill_pattern,wallLoops:cfg.wall_loops,topShellLayers:cfg.top_shell_layers,bottomShellLayers:cfg.bottom_shell_layers,nozzleDiameter:cfg.nozzle_diameter},...stats,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
   }catch(e){console.error('[experience server slice]',e);return res.status(500).json({error:e?.message||String(e),serverDurationMs:Date.now()-started});}
-  finally{if(mod&&session)try{mod._orc_session_destroy(session);}catch{}active=false;}
+  finally{if(mod&&session)try{mod._orc_session_destroy(session);}catch{}}
 }
