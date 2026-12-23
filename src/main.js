@@ -1915,7 +1915,7 @@ async function repairGeometryWithOrca(geometry, name) {
   if (!repairUrl) throw new Error('수리 서버 주소를 확인할 수 없습니다.');
   const response = await fetch(repairUrl.replace(/\/+$/, '') + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
   if (!response.ok) {
-    let message = 'OrcaSlicer 수리 실패 (' + response.status + ')';
+    let message = '서버 수리 실패 (' + response.status + ')';
     try { const detail = await response.json(); message = detail.detail || message; } catch {}
     throw new Error(message);
   }
@@ -2189,7 +2189,7 @@ function showMeshRepairDialog(entries) {
       } else {
         lead.textContent = failed
           ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
-          : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
+          : '정상 모델 ' + clean + '개와 수리완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
       }
       repair.disabled = false; cancel.disabled = false; close.disabled = false;
       if (failed || partial) {
