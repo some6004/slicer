@@ -1063,6 +1063,7 @@ body.quote-calculating { overflow:hidden; }
 .howto-step h3{margin:7px 0 6px;font-size:16px;letter-spacing:-.3px}
 .howto-step p{margin:0;color:#a4b0c5;font-size:12px;line-height:1.75;word-break:keep-all}
 .howto-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;padding-top:17px;border-top:1px solid #2b3952}
+.howto-day-skip{display:flex;align-items:center;gap:7px;color:#aebbd0;font-size:12px;white-space:nowrap;cursor:pointer}.howto-day-skip input{width:16px;height:16px;margin:0;accent-color:#aebcff}
 .howto-foot>span{display:flex;align-items:center;gap:8px;color:#8f9db4;font-size:11px}
 .howto-foot>span i{display:grid;place-items:center;width:17px;height:17px;border:1px solid #7183bd;border-radius:50%;font-size:10px;font-style:normal;color:#b9c6ff}
 .howto-foot button{height:42px;padding:0 18px;border:0;border-radius:9px;background:linear-gradient(120deg,#aebcff,#8799f5);color:#10182b;font-size:13px;font-weight:850;white-space:nowrap}
