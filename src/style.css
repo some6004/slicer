@@ -2195,7 +2195,7 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 }
 .import-loading-overlay[hidden]{display:none!important}
 .import-loading-dialog{
-  width:20vw;min-width:110px;max-width:210px;
+  width:20vw;min-width:110px;max-width:300px;
   padding:5px;border:1px solid rgba(255,255,255,.8);border-radius:11px;
   background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.3);overflow:hidden;
 }
