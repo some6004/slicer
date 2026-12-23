@@ -577,7 +577,10 @@ function normalizeOnBed(geometry) {
 function autoOrientGeometry(sourceGeometry) {
   const geometry = sourceGeometry.clone();
   const positions = geometry.attributes.position;
-  const triangleCount = Math.floor(positions.count / 3);
+  const sourceIndices = geometry.index;
+  const triangleCount = Math.floor((sourceIndices?.count || positions.count) / 3);
+  const sampleTriangleCount = Math.min(triangleCount, 20000);
+  const sampleStep = triangleCount / Math.max(1, sampleTriangleCount);
   geometry.computeBoundingBox();
   const objectCenter = new THREE.Vector3();
   geometry.boundingBox.getCenter(objectCenter);
@@ -595,11 +598,14 @@ function autoOrientGeometry(sourceGeometry) {
   const inwardNormal = new THREE.Vector3(), faceCenter = new THREE.Vector3();
   const towardCenter = new THREE.Vector3();
 
-  for (let i = 0; i < triangleCount; i++) {
-    const offset = i * 3;
-    a.fromBufferAttribute(positions, offset);
-    b.fromBufferAttribute(positions, offset + 1);
-    d.fromBufferAttribute(positions, offset + 2);
+  for (let sample = 0; sample < sampleTriangleCount; sample++) {
+    const offset = Math.floor(sample * sampleStep) * 3;
+    const ia = sourceIndices ? sourceIndices.getX(offset) : offset;
+    const ib = sourceIndices ? sourceIndices.getX(offset + 1) : offset + 1;
+    const ic = sourceIndices ? sourceIndices.getX(offset + 2) : offset + 2;
+    a.fromBufferAttribute(positions, ia);
+    b.fromBufferAttribute(positions, ib);
+    d.fromBufferAttribute(positions, ic);
     edgeAB.subVectors(b, a);
     edgeAD.subVectors(d, a);
     inwardNormal.crossVectors(edgeAB, edgeAD);
@@ -800,7 +806,8 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   // Use a sampled mesh for thumbnails; the full model remains untouched in the viewer.
   let thumbnailGeometry = null, renderGeometry = geometry;
   const sourcePosition = geometry.attributes.position;
-  const sourceTriangles = Math.floor(sourcePosition.count / 3);
+  const sourceIndices = geometry.index;
+  const sourceTriangles = Math.floor((sourceIndices?.count || sourcePosition.count) / 3);
   const maxThumbnailTriangles = 20000;
   if (sourceTriangles > maxThumbnailTriangles) {
     const sampled = new Float32Array(maxThumbnailTriangles * 9);
@@ -809,10 +816,10 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
     for (let triangle = 0; triangle < maxThumbnailTriangles; triangle++) {
       const first = Math.floor(triangle * stride) * 3;
       for (let vertex = 0; vertex < 3; vertex++) {
-        const index = first + vertex;
-        sampled[offset++] = sourcePosition.getX(index);
-        sampled[offset++] = sourcePosition.getY(index);
-        sampled[offset++] = sourcePosition.getZ(index);
+        const sourceVertex = sourceIndices ? sourceIndices.getX(first + vertex) : first + vertex;
+        sampled[offset++] = sourcePosition.getX(sourceVertex);
+        sampled[offset++] = sourcePosition.getY(sourceVertex);
+        sampled[offset++] = sourcePosition.getZ(sourceVertex);
       }
     }
     thumbnailGeometry = new THREE.BufferGeometry();
