@@ -2987,6 +2987,25 @@ function connectEngine() {
 }
 connectEngine();
 
+// Warm the separate Orca repair Sandbox while the customer is using the trial page.
+// This runs in the background and never blocks file upload or server slicing.
+(async () => {
+  const startedAt = Date.now();
+  try {
+    const response = await fetch('/api/repair-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: location.origin, warmup: true }),
+      cache: 'no-store',
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ready) throw new Error(result.error || '수리 서버 준비 실패');
+    recordDiagnostic('repair-server-warmup-ready', { durationMs: Date.now() - startedAt });
+  } catch (error) {
+    recordDiagnostic('repair-server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
+  }
+})();
+
 window.addEventListener('beforeunload', () => {
   if (animationFrame) cancelAnimationFrame(animationFrame);
   if (session?.dispose) session.dispose();
