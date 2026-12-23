@@ -2174,3 +2174,14 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 .mesh-repair-progress-label strong{color:#a78bfa}
 .mesh-repair-progress-track>span{background:#8b5cf6}
 :root[data-theme=light] .mesh-repair-state.is-partial{color:#b96b08}
+
+
+/* Improve contrast of the non-STL format warning in the file import dialog. */
+#fileImportModal p + p{
+  color:#b42318!important;
+  font-weight:650!important;
+  line-height:1.65!important;
+}
+:root[data-theme="dark"] #fileImportModal p + p{
+  color:#ff8a80!important;
+}
