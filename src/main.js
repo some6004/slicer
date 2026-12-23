@@ -2007,12 +2007,6 @@ function showMeshRepairDialog(entries) {
     };
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
     warning.textContent = '자동 메쉬 수리는 완벽한 복구를 보장하지 않으며, 오류가 남거나 형상이 변형될 수 있습니다. 3D 미리보기에서 반드시 확인하고, 문제가 있으면 모델링 툴에서 직접 수정해 주세요. 수리에 실패한 모델도 업로드될 수 있으나, 메쉬 오류로 견적 산정이 불가할 수 있습니다.';
-    const consent = document.createElement('label');
-    consent.className = 'mesh-repair-consent';
-    consent.style.cssText = 'display:none;align-items:flex-start;gap:10px;margin:14px 0;padding:14px;border:1px solid #d9a441;border-radius:12px;background:#fff8e8;color:#704f1c;font-size:14px;line-height:1.6;';
-    const consentInput = document.createElement('input'); consentInput.type = 'checkbox'; consentInput.style.cssText = 'width:20px;height:20px;flex:0 0 20px;margin-top:2px;';
-    const consentText = document.createElement('span'); consentText.textContent = '당사의 자동 수리는 완벽한 복구를 보장하지 않으며, 잔여 오류와 형상 변형에 대한 최종 확인 및 필요한 수정은 고객 책임입니다.';
-    consent.append(consentInput, consentText);
     const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
     const repair = document.createElement('button'); repair.type = 'button'; repair.className = 'mesh-repair-submit'; repair.textContent = '자동수리 및 업로드';
@@ -2050,7 +2044,7 @@ function showMeshRepairDialog(entries) {
       });
       cards.set(entry, { card, state });
     }
-    dialog.append(close, eyebrow, title, lead, summary, list, progress, warning, consent, actions);
+    dialog.append(close, eyebrow, title, lead, summary, list, progress, warning, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
@@ -2071,11 +2065,6 @@ function showMeshRepairDialog(entries) {
     repair.addEventListener('click', async () => {
       if (!entries.length) return;
       if (repair.dataset.phase === 'upload') {
-        if (consentInput.checked === false && consent.style.display !== 'none') {
-          consentText.textContent = '업로드하려면 잔여 오류와 형상 확인에 동의해 주세요.';
-          consentText.style.fontWeight = '700';
-          return;
-        }
         finish({ proceed: true, failed: entries.filter(x => x.repairResult && !x.repairResult.ok) });
         return;
       }
@@ -2119,8 +2108,7 @@ function showMeshRepairDialog(entries) {
       const partial = entries.filter(x => x.repairResult?.partial).length;
       const clean = entries.filter(x => !x.needsRepair).length;
       if (partial) {
-        lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있습니다. 3D 미리보기에서 형상을 반드시 확인한 뒤 동의하고 업로드해 주세요.';
-        consent.style.display = 'flex';
+        lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있으므로 3D 미리보기에서 형상을 확인해 주세요.';
       } else {
         lead.textContent = failed
           ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
@@ -2129,7 +2117,7 @@ function showMeshRepairDialog(entries) {
       repair.disabled = false; cancel.disabled = false; close.disabled = false;
       if (failed || partial) {
         repair.dataset.phase = 'upload';
-        repair.textContent = partial ? '확인 동의 후 업로드' : '정상·복구된 모델만 업로드';
+        repair.textContent = '업로드';
         if (failed && !succeeded) repair.classList.add('is-limited');
       } else finish({ proceed: true, failed: [] });
     });
