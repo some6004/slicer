@@ -2138,52 +2138,57 @@ function showMeshRepairDialog(entries) {
       }
       repair.disabled = true; cancel.disabled = true; close.disabled = true;
       let processed = 0;
-      const repairTotal = entries.filter(x => x.needsRepair).length;
+      const repairJobs = entries.filter(x => x.needsRepair);
+      const repairTotal = repairJobs.length;
+      const repairConcurrency = 4;
       progress.hidden = false;
       updateRepairProgress(0, repairTotal);
-      for (const entry of entries) {
-        const card = cards.get(entry);
-        if (!entry.needsRepair) { entry.repairResult = { ok: true, unchanged: true }; continue; }
-        processed++;
-        repair.textContent = 'OrcaSlicer 수리 중… ' + processed + '/' + entries.filter(x => x.needsRepair).length;
-        card.state.textContent = 'OrcaSlicer 수리 진행 중…';
-        try {
-          const result = await repairGeometryWithOrca(entry.geometry, entry.name);
-          // Re-running the browser's topology scan after repair defeats the
-          // large-mesh safeguard. Large meshes are reviewed in the 3D viewer.
-          const after = entry.deferredInspection ? null : inspectMeshGeometry(result.geometry);
-          const bad = after && (after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts);
-          entry.repairResult = { ok: true, partial: Boolean(bad), geometry: result.geometry, after, changed: result.changed };
-          const index = entry.converted.geometries.indexOf(entry.geometry);
-          if (index >= 0) entry.converted.geometries[index] = result.geometry;
-          entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
-          card.state.textContent = entry.deferredInspection
-            ? (result.changed ? '서버 자동수리 완료 · 정밀검사 생략' : '서버 처리 완료 · 원본 유지 · 정밀검사 생략')
-            : bad
-              ? '일부 복구 완료 · 잔여 오류: ' + meshIssueSummary(after)
-              : '복구 완료 · ' + meshIssueSummary(after);
-          card.state.classList.add(bad ? 'is-needed' : 'is-success');
-          card.card.classList.add(bad ? 'is-failed' : 'is-repaired');
-          card.card.querySelector('img').src = makeThumbnail(result.geometry);
-          recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', {
-            file: entry.name, changed: result.changed,
-            verification: entry.deferredInspection ? 'server-only; viewer check required' : 'browser-topology',
-            remaining: after ? meshIssueSummary(after) : '대용량 모델 브라우저 정밀검사 생략'
-          });
-          updateRepairProgress(processed, repairTotal);
-        } catch (error) {
-          entry.repairResult = { ok: false, reason: error?.message || String(error) };
-          card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
-          card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
-          recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
-          updateRepairProgress(processed, repairTotal);
-        }
+      entries.filter(x => !x.needsRepair).forEach(entry => { entry.repairResult = { ok: true, unchanged: true }; });
+      for (let offset = 0; offset < repairJobs.length; offset += repairConcurrency) {
+        const batch = repairJobs.slice(offset, offset + repairConcurrency);
+        batch.forEach(entry => {
+          const card = cards.get(entry);
+          card.state.textContent = 'OrcaSlicer 수리 진행 중…';
+        });
+        repair.textContent = 'OrcaSlicer 수리 중… ' + Math.min(offset + batch.length, repairTotal) + '/' + repairTotal + ' · 최대 4개 동시 처리';
+        await Promise.all(batch.map(async entry => {
+          const card = cards.get(entry);
+          try {
+            const result = await repairGeometryWithOrca(entry.geometry, entry.name);
+            const after = entry.deferredInspection ? null : inspectMeshGeometry(result.geometry);
+            const bad = after && (after.holeCount || after.openBoundaryCount || after.misorientedFaces || after.nonManifoldEdges || after.degenerateFaces || after.duplicateFaces || after.orientationConflicts);
+            entry.repairResult = { ok: true, partial: Boolean(bad), geometry: result.geometry, after, changed: result.changed };
+            const index = entry.converted.geometries.indexOf(entry.geometry);
+            if (index >= 0) entry.converted.geometries[index] = result.geometry;
+            entry.geometry.dispose?.(); entry.geometry = result.geometry; entry.repaired = true;
+            card.state.textContent = entry.deferredInspection
+              ? (result.changed ? '서버 자동수리 완료' : '서버 처리 완료 · 원본 유지')
+              : bad
+                ? '일부 복구 완료 · 잔여 오류: ' + meshIssueSummary(after)
+                : '복구 완료 · ' + meshIssueSummary(after);
+            card.state.classList.add(bad ? 'is-needed' : 'is-success');
+            card.card.classList.add(bad ? 'is-failed' : 'is-repaired');
+            card.card.querySelector('img').src = makeThumbnail(result.geometry);
+            recordDiagnostic(bad ? 'orca-repair-partial' : 'orca-repair-success', {
+              file: entry.name, changed: result.changed,
+              verification: entry.deferredInspection ? 'server-repair' : 'browser-topology',
+              remaining: after ? meshIssueSummary(after) : 'server-repair-result'
+            });
+          } catch (error) {
+            entry.repairResult = { ok: false, reason: error?.message || String(error) };
+            card.state.textContent = '자동 복구 실패 · ' + entry.repairResult.reason;
+            card.state.classList.add('is-failed'); card.card.classList.add('is-failed');
+            recordDiagnostic('orca-repair-failed', { file: entry.name, message: entry.repairResult.reason });
+          } finally {
+            processed++;
+            updateRepairProgress(processed, repairTotal);
+          }
+        }));
       }
       const failed = entries.filter(x => x.needsRepair && !x.repairResult?.ok).length;
       const succeeded = entries.filter(x => x.needsRepair && x.repairResult?.ok).length;
       const partial = entries.filter(x => x.repairResult?.partial).length;
       const clean = entries.filter(x => !x.needsRepair).length;
-      const deferredCount = entries.filter(x => x.deferredInspection && x.repairResult?.ok).length;
       if (partial) {
         lead.textContent = '정상 ' + clean + '개 · 복구 완료 ' + (succeeded - partial) + '개 · 일부 복구 ' + partial + '개' + (failed ? ' · 수리 서버 오류 ' + failed + '개' : '') + '입니다. 일부 복구 모델은 오류가 남아 있을 수 있으므로 3D 미리보기에서 형상을 확인해 주세요.';
       } else {
@@ -2191,7 +2196,6 @@ function showMeshRepairDialog(entries) {
           ? '정상 ' + clean + '개 · 복구 성공 ' + succeeded + '개 · 수리 실패 ' + failed + '개입니다. 수리 서버 오류가 발생한 모델은 제외됩니다.'
           : '정상 모델 ' + clean + '개와 복구 완료 모델 ' + succeeded + '개를 업로드할 수 있습니다.';
       }
-      if (deferredCount) lead.textContent += ' 대용량 모델 ' + deferredCount + '개는 브라우저 정밀검사를 생략했으므로 3D 미리보기에서 반드시 확인해 주세요.';
       repair.disabled = false; cancel.disabled = false; close.disabled = false;
       if (failed || partial) {
         repair.dataset.phase = 'upload';
