@@ -750,13 +750,13 @@ function splitConnectedComponents(sourceGeometry) {
 }
 
 function calculateSurfaceArea(geometry) {
-  const p = geometry.attributes.position;
+  const p = geometry.attributes.position, values = p.array, stride = p.itemSize;
   let area = 0;
   for (let i = 0; i < p.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(p, i);
-    const b = new THREE.Vector3().fromBufferAttribute(p, i + 1);
-    const c = new THREE.Vector3().fromBufferAttribute(p, i + 2);
-    area += new THREE.Vector3().crossVectors(b.sub(a), c.sub(a)).length() / 2;
+    const a = i * stride, b = (i + 1) * stride, c = (i + 2) * stride;
+    const abx = values[b] - values[a], aby = values[b + 1] - values[a + 1], abz = values[b + 2] - values[a + 2];
+    const acx = values[c] - values[a], acy = values[c + 1] - values[a + 1], acz = values[c + 2] - values[a + 2];
+    area += Math.hypot(aby * acz - abz * acy, abz * acx - abx * acz, abx * acy - aby * acx) / 2;
   }
   return area;
 }
@@ -783,7 +783,33 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
   const ctx = canvas.getContext('2d');
-  if (!renderer || !geometry?.attributes?.position?.count) return canvas.toDataURL('image/png');
+  if (!renderer || !ctx || !geometry?.attributes?.position?.count) return canvas.toDataURL('image/png');
+
+  // Use a sampled mesh for thumbnails; the full model remains untouched in the viewer.
+  let thumbnailGeometry = null, renderGeometry = geometry;
+  const sourcePosition = geometry.attributes.position;
+  const sourceTriangles = Math.floor(sourcePosition.count / 3);
+  const maxThumbnailTriangles = 20000;
+  if (sourceTriangles > maxThumbnailTriangles) {
+    const sampled = new Float32Array(maxThumbnailTriangles * 9);
+    const stride = sourceTriangles / maxThumbnailTriangles;
+    let offset = 0;
+    for (let triangle = 0; triangle < maxThumbnailTriangles; triangle++) {
+      const first = Math.floor(triangle * stride) * 3;
+      for (let vertex = 0; vertex < 3; vertex++) {
+        const index = first + vertex;
+        sampled[offset++] = sourcePosition.getX(index);
+        sampled[offset++] = sourcePosition.getY(index);
+        sampled[offset++] = sourcePosition.getZ(index);
+      }
+    }
+    thumbnailGeometry = new THREE.BufferGeometry();
+    thumbnailGeometry.setAttribute('position', new THREE.BufferAttribute(sampled, 3));
+    thumbnailGeometry.computeVertexNormals();
+    thumbnailGeometry.computeBoundingBox();
+    thumbnailGeometry.computeBoundingSphere();
+    renderGeometry = thumbnailGeometry;
+  }
 
   const { box } = geometryBounds(geometry);
   const center = new THREE.Vector3();
@@ -814,7 +840,7 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
     roughness: 0.68,
     side: THREE.DoubleSide
   });
-  const previewMesh = new THREE.Mesh(geometry, previewMaterial);
+  const previewMesh = new THREE.Mesh(renderGeometry, previewMaterial);
   previewScene.add(previewMesh);
 
   const previewCamera = new THREE.PerspectiveCamera(34, width / height, Math.max(0.01, radius / 1000), radius * 20);
@@ -848,6 +874,7 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
     renderer.toneMapping = previousToneMapping;
     target.dispose();
     previewMaterial.dispose();
+    thumbnailGeometry?.dispose();
   }
   return canvas.toDataURL('image/png');
 }
@@ -925,7 +952,7 @@ function fitCamera() {
 }
 
 function isWithinBuildVolume(g){const s=geometryBounds(g).size,m=getMachineConfig();return s.x<=m.bedX+.01&&s.y<=m.bedY+.01&&s.z<=m.bedZ+.01;}
-function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
+function applyScaleToPart(p,refresh=true){const n=p.baseGeometry.clone(),v=p.scalePercent||{x:100,y:100,z:100};n.scale(v.x/100,v.y/100,v.z/100);n.computeBoundingBox();n.computeVertexNormals();if(p.geometry&&p.geometry!==p.baseGeometry)p.geometry.dispose();p.geometry=n;p.thumbnail=makeThumbnail(n);p.volume=calculateVolume(n);p.surfaceArea=calculateSurfaceArea(n);p.quote=null;p.quoteError=null;if(refresh&&p.id===activePartId)renderActivePart();updateViewerOverlay();invalidateQuotes();}
 function splitSelectedPart(axis,cutValue){
  const source=getSelectedPart();if(!source)return;
  const bounds=geometryBounds(source.geometry),coord=axis;
@@ -1733,7 +1760,8 @@ function createPartsFromGeometries(fileName, sourceGeometries, splitModels = tru
     const part = {
       id: nextPartId++, fileId, fileName, filePartCount, name,
       originalGeometry: sourceGeometry,
-      baseGeometry: autoGeometry.clone(),
+      // The displayed mesh and base mesh are identical until the first edit.
+      baseGeometry: autoGeometry,
       scalePercent: {x:100,y:100,z:100}, uniformScale: true,
       geometry: autoGeometry, orientationMode: 'auto',
       thumbnail: makeThumbnail(autoGeometry, readOptions().colorHex),
@@ -2874,39 +2902,50 @@ document.querySelector('#reset').addEventListener('click', async () => {
 
 
 /* IndexedDB autosave: persist geometry, options, quotes and camera state locally. */
-const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = 'current-work';
+const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = 'current-work-v2', LEGACY_DRAFT_KEY = 'current-work';
 let draftSaveTimer = null, draftSaveInProgress = false, draftSaveQueued = false, draftRestoring = false, draftDirty = false;
 if (orbitControls) orbitControls.addEventListener('change', scheduleDraftSave);
 function openDraftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DRAFT_DB_NAME,DRAFT_DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(DRAFT_STORE))r.result.createObjectStore(DRAFT_STORE);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-async function readDraft(){const db=await openDraftDB();return new Promise((resolve,reject)=>{const r=db.transaction(DRAFT_STORE,'readonly').objectStore(DRAFT_STORE).get(DRAFT_KEY);r.onsuccess=()=>{db.close();resolve(r.result||null);};r.onerror=()=>{db.close();reject(r.error);};});}
+async function readDraft(){const db=await openDraftDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');const store=tx.objectStore(DRAFT_STORE);const r=store.get(DRAFT_KEY);store.delete(LEGACY_DRAFT_KEY);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);tx.oncomplete=()=>db.close();tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||r.error||new Error('임시 저장 읽기 실패'));};});}
 async function writeDraft(data){const db=await openDraftDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).put(data,DRAFT_KEY);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error('저장 실패'));};});}
-async function clearDraftStorage(){try{const db=await openDraftDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).delete(DRAFT_KEY);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);});db.close();}catch(e){console.warn('임시 저장 삭제 실패',e);}}
+async function clearDraftStorage(){try{const db=await openDraftDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DRAFT_STORE,'readwrite');const store=tx.objectStore(DRAFT_STORE);store.delete(DRAFT_KEY);store.delete(LEGACY_DRAFT_KEY);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error);});db.close();}catch(e){console.warn('임시 저장 삭제 실패',e);}}
 function updateDraftStatus(message,savedAt){const el=document.getElementById('draftStatus');if(!el)return;const label=el.querySelector('span:last-child');if(label)label.textContent=message;el.classList.toggle('is-saved',!!savedAt);if(savedAt)el.title='마지막 저장: '+new Date(savedAt).toLocaleString('ko-KR');else el.removeAttribute('title');}
-function serializeGeometry(g){const attributes={};for(const [name,a] of Object.entries(g.attributes))attributes[name]={itemSize:a.itemSize,normalized:a.normalized,arrayType:a.array.constructor.name,array:a.array.slice()};return {attributes,index:g.index?{arrayType:g.index.array.constructor.name,array:g.index.array.slice()}:null,groups:g.groups.map(x=>({...x}))};}
+function serializeGeometry(g){const attributes={};for(const [name,a] of Object.entries(g.attributes))attributes[name]={itemSize:a.itemSize,normalized:a.normalized,arrayType:a.array.constructor.name,array:a.array};return {attributes,index:g.index?{arrayType:g.index.array.constructor.name,array:g.index.array}:null,groups:g.groups.map(x=>({...x}))};}
 function typedArrayFrom(type,values){const types={Float32Array,Float64Array,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array};return new (types[type]||Float32Array)(values);}
 function deserializeGeometry(d){const g=new THREE.BufferGeometry();for(const [name,a] of Object.entries(d.attributes||{}))g.setAttribute(name,new THREE.BufferAttribute(typedArrayFrom(a.arrayType,a.array),a.itemSize,a.normalized));if(d.index)g.setIndex(new THREE.BufferAttribute(typedArrayFrom(d.index.arrayType,d.index.array),1));for(const x of d.groups||[])g.addGroup(x.start,x.count,x.materialIndex);g.computeBoundingBox();g.computeBoundingSphere();if(!g.attributes.normal&&g.attributes.position)g.computeVertexNormals();return g;}
 function collectDraftSnapshot(){
  const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input,#machineName,#bedSizeX,#bedSizeY,#bedSizeZ,#nozzleDiameter').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
- const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:serializeGeometry(p.baseGeometry),geometry:serializeGeometry(p.geometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null,sliceCacheKey:p.sliceCacheKey||null,sliceMetrics:p.sliceMetrics?{...p.sliceMetrics}:null}));
+ const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:(p.orientationMode||'auto')==='auto'?null:serializeGeometry(p.baseGeometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null,sliceCacheKey:p.sliceCacheKey||null,sliceMetrics:p.sliceMetrics?{...p.sliceMetrics}:null}));
  return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'dark'};
 }
 async function saveDraftNow(){
  if(draftRestoring||!engineReady||busy){if(busy)draftSaveQueued=true;return;}if(!parts.length&&!draftDirty)return;if(draftSaveInProgress){draftSaveQueued=true;return;}
- draftSaveInProgress=true;try{const snap=collectDraftSnapshot();await writeDraft(snap);updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);}catch(e){console.warn('임시 저장 실패',e);updateDraftStatus('임시 저장 실패 · 브라우저 저장 공간을 확인해 주세요');}finally{draftSaveInProgress=false;if(draftSaveQueued){draftSaveQueued=false;scheduleDraftSave();}}
+ const geometryBytes=parts.reduce((total,p)=>total+(p.originalGeometry?.attributes?.position?.array?.byteLength||0)+((p.orientationMode||'auto')==='auto'?0:(p.baseGeometry?.attributes?.position?.array?.byteLength||0)),0);
+ if(geometryBytes>64*1024*1024){draftDirty=false;updateDraftStatus('대용량 모델은 메모리 보호를 위해 자동 임시 저장을 건너뜁니다.');return;}
+ draftSaveInProgress=true;try{const snap=collectDraftSnapshot();await writeDraft(snap);draftDirty=false;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);}catch(e){console.warn('임시 저장 실패',e);updateDraftStatus('임시 저장 실패 · 브라우저 저장 공간을 확인해 주세요');}finally{draftSaveInProgress=false;if(draftSaveQueued){draftSaveQueued=false;scheduleDraftSave();}}
 }
 function scheduleDraftSave(){if(draftRestoring||!engineReady)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,350);}
 function restoreDraftSnapshot(snap){
- draftRestoring=true;try{
-  for(const [id,value] of Object.entries(snap.fields||{})){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!value;else el.value=value;}
-  const color=snap.fields?.color;if(color){const btn=Array.from(document.querySelectorAll('#colorMenu [data-color]')).find(x=>x.dataset.color===color);const hex=btn?.dataset.hex||snap.parts?.find(x=>x.options)?.options?.colorHex||'#c4c8ce';syncColorPicker(color,hex);}
-  parts=(snap.parts||[]).map(p=>({...p,originalGeometry:deserializeGeometry(p.originalGeometry),baseGeometry:deserializeGeometry(p.baseGeometry),geometry:deserializeGeometry(p.geometry),thumbnail:'',quote:p.quote||null}));
-  activePartId=snap.activePartId??parts[0]?.id??null;sourceFileCount=snap.sourceFileCount||0;nextPartId=snap.nextPartId||parts.reduce((n,p)=>Math.max(n,p.id),0)+1;quoteOptionsKey=snap.quoteOptionsKey||'';
-  renderQuoteList();updateFileMeta();renderActivePart();
-  if(snap.camera&&camera&&orbitControls){camera.position.fromArray(snap.camera.position);camera.quaternion.fromArray(snap.camera.quaternion);camera.zoom=snap.camera.zoom||1;camera.updateProjectionMatrix();orbitControls.target.fromArray(snap.camera.target);orbitControls.update();}
-  document.querySelector('#quoteTimestamp').textContent=snap.quoteTimestamp||'';applyTheme(snap.theme||'dark');if(scene)scene.background=new THREE.Color((snap.theme||'dark')==='light'?'#e5e7eb':'#111827');
-  renderQuoteList();updateQuoteButton();draftDirty=true;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);setStatus('임시 저장된 작업을 불러왔습니다.','success');
- }finally{draftRestoring=false;}
-}
+  draftRestoring=true;try{
+   for(const [id,value] of Object.entries(snap.fields||{})){const el=document.getElementById(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!value;else el.value=value;}
+   const color=snap.fields?.color;if(color){const btn=Array.from(document.querySelectorAll('#colorMenu [data-color]')).find(x=>x.dataset.color===color);const hex=btn?.dataset.hex||snap.parts?.find(x=>x.options)?.options?.colorHex||'#c4c8ce';syncColorPicker(color,hex);}
+   parts=(snap.parts||[]).map(p=>{
+    const originalGeometry=deserializeGeometry(p.originalGeometry);
+    const orientationMode=p.orientationMode||'auto';
+    const baseGeometry=p.baseGeometry?deserializeGeometry(p.baseGeometry):orientationMode==='auto'?autoOrientGeometry(originalGeometry):originalGeometry.clone();
+    const scale=p.scalePercent||{x:100,y:100,z:100};
+    const isUnscaled=(scale.x??100)===100&&(scale.y??100)===100&&(scale.z??100)===100;
+    let geometry=baseGeometry;
+    if(!isUnscaled){geometry=baseGeometry.clone();geometry.scale((scale.x??100)/100,(scale.y??100)/100,(scale.z??100)/100);geometry.computeBoundingBox();geometry.computeBoundingSphere();geometry.computeVertexNormals();}
+    return {...p,originalGeometry,baseGeometry,geometry,orientationMode,thumbnail:'',quote:p.quote||null};
+   });
+   activePartId=snap.activePartId??parts[0]?.id??null;sourceFileCount=snap.sourceFileCount||0;nextPartId=snap.nextPartId||parts.reduce((n,p)=>Math.max(n,p.id),0)+1;quoteOptionsKey=snap.quoteOptionsKey||'';
+   renderQuoteList();updateFileMeta();renderActivePart();
+   if(snap.camera&&camera&&orbitControls){camera.position.fromArray(snap.camera.position);camera.quaternion.fromArray(snap.camera.quaternion);camera.zoom=snap.camera.zoom||1;camera.updateProjectionMatrix();orbitControls.target.fromArray(snap.camera.target);orbitControls.update();}
+   document.querySelector('#quoteTimestamp').textContent=snap.quoteTimestamp||'';applyTheme(snap.theme||'dark');if(scene)scene.background=new THREE.Color((snap.theme||'dark')==='light'?'#e5e7eb':'#111827');
+   renderQuoteList();updateQuoteButton();draftDirty=true;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);setStatus('임시 저장된 작업을 불러왔습니다.','success');
+  }finally{draftRestoring=false;}
+ }
 function showDraftChoice(snap){
  const overlay=document.createElement('div');overlay.className='draft-restore-overlay';
  const box=document.createElement('section');box.className='draft-restore-dialog';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
