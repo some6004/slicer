@@ -2233,7 +2233,7 @@ body.import-loading-open{overflow:hidden}
 .mesh-repair-switch input:checked+span::after{transform:translateX(16px)}
 .mesh-repair-switch input:focus-visible+span{outline:2px solid #a78bfa;outline-offset:3px}
 .mesh-repair-switch input:disabled{cursor:wait}
-.mesh-repair-card-actions .mesh-repair-remove{min-width:62px;min-height:29px;padding:0 6px;font-size:10px}
+.mesh-repair-card-actions .mesh-repair-remove{position:static;right:auto;bottom:auto;min-width:62px;min-height:29px;padding:0 6px;font-size:10px}
 :root[data-theme=light] .mesh-repair-summary{background:#f5f1ff;border-color:#d7c9ff;color:#30245b}
 :root[data-theme=light] .mesh-repair-summary span{color:#67579a}
 :root[data-theme=light] .mesh-repair-toggle-text{color:#475467}
