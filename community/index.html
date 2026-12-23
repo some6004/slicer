@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff">
+<meta name="description" content="단추연구소 문의게시판"><link rel="icon" type="image/svg+xml" href="/danchu-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/marketing.css"><link rel="stylesheet" href="/src/community.css"><title>문의게시판 | 단추연구소</title></head>
+<body data-board="inquiry">
+<div data-shared-header></div><main class="community-main">
+<section class="community-intro"><p class="community-kicker">DANCHU LAB · COMMUNITY</p><h1>단추연구소는 여러분들의 피드백을 기다립니다.</h1><p class="community-description">단추연구소는 여러분과 함께 더 편리한 3D 프린팅 업무 환경을 만들어갑니다. 사용 중 불편했던 점부터 새로운 아이디어와 업계 이야기까지 자유롭게 나눠주세요.</p></section>
+<nav class="community-tabs" aria-label="소통공간 게시판"><a class="is-active" href="/community/" aria-current="page">문의게시판</a><a href="/community/industry/">업계 커뮤니티</a></nav>
+<section class="board-section"><div class="board-heading"><div><h2>문의게시판</h2><p>사용 중 궁금한 점, 예상치 못한 오류, 더 나은 기능을 위한 제안까지 편하게 남겨주세요. 작성한 닉네임만 표시되며 비공개 글은 작성자와 관리자만 열람할 수 있습니다.</p></div><div class="board-actions"><button class="board-admin-button" id="adminModeButton" type="button">관리자 열람</button><button class="board-write-button" id="writeButton" type="button">글쓰기 ＋</button></div></div>
+<div class="admin-mode-note" id="adminModeNote" hidden>관리자 열람 모드가 활성화되었습니다.</div><div class="board-list-head"><span>게시글</span><span id="postCount">불러오는 중</span></div><div class="board-list" id="boardList" aria-live="polite"><div class="board-loading">게시글을 불러오고 있습니다.</div></div></section>
+</main><div data-shared-footer></div>
+<dialog class="board-dialog" id="writeDialog"><form id="writeForm" class="dialog-sheet">
+<div class="dialog-heading"><div><span class="dialog-kicker">WRITE</span><h2 id="writeDialogTitle">문의 남기기</h2></div><button type="button" class="dialog-close" data-close="writeDialog">×</button></div>
+<label class="board-field"><span>닉네임</span><input id="writeNickname" maxlength="24" required placeholder="닉네임을 입력하세요"></label><p class="field-hint">‘단추연구소’는 관리자 전용 닉네임입니다. 관리자 특수 암호를 입력한 경우에만 사용할 수 있습니다.</p>
+<label class="board-field"><span>제목</span><input id="writeTitle" maxlength="100" required></label><label class="board-field"><span>내용</span><textarea id="writeContent" rows="7" maxlength="10000" required></textarea></label>
+<label class="board-field"><span id="writePasswordLabel">비밀번호</span><input id="writePassword" type="password" minlength="4" maxlength="72" autocomplete="new-password" required placeholder="수정·삭제 및 비공개 글 열람에 사용합니다"></label>
+<label class="private-choice"><input id="writePrivate" type="checkbox"><span><b>비공개 문의</b><small>작성자와 관리자만 본문을 확인할 수 있습니다.</small></span></label><p class="dialog-error" id="writeError" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="dialog-cancel" data-close="writeDialog">취소</button><button type="submit" class="dialog-submit" id="writeSubmit">등록하기</button></div></form></dialog>
+<dialog class="board-dialog" id="adminDialog"><form id="adminForm" class="dialog-sheet dialog-sheet-compact">
+<div class="dialog-heading"><div><span class="dialog-kicker">ADMIN ACCESS</span><h2>관리자 열람</h2></div><button type="button" class="dialog-close" data-close="adminDialog">×</button></div><p class="dialog-description">관리자 특수 암호를 입력하면 비공개 문의를 포함한 게시글을 확인할 수 있습니다.</p>
+<label class="board-field"><span>관리자 암호</span><input id="adminPassword" type="password" required autocomplete="current-password"></label><p class="dialog-error" id="adminError" role="alert"></p><div class="dialog-actions"><button type="button" class="dialog-cancel" data-close="adminDialog">취소</button><button type="submit" class="dialog-submit">확인</button></div></form></dialog>
+<dialog class="board-dialog" id="readDialog"><div class="dialog-sheet">
+<div class="dialog-heading"><div><span class="dialog-kicker">POST</span><h2 id="readTitle">게시글</h2></div><button type="button" class="dialog-close" data-close="readDialog">×</button></div>
+<div id="readLocked" hidden><p class="dialog-description">비공개 문의입니다. 작성 시 입력한 비밀번호를 입력해 주세요.</p><form id="unlockForm"><label class="board-field"><span>비밀번호</span><input id="readPassword" type="password" required autocomplete="current-password"></label><p class="dialog-error" id="readError" role="alert"></p><div class="dialog-actions"><button type="button" class="dialog-cancel" data-close="readDialog">닫기</button><button type="submit" class="dialog-submit">확인</button></div></form></div>
+<article id="readContent" hidden><div class="read-meta" id="readMeta"></div><div class="read-body" id="readBody"></div><p class="dialog-error" id="readActionError" role="alert"></p><div class="dialog-actions read-actions"><button type="button" class="dialog-cancel" data-close="readDialog">닫기</button><button type="button" class="dialog-secondary" id="editButton">수정</button><button type="button" class="dialog-danger" id="deleteButton">삭제</button></div></article>
+</div></dialog>
+<script type="module" src="/src/community.js"></script></body></html>
