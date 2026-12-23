@@ -1912,7 +1912,8 @@ async function repairGeometryWithOrca(geometry, name) {
   // The Blob owns the request payload now; release temporary references before awaiting the network.
   buffer = null;
   exported = null;
-  const response = await fetch('/api/experience-repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+  if (!repairUrl) throw new Error('수리 서버 주소를 확인할 수 없습니다.');
+  const response = await fetch(repairUrl.replace(/\/+$/, '') + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
   if (!response.ok) {
     let message = 'OrcaSlicer 수리 실패 (' + response.status + ')';
     try { const detail = await response.json(); message = detail.detail || message; } catch {}
