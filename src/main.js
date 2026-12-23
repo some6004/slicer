@@ -1903,20 +1903,46 @@ async function repairGeometryWithOrca(geometry, name) {
   if (exported instanceof ArrayBuffer) buffer = exported;
   else if (exported.byteOffset === 0 && exported.byteLength === exported.buffer.byteLength) buffer = exported.buffer;
   else buffer = exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
-  const tokenResponse = await fetch('/api/repair-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin }) });
+
+  const tokenResponse = await fetch('/api/repair-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ origin: location.origin }),
+    cache: 'no-store',
+  });
   if (!tokenResponse.ok) throw new Error('수리 인증을 발급하지 못했습니다. (' + tokenResponse.status + ')');
-  const { token, repairUrl } = await tokenResponse.json();
-  const form = new FormData();
-  const uploadBlob = new Blob([buffer], { type: 'model/stl' });
-  form.append('file', uploadBlob, (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl');
-  // The Blob owns the request payload now; release temporary references before awaiting the network.
+  const { token } = await tokenResponse.json();
+  if (!token) throw new Error('수리 인증 정보가 올바르지 않습니다.');
+
+  const safeName = (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl';
+  const uploadFile = new File([buffer], safeName, { type: 'model/stl' });
+  // The Blob upload bypasses Vercel's function request-body size limit.
   buffer = null;
   exported = null;
-  if (!repairUrl) throw new Error('수리 서버 주소를 확인할 수 없습니다.');
-  const response = await fetch(repairUrl.replace(/\/+$/, '') + '/repair', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form });
+  recordDiagnostic('repair-blob-upload-start', { size: uploadFile.size });
+  const uploaded = await uploadToBlob('repair/' + crypto.randomUUID() + '-' + safeName, uploadFile, {
+    access: 'private',
+    handleUploadUrl: '/api/repair-upload',
+    multipart: uploadFile.size > 5 * 1024 * 1024,
+    onUploadProgress: event => {
+      recordDiagnostic('repair-blob-upload-progress', { percentage: Math.round(event.percentage || 0) });
+    },
+  });
+  if (!uploaded?.pathname) throw new Error('수리용 STL 업로드가 완료되지 않았습니다.');
+  recordDiagnostic('repair-blob-upload-complete', { pathname: uploaded.pathname, size: uploaded.size });
+
+  const response = await fetch('/api/experience-repair', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + token,
+    },
+    body: JSON.stringify({ pathname: uploaded.pathname }),
+    cache: 'no-store',
+  });
   if (!response.ok) {
     let message = '서버 수리 실패 (' + response.status + ')';
-    try { const detail = await response.json(); message = detail.detail || message; } catch {}
+    try { const detail = await response.json(); message = detail.error || detail.detail || message; } catch {}
     throw new Error(message);
   }
   if (response.headers.get('X-Repair-Verified') !== 'true') {
