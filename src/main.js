@@ -2151,7 +2151,6 @@ function showMeshRepairDialog(entries) {
       });
     };
 
-    const warning = null;
     const actions = document.createElement('div');
     actions.className = 'mesh-repair-actions';
 
@@ -2200,7 +2199,6 @@ function showMeshRepairDialog(entries) {
       repair.disabled = entries.length === 0;
     };
 
-    const cardsByEntry = new Map();
     for (const entry of entries) {
       const card = document.createElement('article');
       card.className = 'mesh-repair-card';
@@ -2288,7 +2286,6 @@ function showMeshRepairDialog(entries) {
       });
 
       cards.set(entry, { card, state, toggle, remove });
-      cardsByEntry.set(entry, card);
     }
 
     updateSummary();
@@ -2325,6 +2322,7 @@ function showMeshRepairDialog(entries) {
       }
 
       const repairJobs = selectedEntries();
+      const repairQueue = [...repairJobs];
       if (!repairJobs.length) {
         lead.textContent = '수리하지 않은 모델은 원본 형상 그대로 업로드합니다. 3D 미리보기에서 확인해 주세요.';
         finish({ proceed: true, failed: [] });
@@ -2361,7 +2359,7 @@ function showMeshRepairDialog(entries) {
 
       const repairWorker = async () => {
         while (true) {
-          const entry = repairJobs.shift();
+          const entry = repairQueue.shift();
           if (!entry) return;
           const card = cards.get(entry);
           card.state.textContent = '모델 수정 중…';
