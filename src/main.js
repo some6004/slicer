@@ -2006,12 +2006,12 @@ function showMeshRepairDialog(entries) {
       progressFill.style.width = percent + '%';
     };
     const warning = document.createElement('div'); warning.className = 'mesh-repair-warning';
-    warning.textContent = '자동 메쉬 수리는 오류를 보정하는 기능으로, 원본 모델을 완벽하게 복구하거나 설계 의도를 보장하지 않습니다. 수리 후에도 구멍·면 뒤집힘 등 오류가 남거나 형상이 변형될 수 있으므로 업로드 후 3D 미리보기에서 전체 형상과 세부 구조를 반드시 확인해 주세요. 문제가 있거나 원본 설계와 다르면 견적·주문을 진행하지 말고 Blender, Fusion 360 등 모델링 툴에서 직접 수정하는 것을 권장합니다. 수리 서버 오류로 복구 결과를 받지 못한 모델은 업로드 대상에서 제외됩니다.';
+    warning.textContent = '자동 메쉬 수리는 완벽한 복구를 보장하지 않으며, 오류가 남거나 형상이 변형될 수 있습니다. 3D 미리보기에서 반드시 확인하고, 문제가 있으면 모델링 툴에서 직접 수정해 주세요. 수리 실패 모델은 업로드되지 않습니다.';
     const consent = document.createElement('label');
     consent.className = 'mesh-repair-consent';
     consent.style.cssText = 'display:none;align-items:flex-start;gap:10px;margin:14px 0;padding:14px;border:1px solid #d9a441;border-radius:12px;background:#fff8e8;color:#704f1c;font-size:14px;line-height:1.6;';
     const consentInput = document.createElement('input'); consentInput.type = 'checkbox'; consentInput.style.cssText = 'width:20px;height:20px;flex:0 0 20px;margin-top:2px;';
-    const consentText = document.createElement('span'); consentText.textContent = '당사의 자동 메쉬 수리는 출력 가능 형태를 위한 보정 기능으로, 모든 오류의 완전한 제거 또는 원본 설계의 완벽한 복원을 보장하지 않습니다. 수리 후에도 잔여 오류나 형상 변형이 발생할 수 있으며, 최종 모델의 형상 및 출력 적합성 확인과 필요한 추가 수정은 고객의 확인이 필요합니다.';
+    const consentText = document.createElement('span'); consentText.textContent = '당사의 자동 수리는 완벽한 복구를 보장하지 않으며, 잔여 오류와 형상 변형에 대한 최종 확인 및 필요한 수정은 고객 책임입니다.';
     consent.append(consentInput, consentText);
     const actions = document.createElement('div'); actions.className = 'mesh-repair-actions';
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mesh-repair-cancel'; cancel.textContent = '취소';
