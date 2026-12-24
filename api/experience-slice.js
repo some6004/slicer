@@ -71,6 +71,12 @@ export default async function handler(req,res){
   const started=Date.now();
   try{
     let requestBody = req.body;
+    if (requestBody?.warmup === true) {
+      mod = await loadEngine();
+      session = mod._orc_session_create();
+      if (!session) throw new Error('슬라이서 사전 준비 세션 생성 실패');
+      return res.status(200).json({ ok: true, ready: true, engine: 'OrcaWasm Node.js server' });
+    }
     if (typeof requestBody === 'string') { try { requestBody = JSON.parse(requestBody); } catch {} }
     if (!requestBody || typeof requestBody !== 'object') throw new Error('슬라이싱 요청 정보를 확인할 수 없습니다.');
     const profileName = String(requestBody.profileName || '');
