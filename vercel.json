@@ -56,6 +56,12 @@
         "icn1"
       ]
     },
+    "api/repair-warmup.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
+    },
     "api/experience-slice.js": {
       "maxDuration": 300,
       "includeFiles": "public/engine/slicer-mt.wasm",
