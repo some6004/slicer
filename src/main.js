@@ -2059,28 +2059,49 @@ async function repairStagedModelsWithOrca(ready) {
     }
   }
   let completed = 0;
+  let active = 0;
+  let nextJobIndex = 0;
+  const workerCount = Math.min(5, jobs.length);
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
   status.style.cssText = 'position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 36px));padding:22px 20px;border-radius:14px;background:#fff;color:#7c3aed;box-shadow:0 12px 48px #0003;text-align:center;font-size:14px;font-weight:800;';
-  status.textContent = '모델 수정 중…';
+  status.textContent = '모델 수정 중… 0/' + jobs.length;
   document.body.append(status);
-  for (const job of jobs) {
-    status.textContent = '모델 수정 중… ' + (completed + 1) + '/' + jobs.length;
-    try {
-      const result = await repairGeometryWithOrca(job.geometry, job.name);
-      const currentIndex = job.converted.geometries.indexOf(job.geometry);
-      if (currentIndex >= 0) job.converted.geometries[currentIndex] = result.geometry;
-      job.geometry.dispose?.();
-      job.geometry = result.geometry;
-      job.item.orcaRepairApplied = true;
-      recordDiagnostic('orca-repair-success', { file: job.name, changed: result.changed, triangles: result.geometry.attributes.position?.count / 3 });
-    } catch (error) {
-      job.item.orcaRepairError = error?.message || String(error);
-      recordDiagnostic('orca-repair-failed', { file: job.name, message: job.item.orcaRepairError });
+
+  const updateStatus = () => {
+    status.textContent = '모델 수정 중… 완료 ' + completed + '/' + jobs.length + ' · 진행 ' + active + '/' + workerCount;
+  };
+  const worker = async () => {
+    while (true) {
+      const jobIndex = nextJobIndex++;
+      if (jobIndex >= jobs.length) return;
+      const job = jobs[jobIndex];
+      active++;
+      updateStatus();
+      try {
+        const result = await repairGeometryWithOrca(job.geometry, job.name);
+        const currentIndex = job.converted.geometries.indexOf(job.geometry);
+        if (currentIndex >= 0) job.converted.geometries[currentIndex] = result.geometry;
+        job.geometry.dispose?.();
+        job.geometry = result.geometry;
+        job.item.orcaRepairApplied = true;
+        recordDiagnostic('orca-repair-success', { file: job.name, changed: result.changed, triangles: result.geometry.attributes.position?.count / 3 });
+      } catch (error) {
+        job.item.orcaRepairError = error?.message || String(error);
+        recordDiagnostic('orca-repair-failed', { file: job.name, message: job.item.orcaRepairError });
+      } finally {
+        active--;
+        completed++;
+        updateStatus();
+      }
     }
-    completed++;
+  };
+
+  try {
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } finally {
+    status.remove();
   }
-  status.remove();
 }
 
 function prepareStagedMeshChecks(ready) {
