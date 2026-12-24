@@ -86,10 +86,6 @@
     {
       "path": "/api/blob-cleanup",
       "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/repair-snapshot-touch",
-      "schedule": "0 15 * * *"
     }
   ]
 }
