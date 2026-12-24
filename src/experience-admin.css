@@ -181,3 +181,18 @@
 .admin-board-editor textarea{min-height:180px;resize:vertical}
 .admin-board-editor-actions{display:flex;justify-content:flex-end;gap:8px}
 @media(max-width:760px){.admin-board-gate{align-items:stretch;flex-direction:column}.admin-board-toolbar{align-items:flex-start}.admin-board-row{align-items:flex-start}.admin-board-reader{padding:14px}}
+
+/* Collapsible contact settings card */
+.contact-settings-toggle{width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.contact-settings-heading{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.contact-settings-heading>span:last-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.contact-settings-heading b{font-size:16px;letter-spacing:-.35px}
+.contact-settings-heading small{font-size:11px;line-height:1.6;color:var(--muted)}
+.contact-settings-heading em{font-style:normal;font-size:10px;color:#89959e;line-height:1.5}
+.contact-settings-heading-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.contact-settings-chevron{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:18px;transition:transform .18s ease}
+.contact-settings-toggle[aria-expanded="true"] .contact-settings-chevron{transform:rotate(180deg)}
+.contact-settings-content{padding-top:18px}
+.contact-settings-content[hidden]{display:none!important}
+@media(hover:hover){.contact-settings-toggle:hover .contact-settings-heading b{color:var(--accent)}}
+@media(max-width:760px){.contact-settings-heading em{max-width:240px}.contact-settings-heading-right{gap:7px}.contact-settings-heading-right .chip{display:none}}
