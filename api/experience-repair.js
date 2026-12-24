@@ -1,6 +1,7 @@
 import { get as getBlob, del as deleteBlob } from '@vercel/blob';
 import { Sandbox } from '@vercel/sandbox';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 
 const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
@@ -179,11 +180,30 @@ export default async function handler(req, res) {
     const outputDir = jobDir + '/output';
     const inputPath = jobDir + '/input.stl';
     started = nowMs();
+    const compressInput = data.length >= 256 * 1024;
+    const inputPayload = compressInput ? gzipSync(data, { level: 1 }) : data;
+    timings.inputCompressMs = Math.round(nowMs() - started);
     await sandbox.mkDir(jobDir);
     await sandbox.mkDir(configDir);
     await sandbox.mkDir(outputDir);
-    await sandbox.writeFiles([{ path: inputPath, content: data }]);
+    await sandbox.writeFiles([{
+      path: compressInput ? inputPath + '.gz' : inputPath,
+      content: inputPayload,
+    }]);
     timings.sandboxWriteMs = Math.round(nowMs() - started);
+    if (compressInput) {
+      started = nowMs();
+      const decompressInput = await sandbox.runCommand({
+        cmd: 'gzip',
+        args: ['-d', '-f', inputPath + '.gz'],
+        cwd: jobDir,
+        timeoutMs: 30000,
+      });
+      if (decompressInput.exitCode !== 0) {
+        throw Object.assign(new Error('Sandbox 입력 STL 압축 해제에 실패했습니다.'), { statusCode: 502 });
+      }
+      timings.inputDecompressMs = Math.round(nowMs() - started);
+    }
 
     // Run OrcaSlicer directly. The former Python/Trimesh wrapper parsed the
     // entire mesh twice and copied the STL through several extra buffers/files.
@@ -225,11 +245,32 @@ export default async function handler(req, res) {
     if (listCommand.exitCode !== 0 || !outputCandidates.length) {
       throw Object.assign(new Error('OrcaSlicer 수리 결과 STL을 찾을 수 없습니다.'), { statusCode: 502 });
     }
-    const output = await sandbox.readFileToBuffer({ path: outputCandidates[0].path });
-    if (!output?.length) throw Object.assign(new Error('OrcaSlicer 수리 결과 파일이 비어 있습니다.'), { statusCode: 502 });
+    const outputPath = outputCandidates[0].path;
+    const compressOutput = outputCandidates[0].bytes >= 256 * 1024;
+    const compressedOutputPath = outputPath + '.gz';
+    if (compressOutput) {
+      const compressStarted = nowMs();
+      const compressCommand = await sandbox.runCommand({
+        cmd: 'gzip',
+        args: ['-1', '-f', outputPath],
+        cwd: jobDir,
+        timeoutMs: 60000,
+      });
+      if (compressCommand.exitCode !== 0) {
+        throw Object.assign(new Error('수리 결과 STL 압축에 실패했습니다.'), { statusCode: 502 });
+      }
+      timings.outputCompressMs = Math.round(nowMs() - compressStarted);
+    }
+    started = nowMs();
+    const transferredOutput = await sandbox.readFileToBuffer({
+      path: compressOutput ? compressedOutputPath : outputPath,
+    });
+    if (!transferredOutput?.length) throw Object.assign(new Error('OrcaSlicer 수리 결과 파일이 비어 있습니다.'), { statusCode: 502 });
     timings.outputReadMs = Math.round(nowMs() - started);
 
     started = nowMs();
+    const output = compressOutput ? gunzipSync(transferredOutput) : transferredOutput;
+    timings.outputDecompressMs = Math.round(nowMs() - started);
     const after = inspectBinaryStl(output, '수리 결과 STL');
     validateDimensions(before, after);
     timings.outputValidationMs = Math.round(nowMs() - started);
