@@ -218,8 +218,9 @@ export default async function handler(req, res) {
       timeoutMs: 15000,
     });
     const outputCandidates = (await readCommandText(listCommand, 'stdout')).split(/\r?\n/).map(line => {
-      const match = line.match(/^(\\d+)\\t(.+)$/);
-      return match ? { bytes: Number(match[1]), path: match[2] } : (line.trim() ? { bytes: 0, path: line.trim() } : null);
+      const separator = line.indexOf('\t');
+      if (separator > 0) return { bytes: Number(line.slice(0, separator)), path: line.slice(separator + 1) };
+      return line.trim() ? { bytes: 0, path: line.trim() } : null;
     }).filter(Boolean).sort((a, b) => b.bytes - a.bytes);
     if (listCommand.exitCode !== 0 || !outputCandidates.length) {
       throw Object.assign(new Error('OrcaSlicer 수리 결과 STL을 찾을 수 없습니다.'), { statusCode: 502 });
