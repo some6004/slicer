@@ -102,8 +102,8 @@ export default async function handler(req, res) {
       throw Object.assign(new Error('Vercel 실행 인증 토큰을 확인할 수 없습니다.'), { statusCode: 503 });
     }
 
-    // Each repair gets its own 4GB Sandbox VM. This keeps large meshes isolated
-    // and allows up to four independent repairs without sharing process memory.
+    // Each repair gets its own isolated Sandbox VM. This keeps large meshes
+    // independent and supports the client's bounded pool of up to five repairs.
     sandbox = await Sandbox.create({
       teamId: TEAM_ID,
       projectId: PROJECT_ID,
