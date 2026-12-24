@@ -6,11 +6,13 @@ const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
 const ALLOWED_ORIGIN = 'https://3d.danchu.me';
 const MAX_BYTES = 100 * 1024 * 1024;
-// Keep headroom for Blob transfer, Sandbox startup, and response streaming.
 const REPAIR_TIMEOUT_MS = 600000;
 const SANDBOX_TIMEOUT_MS = 720000;
+const ORCA_BIN = '/opt/orca/squashfs-root/AppRun';
 
 export const config = { maxDuration: 800 };
+
+function nowMs() { return Number(process.hrtime.bigint()) / 1e6; }
 
 function verifyRepairToken(req) {
   const secret = process.env.ORCA_REPAIR_TOKEN_SECRET;
@@ -40,6 +42,53 @@ function verifyRepairToken(req) {
   }
 }
 
+function inspectBinaryStl(data, label = 'STL') {
+  if (!Buffer.isBuffer(data) || data.length < 84) {
+    throw Object.assign(new Error(label + ' 파일 헤더가 손상되었습니다.'), { statusCode: 400 });
+  }
+  const triangles = data.readUInt32LE(80);
+  if (!triangles || triangles > 8_000_000 || 84 + triangles * 50 > data.length) {
+    throw Object.assign(new Error(label + ' 삼각형 데이터가 손상되었거나 잘렸습니다.'), { statusCode: 400 });
+  }
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let triangle = 0; triangle < triangles; triangle++) {
+    const base = 84 + triangle * 50 + 12;
+    for (let vertex = 0; vertex < 3; vertex++) {
+      const offset = base + vertex * 12;
+      const x = data.readFloatLE(offset);
+      const y = data.readFloatLE(offset + 4);
+      const z = data.readFloatLE(offset + 8);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+        throw Object.assign(new Error(label + '에 유효하지 않은 좌표가 포함되어 있습니다.'), { statusCode: 400 });
+      }
+      minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
+    }
+  }
+  return {
+    triangles,
+    extents: [maxX - minX, maxY - minY, maxZ - minZ],
+    bounds: { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] },
+  };
+}
+
+function validateDimensions(before, after) {
+  const beforeSize = before.extents;
+  const afterSize = after.extents;
+  const modelScale = Math.max(...beforeSize.map(Math.abs));
+  for (let axis = 0; axis < 3; axis++) {
+    const original = beforeSize[axis], repaired = afterSize[axis];
+    const tolerance = Math.max(Math.abs(original) * 0.02, modelScale * 1e-5, 1e-4);
+    if (Math.abs(repaired - original) > tolerance) {
+      throw Object.assign(
+        new Error('수리 결과의 외형 크기가 원본과 크게 달라 원본 모델을 유지합니다.'),
+        { statusCode: 422 }
+      );
+    }
+  }
+}
+
 async function readRepairBlob(pathname, onBlobFound) {
   if (typeof pathname !== 'string' || !/^repair\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
     throw Object.assign(new Error('업로드된 STL 파일 경로가 올바르지 않습니다.'), { statusCode: 400 });
@@ -57,14 +106,6 @@ async function readRepairBlob(pathname, onBlobFound) {
   }
   const data = Buffer.concat(chunks, size);
   if (data.length < 84) throw Object.assign(new Error('STL 파일이 비어 있거나 손상되었습니다.'), { statusCode: 400 });
-  // Validate binary STL structure before starting an expensive VM. ASCII STL
-  // is left to OrcaSlicer, while binary files must contain their declared facets.
-  const header = data.subarray(0, 80).toString('ascii').trimStart();
-  const declaredTriangles = data.readUInt32LE(80);
-  const looksAscii = /^solid(?:\s|$)/i.test(header);
-  if (!looksAscii && (!declaredTriangles || 84 + declaredTriangles * 50 > data.length)) {
-    throw Object.assign(new Error('STL 삼각형 데이터가 손상되었거나 잘렸습니다.'), { statusCode: 400 });
-  }
   return data;
 }
 
@@ -73,6 +114,13 @@ async function readCommandText(command, method) {
     const value = await command[method]();
     return Buffer.isBuffer(value) ? value.toString('utf8') : String(value ?? '');
   } catch { return ''; }
+}
+
+async function tryReadJson(sandbox, path) {
+  try {
+    const buffer = await sandbox.readFileToBuffer({ path });
+    return JSON.parse(buffer.toString('utf8'));
+  } catch { return null; }
 }
 
 export default async function handler(req, res) {
@@ -85,25 +133,34 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: '허용되지 않은 사이트입니다.' });
   }
 
+  const totalStarted = nowMs();
+  const timings = {};
   let sandbox;
   let jobDir;
   let blobUrl;
+  let requestId;
   try {
     verifyRepairToken(req);
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
     const pathname = body?.pathname;
+
+    let started = nowMs();
     const data = await readRepairBlob(pathname, url => { blobUrl = url; });
+    timings.blobReadMs = Math.round(nowMs() - started);
+    started = nowMs();
+    const before = inspectBinaryStl(data, '원본 STL');
+    timings.inputValidationMs = Math.round(nowMs() - started);
+
     const snapshotId = process.env.ORCA_REPAIR_SNAPSHOT_ID;
     if (!snapshotId) throw Object.assign(new Error('Vercel 수리 실행 환경이 준비되지 않았습니다.'), { statusCode: 503 });
-
     const oidcToken = req.headers['x-vercel-oidc-token'];
     if (typeof oidcToken !== 'string' || !oidcToken) {
       throw Object.assign(new Error('Vercel 실행 인증 토큰을 확인할 수 없습니다.'), { statusCode: 503 });
     }
 
-    // Each repair gets its own isolated Sandbox VM. This keeps large meshes
-    // independent and supports the client's bounded pool of up to five repairs.
+    requestId = randomUUID();
+    started = nowMs();
     sandbox = await Sandbox.create({
       teamId: TEAM_ID,
       projectId: PROJECT_ID,
@@ -115,52 +172,99 @@ export default async function handler(req, res) {
       persistent: false,
       networkPolicy: 'deny-all',
     });
+    timings.sandboxCreateMs = Math.round(nowMs() - started);
 
-    const id = randomUUID();
-    jobDir = '/tmp/danchu-repair-' + id;
-    await sandbox.mkDir(jobDir);
+    jobDir = '/tmp/danchu-repair-' + requestId;
+    const configDir = jobDir + '/config';
+    const outputDir = jobDir + '/output';
     const inputPath = jobDir + '/input.stl';
-    const outputPath = jobDir + '/output.stl';
+    started = nowMs();
+    await sandbox.mkDir(jobDir);
+    await sandbox.mkDir(configDir);
+    await sandbox.mkDir(outputDir);
     await sandbox.writeFiles([{ path: inputPath, content: data }]);
+    timings.sandboxWriteMs = Math.round(nowMs() - started);
 
+    // Run OrcaSlicer directly. The former Python/Trimesh wrapper parsed the
+    // entire mesh twice and copied the STL through several extra buffers/files.
+    started = nowMs();
     const command = await sandbox.runCommand({
-      cmd: '/usr/bin/flock',
-      args: ['-x', '/tmp/danchu-orca-repair.lock', '/opt/venv/bin/python', '/app/repair_cli.py', inputPath, outputPath],
-      cwd: '/app',
+      cmd: ORCA_BIN,
+      args: ['--datadir', configDir, '--outputdir', outputDir, '--repair', '--export-stl', inputPath],
+      cwd: jobDir,
       env: {
-        ORCA_BIN: '/opt/orca/squashfs-root/AppRun',
         QT_QPA_PLATFORM: 'offscreen',
         APPIMAGE_EXTRACT_AND_RUN: '1',
       },
       timeoutMs: REPAIR_TIMEOUT_MS,
     });
+    timings.orcaCliMs = Math.round(nowMs() - started);
 
     const stdout = await readCommandText(command, 'stdout');
     const stderr = await readCommandText(command, 'stderr');
-    if (command.exitCode !== 0) {
-      let detail = 'OrcaSlicer가 STL 수리에 실패했습니다.';
-      try { detail = JSON.parse(stdout.trim().split(/\r?\n/).at(-1)).error || detail; } catch {}
-      if (stderr) console.error('[Vercel Orca repair stderr]', stderr.slice(-1800));
+    const result = await tryReadJson(sandbox, outputDir + '/result.json');
+    if (command.exitCode !== 0 || (result && ![0, null].includes(result.return_code))) {
+      const detail = result?.error_string && result.error_string !== 'Success.'
+        ? result.error_string
+        : stderr.slice(-1200) || stdout.slice(-1200) || 'OrcaSlicer가 STL 수리에 실패했습니다.';
       throw Object.assign(new Error(detail), { statusCode: 422 });
     }
 
-    const output = await sandbox.readFileToBuffer({ path: outputPath });
+    started = nowMs();
+    const listCommand = await sandbox.runCommand({
+      cmd: 'find',
+      args: [outputDir, '-type', 'f', '-name', '*.stl', '-printf', '%s\\t%p\\n'],
+      cwd: jobDir,
+      timeoutMs: 15000,
+    });
+    const outputCandidates = (await readCommandText(listCommand, 'stdout')).split(/\r?\n/).map(line => {
+      const separator = line.indexOf('\t');
+      if (separator > 0) return { bytes: Number(line.slice(0, separator)), path: line.slice(separator + 1) };
+      return line.trim() ? { bytes: 0, path: line.trim() } : null;
+    }).filter(Boolean).sort((a, b) => b.bytes - a.bytes);
+    if (listCommand.exitCode !== 0 || !outputCandidates.length) {
+      throw Object.assign(new Error('OrcaSlicer 수리 결과 STL을 찾을 수 없습니다.'), { statusCode: 502 });
+    }
+    const output = await sandbox.readFileToBuffer({ path: outputCandidates[0].path });
     if (!output?.length) throw Object.assign(new Error('OrcaSlicer 수리 결과 파일이 비어 있습니다.'), { statusCode: 502 });
-    let info = {};
-    try { info = JSON.parse(stdout.trim().split(/\r?\n/).at(-1)); } catch {}
+    timings.outputReadMs = Math.round(nowMs() - started);
+
+    started = nowMs();
+    const after = inspectBinaryStl(output, '수리 결과 STL');
+    validateDimensions(before, after);
+    timings.outputValidationMs = Math.round(nowMs() - started);
+    const changed = !output.equals(data);
+    timings.totalMs = Math.round(nowMs() - totalStarted);
+
+    const timingHeader = JSON.stringify(timings);
+    console.info('[Vercel Orca repair timings]', JSON.stringify({
+      requestId,
+      bytes: data.length,
+      inputTriangles: before.triangles,
+      outputTriangles: after.triangles,
+      changed,
+      timings,
+    }));
 
     res.setHeader('Content-Type', 'model/stl');
     res.setHeader('Content-Length', String(output.length));
     res.setHeader('X-Orca-Engine', 'OrcaSlicer-2.5.4');
-    res.setHeader('X-Repair-Changed', info.changed ? 'true' : 'false');
-    res.setHeader('X-Repair-Triangles', String(info.triangles || 0));
+    res.setHeader('X-Repair-Changed', changed ? 'true' : 'false');
+    res.setHeader('X-Repair-Triangles', String(after.triangles));
     res.setHeader('X-Repair-Verified', 'true');
+    res.setHeader('X-Repair-Timings', timingHeader);
+    res.setHeader('X-Repair-Request-Id', requestId);
     return res.status(200).end(output);
   } catch (error) {
-    console.error('[Vercel Orca repair]', error);
     const timedOut = /timed?\s*out|timeout|deadline exceeded/i.test(error?.message || '');
     const status = Number(error?.statusCode) || (timedOut ? 504 : 500);
     if (timedOut) error.message = '모델 수리 제한시간(10분)을 초과했습니다. 원본 파일은 유지했습니다.';
+    console.error('[Vercel Orca repair]', JSON.stringify({
+      requestId,
+      message: error?.message || String(error),
+      status,
+      timings: { ...timings, totalMs: Math.round(nowMs() - totalStarted) },
+    }));
     if (!res.headersSent) return res.status(status).json({ error: error?.message || 'Vercel 수리 실행에 실패했습니다.' });
     return res.end();
   } finally {

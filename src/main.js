@@ -1986,75 +1986,117 @@ async function prepareStagedModelSplits(ready) {
 }
 
 async function repairGeometryWithOrca(geometry, name) {
-  const exporter = new STLExporter();
-  const loader = new STLLoader();
-  let exported = exporter.parse(new THREE.Mesh(geometry), { binary: true });
-  let buffer;
-  if (exported instanceof ArrayBuffer) buffer = exported;
-  else if (exported.byteOffset === 0 && exported.byteLength === exported.buffer.byteLength) buffer = exported.buffer;
-  else buffer = exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
+  const startedAt = performance.now();
+  const phases = {};
+  let exported;
+  try {
+    const exporter = new STLExporter();
+    const loader = new STLLoader();
 
-  const tokenResponse = await fetch('/api/repair-token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ origin: location.origin }),
-    cache: 'no-store',
-  });
-  if (!tokenResponse.ok) throw new Error('수리 인증을 발급하지 못했습니다. (' + tokenResponse.status + ')');
-  const { token } = await tokenResponse.json();
-  if (!token) throw new Error('수리 인증 정보가 올바르지 않습니다.');
+    let phaseAt = performance.now();
+    exported = exporter.parse(new THREE.Mesh(geometry), { binary: true });
+    let buffer;
+    if (exported instanceof ArrayBuffer) buffer = exported;
+    else if (exported.byteOffset === 0 && exported.byteLength === exported.buffer.byteLength) buffer = exported.buffer;
+    else buffer = exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength);
+    phases.exportMs = Math.round(performance.now() - phaseAt);
 
-  const safeName = (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl';
-  const uploadFile = new File([buffer], safeName, { type: 'model/stl' });
-  // The Blob upload bypasses Vercel's function request-body size limit.
-  buffer = null;
-  exported = null;
-  recordDiagnostic('repair-blob-upload-start', { size: uploadFile.size });
-  const uploaded = await uploadToBlob('repair/' + crypto.randomUUID() + '-' + safeName, uploadFile, {
-    access: 'private',
-    handleUploadUrl: '/api/repair-upload',
-    multipart: uploadFile.size > 5 * 1024 * 1024,
-    onUploadProgress: event => {
-      recordDiagnostic('repair-blob-upload-progress', { percentage: Math.round(event.percentage || 0) });
-    },
-  });
-  if (!uploaded?.pathname) throw new Error('수리용 STL 업로드가 완료되지 않았습니다.');
-  recordDiagnostic('repair-blob-upload-complete', { pathname: uploaded.pathname, size: uploaded.size });
+    phaseAt = performance.now();
+    const tokenResponse = await fetch('/api/repair-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: location.origin }),
+      cache: 'no-store',
+    });
+    if (!tokenResponse.ok) throw new Error('수리 인증을 발급하지 못했습니다. (' + tokenResponse.status + ')');
+    const { token } = await tokenResponse.json();
+    if (!token) throw new Error('수리 인증 정보가 올바르지 않습니다.');
+    phases.tokenMs = Math.round(performance.now() - phaseAt);
 
-  const response = await fetch('/api/experience-repair', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + token,
-    },
-    body: JSON.stringify({ pathname: uploaded.pathname }),
-    cache: 'no-store',
-  });
-  if (!response.ok) {
-    let message = '서버 수리 실패 (' + response.status + ')';
-    try { const detail = await response.json(); message = detail.error || detail.detail || message; } catch {}
-    throw new Error(message);
+    const safeName = (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl';
+    const uploadFile = new File([buffer], safeName, { type: 'model/stl' });
+    // The Blob upload bypasses Vercel's function request-body size limit.
+    buffer = null;
+    exported = null;
+    recordDiagnostic('repair-blob-upload-start', { size: uploadFile.size });
+    phaseAt = performance.now();
+    const uploaded = await uploadToBlob('repair/' + crypto.randomUUID() + '-' + safeName, uploadFile, {
+      access: 'private',
+      handleUploadUrl: '/api/repair-upload',
+      multipart: uploadFile.size > 5 * 1024 * 1024,
+      onUploadProgress: event => {
+        recordDiagnostic('repair-blob-upload-progress', { percentage: Math.round(event.percentage || 0) });
+      },
+    });
+    phases.blobUploadMs = Math.round(performance.now() - phaseAt);
+    if (!uploaded?.pathname) throw new Error('수리용 STL 업로드가 완료되지 않았습니다.');
+    recordDiagnostic('repair-blob-upload-complete', { pathname: uploaded.pathname, size: uploaded.size });
+
+    phaseAt = performance.now();
+    const response = await fetch('/api/experience-repair', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+      },
+      body: JSON.stringify({ pathname: uploaded.pathname }),
+      cache: 'no-store',
+    });
+    phases.apiWaitMs = Math.round(performance.now() - phaseAt);
+    if (!response.ok) {
+      let message = '서버 수리 실패 (' + response.status + ')';
+      try { const detail = await response.json(); message = detail.error || detail.detail || message; } catch {}
+      throw new Error(message);
+    }
+    if (response.headers.get('X-Repair-Verified') !== 'true') {
+      throw new Error('수리 서버가 결과 형상 검증을 완료하지 않았습니다.');
+    }
+    let serverTimings = null;
+    try { serverTimings = JSON.parse(response.headers.get('X-Repair-Timings') || 'null'); } catch {}
+    const requestId = response.headers.get('X-Repair-Request-Id') || '';
+
+    phaseAt = performance.now();
+    const repairedBuffer = await response.arrayBuffer();
+    const repairedGeometry = loader.parse(repairedBuffer);
+    repairedGeometry.computeBoundingBox();
+    repairedGeometry.computeBoundingSphere();
+    const originalBox = geometry.boundingBox || (geometry.computeBoundingBox(), geometry.boundingBox);
+    const repairedBox = repairedGeometry.boundingBox;
+    const originalCenter = new THREE.Vector3();
+    const repairedCenter = new THREE.Vector3();
+    originalBox.getCenter(originalCenter);
+    repairedBox.getCenter(repairedCenter);
+    // The server validates binary structure and model dimensions before returning this STL.
+    // Restore the original viewer position without repeating the heavy topology scan here.
+    repairedCenter.sub(originalCenter);
+    repairedGeometry.translate(-repairedCenter.x, -repairedCenter.y, -repairedCenter.z);
+    repairedGeometry.computeBoundingBox();
+    repairedGeometry.computeBoundingSphere();
+    phases.downloadAndParseMs = Math.round(performance.now() - phaseAt);
+    phases.totalMs = Math.round(performance.now() - startedAt);
+
+    const diagnostics = {
+      file: name,
+      bytes: uploadFile.size,
+      phases,
+      serverTimings,
+      requestId,
+    };
+    recordDiagnostic('repair-phase-timings', diagnostics);
+    return {
+      geometry: repairedGeometry,
+      changed: response.headers.get('X-Repair-Changed') === 'true',
+      timings: diagnostics,
+    };
+  } catch (error) {
+    phases.totalMs = Math.round(performance.now() - startedAt);
+    recordDiagnostic('repair-phase-timings-failed', {
+      file: name,
+      phases,
+      message: error?.message || String(error),
+    });
+    throw error;
   }
-  if (response.headers.get('X-Repair-Verified') !== 'true') {
-    throw new Error('수리 서버가 결과 형상 검증을 완료하지 않았습니다.');
-  }
-  const repairedBuffer = await response.arrayBuffer();
-  const repairedGeometry = loader.parse(repairedBuffer);
-  repairedGeometry.computeBoundingBox();
-  repairedGeometry.computeBoundingSphere();
-  const originalBox = geometry.boundingBox || (geometry.computeBoundingBox(), geometry.boundingBox);
-  const repairedBox = repairedGeometry.boundingBox;
-  const originalCenter = new THREE.Vector3();
-  const repairedCenter = new THREE.Vector3();
-  originalBox.getCenter(originalCenter);
-  repairedBox.getCenter(repairedCenter);
-  // The server checks topology and dimensional changes before returning this STL.
-  // Only restore the original viewer position here; do not re-inspect or repair in the browser.
-  repairedCenter.sub(originalCenter);
-  repairedGeometry.translate(-repairedCenter.x, -repairedCenter.y, -repairedCenter.z);
-  repairedGeometry.computeBoundingBox();
-  repairedGeometry.computeBoundingSphere();
-  return { geometry: repairedGeometry, changed: response.headers.get('X-Repair-Changed') === 'true' };
 }
 
 async function repairStagedModelsWithOrca(ready) {
@@ -2122,6 +2164,9 @@ function prepareStagedMeshChecks(ready) {
     item.meshPrepared = true;
     const itemRepairEntries = [];
     let modelNumber = 0;
+    let inspectionTotalMs = 0;
+    let inspectedModels = 0;
+    let inspectionMaxMs = 0;
     for (const converted of item.converted || []) {
       // The split/merge decision is complete; inspect each final model independently.
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
@@ -2130,7 +2175,12 @@ function prepareStagedMeshChecks(ready) {
         const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
         // Inspect each final split model in the browser only to decide whether server repair is needed.
         try {
+          const inspectionStartedAt = performance.now();
           const stats = inspectMeshGeometry(geometry);
+          const inspectionMs = Math.round(performance.now() - inspectionStartedAt);
+          inspectionTotalMs += inspectionMs;
+          inspectionMaxMs = Math.max(inspectionMaxMs, inspectionMs);
+          inspectedModels++;
           const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
             stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
           itemRepairEntries.push({
@@ -2146,6 +2196,13 @@ function prepareStagedMeshChecks(ready) {
         }
       }
     }
+    recordDiagnostic('mesh-inspection-batch-timings', {
+      file: item.file.name,
+      models: itemRepairEntries.length,
+      inspectedModels,
+      totalMs: inspectionTotalMs,
+      maxMs: inspectionMaxMs
+    });
     item.meshRepairEntries = itemRepairEntries;
     repairEntries.push(...itemRepairEntries);
   }
@@ -2480,7 +2537,16 @@ function showMeshRepairDialog(entries) {
 
           try {
             const result = await repairGeometryWithOrca(entry.geometry, entry.name);
-            const remainingStats = inspectMeshGeometry(result.geometry);
+            const postInspectionStartedAt = performance.now();
+            const remainingStats = result.changed || !entry.stats
+              ? inspectMeshGeometry(result.geometry)
+              : entry.stats;
+            recordDiagnostic('repair-post-inspection-timing', {
+              file: entry.name,
+              changed: result.changed,
+              durationMs: result.changed || !entry.stats ? Math.round(performance.now() - postInspectionStartedAt) : 0,
+              reusedOriginalStats: !result.changed && Boolean(entry.stats)
+            });
             const hasRemainingIssues = Boolean(
               remainingStats.holeCount || remainingStats.openBoundaryCount || remainingStats.misorientedFaces ||
               remainingStats.nonManifoldEdges || remainingStats.degenerateFaces || remainingStats.duplicateFaces ||
@@ -3518,9 +3584,8 @@ function connectEngine() {
 }
 connectEngine();
 
-// Warm both server engines in the background as soon as the experience page opens.
-// Warmups never block the UI. They initialize the slice WASM module and boot the
-// repair Sandbox once so the next few-minute workflow is less likely to pay full startup cost.
+// Warm the slicing engines in the background. Repair now starts its Sandbox only
+// when a user requests repair; an ephemeral warmup VM was never reused.
 (async () => {
   const startedAt = Date.now();
   try {
@@ -3561,13 +3626,7 @@ connectEngine();
         });
       }
     }
-    const repairResponse = await fetch('/api/repair-warmup', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
-      body: '{}', cache: 'no-store',
-    });
-    const repairResult = await repairResponse.json().catch(() => ({}));
-    if (!repairResponse.ok || !repairResult.ready) throw new Error(repairResult.error || '수리 서버 준비 실패');
-    recordDiagnostic('repair-server-warmup-ready', { durationMs: Date.now() - startedAt });
+
   } catch (error) {
     recordDiagnostic('server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
   }
