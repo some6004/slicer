@@ -3473,22 +3473,35 @@ function connectEngine() {
 }
 connectEngine();
 
-// Warm the separate Orca repair Sandbox while the customer is using the trial page.
-// This runs in the background and never blocks file upload or server slicing.
+// Warm both server engines in the background as soon as the experience page opens.
+// Warmups never block the UI. They initialize the slice WASM module and boot the
+// repair Sandbox once so the next few-minute workflow is less likely to pay full startup cost.
 (async () => {
   const startedAt = Date.now();
   try {
-    const response = await fetch('/api/repair-token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ origin: location.origin, warmup: true }),
-      cache: 'no-store',
+    const sliceResponse = await fetch('/api/experience-slice', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warmup: true }), cache: 'no-store',
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ready) throw new Error(result.error || '수리 서버 준비 실패');
+    const sliceResult = await sliceResponse.json().catch(() => ({}));
+    if (!sliceResponse.ok || !sliceResult.ready) throw new Error(sliceResult.error || '슬라이싱 서버 준비 실패');
+    recordDiagnostic('slice-server-warmup-ready', { durationMs: Date.now() - startedAt });
+
+    const tokenResponse = await fetch('/api/repair-token', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: location.origin }), cache: 'no-store',
+    });
+    const tokenResult = await tokenResponse.json().catch(() => ({}));
+    if (!tokenResponse.ok || !tokenResult.token) throw new Error(tokenResult.error || '수리 인증 준비 실패');
+    const repairResponse = await fetch('/api/repair-warmup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
+      body: '{}', cache: 'no-store',
+    });
+    const repairResult = await repairResponse.json().catch(() => ({}));
+    if (!repairResponse.ok || !repairResult.ready) throw new Error(repairResult.error || '수리 서버 준비 실패');
     recordDiagnostic('repair-server-warmup-ready', { durationMs: Date.now() - startedAt });
   } catch (error) {
-    recordDiagnostic('repair-server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
+    recordDiagnostic('server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
   }
 })();
 
