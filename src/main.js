@@ -828,16 +828,9 @@ async function materializeConnectedComponents(sourceGeometry, detected, onProgre
     component.computeBoundingBox();
     components.push(component);
   }
-  // Compute sort keys once; recalculating full mesh volume inside Array.sort
-  // caused quadratic work for files containing many disconnected shells.
-  for (let index = 0; index < components.length; index++) {
-    components[index].userData.componentVolume = Math.abs(calculateVolume(components[index]));
-    if ((index + 1) % 4 === 0 || index + 1 === components.length) {
-      onProgress?.(index + 1, components.length);
-      await new Promise(resolve => setTimeout(resolve, 0));
-    }
-  }
-  components.sort((a, b) => b.userData.componentVolume - a.userData.componentVolume);
+  // Larger shells are emitted first. Triangle count is a cheap, stable proxy
+  // that avoids rescanning every triangle to calculate volume just for sorting.
+  components.sort((a, b) => b.attributes.position.count - a.attributes.position.count);
   return components;
 }
 
