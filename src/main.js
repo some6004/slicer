@@ -2532,9 +2532,9 @@ async function applyStagedFiles() {
   stagedApplying = true;
   renderStagedFiles();
   showImportLoading();
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   try {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await prepareStagedModelSplits(ready);
     const repairEntries = prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
@@ -2592,10 +2592,12 @@ async function applyStagedFiles() {
     }
   } catch (error) {
     console.error('메쉬 검사 또는 업로드 실패:', error);
+    setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
+  } finally {
+    // Always release the import overlay and UI lock after success, cancellation, or failure.
+    hideImportLoading();
     stagedApplying = false;
     renderStagedFiles();
-    hideImportLoading();
-    setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
   }
 }
 
