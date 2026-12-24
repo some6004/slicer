@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto';
 
 const REPAIR_SECRET = process.env.ORCA_REPAIR_TOKEN_SECRET;
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
 
 export const config = { maxDuration: 10 };
 
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: '수리 인증 설정이 없습니다.' });
   }
   const origin = req.headers.origin || req.body?.origin;
-  if (origin !== ALLOWED_ORIGIN) {
+  if (!ALLOWED_ORIGINS.has(origin)) {
     return res.status(403).json({ error: '허용되지 않은 사이트입니다.' });
   }
 
