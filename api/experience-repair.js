@@ -213,15 +213,18 @@ export default async function handler(req, res) {
     started = nowMs();
     const listCommand = await sandbox.runCommand({
       cmd: 'find',
-      args: [outputDir, '-type', 'f', '-name', '*.stl'],
+      args: [outputDir, '-type', 'f', '-name', '*.stl', '-printf', '%s\\t%p\\n'],
       cwd: jobDir,
       timeoutMs: 15000,
     });
-    const outputPaths = (await readCommandText(listCommand, 'stdout')).split(/\r?\n/).map(value => value.trim()).filter(Boolean);
-    if (listCommand.exitCode !== 0 || !outputPaths.length) {
+    const outputCandidates = (await readCommandText(listCommand, 'stdout')).split(/\r?\n/).map(line => {
+      const match = line.match(/^(\\d+)\\t(.+)$/);
+      return match ? { bytes: Number(match[1]), path: match[2] } : (line.trim() ? { bytes: 0, path: line.trim() } : null);
+    }).filter(Boolean).sort((a, b) => b.bytes - a.bytes);
+    if (listCommand.exitCode !== 0 || !outputCandidates.length) {
       throw Object.assign(new Error('OrcaSlicer 수리 결과 STL을 찾을 수 없습니다.'), { statusCode: 502 });
     }
-    const output = await sandbox.readFileToBuffer({ path: outputPaths[0] });
+    const output = await sandbox.readFileToBuffer({ path: outputCandidates[0].path });
     if (!output?.length) throw Object.assign(new Error('OrcaSlicer 수리 결과 파일이 비어 있습니다.'), { statusCode: 502 });
     timings.outputReadMs = Math.round(nowMs() - started);
 
