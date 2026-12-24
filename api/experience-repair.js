@@ -1,4 +1,4 @@
-import { get as getBlob } from '@vercel/blob';
+import { get as getBlob, del as deleteBlob } from '@vercel/blob';
 import { Sandbox } from '@vercel/sandbox';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 
@@ -6,7 +6,9 @@ const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
 const ALLOWED_ORIGIN = 'https://3d.danchu.me';
 const MAX_BYTES = 100 * 1024 * 1024;
-const REPAIR_TIMEOUT_MS = 240000;
+// Keep headroom for Blob transfer, Sandbox startup, and response streaming.
+const REPAIR_TIMEOUT_MS = 600000;
+const SANDBOX_TIMEOUT_MS = 720000;
 
 export const config = { maxDuration: 800 };
 
@@ -38,12 +40,13 @@ function verifyRepairToken(req) {
   }
 }
 
-async function readRepairBlob(pathname) {
+async function readRepairBlob(pathname, onBlobFound) {
   if (typeof pathname !== 'string' || !/^repair\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
     throw Object.assign(new Error('업로드된 STL 파일 경로가 올바르지 않습니다.'), { statusCode: 400 });
   }
   const file = await getBlob(pathname, { access: 'private' });
   if (!file?.stream) throw Object.assign(new Error('업로드된 STL 파일을 찾을 수 없습니다.'), { statusCode: 404 });
+  onBlobFound?.(file.url || pathname);
   const chunks = [];
   let size = 0;
   for await (const chunk of file.stream) {
@@ -54,6 +57,14 @@ async function readRepairBlob(pathname) {
   }
   const data = Buffer.concat(chunks, size);
   if (data.length < 84) throw Object.assign(new Error('STL 파일이 비어 있거나 손상되었습니다.'), { statusCode: 400 });
+  // Validate binary STL structure before starting an expensive VM. ASCII STL
+  // is left to OrcaSlicer, while binary files must contain their declared facets.
+  const header = data.subarray(0, 80).toString('ascii').trimStart();
+  const declaredTriangles = data.readUInt32LE(80);
+  const looksAscii = /^solid(?:\s|$)/i.test(header);
+  if (!looksAscii && (!declaredTriangles || 84 + declaredTriangles * 50 > data.length)) {
+    throw Object.assign(new Error('STL 삼각형 데이터가 손상되었거나 잘렸습니다.'), { statusCode: 400 });
+  }
   return data;
 }
 
@@ -76,12 +87,13 @@ export default async function handler(req, res) {
 
   let sandbox;
   let jobDir;
+  let blobUrl;
   try {
     verifyRepairToken(req);
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
     const pathname = body?.pathname;
-    const data = await readRepairBlob(pathname);
+    const data = await readRepairBlob(pathname, url => { blobUrl = url; });
     const snapshotId = process.env.ORCA_REPAIR_SNAPSHOT_ID;
     if (!snapshotId) throw Object.assign(new Error('Vercel 수리 실행 환경이 준비되지 않았습니다.'), { statusCode: 503 });
 
@@ -99,7 +111,7 @@ export default async function handler(req, res) {
       source: { type: 'snapshot', snapshotId },
       resources: { vcpus: 2 },
       region: 'icn1',
-      timeout: 300000,
+      timeout: SANDBOX_TIMEOUT_MS,
       persistent: false,
       networkPolicy: 'deny-all',
     });
@@ -146,10 +158,16 @@ export default async function handler(req, res) {
     return res.status(200).end(output);
   } catch (error) {
     console.error('[Vercel Orca repair]', error);
-    const status = Number(error?.statusCode) || 500;
+    const timedOut = /timed?\s*out|timeout|deadline exceeded/i.test(error?.message || '');
+    const status = Number(error?.statusCode) || (timedOut ? 504 : 500);
+    if (timedOut) error.message = '모델 수리 제한시간(10분)을 초과했습니다. 원본 파일은 유지했습니다.';
     if (!res.headersSent) return res.status(status).json({ error: error?.message || 'Vercel 수리 실행에 실패했습니다.' });
     return res.end();
   } finally {
+    if (blobUrl) {
+      try { await deleteBlob(blobUrl); }
+      catch (error) { console.error('[Vercel repair Blob cleanup]', error); }
+    }
     if (sandbox) {
       try { if (jobDir) await sandbox.runCommand('rm', ['-rf', jobDir], { timeoutMs: 15000 }); } catch {}
       try { await sandbox.stop(); } catch (error) { console.error('[Vercel Sandbox stop]', error); }
