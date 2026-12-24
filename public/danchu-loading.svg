@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="370" height="368" viewBox="0 0 185 184" role="img" aria-labelledby="title desc">
 <title id="title">DANCHU LAB loading</title><desc id="desc">Four dots animate clockwise, one at a time.</desc>
-<defs><style>@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+<defs><style>@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&amp;display=swap');
 
 .dot{fill:#7F7F7F;transform-box:fill-box;transform-origin:center;animation:clockwise-pulse 11.2s linear infinite}
 .d1{animation-delay:0s}.d2{animation-delay:2.8s}.d4{animation-delay:5.6s}.d3{animation-delay:8.4s}
