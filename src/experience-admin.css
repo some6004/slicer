@@ -260,3 +260,43 @@
  .admin-tabs .tab{flex:1 1 0!important;min-width:0!important;width:0!important;padding:0 1px!important;font-size:clamp(8px,2.55vw,10px)!important;letter-spacing:-.55px!important;white-space:nowrap!important;text-align:center!important}
  .admin-tabs .tab.active:after{left:3px!important;right:3px!important}
 }
+
+
+/* Mobile header: keep the quote-page shortcut at the upper-right. */
+@media(max-width:760px){
+ .admin-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:56px 48px!important;
+  align-items:center!important;
+  gap:0!important;
+  width:100%!important;
+  padding:0 8px!important;
+ }
+ .admin-header .header-topline{
+  grid-column:1!important;grid-row:1!important;
+  display:flex!important;width:100%!important;height:56px!important;
+  min-width:0!important;padding:0 5px!important;
+ }
+ .admin-header .header-quote-link{
+  grid-column:2!important;grid-row:1!important;
+  display:inline-flex!important;align-self:center!important;
+  margin:0 5px 0 8px!important;padding:8px 10px!important;
+  font-size:11px!important;white-space:nowrap!important;
+ }
+ .admin-header .admin-tabs{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:flex!important;flex-flow:row nowrap!important;
+  width:100%!important;height:48px!important;min-height:48px!important;
+  margin:0!important;padding:0!important;gap:0!important;
+  justify-content:space-between!important;align-items:stretch!important;
+  overflow:hidden!important;
+ }
+ .admin-header .admin-tabs .tab{
+  display:flex!important;flex:1 1 0!important;min-width:0!important;width:0!important;
+  height:48px!important;align-items:center!important;justify-content:center!important;
+  padding:0 1px!important;font-size:clamp(8px,2.55vw,10px)!important;
+  letter-spacing:-.55px!important;white-space:nowrap!important;text-align:center!important;
+ }
+ .admin-header .admin-tabs .tab.active:after{left:3px!important;right:3px!important;bottom:0!important}
+}
