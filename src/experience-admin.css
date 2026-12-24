@@ -234,10 +234,10 @@
  .admin-header .header-topline{display:flex!important;width:100%!important;height:56px!important;padding:0 13px!important}
  .admin-header .admin-tabs{
   display:flex!important;flex-flow:row nowrap!important;width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;
-  overflow-x:auto!important;overflow-y:hidden!important;flex:none!important;gap:0!important;padding:0 6px!important;margin:0!important;
-  justify-content:flex-start!important;white-space:nowrap!important;scrollbar-width:none!important;
+  overflow:hidden!important;flex:1 1 auto!important;gap:0!important;padding:0!important;margin:0!important;
+  justify-content:space-between!important;white-space:nowrap!important;
  }
- .admin-header .tab{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;height:46px!important;min-height:46px!important;padding:0 12px!important;font-size:12px!important;white-space:nowrap!important}
+ .admin-header .tab{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;width:0!important;min-width:0!important;height:46px!important;min-height:46px!important;padding:0 2px!important;font-size:clamp(9px,2.65vw,12px)!important;letter-spacing:-.45px!important;white-space:nowrap!important}
  .admin-header .tab.active:after{left:12px!important;right:12px!important;bottom:0!important}
  .internal-board-tabs{gap:4px;margin-bottom:16px}
  .internal-board-tab{flex:1;min-width:0;padding:11px 5px;font-size:11px}
