@@ -21,22 +21,53 @@
   "functions": {
     "api/admin-sample-slice.js": {
       "maxDuration": 300,
-      "includeFiles": "public/engine/slicer-mt.wasm"
+      "includeFiles": "public/engine/slicer-mt.wasm",
+      "regions": [
+        "icn1"
+      ]
     },
     "api/experience-repair.js": {
-      "maxDuration": 800
+      "maxDuration": 800,
+      "regions": [
+        "icn1"
+      ]
     },
     "api/repair-upload.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     },
     "api/blob-cleanup.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     },
     "api/repair-snapshot-touch.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     },
     "api/repair-token.js": {
-      "maxDuration": 10
+      "maxDuration": 10,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/experience-slice.js": {
+      "maxDuration": 300,
+      "includeFiles": "public/engine/slicer-mt.wasm",
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/experience-upload.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [
