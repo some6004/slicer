@@ -1912,7 +1912,12 @@ async function prepareStagedModelSplits(ready) {
       if (!sourceGeometries.length) continue;
       const components = [];
       try {
-        for (let geometryIndex = 0; geometryIndex < sourceGeometries.length; geometryIndex++) {\n          const geometry = sourceGeometries[geometryIndex];\n          components.push(...await splitConnectedComponents(geometry, (done, total) => {\n            setImportLoadingMessage('연결된 모델 분리 중… ' + Math.round(done / total * 100) + '%');\n          }));\n        }
+        for (let geometryIndex = 0; geometryIndex < sourceGeometries.length; geometryIndex++) {
+          const geometry = sourceGeometries[geometryIndex];
+          components.push(...await splitConnectedComponents(geometry, (done, total) => {
+            setImportLoadingMessage('연결된 모델 분리 중… ' + Math.round(done / total * 100) + '%');
+          }));
+        }
       } catch (error) {
         components.forEach(component => component.dispose?.());
         throw error;
