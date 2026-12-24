@@ -796,8 +796,14 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     groups.get(root).push(triangle);
   }
 
+  return { triangleCount, groups: [...groups.values()] };
+}
+
+async function materializeConnectedComponents(sourceGeometry, detected, onProgress = null) {
+  const positions = sourceGeometry.attributes.position;
   const components = [];
-  for (const triangleIds of groups.values()) {
+  let completed = 0;
+  for (const triangleIds of detected.groups) {
     const data = new Float32Array(triangleIds.length * 9);
     let target = 0;
     for (const triangle of triangleIds) {
@@ -806,6 +812,10 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
         data[target++] = positions.getX(start + j);
         data[target++] = positions.getY(start + j);
         data[target++] = positions.getZ(start + j);
+      }
+      if ((++completed % 1200) === 0) {
+        onProgress?.(completed, detected.triangleCount);
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
     const component = new THREE.BufferGeometry();
@@ -1910,49 +1920,57 @@ async function prepareStagedModelSplits(ready) {
     for (const converted of item.converted || []) {
       const sourceGeometries = converted.geometries || [];
       if (!sourceGeometries.length) continue;
-      const components = [];
-      try {
-        for (let geometryIndex = 0; geometryIndex < sourceGeometries.length; geometryIndex++) {
-          const geometry = sourceGeometries[geometryIndex];
-          components.push(...await splitConnectedComponents(geometry, (done, total) => {
-            setImportLoadingMessage('연결된 모델 분리 중… ' + Math.round(done / total * 100) + '%');
-          }));
-        }
-      } catch (error) {
-        components.forEach(component => component.dispose?.());
-        throw error;
-      } finally {
-        sourceGeometries.forEach(geometry => geometry.dispose?.());
+
+      // Detect disconnected shells only to determine whether to ask the user.
+      // Keep the original geometry untouched until the user explicitly chooses separation.
+      const detections = [];
+      let componentCount = 0;
+      for (const geometry of sourceGeometries) {
+        const detected = await splitConnectedComponents(geometry, (done, total) => {
+          setImportLoadingMessage('모델 구성 확인 중… ' + Math.round(done / total * 100) + '%');
+        });
+        detections.push(detected);
+        componentCount += detected.groups.length;
       }
-      if (!components.length) {
-        converted.geometries = [];
+
+      if (componentCount <= 1) {
+        converted.keepSeparateModels = false;
         continue;
       }
-      let choice = 'together';
-      if (components.length > 1) choice = await showModelArrangementChoice(converted.name || item.file.name, components.length);
+
+      hideImportLoading();
+      const choice = await showModelArrangementChoice(converted.name || item.file.name, componentCount);
       if (!choice) {
-        components.forEach(component => component.dispose?.());
         converted.geometries = [];
         converted.cancelled = true;
+        sourceGeometries.forEach(geometry => geometry.dispose?.());
         continue;
       }
-      if (choice === 'separate' || components.length === 1) {
-        converted.geometries = components;
-        converted.keepSeparateModels = choice === 'separate';
-      } else {
-        const arrays = components.map(g => g.attributes.position.array);
-        const total = arrays.reduce((sum, array) => sum + array.length, 0);
-        const merged = new Float32Array(total);
-        let offset = 0;
-        for (const array of arrays) { merged.set(array, offset); offset += array.length; }
-        const combined = new THREE.BufferGeometry();
-        combined.setAttribute('position', new THREE.BufferAttribute(merged, 3));
-        combined.computeVertexNormals();
-        combined.computeBoundingBox();
-        components.forEach(component => component.dispose?.());
-        converted.geometries = [combined];
+
+      if (choice === 'together') {
+        // No splitting and no re-merging: retain the exact imported geometry.
         converted.keepSeparateModels = false;
+        continue;
       }
+
+      showImportLoading();
+      setImportLoadingMessage('선택한 모델 분리 중…');
+      const separated = [];
+      try {
+        for (let index = 0; index < sourceGeometries.length; index++) {
+          separated.push(...await materializeConnectedComponents(
+            sourceGeometries[index],
+            detections[index],
+            (done, total) => setImportLoadingMessage('모델 분리 중… ' + Math.round(done / total * 100) + '%')
+          ));
+        }
+      } catch (error) {
+        separated.forEach(geometry => geometry.dispose?.());
+        throw error;
+      }
+      sourceGeometries.forEach(geometry => geometry.dispose?.());
+      converted.geometries = separated;
+      converted.keepSeparateModels = true;
     }
   }
 }
