@@ -1916,6 +1916,11 @@ function meshIssueSummary(stats) {
 }
 
 async function prepareStagedModelSplits(ready) {
+  const totalModelsToCheck = ready
+    .filter(item => !item.modelsPrepared)
+    .reduce((sum, item) => sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
+  let checkedModels = 0;
+
   for (const item of ready) {
     if (item.modelsPrepared) continue;
     item.modelsPrepared = true;
@@ -1928,9 +1933,12 @@ async function prepareStagedModelSplits(ready) {
       const detections = [];
       let componentCount = 0;
       for (const geometry of sourceGeometries) {
+        const currentModel = checkedModels + 1;
         const detected = await splitConnectedComponents(geometry, (done, total) => {
-          setImportLoadingMessage('모델 구성 확인 중… ' + Math.round(done / total * 100) + '%');
+          const percent = Math.round(done / Math.max(1, total) * 100);
+          setImportLoadingMessage('모델 구성 확인 중… 모델 ' + currentModel + '/' + totalModelsToCheck + '개 · ' + percent + '%');
         });
+        checkedModels++;
         detections.push(detected);
         componentCount += detected.groups.length;
       }
