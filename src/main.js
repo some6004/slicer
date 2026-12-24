@@ -794,6 +794,10 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     const root = find(triangle);
     if (!groups.has(root)) groups.set(root, []);
     groups.get(root).push(triangle);
+    if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
+      onProgress?.(triangle + 1, triangleCount);
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
 
   return { triangleCount, groups: [...groups.values()] };
@@ -824,11 +828,16 @@ async function materializeConnectedComponents(sourceGeometry, detected, onProgre
     component.computeBoundingBox();
     components.push(component);
   }
-  components.sort((a, b) => {
-    const va = Math.abs(calculateVolume(a));
-    const vb = Math.abs(calculateVolume(b));
-    return vb - va;
-  });
+  // Compute sort keys once; recalculating full mesh volume inside Array.sort
+  // caused quadratic work for files containing many disconnected shells.
+  for (let index = 0; index < components.length; index++) {
+    components[index].userData.componentVolume = Math.abs(calculateVolume(components[index]));
+    if ((index + 1) % 4 === 0 || index + 1 === components.length) {
+      onProgress?.(index + 1, components.length);
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  components.sort((a, b) => b.userData.componentVolume - a.userData.componentVolume);
   return components;
 }
 
