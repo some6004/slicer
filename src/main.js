@@ -713,7 +713,7 @@ function autoOrientGeometry(sourceGeometry) {
   normalizeOnBed(geometry);
   return geometry;
 }
-function splitConnectedComponents(sourceGeometry) {
+async function splitConnectedComponents(sourceGeometry, onProgress = null) {
   const positions = sourceGeometry.attributes.position;
   const triangleCount = Math.floor(positions.count / 3);
   if (triangleCount <= 0) throw new Error('파일에 출력 가능한 삼각형 데이터가 없습니다.');
@@ -781,6 +781,11 @@ function splitConnectedComponents(sourceGeometry) {
       const { key } = bucketKey(x, y, z);
       if (!vertexBuckets.has(key)) vertexBuckets.set(key, []);
       vertexBuckets.get(key).push({ x, y, z, triangle });
+    }
+    // Yield periodically so the browser can paint the loader and process UI events.
+    if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
+      onProgress?.(triangle + 1, triangleCount);
+      await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
 
@@ -1797,12 +1802,12 @@ async function processStagedFiles() {
     }
   }
 }
-function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true, keepSeparate = false) {
+async function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true, keepSeparate = false) {
   const allParts = [];
   for (const convertedGeometry of sourceGeometries || []) {
     if (splitModels) {
       try {
-        allParts.push(...splitConnectedComponents(convertedGeometry));
+        allParts.push(...await splitConnectedComponents(convertedGeometry));
       } finally {
         if (convertedGeometry && convertedGeometry.dispose) convertedGeometry.dispose();
       }
@@ -1907,7 +1912,7 @@ async function prepareStagedModelSplits(ready) {
       if (!sourceGeometries.length) continue;
       const components = [];
       try {
-        for (const geometry of sourceGeometries) components.push(...splitConnectedComponents(geometry));
+        for (let geometryIndex = 0; geometryIndex < sourceGeometries.length; geometryIndex++) {\n          const geometry = sourceGeometries[geometryIndex];\n          components.push(...await splitConnectedComponents(geometry, (done, total) => {\n            setImportLoadingMessage('연결된 모델 분리 중… ' + Math.round(done / total * 100) + '%');\n          }));\n        }
       } catch (error) {
         components.forEach(component => component.dispose?.());
         throw error;
@@ -2514,11 +2519,15 @@ function showImportLoading() {
     importLoadingOverlay.setAttribute('role', 'dialog');
     importLoadingOverlay.setAttribute('aria-modal', 'true');
     importLoadingOverlay.setAttribute('aria-label', '모델 파일 업로드 준비 중');
-    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><img src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중"></div>';
+    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><img src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중"><p class="import-loading-message" aria-live="polite">모델 파일 준비 중…</p></div>';
     document.body.append(importLoadingOverlay);
   }
   importLoadingOverlay.hidden = false;
   document.body.classList.add('import-loading-open');
+}
+function setImportLoadingMessage(message) {
+  const label = importLoadingOverlay?.querySelector('.import-loading-message');
+  if (label) label.textContent = message;
 }
 function hideImportLoading() {
   if (importLoadingOverlay) importLoadingOverlay.hidden = true;
