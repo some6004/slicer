@@ -5,7 +5,7 @@ import p2sPresets from './orca-cli-p2s-profiles.json' with { type: 'json' };
 
 const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
 const MAX_BYTES = 100 * 1024 * 1024;
 const SANDBOX_TIMEOUT_MS = 720000;
 const ORCA_APP = '/opt/orca/squashfs-root/AppRun';
@@ -37,11 +37,11 @@ function verifyToken(req) {
   try { claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); }
   catch { throw Object.assign(new Error('서버 실행 인증 정보가 손상되었습니다.'), { statusCode: 401 }); }
   const now = Math.floor(Date.now() / 1000);
-  if (!claims || claims.exp <= now || claims.iat > now + 30 || claims.origin !== ALLOWED_ORIGIN) {
+  if (!claims || claims.exp <= now || claims.iat > now + 30 || !ALLOWED_ORIGINS.has(claims.origin)) {
     throw Object.assign(new Error('서버 실행 인증이 만료되었거나 유효하지 않습니다.'), { statusCode: 401 });
   }
   const origin = req.headers.origin;
-  if (origin && origin !== ALLOWED_ORIGIN) throw Object.assign(new Error('허용되지 않은 사이트입니다.'), { statusCode: 403 });
+  if (origin && (origin !== claims.origin || !ALLOWED_ORIGINS.has(origin))) throw Object.assign(new Error('허용되지 않은 사이트입니다.'), { statusCode: 403 });
 }
 
 async function readTrialBlob(pathname, onBlobFound) {
