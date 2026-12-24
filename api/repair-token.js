@@ -19,11 +19,6 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: '허용되지 않은 사이트입니다.' });
   }
 
-  // Lightweight readiness response; it does not start a Sandbox session.
-  if (req.body?.warmup === true) {
-    return res.status(200).json({ ok: true, ready: true, engine: 'OrcaSlicer', version: '2.5.4' });
-  }
-
   const now = Math.floor(Date.now() / 1000);
   const claims = Buffer.from(JSON.stringify({
     iat: now,
@@ -33,6 +28,8 @@ export default async function handler(req, res) {
   })).toString('base64url');
   const signature = createHmac('sha256', REPAIR_SECRET).update(claims).digest('base64url');
   return res.status(200).json({
+    ok: true,
+    ready: true,
     token: claims + '.' + signature,
     engine: 'OrcaSlicer',
     version: '2.5.4',
