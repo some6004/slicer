@@ -2166,10 +2166,6 @@ function showMeshRepairDialog(entries) {
     const summaryMain = summary.querySelector('[data-summary-main]');
     const summarySub = summary.querySelector('[data-summary-sub]');
 
-    const brandMotion = document.createElement('div');
-    brandMotion.className = 'mesh-repair-brand-motion';
-    brandMotion.innerHTML = '<img src="/danchu-loading.svg" alt="DANCHU LAB 처리 중">';
-
     const list = document.createElement('div');
     list.className = 'mesh-repair-list';
 
@@ -2377,7 +2373,7 @@ function showMeshRepairDialog(entries) {
     updateSummary();
     updateRepairButton();
 
-    dialog.append(close, eyebrow, title, lead, summary, brandMotion, list, progress, actions);
+    dialog.append(close, eyebrow, title, lead, summary, list, progress, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
