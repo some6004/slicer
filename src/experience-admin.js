@@ -224,3 +224,6 @@ $("#sampleCubeDemo")?.addEventListener("click",async()=>{
 });
 function formatSeconds(seconds){const n=Math.round(seconds),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return [h?h+"시간":"",m?m+"분":"",(!h&&!m)||s?s+"초":""].filter(Boolean).join(" ");}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$(".modal-backdrop:not([hidden])").forEach(m=>m.hidden=true);});
+
+const requestedAdminTab = new URLSearchParams(location.search).get("tab");
+if (requestedAdminTab && tabInfo[requestedAdminTab]) setTab(requestedAdminTab);
