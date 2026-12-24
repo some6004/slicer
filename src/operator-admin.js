@@ -16,7 +16,7 @@ const boardMeta = {
   }
 };
 const state = {
-  adminPassword: "",
+  sessionToken: "",
   nickname: "",
   board: "inquiry",
   posts: [],
@@ -74,7 +74,8 @@ function enterWorkspace() {
   setBoard("inquiry");
 }
 function leaveWorkspace() {
-  state.adminPassword = "";
+  if (state.sessionToken) rpc("operator_session_revoke", { p_session_token: state.sessionToken }).catch(() => {});
+  state.sessionToken = "";
   state.nickname = "";
   state.posts = [];
   state.post = null;
@@ -104,10 +105,11 @@ async function login(event) {
   button.disabled = true;
   button.textContent = "인증 중…";
   try {
-    const valid = await rpc("board_admin_check", { p_password: password });
-    if (valid !== true) throw new Error("운영자 인증 정보가 일치하지 않습니다.");
-    state.adminPassword = password;
+    const token = await rpc("operator_session_create", { p_password: password });
+    if (typeof token !== "string" || token.length < 48) throw new Error("운영자 인증 정보를 확인하지 못했습니다.");
+    state.sessionToken = token;
     state.nickname = nickname;
+    $("#operatorPassword").value = "";
     enterWorkspace();
   } catch (error) {
     errorText("#loginError", error.message);
@@ -168,7 +170,7 @@ async function loadPosts() {
   list.replaceChildren(make("div", "board-state", "게시글을 불러오고 있습니다."));
   $("#postCount").textContent = "불러오는 중";
   try {
-    const rows = await rpc("board_list", { p_board: state.board, p_admin_password: state.adminPassword });
+    const rows = await rpc("operator_board_list", { p_board: state.board, p_session_token: state.sessionToken });
     state.posts = Array.isArray(rows) ? rows : [];
     renderPosts();
   } catch (error) {
@@ -179,10 +181,9 @@ async function loadPosts() {
 
 async function openPost(row) {
   try {
-    const result = await rpc("board_read", {
+    const result = await rpc("operator_board_read", {
       p_id: row.id,
-      p_password: null,
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     const post = Array.isArray(result) ? result[0] : null;
     if (!post) throw new Error("게시글을 찾을 수 없습니다.");
@@ -205,9 +206,9 @@ async function loadComments(postId) {
   const list = $("#commentList");
   list.replaceChildren(make("div", "comment-empty", "댓글을 불러오는 중입니다."));
   try {
-    const rows = await rpc("board_comment_list", {
+    const rows = await rpc("operator_comment_list", {
       p_post_id: postId,
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     renderComments(Array.isArray(rows) ? rows : []);
   } catch (error) {
@@ -265,23 +266,20 @@ async function savePost(event) {
   button.textContent = "저장 중…";
   try {
     if (editing) {
-      await rpc("board_update", {
+      await rpc("operator_board_update", {
         p_id: editing.id,
         p_nickname: nickname,
         p_title: title,
         p_content: content,
-        p_password: null,
-        p_admin_password: state.adminPassword,
-        p_is_private: false
+        p_session_token: state.sessionToken
       });
     } else {
-      await rpc("board_create", {
+      await rpc("operator_board_create", {
         p_board: state.board,
         p_nickname: nickname,
         p_title: title,
         p_content: content,
-        p_password: state.adminPassword,
-        p_is_private: false
+        p_session_token: state.sessionToken
       });
     }
     $("#postDialog").close();
@@ -306,10 +304,9 @@ async function deletePost() {
   const button = $("#deletePostButton");
   button.disabled = true;
   try {
-    await rpc("board_delete", {
+    await rpc("operator_board_delete", {
       p_id: state.post.id,
-      p_password: null,
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     state.post = null;
     $("#postDetailView").hidden = true;
@@ -333,11 +330,11 @@ async function submitComment(event) {
   button.disabled = true;
   button.textContent = "등록 중…";
   try {
-    await rpc("board_comment_create", {
+    await rpc("operator_comment_create", {
       p_post_id: state.post.id,
       p_nickname: state.nickname,
       p_content: content,
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     $("#commentContent").value = "";
     await loadComments(state.post.id);
@@ -364,11 +361,11 @@ async function saveCommentEdit(event) {
   button.disabled = true;
   errorText("#commentEditError");
   try {
-    await rpc("board_comment_update", {
+    await rpc("operator_comment_update", {
       p_id: state.editingComment.id,
       p_nickname: $("#editCommentNickname").value.trim(),
       p_content: $("#editCommentContent").value.trim(),
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     $("#commentDialog").close();
     await loadComments(state.post.id);
@@ -382,9 +379,9 @@ async function saveCommentEdit(event) {
 async function deleteComment(comment) {
   if (!window.confirm("이 댓글을 삭제할까요?")) return;
   try {
-    await rpc("board_comment_delete", {
+    await rpc("operator_comment_delete", {
       p_id: comment.id,
-      p_admin_password: state.adminPassword
+      p_session_token: state.sessionToken
     });
     await loadComments(state.post.id);
     toast("댓글을 삭제했습니다.");
