@@ -3584,9 +3584,8 @@ function connectEngine() {
 }
 connectEngine();
 
-// Warm both server engines in the background as soon as the experience page opens.
-// Warmups never block the UI. They initialize the slice WASM module and boot the
-// repair Sandbox once so the next few-minute workflow is less likely to pay full startup cost.
+// Warm the slicing engines in the background. Repair now starts its Sandbox only
+// when a user requests repair; an ephemeral warmup VM was never reused.
 (async () => {
   const startedAt = Date.now();
   try {
@@ -3627,13 +3626,7 @@ connectEngine();
         });
       }
     }
-    const repairResponse = await fetch('/api/repair-warmup', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
-      body: '{}', cache: 'no-store',
-    });
-    const repairResult = await repairResponse.json().catch(() => ({}));
-    if (!repairResponse.ok || !repairResult.ready) throw new Error(repairResult.error || '수리 서버 준비 실패');
-    recordDiagnostic('repair-server-warmup-ready', { durationMs: Date.now() - startedAt });
+
   } catch (error) {
     recordDiagnostic('server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
   }
