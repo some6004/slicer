@@ -3239,18 +3239,53 @@ async function createQuote() {
               },
             });
             recordDiagnostic('quote-blob-upload-complete', { modelIndex: index, pathname: uploadedBlob.pathname, size: uploadedBlob.size });
-            const response = await fetch('/api/experience-slice', {
+            const tokenResponse = await fetch('/api/repair-token', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ origin: location.origin }),
+              cache: 'no-store',
+            });
+            const tokenResult = await tokenResponse.json().catch(() => ({}));
+            if (!tokenResponse.ok || !tokenResult.token) {
+              throw new Error(tokenResult.error || 'CLI 실행 인증을 발급하지 못했습니다.');
+            }
+            const sliceRequest = {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + tokenResult.token,
+              },
               body: JSON.stringify({
                 pathname: uploadedBlob.pathname,
                 profileName: getMachineConfig().profileName,
                 options: partOptions,
               }),
-            });
-            const payload = await response.json().catch(() => ({}));
+              cache: 'no-store',
+            };
+            let usedCli = true;
+            let response = await fetch('/api/experience-slice-cli', sliceRequest);
+            let payload = await response.json().catch(() => ({}));
+            if (response.status === 409 && payload.fallback === true) {
+              usedCli = false;
+              recordDiagnostic('quote-cli-fallback', {
+                modelIndex: index,
+                profileName: getMachineConfig().profileName,
+                reason: payload.error || 'CLI profile unavailable',
+              });
+              response = await fetch('/api/experience-slice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  pathname: uploadedBlob.pathname,
+                  profileName: getMachineConfig().profileName,
+                  options: partOptions,
+                }),
+                cache: 'no-store',
+              });
+              payload = await response.json().catch(() => ({}));
+            }
             if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
-            const adjustedSeconds = Number(payload.seconds) / 3;
+            const adjustedSeconds = Number(payload.seconds) / (usedCli ? 1 : 3);
             metrics = {
               grams: Number(payload.grams),
               supportGrams: Number(payload.supportGrams) || 0,
@@ -3264,6 +3299,8 @@ async function createQuote() {
               modelIndex: index, durationMs: Date.now() - sliceStartedAt,
               serverDurationMs: payload.serverDurationMs, gcodeBytes: payload.gcodeBytes,
               profileName: payload.profileName, appliedDefaults: payload.appliedDefaults,
+              engine: payload.engine || (usedCli ? 'OrcaSlicer CLI' : 'OrcaWasm'),
+              slicingSeconds: payload.slicingSeconds || null,
             });
             part.sliceCacheKey = sliceCacheKey;
             part.sliceMetrics = metrics;
@@ -3501,6 +3538,29 @@ connectEngine();
     });
     const tokenResult = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !tokenResult.token) throw new Error(tokenResult.error || '수리 인증 준비 실패');
+    if (document.querySelector('#machineName')?.value === 'Bambu Lab P2S 0.4 nozzle') {
+      try {
+        const cliWarmupResponse = await fetch('/api/experience-slice-cli', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
+          body: JSON.stringify({ warmup: true }),
+          cache: 'no-store',
+        });
+        const cliWarmupResult = await cliWarmupResponse.json().catch(() => ({}));
+        if (!cliWarmupResponse.ok || !cliWarmupResult.ready) {
+          throw new Error(cliWarmupResult.error || 'OrcaSlicer CLI 사전 준비 실패');
+        }
+        recordDiagnostic('slice-cli-warmup-ready', {
+          durationMs: Date.now() - startedAt,
+          engine: cliWarmupResult.engine,
+        });
+      } catch (error) {
+        recordDiagnostic('slice-cli-warmup-failed', {
+          durationMs: Date.now() - startedAt,
+          message: error?.message || String(error),
+        });
+      }
+    }
     const repairResponse = await fetch('/api/repair-warmup', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
       body: '{}', cache: 'no-store',
