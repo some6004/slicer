@@ -1,0 +1,268 @@
+import { get as getBlob, del as deleteBlob } from '@vercel/blob';
+import { Sandbox } from '@vercel/sandbox';
+import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
+import p2sPresets from './orca-cli-p2s-profiles.json' with { type: 'json' };
+
+const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
+const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
+const MAX_BYTES = 100 * 1024 * 1024;
+const SANDBOX_TIMEOUT_MS = 720000;
+const ORCA_APP = '/opt/orca/squashfs-root/AppRun';
+
+export const config = { maxDuration: 800 };
+
+const materials = {
+  PLA: { density: '1.26', nozzle: '220', bed: '55', type: 'PLA' },
+  PETG: { density: '1.28', nozzle: '245', bed: '70', type: 'PETG' },
+  ABS: { density: '1.04', nozzle: '260', bed: '100', type: 'ABS' },
+  'PLA-CF': { density: '1.22', nozzle: '230', bed: '55', type: 'PLA-CF' },
+  TPU: { density: '1.22', nozzle: '230', bed: '35', type: 'TPU' },
+};
+
+function verifyToken(req) {
+  const secret = process.env.ORCA_REPAIR_TOKEN_SECRET;
+  if (!secret) throw Object.assign(new Error('수리 인증 설정이 없습니다.'), { statusCode: 503 });
+  const authorization = req.headers.authorization || '';
+  if (!authorization.startsWith('Bearer ')) throw Object.assign(new Error('서버 실행 인증이 필요합니다.'), { statusCode: 401 });
+  const parts = authorization.slice(7).split('.');
+  if (parts.length !== 2) throw Object.assign(new Error('서버 실행 인증 형식이 올바르지 않습니다.'), { statusCode: 401 });
+  const [payload, signature] = parts;
+  const expected = createHmac('sha256', secret).update(payload).digest();
+  const supplied = Buffer.from(signature, 'base64url');
+  if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) {
+    throw Object.assign(new Error('서버 실행 인증이 올바르지 않습니다.'), { statusCode: 401 });
+  }
+  let claims;
+  try { claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); }
+  catch { throw Object.assign(new Error('서버 실행 인증 정보가 손상되었습니다.'), { statusCode: 401 }); }
+  const now = Math.floor(Date.now() / 1000);
+  if (!claims || claims.exp <= now || claims.iat > now + 30 || !ALLOWED_ORIGINS.has(claims.origin)) {
+    throw Object.assign(new Error('서버 실행 인증이 만료되었거나 유효하지 않습니다.'), { statusCode: 401 });
+  }
+  const origin = req.headers.origin;
+  if (origin && (origin !== claims.origin || !ALLOWED_ORIGINS.has(origin))) throw Object.assign(new Error('허용되지 않은 사이트입니다.'), { statusCode: 403 });
+}
+
+async function readTrialBlob(pathname, onBlobFound) {
+  if (typeof pathname !== 'string' || !/^trial\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
+    throw Object.assign(new Error('업로드된 STL 파일 경로가 올바르지 않습니다.'), { statusCode: 400 });
+  }
+  const file = await getBlob(pathname, { access: 'private' });
+  if (!file?.stream) throw Object.assign(new Error('업로드된 STL 파일을 찾을 수 없습니다.'), { statusCode: 404 });
+  onBlobFound?.(file.url || pathname);
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of file.stream) {
+    const part = Buffer.from(chunk);
+    size += part.length;
+    if (size > MAX_BYTES) throw Object.assign(new Error('STL 파일은 100MB 이하만 슬라이싱할 수 있습니다.'), { statusCode: 413 });
+    chunks.push(part);
+  }
+  const data = Buffer.concat(chunks, size);
+  if (data.length < 84) throw Object.assign(new Error('STL 파일이 비어 있거나 손상되었습니다.'), { statusCode: 400 });
+  return data;
+}
+
+async function commandText(command, method) {
+  try {
+    const value = await command[method]();
+    return Buffer.isBuffer(value) ? value.toString('utf8') : String(value ?? '');
+  } catch { return ''; }
+}
+
+function setArraySetting(preset, key, value) {
+  preset[key] = Array.isArray(preset[key]) ? preset[key].map(() => String(value)) : [String(value)];
+}
+
+function buildPresets(options) {
+  const material = materials[String(options.material || 'PLA')];
+  if (!material) throw Object.assign(new Error('지원하지 않는 소재입니다.'), { statusCode: 400 });
+  const machine = structuredClone(p2sPresets.machine);
+  const process = structuredClone(p2sPresets.process);
+  const filament = structuredClone(p2sPresets.filament);
+  const layer = Number(options.layer ?? 0.2);
+  const density = Number(options.density ?? 15);
+  if (!Number.isFinite(layer) || layer < 0.08 || layer > 0.4) throw Object.assign(new Error('레이어 높이 설정이 올바르지 않습니다.'), { statusCode: 400 });
+  if (!Number.isFinite(density) || density < 0 || density > 100) throw Object.assign(new Error('내부 채움 밀도 설정이 올바르지 않습니다.'), { statusCode: 400 });
+  Object.assign(process, {
+    layer_height: String(layer),
+    initial_layer_print_height: String(layer),
+    sparse_infill_density: String(density) + '%',
+    sparse_infill_pattern: String(options.infillPattern || 'grid'),
+    wall_loops: String(options.wallLoops ?? 2),
+    top_shell_layers: String(options.topShellLayers ?? 5),
+    bottom_shell_layers: String(options.bottomShellLayers ?? 3),
+    enable_support: options.support === 'none' ? '0' : '1',
+    support_type: options.support === 'everywhere' ? 'normal' : 'tree(auto)',
+  });
+  setArraySetting(filament, 'filament_type', material.type);
+  setArraySetting(filament, 'filament_density', material.density);
+  setArraySetting(filament, 'filament_colour', String(options.colorHex || '#FFFFFF'));
+  setArraySetting(filament, 'nozzle_temperature', material.nozzle);
+  setArraySetting(filament, 'nozzle_temperature_initial_layer', material.nozzle);
+  for (const key of ['hot_plate_temp', 'hot_plate_temp_initial_layer', 'eng_plate_temp', 'eng_plate_temp_initial_layer']) {
+    if (key in filament) setArraySetting(filament, key, material.bed);
+  }
+  return { machine, process, filament, material, layer, density };
+}
+
+async function createSandbox(req, timeout = SANDBOX_TIMEOUT_MS) {
+  const snapshotId = process.env.ORCA_REPAIR_SNAPSHOT_ID;
+  const oidcToken = req.headers['x-vercel-oidc-token'];
+  if (!snapshotId) throw Object.assign(new Error('OrcaSlicer CLI 실행 환경이 준비되지 않았습니다.'), { statusCode: 503 });
+  if (typeof oidcToken !== 'string' || !oidcToken) {
+    throw Object.assign(new Error('Vercel 실행 인증 토큰을 확인할 수 없습니다.'), { statusCode: 503 });
+  }
+  return Sandbox.create({
+    teamId: TEAM_ID,
+    projectId: PROJECT_ID,
+    token: oidcToken,
+    source: { type: 'snapshot', snapshotId },
+    resources: { vcpus: 2 },
+    region: 'icn1',
+    timeout,
+    persistent: false,
+    networkPolicy: 'deny-all',
+  });
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+  let sandbox;
+  let jobDir;
+  let blobUrl;
+  const started = Date.now();
+  try {
+    verifyToken(req);
+    let body = req.body;
+    if (typeof body === 'string') body = JSON.parse(body);
+    if (body?.warmup === true) {
+      sandbox = await createSandbox(req, 60000);
+      const check = await sandbox.runCommand({
+        cmd: ORCA_APP,
+        args: ['--help'],
+        env: { QT_QPA_PLATFORM: 'offscreen', APPIMAGE_EXTRACT_AND_RUN: '1' },
+        timeoutMs: 45000,
+      });
+      if (check.exitCode !== 0) throw new Error('OrcaSlicer CLI 사전 실행에 실패했습니다.');
+      const help = await commandText(check, 'stdout');
+      if (!help.includes('OrcaSlicer-2.5.4') || !help.includes('--slice')) {
+        throw new Error('준비된 실행 환경에서 OrcaSlicer CLI 버전을 확인하지 못했습니다.');
+      }
+      return res.status(200).json({ ok: true, ready: true, engine: p2sPresets.engineVersion, warmupMs: Date.now() - started });
+    }
+
+    const profileName = String(body?.profileName || '');
+    if (profileName !== p2sPresets.profileName) {
+      return res.status(409).json({
+        ok: false,
+        fallback: true,
+        error: '선택한 장비는 기존 서버 슬라이싱 엔진으로 처리합니다.',
+      });
+    }
+    const presets = buildPresets(body?.options && typeof body.options === 'object' ? body.options : {});
+    const stl = await readTrialBlob(body.pathname, url => { blobUrl = url; });
+    sandbox = await createSandbox(req);
+    const id = randomUUID();
+    jobDir = '/tmp/danchu-cli-slice-' + id;
+    await sandbox.mkDir(jobDir);
+    const inputPath = jobDir + '/input.stl';
+    const outputDir = jobDir + '/out';
+    await sandbox.mkDir(outputDir);
+    const machinePath = jobDir + '/machine.json';
+    const processPath = jobDir + '/process.json';
+    const filamentPath = jobDir + '/filament.json';
+    await sandbox.writeFiles([
+      { path: inputPath, content: stl },
+      { path: machinePath, content: Buffer.from(JSON.stringify(presets.machine)) },
+      { path: processPath, content: Buffer.from(JSON.stringify(presets.process)) },
+      { path: filamentPath, content: Buffer.from(JSON.stringify(presets.filament)) },
+    ]);
+    const command = await sandbox.runCommand({
+      cmd: ORCA_APP,
+      args: [
+        '--debug', '0',
+        '--load-settings', processPath + ';' + machinePath,
+        '--load-filaments', filamentPath,
+        '--load-defaultfila',
+        '--arrange', '1',
+        '--slice', '0',
+        '--export-statistics',
+        '--outputdir', outputDir,
+        inputPath,
+      ],
+      cwd: jobDir,
+      env: { QT_QPA_PLATFORM: 'offscreen', APPIMAGE_EXTRACT_AND_RUN: '1' },
+      timeoutMs: 600000,
+    });
+    const stderr = await commandText(command, 'stderr');
+    if (command.exitCode !== 0) {
+      if (stderr) console.error('[Orca CLI slice stderr]', stderr.slice(-1800));
+      throw Object.assign(new Error('OrcaSlicer CLI 슬라이싱에 실패했습니다. ' + stderr.slice(-400)), { statusCode: 422 });
+    }
+    const resultBuffer = await sandbox.readFileToBuffer({ path: outputDir + '/result.json' });
+    const statisticsBuffer = await sandbox.readFileToBuffer({ path: outputDir + '/plate_1.statistics.json' });
+    const result = JSON.parse(Buffer.from(resultBuffer).toString('utf8'));
+    const statistics = JSON.parse(Buffer.from(statisticsBuffer).toString('utf8'));
+    const summary = statistics.summary || {};
+    const plate = result.sliced_plates?.[0] || {};
+    if (result.return_code !== 0 || !Number.isFinite(Number(summary.time)) || Number(summary.time) <= 0
+      || !Number.isFinite(Number(summary.weight)) || Number(summary.weight) <= 0) {
+      throw Object.assign(new Error(result.error_string || 'OrcaSlicer CLI가 유효한 출력 통계를 반환하지 않았습니다.'), { statusCode: 422 });
+    }
+    const statCommand = await sandbox.runCommand({
+      cmd: '/usr/bin/stat',
+      args: ['-c', '%s', outputDir + '/plate_1.gcode'],
+      timeoutMs: 10000,
+    });
+    const gcodeBytes = Number((await commandText(statCommand, 'stdout')).trim()) || 0;
+    if (statCommand.exitCode !== 0 || gcodeBytes <= 0) {
+      throw Object.assign(new Error('OrcaSlicer CLI G-code 파일 생성 여부를 확인하지 못했습니다.'), { statusCode: 502 });
+    }
+    const filaments = Array.isArray(summary.filaments) ? summary.filaments : [];
+    const supportGrams = filaments.reduce((sum, item) => sum + Number(item.support?.weight || 0), 0);
+    return res.status(200).json({
+      ok: true,
+      printer: 'Bambu Lab P2S',
+      profileName,
+      appliedDefaults: {
+        layerHeight: presets.layer,
+        infillDensity: presets.density + '%',
+        infillPattern: presets.process.sparse_infill_pattern,
+        wallLoops: presets.process.wall_loops,
+        topShellLayers: presets.process.top_shell_layers,
+        bottomShellLayers: presets.process.bottom_shell_layers,
+        nozzleDiameter: '0.4',
+      },
+      grams: Number(summary.weight),
+      supportGrams,
+      seconds: Number(summary.time),
+      gcodeBytes,
+      slicingSeconds: Number(plate.sliced_time || 0),
+      serverDurationMs: Date.now() - started,
+      engine: p2sPresets.engineVersion + ' CLI',
+      warnings: Array.isArray(result.warnings) ? result.warnings : [],
+    });
+  } catch (error) {
+    console.error('[experience CLI slice]', error);
+    const timedOut = /timed?\s*out|timeout|deadline exceeded/i.test(error?.message || '');
+    const status = Number(error?.statusCode) || (timedOut ? 504 : 500);
+    if (timedOut) error.message = 'CLI 슬라이싱 제한시간(10분)을 초과했습니다. 원본 파일은 유지했습니다.';
+    if (!res.headersSent) return res.status(status).json({ ok: false, error: error?.message || 'CLI 슬라이싱에 실패했습니다.' });
+    return res.end();
+  } finally {
+    if (blobUrl) {
+      try { await deleteBlob(blobUrl); }
+      catch (error) { console.error('[experience CLI Blob cleanup]', error); }
+    }
+    if (sandbox) {
+      try { if (jobDir) await sandbox.runCommand({ cmd: 'rm', args: ['-rf', jobDir], timeoutMs: 15000 }); } catch {}
+      try { await sandbox.stop(); } catch (error) { console.error('[experience CLI Sandbox stop]', error); }
+    }
+  }
+}
