@@ -203,7 +203,7 @@ export default async function handler(req, res) {
     const stdout = await readCommandText(command, 'stdout');
     const stderr = await readCommandText(command, 'stderr');
     const result = await tryReadJson(sandbox, outputDir + '/result.json');
-    if (command.exitCode !== 0 || (result && result.return_code not in [0, null])) {
+    if (command.exitCode !== 0 || (result && ![0, null].includes(result.return_code))) {
       const detail = result?.error_string && result.error_string !== 'Success.'
         ? result.error_string
         : stderr.slice(-1200) || stdout.slice(-1200) || 'OrcaSlicer가 STL 수리에 실패했습니다.';
