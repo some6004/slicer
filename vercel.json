@@ -98,6 +98,48 @@
       "regions": [
         "icn1"
       ]
+    },
+    "api/tenant-signup.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/tenant-billing-config.js": {
+      "maxDuration": 15,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/tenant-admin.js": {
+      "maxDuration": 30,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/tenant-profile.js": {
+      "maxDuration": 30,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/tenant-quote-submit.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/toss-billing-fail.js": {
+      "maxDuration": 15,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/toss-card-update-fail.js": {
+      "maxDuration": 15,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [
