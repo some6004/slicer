@@ -138,7 +138,7 @@ th{background:#f8f9fc}
  .stat{min-height:104px;padding:14px}
  .stat b{font-size:25px}
 }
-.tab .nav-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sidebar-footer-mark{font-size:0}.sidebar-footer-mark:after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#aaa4ff,#655bdc);box-shadow:11px 0 0 #a5a0f4,0 11px 0 #8c86e9,11px 11px 0 #655bdc;transform:scale(.62);margin:-5px}.version-stepper{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.version-stepper>label{display:grid;gap:5px;color:#8790a1;font-size:10px;font-weight:700}.version-stepper input{width:76px;min-height:44px;padding:8px 7px;border:1px solid #dfe3eb;border-radius:9px;background:#fbfcfe;color:#20243a;font:700 18px Inter,'Noto Sans KR',sans-serif;text-align:center;font-variant-numeric:tabular-nums}.version-stepper>span{font-size:21px;color:#8b91a3;padding-top:13px}.version-stepper output{margin-left:8px;padding:10px 13px;border-radius:9px;background:#f0efff;color:#554bc0;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}@media(max-width:560px){.version-stepper{gap:5px}.version-stepper input{width:65px}.version-stepper output{margin-left:0}}</style></head>
+.tab .nav-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sidebar-footer-mark{font-size:0}.sidebar-footer-mark:after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#aaa4ff,#655bdc);box-shadow:11px 0 0 #a5a0f4,0 11px 0 #8c86e9,11px 11px 0 #655bdc;transform:scale(.62);margin:-5px}.version-stepper{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.version-stepper>label{display:grid;gap:5px;color:#8790a1;font-size:10px;font-weight:700}.version-stepper input{width:76px;min-height:44px;padding:8px 7px;border:1px solid #dfe3eb;border-radius:9px;background:#fbfcfe;color:#20243a;font:700 18px Inter,'Noto Sans KR',sans-serif;text-align:center;font-variant-numeric:tabular-nums}.version-stepper>span{font-size:21px;color:#8b91a3;padding-top:13px}.version-stepper output{margin-left:8px;padding:10px 13px;border-radius:9px;background:#f0efff;color:#554bc0;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}@media(max-width:560px){.version-stepper{gap:5px}.version-stepper input{width:65px}.version-stepper output{margin-left:0}}.history-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 4px}.history-pagination .btn{padding:8px 14px;min-height:36px}.history-page-number{font-size:13px;font-weight:700;color:#667085;min-width:64px;text-align:center}</style></head>
 <body><main>
 <header class="operator-header"><div class="header-identity"><img class="header-mark" src="/danchu-mark.svg" alt="단추연구소 로고"><div class="header-brand-copy"><div class="header-wordmark">DANCHU LAB</div><div class="header-product">PLATFORM CONTROL CENTER</div></div><span class="header-divider"></span><div class="header-page-title"><h1>운영 콘솔</h1><p>단추연구소 서비스와 구독 계정을 통합 관리합니다.</p></div></div><div class="header-actions"><span class="system-state"><i></i> SYSTEM ONLINE</span><button id="logout" class="btn hidden">로그아웃 <span aria-hidden="true">↗</span></button></div></header>
 <section id="login" class="panel login"><h2>운영자 인증</h2><p>플랫폼 운영자 키를 입력해 주세요. 이 기기에서 로그인 유지를 선택하면 다음 방문부터 자동으로 접속합니다.</p><form id="loginForm"><label class="field">운영자 키<input id="operatorToken" type="password" required autocomplete="current-password"></label><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:#475467;font-weight:600"><input id="rememberOperator" type="checkbox" style="width:17px;height:17px"> 이 기기에서 로그인 유지</label><button class="btn full" type="submit">인증 및 접속</button><div class="status" id="loginStatus" role="alert"></div></form></section>
@@ -188,15 +188,36 @@ async function loginWithToken(value){token=value;await refresh();$("#loginStatus
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const entered=$("#operatorToken").value.trim();const status=$("#loginStatus");status.textContent="인증 중…";try{await loginWithToken(entered);if($("#rememberOperator").checked)localStorage.setItem(savedTokenKey,entered);else localStorage.removeItem(savedTokenKey);}catch(error){token="";localStorage.removeItem(savedTokenKey);status.textContent="운영자 키가 올바르지 않습니다."; }});
 const remembered=localStorage.getItem(savedTokenKey);if(remembered){$("#rememberOperator").checked=true;$("#operatorToken").value=remembered;loginWithToken(remembered).catch(()=>{localStorage.removeItem(savedTokenKey);token="";$("#operatorToken").value="";$("#rememberOperator").checked=false;$("#login").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");$("#loginStatus").textContent="저장된 인증 정보가 만료되었습니다. 다시 인증해 주세요.";});}
 $("#memberList").addEventListener("click",async e=>{const button=e.target.closest("[data-save]");if(!button)return;e.preventDefault();const row=button.closest(".member-item"),id=row.dataset.id;button.disabled=true;button.textContent="저장…";const value=field=>row.querySelector('[data-field="'+field+'"]').value;try{await api("/api/operator-tenant-update",{method:"POST",body:JSON.stringify({tenantId:id,plan:value("plan"),status:value("status"),subscriptionStatus:value("subscriptionStatus")})});await refresh();}catch(error){alert("저장 실패: "+error.message);}finally{button.disabled=false;button.textContent="저장";}});
-async function loadReleaseHistory(){
- const sync=$("#syncHistory"),dev=$("#developmentHistory");
- try{const data=await api("/api/operator-sync?action=history");
- sync.innerHTML=(data.deployments||[]).map(item=>'<div class="release"><b>'+esc(item.version||"버전 미지정")+'</b> <span class="pill">'+esc(item.state||"-")+'</span><p>'+esc(fmtDate(item.createdAt))+' · '+esc(item.commit||"커밋 정보 없음")+'</p><small>'+esc(item.url||"배포 URL 없음")+'</small></div>').join("")||'<p>운영 동기화 이력이 없습니다.</p>';
- }catch(error){sync.innerHTML='<p>동기화 이력을 불러오지 못했습니다: '+esc(error.message)+'</p>';}
- try{const data=await api("/api/operator-sync?action=dev-history");
- dev.innerHTML=(data.commits||[]).map(item=>'<div class="release"><b>'+esc(item.message||"수정 내용 없음")+'</b><p>'+esc(fmtDate(item.date))+' · '+esc(item.author||"작성자 미상")+'</p><small>'+esc(item.sha||"")+'</small></div>').join("")||'<p>개발 브랜치 수정 이력이 없습니다.</p>';
- }catch(error){dev.innerHTML='<p>개발 수정 이력을 불러오지 못했습니다: '+esc(error.message)+'</p>';}
+const historyPages={sync:{page:1,cursors:[null],hasMore:false},dev:{page:1,hasMore:false}};
+function renderHistoryPager(target,key){
+ const state=historyPages[key],pages=[];
+ if(state.page>1)pages.push('<button type="button" class="btn secondary" data-history="'+key+'" data-page="'+(state.page-1)+'">이전</button>');
+ pages.push('<span class="history-page-number">'+state.page+' 페이지</span>');
+ if(state.hasMore)pages.push('<button type="button" class="btn secondary" data-history="'+key+'" data-page="'+(state.page+1)+'">다음</button>');
+ target.insertAdjacentHTML("beforeend",'<div class="history-pagination">'+pages.join("")+'</div>');
 }
+async function loadHistoryPage(key,page){
+ const target=key==="sync"?$("#syncHistory"):$("#developmentHistory"),state=historyPages[key];
+ target.innerHTML='<p>이력을 불러오는 중…</p>';
+ try{
+  let url;
+  if(key==="sync"){
+   const cursor=state.cursors[page-1]||null;
+   url="/api/operator-sync?action=history&limit=5"+(cursor?"&until="+encodeURIComponent(cursor):"");
+  }else url="/api/operator-sync?action=dev-history&per_page=5&page="+page;
+  const data=await api(url);
+  const items=key==="sync"?(data.deployments||[]):(data.commits||[]);
+  state.page=page;state.hasMore=!!data.hasMore;
+  if(key==="sync"&&state.hasMore&&data.nextCursor)state.cursors[page]=data.nextCursor;
+  target.innerHTML=items.map(item=>key==="sync"
+   ?'<div class="release"><b>'+esc(item.version||"버전 미지정")+'</b> <span class="pill">'+esc(item.state||"-")+'</span><p>'+esc(fmtDate(item.createdAt))+' · '+esc(item.commit||"커밋 정보 없음")+'</p><small>'+esc(item.url||"배포 URL 없음")+'</small></div>'
+   :'<div class="release"><b>'+esc(item.message||"수정 내용 없음")+'</b><p>'+esc(fmtDate(item.date))+' · '+esc(item.author||"작성자 미상")+'</p><small>'+esc(item.sha||"")+'</small></div>').join("")||(page===1?'<p>이력이 없습니다.</p>':'<p>해당 페이지에 이력이 없습니다.</p>');
+  renderHistoryPager(target,key);
+ }catch(error){target.innerHTML='<p>이력을 불러오지 못했습니다: '+esc(error.message)+'</p>';}
+}
+async function loadReleaseHistory(){await Promise.all([loadHistoryPage("sync",1),loadHistoryPage("dev",1)]);}
+document.addEventListener("click",e=>{const button=e.target.closest("[data-history]");if(!button)return;const key=button.dataset.history,page=Number(button.dataset.page);if(page>0)loadHistoryPage(key,page);});
+
 const versionParts=["versionMajor","versionMinor","versionPatch"];
 function normalizeVersionPart(input){let value=Number.parseInt(input.value,10);if(!Number.isFinite(value))value=0;value=Math.max(0,Math.min(99,value));input.value=String(value);return value;}
 function updateVersionPreview(){const values=versionParts.map(id=>normalizeVersionPart($("#"+id)));$("#versionPreview").textContent="v"+values[0]+"."+String(values[1]).padStart(2,"0")+"."+String(values[2]).padStart(2,"0");}
