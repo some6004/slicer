@@ -20,6 +20,15 @@ export default async function handler(req,res){
    if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
    const result=await rpc("tenant_admin_logout",{p_token:token});clearCookie(res,"danchu_tenant_admin");return json(res,200,result);
   }
+  if(req.method==="GET"&&action==="billing-auth"){
+   const context=await rpc("tenant_admin_billing_auth_context",{p_token:token});
+   if(!context?.ok)return json(res,400,context);
+   if(!process.env.TOSS_CLIENT_KEY||!process.env.TOSS_SECRET_KEY)return json(res,503,{ok:false,error:"TOSS_NOT_CONFIGURED"});
+   return json(res,200,{ok:true,clientKey:process.env.TOSS_CLIENT_KEY,customerKey:context.customerKey,
+    customerName:context.companyName,customerEmail:context.email,
+    successUrl:"https://3d.danchu.me/api/toss-card-update-success",
+    failUrl:"https://3d.danchu.me/api/toss-card-update-fail?customerKey="+encodeURIComponent(context.customerKey)});
+  }
   if(req.method==="GET"&&action==="context")return json(res,200,await rpc("tenant_admin_context",{p_token:token}));
   if(req.method==="GET"&&action==="quotes")return json(res,200,await rpc("tenant_admin_quotes",{p_token:token,p_limit:100}));
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
