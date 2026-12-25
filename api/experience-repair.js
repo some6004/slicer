@@ -1,4 +1,4 @@
-import { get as getBlob, del as deleteBlob } from '@vercel/blob';
+import { get as getBlob, put as putBlob, del as deleteBlob } from '@vercel/blob';
 import { Sandbox } from '@vercel/sandbox';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -277,25 +277,33 @@ export default async function handler(req, res) {
     const changed = !output.equals(data);
     timings.totalMs = Math.round(nowMs() - totalStarted);
 
-    const timingHeader = JSON.stringify(timings);
+    started = nowMs();
+    const repairedBlob = await putBlob('trial/repaired-' + requestId + '.stl', output, {
+      access: 'private',
+      contentType: 'model/stl',
+      addRandomSuffix: false,
+    });
+    timings.blobWriteMs = Math.round(nowMs() - started);
+    timings.totalMs = Math.round(nowMs() - totalStarted);
     console.info('[Vercel Orca repair timings]', JSON.stringify({
       requestId,
       bytes: data.length,
       inputTriangles: before.triangles,
       outputTriangles: after.triangles,
       changed,
+      pathname: repairedBlob.pathname,
       timings,
     }));
-
-    res.setHeader('Content-Type', 'model/stl');
-    res.setHeader('Content-Length', String(output.length));
-    res.setHeader('X-Orca-Engine', 'OrcaSlicer-2.5.4');
-    res.setHeader('X-Repair-Changed', changed ? 'true' : 'false');
-    res.setHeader('X-Repair-Triangles', String(after.triangles));
-    res.setHeader('X-Repair-Verified', 'true');
-    res.setHeader('X-Repair-Timings', timingHeader);
-    res.setHeader('X-Repair-Request-Id', requestId);
-    return res.status(200).end(output);
+    return res.status(200).json({
+      ok: true,
+      pathname: repairedBlob.pathname,
+      verified: true,
+      changed,
+      triangles: after.triangles,
+      engine: 'OrcaSlicer-2.5.4',
+      requestId,
+      timings,
+    });
   } catch (error) {
     const timedOut = /timed?\s*out|timeout|deadline exceeded/i.test(error?.message || '');
     const status = Number(error?.statusCode) || (timedOut ? 504 : 500);
