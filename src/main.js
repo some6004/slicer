@@ -2272,7 +2272,7 @@ function showMeshRepairDialog(entries) {
     const progress = document.createElement('div');
     progress.className = 'mesh-repair-progress';
     progress.hidden = true;
-    progress.innerHTML = '<div class="mesh-repair-progress-label"><span data-progress-count>0/' + selectedEntries().length + '개 완료</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="선택 모델 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
+    progress.innerHTML = '<div class="mesh-repair-progress-label"><span data-progress-count>0/' + entries.filter(entry => entry.repairSelected).length + '개 완료</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="선택 모델 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
 
     const progressPercent = progress.querySelector('[data-progress-percent]');
     const progressCount = progress.querySelector('[data-progress-count]');
@@ -2594,7 +2594,7 @@ function showMeshRepairDialog(entries) {
             updateRunningButton();
             progressQueue = progressQueue.then(async () => {
               await animateRepairProgressTo((doneSnapshot / repairTotal) * 100, 360);
-                      updateSummary('running', doneSnapshot, repairTotal);
+              updateSummary('running', doneSnapshot, repairTotal);
               if (progressCount) progressCount.textContent = doneSnapshot + '/' + repairTotal + '개 완료';
             });
             await progressQueue;
