@@ -784,7 +784,8 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     }
     // Yield periodically so the browser can paint the loader and process UI events.
     if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
-      onProgress?.(triangle + 1, triangleCount);
+      // This is the first half of component detection: triangle connectivity.
+      onProgress?.(triangle + 1, triangleCount * 2);
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
@@ -795,7 +796,8 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     if (!groups.has(root)) groups.set(root, []);
     groups.get(root).push(triangle);
     if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
-      onProgress?.(triangle + 1, triangleCount);
+      // Continue from 50% while collecting the connected-component groups.
+      onProgress?.(triangleCount + triangle + 1, triangleCount * 2);
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
