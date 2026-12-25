@@ -2161,6 +2161,46 @@ async function repairStagedModelsWithOrca(ready) {
   }
 }
 
+async function inspectGeometryOnServer(geometry, name) {
+  const stlBytes = toBinarySTL(geometry);
+  const safeName = (name || 'model').replace(/[^a-zA-Z0-9._-]/g, '_') + '.stl';
+  const uploadFile = new File([stlBytes], safeName, { type: 'model/stl' });
+  const uploaded = await uploadToBlob('repair/inspect-' + crypto.randomUUID() + '-' + safeName, uploadFile, {
+    access: 'private',
+    handleUploadUrl: '/api/repair-upload',
+    multipart: uploadFile.size > 5 * 1024 * 1024,
+  });
+  if (!uploaded?.pathname) throw new Error('서버 검사 파일 업로드가 완료되지 않았습니다.');
+  const tokenResponse = await fetch('/api/repair-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ origin: location.origin }),
+    cache: 'no-store',
+  });
+  const tokenResult = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || !tokenResult.token) throw new Error(tokenResult.error || '검사 인증을 발급하지 못했습니다.');
+  const response = await fetch('/api/experience-inspect', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + tokenResult.token,
+    },
+    body: JSON.stringify({ pathname: uploaded.pathname }),
+    cache: 'no-store',
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok || !result.stats) {
+    throw new Error(result.error || '서버 메시 검사에 실패했습니다.');
+  }
+  recordDiagnostic('server-mesh-inspection-complete', {
+    file: name,
+    pathname: uploaded.pathname,
+    triangles: result.triangles,
+    hasIssues: result.hasIssues,
+  });
+  return result;
+}
+
 async function prepareStagedMeshChecks(ready) {
   const repairEntries = [];
   const pendingItems = ready.filter(item => !item.meshPrepared);
@@ -2190,18 +2230,17 @@ async function prepareStagedMeshChecks(ready) {
         const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
         setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 1%');
         await new Promise(resolve => requestAnimationFrame(resolve));
-        // Inspect each final split model in the browser only to decide whether server repair is needed.
+        // Send each final model to the server for topology inspection; only a lightweight result returns.
         try {
           const inspectionStartedAt = performance.now();
-          const stats = inspectMeshGeometry(geometry);
+          const serverInspection = await inspectGeometryOnServer(geometry, name);
+          const stats = serverInspection.stats;
           const inspectionMs = Math.round(performance.now() - inspectionStartedAt);
           inspectionTotalMs += inspectionMs;
           inspectionMaxMs = Math.max(inspectionMaxMs, inspectionMs);
           inspectedModels++;
-          const hasIssues = stats.holeCount || stats.openBoundaryCount || stats.misorientedFaces ||
-            stats.nonManifoldEdges || stats.degenerateFaces || stats.duplicateFaces || stats.orientationConflicts;
           itemRepairEntries.push({
-            item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(hasIssues),
+            item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(serverInspection.hasIssues),
             name, thumbnail: makeThumbnail(geometry)
           });
         } catch (error) {
