@@ -250,16 +250,40 @@ window.__danchuGetQuoteSnapshot = () => {
       layerHeight: Number(options.layer || 0.20),
       infillPercent: Number(options.density || 15),
       supports: options.support !== "none",
+      supportHandling: options.supportHandling === "remove" ? "remove" : "keep",
       quantity: Number(options.quantity || 1),
       x: Number(size.x.toFixed(2)), y: Number(size.y.toFixed(2)), z: Number(size.z.toFixed(2)),
       filamentGrams: Number(quote.grams || 0),
+      supportGrams: Number(quote.supportGrams || 0),
+      printSeconds: Number(quote.seconds || 0),
       printMinutes: Math.ceil(Number(quote.seconds || 0) / 60),
-      unitPrice: Number(quote.unitPrice || quote.total || 0),
-      lineTotal: Number(quote.total || 0),
     };
   });
-  const total = items.reduce((sum,item)=>sum+item.lineTotal,0);
-  return {items,subtotal:total,total};
+  return {items,subtotal:0,total:0};
+};
+window.__danchuUploadQuoteModels = async tenant => {
+  if (!tenant?.id || !tenant?.slug) throw new Error("기업 정보를 확인하지 못했습니다.");
+  const quoted = parts.filter(part => part.quote && !part.quoteError);
+  const files = [];
+  for (let index = 0; index < quoted.length; index++) {
+    const part = quoted[index];
+    const safeName = String(part.name || ("model-" + (index + 1))).replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.stl$/i, "").slice(0,100) || ("model-" + (index + 1));
+    const bytes = toBinarySTL(part.geometry);
+    const uploadFile = new File([bytes], safeName + ".stl", { type: "model/stl" });
+    if (uploadFile.size > 100 * 1024 * 1024) throw new Error(uploadFile.name + " 파일이 100MB를 초과합니다.");
+    const path = "quotes/" + tenant.id + "/" + crypto.randomUUID() + "-" + safeName + ".stl";
+    const uploaded = await uploadToBlob(path, uploadFile, {
+      access: "private",
+      handleUploadUrl: "/api/experience-upload",
+      multipart: uploadFile.size > 5 * 1024 * 1024,
+      clientPayload: JSON.stringify({ tenantSlug: tenant.slug, tenantId: tenant.id }),
+      onUploadProgress: event => window.dispatchEvent(new CustomEvent("danchu-quote-file-progress", {
+        detail: { index: index + 1, total: quoted.length, percentage: Math.round(event.percentage || 0), fileName: uploadFile.name }
+      })),
+    });
+    files.push({ pathname: uploaded.pathname, fileName: uploadFile.name, fileSizeBytes: uploaded.size || uploadFile.size });
+  }
+  return files;
 };
 
 const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','rateTPU','machineRate','setupFee','supportBaseFee','supportRate','minimumFee'];
