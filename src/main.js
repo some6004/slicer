@@ -2707,13 +2707,10 @@ async function applyStagedFiles() {
             false,
             Boolean(converted.keepSeparateModels),
             (done, total) => {
-              uploadedModels += done === 1 ? 1 : 0;
+              uploadedModels += 1;
               setImportLoadingMessage('모델 업로드 중… ' + uploadedModels + '/' + totalUploadModels + '개');
             }
           );
-          if (!converted.keepSeparateModels && sourceGeometries.length > 1) {
-            // 여러 형상을 한 항목으로 병합한 경우에도 실제 출력 모델은 1개입니다.
-          }
           converted.geometries = [];
           applied += converted.keepSeparateModels ? sourceGeometries.length : 1;
         } catch (error) {
