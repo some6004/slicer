@@ -23,9 +23,8 @@ export default async function handler(req,res){
   if(action==="request"){
    const code=String(randomInt(100000,1000000));
    const result=await rpc("tenant_admin_reset_start",{p_slug:slug,p_email:email,p_code:code,p_ip_hash:ipHash(req)});
-   if(result?.error==="RESET_RATE_LIMIT")return json(res,429,{error:"RESET_RATE_LIMIT"});
-   await sendResetCode(email,code,slug);
-   return json(res,200,{ok:true,message:"등록 이메일을 확인해 인증번호를 발송했습니다."});
+   if(result?.shouldSend)await sendResetCode(email,code,slug);
+   return json(res,200,{ok:true,message:"등록된 이메일 주소와 일치하는 경우 인증번호를 발송했습니다."});
   }
   if(action==="confirm"){
    const code=String(body.code||"").trim(),password=String(body.newPassword||"");
