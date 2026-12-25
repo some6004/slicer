@@ -2,7 +2,23 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f8fa">
 <link rel="icon" type="image/svg+xml" href="/danchu-icon.svg"><title>관리자 페이지 체험하기 | 단추연구소</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/src/experience-admin.css?v=20261224-contact-collapse-v3"></head><body>
+<link rel="stylesheet" href="/src/experience-admin.css?v=20261224-contact-collapse-v3"><script>
+(()=> {
+ const parts=location.pathname.split("/").filter(Boolean);
+ const slug=new URLSearchParams(location.search).get("tenant")||(parts.length>=2&&parts[1]==="admin"?parts[0]:"");
+ if(!/^[a-z0-9]{5,24}$/.test(slug)||["admin","operator","experience","subscribe","community","api","assets","src","public","_next"].includes(slug))return;
+ const prefix="danchu.tenant."+slug+".";
+ const proto=Storage.prototype;
+ if(proto.__danchuTenantScoped)return;
+ const originalGet=proto.getItem,originalSet=proto.setItem,originalRemove=proto.removeItem;
+ proto.getItem=function(key){return originalGet.call(this,this===window.localStorage?prefix+key:key);};
+ proto.setItem=function(key,value){return originalSet.call(this,this===window.localStorage?prefix+key:key,value);};
+ proto.removeItem=function(key){return originalRemove.call(this,this===window.localStorage?prefix+key:key);};
+ Object.defineProperty(proto,"__danchuTenantScoped",{value:true,configurable:false});
+ window.__DANCHU_STORAGE_SCOPED__=true;
+ window.__DANCHU_TENANT_SLUG__=slug;
+})();
+</script></head><body>
 <header class="admin-header"><div class="header-topline"><a class="brand" href="/experience/admin/" aria-label="관리자 페이지 새로고침"><span class="mark">3D</span><span class="brand-copy"><b>기업명</b><small>영문명</small></span></a></div>
 <nav class="admin-tabs" aria-label="관리자 메뉴"><button class="tab active" data-tab="settings">기본설정</button><button class="tab" data-tab="customers">고객관리</button><button class="tab" data-tab="rates">견적단가설정</button><button class="tab" data-tab="machine">장비설정</button><button class="tab" data-tab="documents">견적서</button><button class="tab" data-tab="community">게시판</button></nav><a class="header-quote-link" href="/experience/">자동견적페이지 <span aria-hidden="true">↗</span></a></header>
 <main class="admin-main">
