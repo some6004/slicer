@@ -94,11 +94,11 @@
   ],
   "rewrites": [
     {
-      "source": "/:slug((?!admin|operator|experience|subscribe|community|api|assets|src|public|_next)[a-z0-9]{5,24})/admin/",
+      "source": "/:slug((?!admin|operator|experience|subscribe|community|api|assets|src|public|_next|tenant|complete|fail)[a-z0-9]{5,24})/admin/",
       "destination": "/tenant/admin/index.html"
     },
     {
-      "source": "/:slug((?!admin|operator|experience|subscribe|community|api|assets|src|public|_next)[a-z0-9]{5,24})/",
+      "source": "/:slug((?!admin|operator|experience|subscribe|community|api|assets|src|public|_next|tenant|complete|fail)[a-z0-9]{5,24})/",
       "destination": "/tenant/index.html"
     }
   ]
