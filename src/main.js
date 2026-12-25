@@ -3671,7 +3671,7 @@ function connectEngine() {
   engineReady = true;
   session = null;
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
-  setEngineStatus('오르카슬라이서 서버 정상', 'ready');
+  setEngineStatus('오르카슬라이서 서버 정상 · 자동견적 빌드번호 v1.00.00', 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();
   handleDraftOnReady();
