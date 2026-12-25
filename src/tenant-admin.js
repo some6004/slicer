@@ -89,6 +89,56 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     });
     $$('input[name="theme"]').forEach(input=>{input.checked=input.value===(settings.theme||"light");input.addEventListener("change",saveCompany);});
     const mail=$(".email-setting input[type=email]");if(mail)mail.value=tenant.email||"";
+    const contactRoot=$("#contactSettingsContent");
+    const contactKeys=["phone","email","kakao","chat","other"];
+    const contactDefaults={
+      phone:{enabled:false,values:["",""]},
+      email:{enabled:true,values:[tenant.email||""]},
+      kakao:{enabled:false,values:[""]},
+      chat:{enabled:false,values:["",""]},
+      other:{enabled:false,values:["",""]}
+    };
+    const savedContact=config.contact||{};
+    const contactPanels=contactRoot?[...contactRoot.querySelectorAll(".contact-setting")]:[];
+    contactPanels.forEach((panel,index)=>{
+      const key=contactKeys[index];if(!key)return;
+      const value=savedContact[key]||contactDefaults[key];
+      const toggle=panel.querySelector('input[type="checkbox"]');
+      if(toggle)toggle.checked=Boolean(value.enabled);
+      const fields=[...panel.querySelectorAll('.contact-setting-body input:not([type="checkbox"])')];
+      fields.forEach((field,i)=>{field.value=value.values?.[i]??contactDefaults[key].values[i]??"";});
+      panel.classList.toggle("contact-disabled",!value.enabled);
+    });
+    const contactIntro=contactRoot?.querySelector(".sample-caption");
+    if(contactIntro)contactIntro.textContent="토글이 켜진 연락 수단만 고객용 문의하기 팝업에 표시됩니다. 저장 후 고객 페이지에 반영됩니다.";
+    let contactSave=$("#saveTenantContact");
+    if(contactRoot&&!contactSave){
+      const actions=document.createElement("div");actions.className="card-actions";
+      contactSave=document.createElement("button");contactSave.type="button";contactSave.id="saveTenantContact";contactSave.className="primary";contactSave.textContent="문의하기 정보 저장";
+      actions.append(contactSave);contactRoot.append(actions);
+    }
+    contactSave?.addEventListener("click",async()=>{
+      const contact={};
+      contactPanels.forEach((panel,index)=>{
+        const key=contactKeys[index];if(!key)return;
+        const enabled=Boolean(panel.querySelector('input[type="checkbox"]')?.checked);
+        const values=[...panel.querySelectorAll('.contact-setting-body input:not([type="checkbox"])')].map(field=>field.value.trim());
+        contact[key]={enabled,values};
+      });
+      contact.notificationEmail=mail?.value.trim()||tenant.email||"";
+      const previous=contactSave.textContent;contactSave.disabled=true;contactSave.textContent="저장 중…";
+      try{
+        const nextSettings={...config,contact};
+        await save({companyName:$("#companyName")?.value.trim()||tenant.companyName,
+          englishName:$("#companyEnglish")?.value.trim()||settings.english_name||"",
+          theme:document.querySelector('input[name="theme"]:checked')?.value||"light",
+          logoUrl:settings.logo_url||"",settings:nextSettings});
+        config.contact=contact;
+        if(profile?.settings)profile.settings.settings=nextSettings;
+        toast("문의하기 정보가 저장되었습니다.");
+      }catch{toast("문의하기 정보 저장에 실패했습니다.");}
+      finally{contactSave.disabled=false;contactSave.textContent=previous;}
+    });
     const plan=$(".plan-summary-main strong");if(plan)plan.textContent=(tenant.plan||"basic").toUpperCase();
     const price=$(".plan-summary-price b");if(price)price.textContent=tenant.plan==="premium"?"49,000원":tenant.plan==="premium_coupon"?"10,000원":"29,000원";
     const statusText=({active:"이용 중",trial:"체험 이용 중",unpaid:"결제 대기",past_due:"결제 확인 필요",cancelled:"해지됨"}[tenant.subscriptionStatus]||tenant.subscriptionStatus);
