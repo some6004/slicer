@@ -30,7 +30,11 @@ function fillContext(data){
   button.title=allowed?"": "자동결제 실패로 설정 변경이 제한된 상태입니다.";
  });
  ["saveBasic","savePricing","saveMachine","changePassword","cancelSubscription"].forEach(id=>{const el=$("#"+id);if(el)el.disabled=readOnly;});
- if(readOnly){$("#basicStatus").textContent="자동결제 복구 전까지 업체 설정을 변경할 수 없습니다.";}
+ if(readOnly){
+  $("#basicStatus").textContent="자동결제 복구 전까지 업체 설정을 변경할 수 없습니다.";
+  document.querySelectorAll("#tab-basic input,#tab-basic select,#tab-pricing input,#tab-machine input,#tab-password input").forEach(el=>el.disabled=true);
+  setTab("quotes");
+ }
 
  const t=data.tenant||{},s=data.settings||{},raw=s.settings||{},pricing=data.pricing||[];
  $("#companyHeading").textContent=t.companyName||"업체 관리자";$("#accountCaption").textContent=t.slug||slug;
