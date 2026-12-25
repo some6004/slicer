@@ -25,7 +25,7 @@ export default async function handler(req, res) {
           allowedContentTypes: ['model/stl', 'application/octet-stream'],
           maximumSizeInBytes: 100 * 1024 * 1024,
           addRandomSuffix: true,
-          ttlDays: isQuoteStl ? 30 : 1,
+          ttlDays: isQuoteStl ? 7 : 1,
         };
       },
     });
