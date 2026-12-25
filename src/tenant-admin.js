@@ -30,7 +30,7 @@ function fillContext(data){
  const card=sub.metadata?.card||{};
  $("#billingCard").textContent=card.number?"등록 카드: "+(card.company||"카드")+" "+card.number:"등록된 카드 정보가 없습니다.";
  const updateCard=$("#updateBillingCard");
- updateCard.disabled=!sub.provider;
+ updateCard.disabled=!sub.provider||sub.status==="cancelled"||Boolean(sub.cancel_at_period_end);
  updateCard.textContent=sub.status==="past_due"?"카드 변경 및 미납 결제":"결제 카드 변경";
  const cancelButton=$("#cancelSubscription");
  cancelButton.disabled=!sub.provider||sub.status==="cancelled";
