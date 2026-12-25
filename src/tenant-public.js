@@ -20,6 +20,16 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
       if(!response.ok||!data.ok){block("이 사업장의 페이지가 아직 개설되지 않았거나 구독이 활성화되지 않았습니다. 사업주에게 문의해 주세요.");return;}
       const tenant=data.tenant||{}, settings=data.settings||{}, config=settings.settings||{};
       window.__DANCHU_TENANT_PROFILE__=data;
+      const premium=["premium","premium_coupon"].includes(String(tenant.plan||"").toLowerCase());
+      const basicExtensions=["stl","step","stp"];
+      const premiumExtensions=["stl","step","stp","3mf","3dm","obj","ply","amf","glb","gltf","iges","igs","svg","zip"];
+      window.__DANCHU_ALLOWED_EXTENSIONS__=premium?premiumExtensions:basicExtensions;
+      const importHint=document.querySelector(".file-import-warning");
+      if(importHint)importHint.textContent=premium
+        ?"지원 파일: STL · STEP · STP · 3MF · 3DM · OBJ · PLY · AMF · GLB · GLTF · IGES · IGS · SVG · ZIP. 변환 시 3D 형상만 사용합니다."
+        :"BASIC 요금제 지원 파일: STL · STEP · STP. 다른 형식은 PREMIUM 요금제에서 이용할 수 있습니다.";
+      const introHintForPlan=document.querySelector(".intro-hint");
+      if(introHintForPlan)introHintForPlan.textContent=(premium?"PREMIUM 지원 파일: STL · STEP · STP · 3MF · 3DM · OBJ · PLY · AMF · GLB · GLTF · IGES · IGS · SVG · ZIP.":"BASIC 지원 파일: STL · STEP · STP.")+" 견적은 사업장별 장비·단가 설정으로 계산됩니다.";
       const rates=Object.fromEntries(["PLA","PLA-CF","PETG","ABS","TPU"].map(material=>[material,Number((data.pricing||[]).find(x=>x.material===material)?.pricePerGram??0)]));
       rates.machineRate=Number(config.pricing?.machineRate??3000);
       rates.setupFee=Number(config.pricing?.setupFee??1000);
