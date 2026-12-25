@@ -49,7 +49,7 @@ export default async function handler(req, res) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) return json(res, response.status, { error: "VERCEL_HISTORY_FAILED", message: data.error?.message || "운영 동기화 이력을 불러오지 못했습니다." });
       const deployments = (data.deployments || []).filter(item => item.meta?.githubCommitRef === "danchu-dev" || item.meta?.danchuVersion).map(item => ({
-        deploymentId: item.uid || item.id, createdAt: item.createdAt, state: item.readyState || item.state,
+        deploymentId: item.uid || item.id, createdAt: item.createdAt || item.created, state: item.readyState || item.state,
         version: item.meta?.danchuVersion || "버전 미지정", commit: String(item.meta?.githubCommitSha || "").slice(0, 8),
         url: item.url ? "https://" + item.url : ""
       }));
