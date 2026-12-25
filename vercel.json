@@ -87,5 +87,23 @@
       "path": "/api/blob-cleanup",
       "schedule": "* * * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/:slug((?!admin$|operator$|experience$|subscribe$|community$|api$|assets$|src$|public$|_next$)[a-z0-9]{5,24})/admin",
+      "destination": "/experience/admin/index.html?tenant=:slug"
+    },
+    {
+      "source": "/:slug((?!admin$|operator$|experience$|subscribe$|community$|api$|assets$|src$|public$|_next$)[a-z0-9]{5,24})/admin/",
+      "destination": "/experience/admin/index.html?tenant=:slug"
+    },
+    {
+      "source": "/:slug((?!admin$|operator$|experience$|subscribe$|community$|api$|assets$|src$|public$|_next$)[a-z0-9]{5,24})",
+      "destination": "/experience/index.html?tenant=:slug"
+    },
+    {
+      "source": "/:slug((?!admin$|operator$|experience$|subscribe$|community$|api$|assets$|src$|public$|_next$)[a-z0-9]{5,24})/",
+      "destination": "/experience/index.html?tenant=:slug"
+    }
   ]
 }
