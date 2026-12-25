@@ -2298,7 +2298,13 @@ function showMeshRepairDialog(entries) {
     const startRepairProgressCreep = (done, total) => {
       stopRepairProgressCreep();
       if (!total || done >= total) return;
-      // 진행률은 완료된 모델 수에만 비례한다. 처리 중 임의로 증가시키지 않는다.
+      // 현재 수리 중인 모델의 완료 구간 직전까지 1%씩 천천히 진행한다.
+      progressTimer = setInterval(() => {
+        const completed = typeof processed === 'number' ? processed : done;
+        const nextBoundary = Math.min(100, ((completed + 1) / total) * 100);
+        const ceiling = Math.max(progressValue, nextBoundary - 1);
+        if (progressValue < ceiling) setRepairProgress(Math.min(ceiling, progressValue + 1));
+      }, 650);
     };
 
     const animateRepairProgressTo = (target, duration = 360) => {
@@ -2523,6 +2529,7 @@ function showMeshRepairDialog(entries) {
       setRepairProgress(0);
       if (progressCount) progressCount.textContent = '0/' + repairTotal + '개 완료';
       updateSummary('running', 0, repairTotal);
+      startRepairProgressCreep(0, repairTotal);
       entries.filter(entry => !entry.repairSelected).forEach(entry => {
         entry.repairResult = { ok: true, unchanged: true };
       });
@@ -2596,6 +2603,7 @@ function showMeshRepairDialog(entries) {
               await animateRepairProgressTo((doneSnapshot / repairTotal) * 100, 360);
               updateSummary('running', doneSnapshot, repairTotal);
               if (progressCount) progressCount.textContent = doneSnapshot + '/' + repairTotal + '개 완료';
+              if (doneSnapshot < repairTotal) startRepairProgressCreep(doneSnapshot, repairTotal);
             });
             await progressQueue;
           }
@@ -2675,19 +2683,29 @@ async function applyStagedFiles() {
 
     let applied = 0;
     let failedFileCount = 0;
+    const totalUploadModels = ready.reduce((sum, item) => sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
+    let uploadedModels = 0;
+    if (totalUploadModels > 0) {
+      showImportLoading();
+      setImportLoadingMessage('모델 업로드 중… 0/' + totalUploadModels + '개');
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
     for (const item of ready) {
       for (const converted of item.converted || []) {
         const sourceGeometries = converted.geometries || [];
         if (!sourceGeometries.length) continue;
         try {
+          setImportLoadingMessage('모델 업로드 중… ' + (uploadedModels + 1) + '/' + totalUploadModels + '개');
           createPartsFromGeometries(
             converted.name || item.file.name,
             sourceGeometries,
             false,
             Boolean(converted.keepSeparateModels)
           );
+          uploadedModels += sourceGeometries.length;
+          setImportLoadingMessage('모델 업로드 중… ' + uploadedModels + '/' + totalUploadModels + '개');
           converted.geometries = [];
-          applied++;
+          applied += sourceGeometries.length;
         } catch (error) {
           console.error('변환 형상 적용 실패:', converted.name, error);
           setStatus((converted.name || item.file.name) + ': ' + (error.message || String(error)), 'error');
@@ -2716,6 +2734,7 @@ async function applyStagedFiles() {
     console.error('메쉬 검사 또는 업로드 실패:', error);
     setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
   } finally {
+    hideImportLoading();
     stagedApplying = false;
     renderStagedFiles();
   }
