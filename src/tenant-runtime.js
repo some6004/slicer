@@ -1,4 +1,5 @@
-const slug=decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"").toLowerCase();
+const devMode=location.pathname.startsWith("/dev/quote/");
+const slug=(devMode?new URLSearchParams(location.search).get("tenant"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")||"").toLowerCase();
 const errorView=(message)=>{
  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif;text-align:center"><div><h1 style="font-size:24px">페이지를 열 수 없습니다.</h1><p style="color:#667085">'+message+'</p><a href="/subscribe/">내 업체 계정 만들기</a></div></main>';
 };
@@ -30,6 +31,7 @@ else{
   await import("/src/main.js");
   const submit=document.querySelector("#tenantSubmitQuote");
   submit?.addEventListener("click",async()=>{
+   if(devMode){const status=document.querySelector("#tenantSubmitStatus");if(status)status.textContent="개발용 미리보기에서는 실제 견적 제출이 비활성화되어 있습니다.";return;}
    const status=document.querySelector("#tenantSubmitStatus");
    const customerName=document.querySelector("#quotationCustomer")?.value.trim()||"";
    const items=window.DANCHU_TENANT_GET_QUOTE?.()||[];
