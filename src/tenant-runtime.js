@@ -27,5 +27,21 @@ else{
   localStorage.removeItem("danchu.admin.demo.machine.v1");
   if(machine.profile)localStorage.setItem("danchu.admin.demo.machine.v1",JSON.stringify({profileName:machine.profile}));
   await import("/src/main.js");
+  const submit=document.querySelector("#tenantSubmitQuote");
+  submit?.addEventListener("click",async()=>{
+   const status=document.querySelector("#tenantSubmitStatus");
+   const customerName=document.querySelector("#quotationCustomer")?.value.trim()||"";
+   const items=window.DANCHU_TENANT_GET_QUOTE?.()||[];
+   if(!customerName){status.textContent="고객명을 입력해 주세요.";document.querySelector("#quotationCustomer")?.focus();return;}
+   if(!items.length){status.textContent="제출할 수 있는 견적 모델이 없습니다. 견적을 다시 확인해 주세요.";return;}
+   submit.disabled=true;submit.textContent="견적 제출 중…";status.textContent="업체에 견적을 전달하고 있습니다."; 
+   try{
+    const response=await fetch("/api/tenant-quote-submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,payload:{customerName,customerEmail:document.querySelector("#tenantCustomerEmail")?.value.trim()||"",customerPhone:document.querySelector("#tenantCustomerPhone")?.value.trim()||"",notes:document.querySelector("#tenantCustomerNotes")?.value.trim()||"",items,files:[]}})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)throw new Error(data.error||"견적 제출에 실패했습니다.");
+    status.textContent="견적이 정상적으로 접수되었습니다. 견적번호: "+(data.quoteNumber||"접수 완료");
+    submit.textContent="견적 제출 완료";submit.disabled=true;
+   }catch(error){status.textContent=error.message;submit.disabled=false;submit.textContent="견적 제출하기 →";}
+  });
  }catch(error){errorView(error.message||"업체 정보를 불러오지 못했습니다.");}
 }
