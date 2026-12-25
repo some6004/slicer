@@ -1771,12 +1771,7 @@ async function processStagedFiles() {
   renderStagedFiles();
   const pending = stagedFileItems.filter(x => x.state === 'queued');
   const relatedFiles = stagedFileItems.map(x => x.file);
-  // Show the brand loader during the actual file read / conversion stage,
-  // then always remove it before the user continues in the import dialog.
-  if (pending.length) {
-    showImportLoading();
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }
+  // File conversion progress is shown in each file row; do not cover it with a second loading modal.
   try {
     for (const item of pending) {
       item.state = 'converting';
@@ -1805,7 +1800,6 @@ async function processStagedFiles() {
     }
   } finally {
     stagedProcessing = false;
-    hideImportLoading();
     renderStagedFiles();
     if (stagedFileItems.some(item => item.state === 'queued')) {
       queueMicrotask(processStagedFiles);
@@ -2166,6 +2160,10 @@ async function prepareStagedMeshChecks(ready) {
   const totalModels = pendingItems.reduce((sum, item) =>
     sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
   let checkedModels = 0;
+  if (totalModels > 0) {
+    showImportLoading();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
   for (const item of ready) {
     if (item.meshPrepared) {
       repairEntries.push(...(item.meshRepairEntries || []));
@@ -2182,9 +2180,9 @@ async function prepareStagedMeshChecks(ready) {
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
-        setImportLoadingMessage('메시 오류 검사 중… ' + checkedModels + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
-        await new Promise(resolve => requestAnimationFrame(resolve));
         const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
+        setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 1%');
+        await new Promise(resolve => requestAnimationFrame(resolve));
         // Inspect each final split model in the browser only to decide whether server repair is needed.
         try {
           const inspectionStartedAt = performance.now();
@@ -2207,7 +2205,8 @@ async function prepareStagedMeshChecks(ready) {
           });
         }
         checkedModels++;
-        setImportLoadingMessage('메시 오류 검사 중… ' + checkedModels + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
+        setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 100%');
+        await new Promise(resolve => requestAnimationFrame(resolve));
       }
     }
     recordDiagnostic('mesh-inspection-batch-timings', {
@@ -2220,6 +2219,7 @@ async function prepareStagedMeshChecks(ready) {
     item.meshRepairEntries = itemRepairEntries;
     repairEntries.push(...itemRepairEntries);
   }
+  hideImportLoading();
   return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
 }
 function showMeshRepairDialog(entries) {
@@ -2639,7 +2639,7 @@ function showImportLoading() {
     importLoadingOverlay.setAttribute('role', 'dialog');
     importLoadingOverlay.setAttribute('aria-modal', 'true');
     importLoadingOverlay.setAttribute('aria-label', '모델 파일 업로드 준비 중');
-    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><p class="import-loading-message" aria-live="polite">모델 파일 준비 중…</p></div>';
+    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><img src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중"><p class="import-loading-message" aria-live="polite">메시 오류 검사 중…</p></div>';
     document.body.append(importLoadingOverlay);
   }
   importLoadingOverlay.hidden = false;
@@ -2660,11 +2660,7 @@ async function applyStagedFiles() {
   if (!ready.length) return;
   stagedApplying = true;
   renderStagedFiles();
-  showImportLoading();
-
   try {
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    await prepareStagedModelSplits(ready);
     const repairEntries = await prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
       hideImportLoading();
@@ -2675,8 +2671,6 @@ async function applyStagedFiles() {
         return;
       }
       // Models not selected for repair, or whose repair failed, continue with their current geometry.
-      showImportLoading();
-      await new Promise(resolve => requestAnimationFrame(resolve));
     }
 
     let applied = 0;
@@ -2703,7 +2697,6 @@ async function applyStagedFiles() {
     }
     stagedApplying = false;
     renderStagedFiles();
-    hideImportLoading();
     if (applied) {
       closeFileImportModal();
       emptyDrop.hidden = true;
@@ -2723,8 +2716,6 @@ async function applyStagedFiles() {
     console.error('메쉬 검사 또는 업로드 실패:', error);
     setStatus('메쉬 검사 중 오류가 발생했습니다: ' + (error?.message || String(error)), 'error');
   } finally {
-    // Always release the import overlay and UI lock after success, cancellation, or failure.
-    hideImportLoading();
     stagedApplying = false;
     renderStagedFiles();
   }
