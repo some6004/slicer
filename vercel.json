@@ -86,6 +86,10 @@
     {
       "path": "/api/blob-cleanup",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/toss-renewals",
+      "schedule": "0 * * * *"
     }
   ],
   "rewrites": [
