@@ -51,6 +51,57 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
       const introHint=document.querySelector(".intro-hint");if(introHint)introHint.textContent="모델 파일과 출력 조건을 선택하면 해당 사업장의 견적 기준으로 계산합니다.";
       document.title=(tenant.companyName||"3D 프린팅")+" | 자동견적";
       document.documentElement.dataset.theme=settings.theme==="dark"?"dark":"light";
+      // Render only contact channels explicitly enabled by this tenant.
+      const contactConfig=config.contact||{};
+      const contactModal=document.querySelector("#contactModal");
+      if(contactModal){
+        const heading=contactModal.querySelector("#contactModalTitle");
+        if(heading)heading.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
+        const details=contactModal.querySelector(".contact-details");
+        const placeholder=contactModal.querySelector(".contact-placeholder-note");
+        if(details){
+          details.replaceChildren();
+          const addContact=(icon,label,value,href=null,subtext="")=>{
+            if(!value)return;
+            const item=document.createElement("div");item.className="contact-detail";
+            const symbol=document.createElement("span");symbol.className="contact-icon";symbol.textContent=icon;
+            const body=document.createElement("div");
+            const small=document.createElement("small");small.textContent=label;body.append(small);
+            const strong=href?document.createElement("a"):document.createElement("strong");
+            strong.textContent=value;
+            if(href){strong.href=href;strong.rel="noopener noreferrer";if(/^https?:/i.test(href))strong.target="_blank";}
+            body.append(strong);
+            if(subtext){const note=document.createElement("span");note.textContent=subtext;body.append(note);}
+            item.append(symbol,body);details.append(item);
+          };
+          const phone=contactConfig.phone||{};
+          const email=contactConfig.email||{};
+          const kakao=contactConfig.kakao||{};
+          const chat=contactConfig.chat||{};
+          const other=contactConfig.other||{};
+          if(phone.enabled&&phone.values?.[0]){
+            const number=String(phone.values[0]).trim();
+            addContact("☎","고객센터 전화번호",number,"tel:"+number.replace(/[^0-9+]/g,""),phone.values?.[1]||"");
+          }
+          if(email.enabled&&email.values?.[0]){
+            const address=String(email.values[0]).trim();
+            if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))addContact("✉","이메일 문의",address,"mailto:"+address);
+          }
+          if(kakao.enabled&&kakao.values?.[0])addContact("K","카카오톡 아이디",String(kakao.values[0]).trim());
+          for(const [enabled,values,icon,label] of [[chat.enabled,chat.values,"↗","외부 채팅 상담"],[other.enabled,other.values,"↗","기타 문의"]]){
+            if(!enabled||!values?.[0]||!values?.[1])continue;
+            try{const url=new URL(String(values[1]).trim());if(["http:","https:"].includes(url.protocol))addContact(icon,label,String(values[0]).trim(),url.href);}catch{}
+          }
+          if(placeholder){
+            if(details.childElementCount){placeholder.hidden=true;}
+            else{placeholder.hidden=false;placeholder.textContent="아직 등록된 문의 수단이 없습니다. 사업주에게 문의해 주세요.";}
+          }
+        }
+      }
+      const paymentTitle=document.querySelector("#orderPaymentTitle");
+      const paymentText=document.querySelector(".order-payment-note p");
+      if(paymentTitle)paymentTitle.textContent="결제 및 제작 안내";
+      if(paymentText)paymentText.textContent="견적 접수 후 사업주가 금액과 결제 방법, 제작 일정을 별도로 안내합니다. 현재 이 페이지에서 결제는 진행되지 않습니다.";
       if(!window.__danchuGetQuoteSnapshot)return;
       const style=document.createElement("style");style.textContent=".tenant-order-form{display:grid;gap:12px;text-align:left}.tenant-order-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.tenant-order-form input,.tenant-order-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9dce3;border-radius:9px;font:inherit}.tenant-order-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.tenant-order-actions button{padding:11px 16px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.tenant-order-submit{background:#6450c8;color:#fff}.tenant-order-status{font-size:13px;color:#596273;min-height:20px}";
       document.head.append(style);
