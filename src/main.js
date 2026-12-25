@@ -3671,7 +3671,7 @@ function connectEngine() {
   engineReady = true;
   session = null;
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
-  setEngineStatus('서버 슬라이싱 사용 가능 · Vercel', 'ready');
+  setEngineStatus('오르카슬라이서 서버 정상', 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();
   handleDraftOnReady();
