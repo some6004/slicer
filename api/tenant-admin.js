@@ -1,4 +1,4 @@
-import { rpc, json, getCookie, clearCookie } from "./_tenant.js";
+import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
 export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
@@ -7,7 +7,6 @@ export default async function handler(req,res){
   const slug=String(req.body?.slug||"").toLowerCase(),password=String(req.body?.password||"");
   if(!/^[a-z0-9]{5,24}$/.test(slug)||!password)return json(res,400,{ok:false,error:"INVALID_CREDENTIALS"});
   try{
-   const {requestIpHash}=await import("./_tenant.js");
    const result=await rpc("tenant_admin_login",{p_slug:slug,p_password:password,p_ip_hash:requestIpHash(req)});
    if(!result?.ok)return json(res,401,result);
    setSession(res,result.token);
