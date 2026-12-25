@@ -2139,7 +2139,11 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 
 /* Mobile header: theme selector on the first row, actions on the second row. */
 @media(max-width:700px){
- .top{height:auto;min-height:64px;padding:8px 14px;gap:10px;align-items:center}
+ .top{height:auto;min-height:64px;padding:7px 14px 9px;gap:10px;align-items:flex-start}
+ .brand{align-self:flex-start;margin-top:2px}
+ .brand-copy{min-width:0}
+ .brand-name{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .brand-copy small{display:block;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .top-right{display:grid;flex:0 1 auto;grid-template-columns:max-content max-content max-content;min-width:0;max-width:76%;width:max-content;justify-content:end;align-content:center;gap:5px}
  .theme-switch{display:flex;grid-column:1/-1;grid-row:1;justify-self:end;align-self:center;flex:0 0 auto;width:max-content;margin:0}
  .top-right>.contact-cta,.top-right>.ghost{grid-row:2;justify-self:end}
