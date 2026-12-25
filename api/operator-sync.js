@@ -45,24 +45,26 @@ export default async function handler(req, res) {
     }
 
     if (req.query?.action === "history") {
-      const response = await fetch("https://api.vercel.com/v6/deployments?projectId=" + PROJECT_ID + "&target=production&limit=30&teamId=" + TEAM_ID, { headers });
+      const response = await fetch("https://api.vercel.com/v6/deployments?projectId=" + PROJECT_ID + "&target=production&limit=100&teamId=" + TEAM_ID, { headers });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) return json(res, response.status, { error: "VERCEL_HISTORY_FAILED", message: data.error?.message || "운영 동기화 이력을 불러오지 못했습니다." });
-      const deployments = (data.deployments || []).filter(item => item.meta?.githubCommitRef === "danchu-dev" || item.meta?.danchuVersion).map(item => ({
+      const all = (data.deployments || []).filter(item => item.meta?.githubCommitRef === "danchu-dev" || item.meta?.danchuVersion).map(item => ({
         deploymentId: item.uid || item.id, createdAt: item.createdAt || item.created, state: item.readyState || item.state,
         version: item.meta?.danchuVersion || "버전 미지정", commit: String(item.meta?.githubCommitSha || "").slice(0, 8),
         url: item.url ? "https://" + item.url : ""
       }));
-      return json(res, 200, { ok: true, deployments });
+      const page = Math.max(1, Number.parseInt(req.query?.page || "1", 10) || 1), limit = 5, start = (page - 1) * limit;
+      return json(res, 200, { ok: true, deployments: all.slice(start, start + limit), hasMore: start + limit < all.length, total: all.length, page });
     }
     if (req.query?.action === "dev-history") {
-      const response = await fetch("https://api.github.com/repos/some6004/slicer/commits?sha=danchu-dev&per_page=30", {
+      const page = Math.max(1, Number.parseInt(req.query?.page || "1", 10) || 1);
+      const response = await fetch("https://api.github.com/repos/some6004/slicer/commits?sha=danchu-dev&per_page=5&page=" + page, {
         headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
       });
       const data = await response.json().catch(() => ([]));
       if (!response.ok || !Array.isArray(data)) return json(res, 502, { error: "GITHUB_HISTORY_FAILED", message: "개발 수정 이력을 불러오지 못했습니다." });
       const commits = data.map(item => ({ sha: String(item.sha || "").slice(0, 8), message: String(item.commit?.message || "").split("\n")[0], date: item.commit?.author?.date || item.commit?.committer?.date, author: item.commit?.author?.name || item.author?.login || "작성자 미상" }));
-      return json(res, 200, { ok: true, commits });
+      return json(res, 200, { ok: true, commits, hasMore: data.length === 5, page });
     }
     if (!req.query?.deploymentId) {
       const response = await fetch("https://api.vercel.com/v9/projects/" + PROJECT_ID + "?teamId=" + TEAM_ID, { headers });
