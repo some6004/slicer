@@ -12,6 +12,23 @@ function updateAccountPreview(){
 }
 accountInput?.addEventListener("input",updateAccountPreview);updateAccountPreview();
 
+const queryPlan=new URLSearchParams(location.search).get("plan");
+if(["basic","premium","premium_trial"].includes(queryPlan)){
+ const radio=document.querySelector('input[name="plan"][value="'+queryPlan+'"]');
+ if(radio)radio.checked=true;
+}
+const couponRadio=document.querySelector('input[name="plan"][value="premium_trial"]');
+const couponTerms=document.querySelector("#couponTerms");
+const couponConsent=document.querySelector("#couponConsent");
+function syncCouponTerms(){
+ const selected=!!couponRadio?.checked;
+ couponTerms?.classList.toggle("is-open",selected);
+ couponTerms?.setAttribute("aria-hidden",String(!selected));
+ if(couponConsent){couponConsent.required=selected;if(!selected)couponConsent.checked=false;}
+}
+document.querySelectorAll('input[name="plan"]').forEach(radio=>radio.addEventListener("change",syncCouponTerms));
+syncCouponTerms();
+
 const passwordInput=document.querySelector("#password");
 const passwordConfirmInput=document.querySelector("#passwordConfirm");
 function validatePasswordMatch(){
@@ -24,46 +41,71 @@ passwordConfirmInput?.addEventListener("input",validatePasswordMatch);
 const form=document.querySelector("#subscribeForm");
 const submitButton=form?.querySelector('button[type="submit"]');
 const status=document.querySelector("#signupStatus");
-const resultBox=document.querySelector("#signupResult");
+const messages={
+ INVALID_ACCOUNT_NAME:"계정명은 영문 소문자와 숫자로 5~24자 입력해 주세요.",
+ INVALID_COMPANY_NAME:"업체명을 2~100자로 입력해 주세요.",
+ INVALID_EMAIL:"이메일 주소를 확인해 주세요.",
+ PASSWORD_LENGTH:"비밀번호는 10자 이상 입력해 주세요.",
+ INVALID_PLAN:"요금제 선택을 확인해 주세요.",
+ ACCOUNT_NAME_TAKEN:"이미 사용 중인 계정명입니다. 다른 계정명을 입력해 주세요.",
+ SIGNUP_RATE_LIMIT:"가입 요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+ BILLING_PRICE_NOT_CONFIGURED:"선택한 요금제의 결제 금액 설정을 확인할 수 없습니다. 고객센터에 문의해 주세요.",
+ TOSS_NOT_CONFIGURED:"결제 시스템 설정이 완료되지 않았습니다. 잠시 후 다시 이용해 주세요.",
+ TOSS_KEY_PAIR_MISMATCH:"결제 시스템 키 설정이 일치하지 않습니다. 고객센터에 문의해 주세요."
+};
+let paymentReady=false;
+fetch("/api/tenant-billing-config",{cache:"no-store"}).then(r=>r.json()).then(data=>{
+ paymentReady=Boolean(data?.ok&&data?.clientKey&&typeof window.TossPayments==="function");
+ if(!paymentReady){
+  status.textContent="현재 토스페이먼츠 결제 키 설정이 완료되지 않아 결제를 시작할 수 없습니다.";
+  submitButton.disabled=true;
+ }
+}).catch(()=>{
+ paymentReady=false;
+ status.textContent="결제 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+ submitButton.disabled=true;
+});
+
 form?.addEventListener("submit",async event=>{
  event.preventDefault();
  validatePasswordMatch();
+ syncCouponTerms();
  if(!form.reportValidity())return;
  const selectedPlan=form.querySelector('input[name="plan"]:checked');
  if(!selectedPlan){status.textContent="이용할 요금제를 선택해 주세요.";return;}
+ if(couponRadio?.checked&&!couponConsent?.checked){status.textContent="프리미엄 1개월 체험권의 자동결제 조건에 동의해 주세요.";couponConsent?.focus();return;}
+ if(!document.querySelector("#billingConsent")?.checked){status.textContent="정기 자동결제 동의에 체크해 주세요.";return;}
+ if(!paymentReady||typeof window.TossPayments!=="function"){status.textContent="토스페이먼츠 결제 설정이 준비되지 않았습니다.";return;}
  const payload={
   accountName:accountInput.value.trim().toLowerCase(),
   companyName:document.querySelector("#companyName").value.trim(),
   email:document.querySelector("#email").value.trim(),
   password:passwordInput.value,
-  plan:selectedPlan.value
+  plan:selectedPlan.value==="premium_trial"?"premium":selectedPlan.value,
+  offer:selectedPlan.value==="premium_trial"?"premium_trial":"standard"
  };
- submitButton.disabled=true;
- submitButton.textContent="계정 생성 중…";
- status.textContent="업체 계정과 전용 주소를 안전하게 생성하고 있습니다. 잠시만 기다려 주세요.";
- resultBox.hidden=true;
+ submitButton.disabled=true;submitButton.textContent="결제 준비 중…";
+ status.textContent="업체 정보와 결제 금액을 확인하고 있습니다.";
  try{
   const response=await fetch("/api/tenant-signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.ok){
-   const messages={
-    INVALID_ACCOUNT_NAME:"계정명은 영문 소문자와 숫자로 5~24자 입력해 주세요.",
-    INVALID_COMPANY_NAME:"업체명을 2~100자로 입력해 주세요.",
-    INVALID_EMAIL:"이메일 주소를 확인해 주세요.",
-    PASSWORD_LENGTH:"비밀번호는 10자 이상 입력해 주세요.",
-    ACCOUNT_NAME_TAKEN:"이미 사용 중인 계정명입니다. 다른 계정명을 입력해 주세요.",
-    SIGNUP_RATE_LIMIT:"가입 요청이 많습니다. 잠시 후 다시 시도해 주세요."
-   };
-   throw new Error(messages[data.error]||"계정을 생성하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.");
-  }
-  form.querySelectorAll("input,button").forEach(el=>{if(el!==submitButton)el.disabled=true;});
-  status.textContent="계정 생성이 완료되었습니다. 두 주소를 이용해 서비스를 시작하세요.";
-  resultBox.innerHTML='<strong>계정 생성 완료</strong><p>결제 없이 바로 이용할 수 있습니다.</p><a class="signup-result-link" href="'+data.quoteUrl+'">고객용 자동견적 페이지 열기 ↗</a><a class="signup-result-link secondary" href="'+data.adminUrl+'">관리자 페이지 열기 ↗</a><small>관리자 페이지 접속에 필요한 계정 정보는 안전하게 보관해 주세요.</small>';
-  resultBox.hidden=false;
-  submitButton.textContent="계정 생성 완료";
+  if(!response.ok||!data.ok)throw new Error(messages[data.error]||"결제 준비에 실패했습니다. 입력 내용을 확인해 주세요.");
+  status.textContent="토스페이먼츠 카드 등록창을 열고 있습니다.";
+  const toss=window.TossPayments(data.clientKey);
+  const payment=toss.payment({customerKey:data.customerKey});
+  await payment.requestBillingAuth({
+   method:"CARD",
+   successUrl:data.successUrl,
+   failUrl:data.failUrl,
+   customerName:payload.companyName,
+   customerEmail:payload.email,
+   windowTarget:"self"
+  });
  }catch(error){
-  status.textContent=error.message||"계정 생성에 실패했습니다.";
-  submitButton.disabled=false;
-  submitButton.textContent="계정 생성하고 시작하기";
+  const msg=error?.message||"결제 요청을 시작하지 못했습니다.";
+  if(!messages[dataErrorCode(error)]&&msg!=="Failed to fetch")status.textContent=msg;
+  else status.textContent=messages[dataErrorCode(error)]||"결제 요청을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  submitButton.disabled=false;submitButton.textContent="카드 등록 및 첫 결제하기";
  }
 });
+function dataErrorCode(error){return String(error?.message||"").match(/[A-Z_]{4,}/)?.[0]||"";}
