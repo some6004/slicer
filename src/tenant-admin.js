@@ -1,12 +1,15 @@
 const pathParts=location.pathname.split("/").filter(Boolean);
-const tenantSlug=pathParts.length>=2&&pathParts[1]==="admin"?pathParts[0]:"";
+const tenantSlug=new URLSearchParams(location.search).get("tenant")||(pathParts.length>=2&&pathParts[1]==="admin"?pathParts[0]:"");
 const reserved=new Set(["admin","operator","experience","subscribe","community","api","assets","src","public","_next"]);
 if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
-  const prefix="danchu.tenant."+tenantSlug+".";
-  const get=Storage.prototype.getItem,set=Storage.prototype.setItem,remove=Storage.prototype.removeItem;
-  Storage.prototype.getItem=function(key){return get.call(this,this===window.localStorage?prefix+key:key);};
-  Storage.prototype.setItem=function(key,value){return set.call(this,this===window.localStorage?prefix+key:key,value);};
-  Storage.prototype.removeItem=function(key){return remove.call(this,this===window.localStorage?prefix+key:key);};
+  if(!window.__DANCHU_STORAGE_SCOPED__){
+    const prefix="danchu.tenant."+tenantSlug+".";
+    const get=Storage.prototype.getItem,set=Storage.prototype.setItem,remove=Storage.prototype.removeItem;
+    Storage.prototype.getItem=function(key){return get.call(this,this===window.localStorage?prefix+key:key);};
+    Storage.prototype.setItem=function(key,value){return set.call(this,this===window.localStorage?prefix+key:key,value);};
+    Storage.prototype.removeItem=function(key){return remove.call(this,this===window.localStorage?prefix+key:key);};
+    window.__DANCHU_STORAGE_SCOPED__=true;
+  }
   const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
   const html=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const money=value=>new Intl.NumberFormat("ko-KR").format(Number(value)||0)+"원";
