@@ -241,7 +241,25 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
         const items=(quote.items||[]).map(item=>'<div style="padding:12px 0;border-bottom:1px solid #e5e7eb"><b>'+html(item.fileName)+'</b><small style="display:block;color:#697586">'+html(item.material)+' · '+html(item.quantity)+'개 · '+html(item.x)+' × '+html(item.y)+' × '+html(item.z)+'mm</small><strong>'+money(item.lineTotal)+'</strong></div>').join("");
         $("#customerModalTitle").textContent=(quote.customerName||"고객")+" 견적 상세";
         const files=(quote.files||[]).map(file=>'<a href="/api/tenant-quote-file?pathname='+encodeURIComponent(file.pathname)+'" style="display:inline-flex;align-items:center;gap:8px;padding:9px 12px;margin:4px 6px 4px 0;border:1px solid #d8dce5;border-radius:8px;color:inherit;text-decoration:none;font-size:13px">↓ '+html(file.fileName||file.pathname.split("/").pop())+'</a>').join("");
-        $("#customerDetailContent").innerHTML='<div style="display:grid;gap:8px"><span>접수번호 <b>'+html(quote.quoteNumber)+'</b></span><span>접수일시 <b>'+html(new Date(quote.createdAt).toLocaleString("ko-KR"))+'</b></span><span>이메일 <b>'+html(quote.customerEmail||"-")+'</b></span><span>연락처 <b>'+html(quote.customerPhone||"-")+'</b></span><span>요청사항 <b>'+html(quote.notes||"-")+'</b></span><div>'+items+'</div><section><b>접수 STL 파일</b><div>'+(files||"접수 파일 없음")+'</div><small>파일은 견적 접수 후 7일간 보관됩니다.</small></section><div style="text-align:right;font-size:18px;font-weight:800">합계 '+money(quote.total)+'</div></div>';
+        $("#customerDetailContent").innerHTML='<div style="display:grid;gap:8px"><span>접수번호 <b>'+html(quote.quoteNumber)+'</b></span><span>접수일시 <b>'+html(new Date(quote.createdAt).toLocaleString("ko-KR"))+'</b></span><span>이메일 <b>'+html(quote.customerEmail||"-")+'</b></span><span>연락처 <b>'+html(quote.customerPhone||"-")+'</b></span><span>요청사항 <b>'+html(quote.notes||"-")+'</b></span><div>'+items+'</div><section><b>접수 STL 파일</b><div>'+(files||"접수 파일 없음")+'</div><small>미확정 견적 파일은 업로드 후 30분, 주문 확정 파일은 확정 시점부터 7일간 보관됩니다.</small></section><div style="text-align:right;font-size:18px;font-weight:800">합계 '+money(quote.total)+'</div></div>';
+        const quoteStatusLabels={draft:"임시 저장",submitted:"견적 접수",reviewing:"검토 중",accepted:"주문 확정",rejected:"접수 거절"};
+        const quoteStatusRow=document.createElement("div");quoteStatusRow.style.cssText="padding:10px 0;font-size:13px;color:#667085";
+        quoteStatusRow.textContent="접수 상태 · "+(quoteStatusLabels[quote.status]||quote.status||"견적 접수");
+        $("#customerDetailContent").append(quoteStatusRow);
+        if(quote.status!=="accepted"){
+          const confirmButton=document.createElement("button");confirmButton.type="button";confirmButton.className="primary";confirmButton.textContent="주문 확정 · 파일 7일 보관";confirmButton.style.marginTop="12px";
+          confirmButton.addEventListener("click",async()=>{
+            confirmButton.disabled=true;confirmButton.textContent="확정 처리 중…";
+            try{
+              const response=await fetch("/api/tenant-quote-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({quoteId:quote.id,status:"accepted"}),cache:"no-store"});
+              const result=await response.json().catch(()=>({}));
+              if(!response.ok||!result.ok)throw new Error(result.error||"QUOTE_STATUS_UPDATE_FAILED");
+              quote.status="accepted";quoteStatusRow.textContent="접수 상태 · 주문 확정";confirmButton.remove();
+              toast("주문이 확정되었습니다. 모델 파일은 확정 시점부터 7일간 보관됩니다.");
+            }catch(error){toast("주문 확정 처리에 실패했습니다.");confirmButton.disabled=false;confirmButton.textContent="주문 확정 · 파일 7일 보관";}
+          });
+          $("#customerDetailContent").append(confirmButton);
+        }
         $("#customerModal").hidden=false;
       });
       const docTbody=$('[data-panel="documents"] .customer-table tbody');
