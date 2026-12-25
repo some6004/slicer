@@ -8,7 +8,7 @@
 .plan-select{display:grid;grid-template-columns:1fr 1fr;gap:10px}.plan-choice{position:relative;display:block;min-width:0;cursor:pointer}.plan-choice input{position:absolute;opacity:0;pointer-events:none}.plan-choice-content{min-height:111px;padding:13px;border:1px solid #e5deef;border-radius:12px;display:flex;flex-direction:column;gap:5px;transition:.2s}.plan-choice-content>b{font-size:10px;letter-spacing:1px;color:#8a72bf}.plan-choice-content strong{font-size:19px;letter-spacing:-.5px}.plan-choice-content strong small{font-size:9px;color:#91879f;font-weight:500}.plan-choice-content em{font-style:normal;color:#8b8297;font-size:9px;line-height:1.45}.plan-choice>i{position:absolute;top:10px;right:10px;width:17px;height:17px;border-radius:50%;background:#e8e1f4;color:transparent;font-size:11px;font-style:normal;display:grid;place-items:center}.plan-choice:has(input:checked) .plan-choice-content{border:2px solid #8a69e4;background:#faf8ff;padding:12px;box-shadow:0 5px 16px #7854dc12}.plan-choice:has(input:checked)>i{background:#825ee0;color:#fff}.premium-choice .plan-choice-content>b{color:#b17b35}
 .account-heading{margin-top:27px}.form-field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.form-field>span{font-size:11px;font-weight:800;color:#504665}.form-field input{width:100%;height:43px;padding:0 12px;border:1px solid #e1dce9;border-radius:9px;background:#fff;color:#302548;font:inherit;font-size:12px;outline:none}.form-field input:focus{border-color:#9b80e7;box-shadow:0 0 0 3px #9b80e71b}.form-field small{font-size:9px;color:#9b93a8}
 .form-agree{display:flex;align-items:center;gap:8px;margin:17px 0;color:#736b80;font-size:10px}.form-agree input{accent-color:#7954d8}.form-agree button{margin-left:auto;border:0;background:none;color:#7954d8;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap}
-.subscribe-pay-button{width:100%;height:48px;border:0;border-radius:11px;background:#d9d3e4;color:#7d748e;font-size:13px;font-weight:850;cursor:not-allowed}.payment-hint{margin:10px 0 0;color:#9a92a5;font-size:9px;line-height:1.65;text-align:center}
+.subscribe-pay-button{width:100%;height:48px;border:0;border-radius:11px;background:#0f9f9a;color:#fff;font-size:13px;font-weight:850;cursor:pointer;transition:opacity .2s ease}.subscribe-pay-button:disabled{opacity:.65;cursor:wait}.payment-hint{margin:10px 0 0;color:#9a92a5;font-size:9px;line-height:1.65;text-align:center}
 /* Promotional trial option */
 .plan-select{grid-template-columns:1fr 1fr}
 .trial-choice{grid-column:1/-1}
@@ -249,3 +249,13 @@ body.subscribe-page>.site-footer{
  width:min(1240px,calc(100% - 28px))!important;max-width:1240px!important;
  margin:auto auto 0!important;box-sizing:border-box!important;
 }
+
+
+/* Free signup completion */
+.signup-result{margin-top:14px;padding:17px;border:1px solid #b9deda;border-radius:13px;background:#eff9f8;color:#174f4b}
+.signup-result[hidden]{display:none}
+.signup-result>strong{display:block;font-size:16px}
+.signup-result>p{margin:5px 0 13px;font-size:12px;color:#506763}
+.signup-result-link{display:block;margin-top:8px;padding:12px 14px;border-radius:9px;background:#0f9f9a;color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:800;text-align:center}
+.signup-result-link.secondary{background:#fff;color:#087e79!important;border:1px solid #9bcfc9}
+.signup-result>small{display:block;margin-top:10px;font-size:10px;line-height:1.5;color:#647a76}
