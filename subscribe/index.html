@@ -4,9 +4,9 @@
 <body class="subscribe-page">
 <div data-shared-header></div>
 <main class="subscribe-main"><div class="subscribe-shell">
-<div class="subscribe-intro"><div class="eyebrow purple-eyebrow">GET STARTED WITH SLICER</div><h1>내 사업장 전용<br><em>자동견적 페이지를 만들어요.</em></h1><p>요금제를 선택하고 관리자 계정 정보를 입력해 주세요.<br>가입이 완료되면 전용 견적 페이지와 관리자 페이지를 제공하는 구조로 준비하고 있어요.</p><div class="url-preview"><span class="url-preview-label">자동견적페이지</span><b id="quoteUrlPreview">3d.danchu.me/계정명</b><span class="url-preview-label admin-url-label">관리자페이지</span><small id="adminUrlPreview">3d.danchu.me/계정명/admin</small></div></div>
+<div class="subscribe-intro"><div class="eyebrow purple-eyebrow">GET STARTED WITH SLICER</div><h1>내 사업장 전용<br><em>자동견적 페이지를 만들어요.</em></h1><p>이용 등급과 사업장 정보를 입력해 주세요.<br>가입이 완료되면 전용 견적 페이지와 관리자 페이지가 즉시 개설됩니다.</p><div class="url-preview"><span class="url-preview-label">자동견적페이지</span><b id="quoteUrlPreview">3d.danchu.me/계정명</b><span class="url-preview-label admin-url-label">관리자페이지</span><small id="adminUrlPreview">3d.danchu.me/계정명/admin</small></div></div>
 <form class="subscribe-card" id="subscribeForm">
-<div class="form-heading"><span>01</span><div><b>구독 요금제</b><small>월 구독 또는 프리미엄 1개월 체험권을 선택해 주세요.</small></div></div>
+<div class="form-heading"><span>01</span><div><b>구독 요금제</b><small>현재는 결제 없이 계정을 개설합니다. 요금제는 이용 등급 선택용입니다.</small></div></div>
 <div class="plan-select">
 <label class="plan-choice"><input type="radio" name="plan" value="basic"><span class="plan-choice-content"><b>BASIC</b><strong>29,000원 <small>/ 월</small></strong><em>베이직 월 정상 구독료</em><ul class="plan-feature-list"><li>무제한 자동견적</li><li>전용 견적 페이지와 관리자 페이지</li><li>OrcaSlicer 기반 실제 슬라이싱 견적</li><li>고객의 모델 방향·크기 조정</li><li>회사 로고·회사명 및 기본 단가 설정</li><li>주문 내역과 모델 파일 확인</li><li><b>STL · STEP · STP</b> 파일 지원</li></ul></span><i>✓</i></label>
 <label class="plan-choice premium-choice"><input type="radio" name="plan" value="premium"><span class="plan-choice-content"><b>PREMIUM</b><strong>49,000원 <small>/ 월</small></strong><em>프리미엄 월 정상 구독료</em><ul class="plan-feature-list"><li>베이직의 모든 기능 포함</li><li>신규 견적 문자 알림</li><li>고객의 견적서 PDF 직접 다운로드</li><li>관리자 견적서·거래명세서 생성</li><li>브랜드 맞춤 견적서</li><li><b>3MF · 3DM · OBJ · PLY · AMF</b></li><li><b>GLB · GLTF · IGES · IGS · SVG · ZIP</b> 파일 지원</li></ul></span><i>✓</i></label>
@@ -28,13 +28,15 @@
 </div>
 <div class="subscription-file-note"><b>지원 파일 확장자</b><p><strong>BASIC</strong> · STL · STEP · STP</p><p><strong>PREMIUM</strong> · BASIC + 3MF · 3DM · OBJ · PLY · AMF · GLB · GLTF · IGES · IGS · SVG · ZIP</p><small>파일 변환 시 색상·재질·텍스처 맵핑은 제외하고 3D 형상만 사용합니다.</small></div>
 <div class="form-heading account-heading"><span>02</span><div><b>관리자 계정 정보</b><small>단추연구소는 꼭 필요한 최소한의 정보만 수집합니다. 계정명·비밀번호와 결제 및 서비스 안내를 받을 이메일 주소만 입력해 주세요. 견적서·거래명세서 등에 필요한 사업자정보는 가입 후 관리자페이지에서 입력할 수 있습니다.</small></div></div>
+<label class="form-field"><span>회사명</span><input type="text" id="companyName" name="companyName" required maxlength="100" autocomplete="organization" placeholder="견적서에 표시할 회사명"></label>
 <label class="form-field account-name-field"><span>관리자 계정명 <small class="account-name-hint">고객에게 공개되는 주소에 포함됩니다. 업체 영문명 또는 고객이 알아보기 쉬운 이름을 입력해 주세요.</small></span><input type="text" id="accountName" name="accountName" required minlength="5" maxlength="24" pattern="[a-z0-9]{5,24}" autocomplete="username" placeholder="영문 소문자와 숫자를 조합해 5~24자"><small class="account-url-inline">자동견적페이지 URL　<span id="accountUrlInline">3d.danchu.me/계정명</span></small></label>
-<label class="form-field"><span>비밀번호</span><input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" placeholder="8자 이상 입력해 주세요."></label>
-<label class="form-field"><span>비밀번호 재확인</span><input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="8" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요."></label>
+<label class="form-field"><span>비밀번호</span><input type="password" id="password" name="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="10자 이상 입력해 주세요."></label>
+<label class="form-field"><span>비밀번호 재확인</span><input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요."></label>
 <label class="form-field"><span>이메일 주소</span><input type="email" id="email" name="email" required autocomplete="email" placeholder="관리자 알림을 받을 이메일 주소"></label>
 <label class="form-agree"><input type="checkbox" id="agree" required><span>이용약관 및 개인정보처리방침 내용을 확인했어요.</span><button type="button" data-modal="terms">약관 보기</button></label>
-<button class="subscribe-pay-button" type="button" disabled>결제 연동 준비 중</button>
-<p class="payment-hint">현재는 구독신청 화면의 틀을 준비하고 있어요. 실제 회원가입, 결제, 전용 주소 발급은 결제·계정 시스템을 연결한 뒤 활성화할 예정이에요.</p>
+<button class="subscribe-pay-button" type="submit">결제 없이 계정 만들기</button>
+<p class="payment-hint">지금은 가입 및 서비스 개통에 비용이 청구되지 않습니다. 결제 기능은 추후 별도로 연결됩니다.</p>
+<p class="payment-hint" id="signupStatus" role="status" aria-live="polite"></p>
 </form></div></main>
 <div data-shared-footer></div>
 <dialog class="site-modal" id="siteModal"><div class="modal-head"><div><span class="eyebrow purple-eyebrow">SLICER INFORMATION</span><h2 id="modalTitle">안내</h2></div><button class="modal-close" type="button" aria-label="닫기">×</button></div><div class="modal-content" id="modalContent"></div><div class="modal-actions"><button type="button" class="button button-primary modal-close">확인</button></div></dialog>
