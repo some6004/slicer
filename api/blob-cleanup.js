@@ -1,15 +1,15 @@
-import { list, del as deleteBlobs } from '@vercel/blob';
+import { list, del as deleteBlobs } from "@vercel/blob";
+import { rpc } from "./_tenant.js";
 
 export const config = { maxDuration: 60 };
-const RETENTION = [
-  { prefix: 'trial/', maxAgeMs: 30 * 60 * 1000 },
-  { prefix: 'repair/', maxAgeMs: 30 * 60 * 1000 },
-  { prefix: 'quotes/', maxAgeMs: 7 * 24 * 60 * 60 * 1000 },
+const SHORT_RETENTION = [
+  { prefix: "trial/", maxAgeMs: 30 * 60 * 1000 },
+  { prefix: "repair/", maxAgeMs: 30 * 60 * 1000 },
 ];
 
 function isAuthorized(req) {
   const secret = process.env.CRON_SECRET;
-  return Boolean(secret && req.headers.authorization === 'Bearer ' + secret);
+  return Boolean(secret && req.headers.authorization === "Bearer " + secret);
 }
 
 async function listPrefix(prefix) {
@@ -24,36 +24,79 @@ async function listPrefix(prefix) {
   return files;
 }
 
+async function deleteInBatches(files, onDeleted) {
+  let deleted = 0;
+  for (let i = 0; i < files.length; i += 1000) {
+    const batch = files.slice(i, i + 1000);
+    if (!batch.length) continue;
+    await deleteBlobs(batch.map(file => file.url));
+    await onDeleted(batch);
+    deleted += batch.length;
+  }
+  return deleted;
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  if (!isAuthorized(req)) return res.status(401).json({ error: 'Unauthorized' });
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
+  if (!isAuthorized(req)) return res.status(401).json({ error: "Unauthorized" });
+
+  const cleanupToken = process.env.DANCHU_CLEANUP_TOKEN;
+  if (!cleanupToken) return res.status(503).json({ error: "Quote retention cleanup is not configured" });
 
   try {
     const now = Date.now();
     let deletedCount = 0;
     let deletedBytes = 0;
     const perPrefix = {};
-    for (const policy of RETENTION) {
+
+    for (const policy of SHORT_RETENTION) {
       const files = await listPrefix(policy.prefix);
       const cutoff = now - policy.maxAgeMs;
       const expired = files.filter(file =>
         /\.stl$/i.test(file.pathname) &&
-        !file.pathname.includes('..') &&
+        !file.pathname.includes("..") &&
         new Date(file.uploadedAt).getTime() <= cutoff
       );
-      for (let i = 0; i < expired.length; i += 1000) {
-        const batch = expired.slice(i, i + 1000);
-        if (batch.length) await deleteBlobs(batch.map(file => file.url));
-      }
+      const count = await deleteInBatches(expired, async () => {});
       perPrefix[policy.prefix] = {
         scanned: files.length,
-        deleted: expired.length,
+        deleted: count,
         retentionMinutes: Math.round(policy.maxAgeMs / 60000),
       };
-      deletedCount += expired.length;
+      deletedCount += count;
       deletedBytes += expired.reduce((sum, file) => sum + (file.size || 0), 0);
     }
+
+    // Confirmed orders are retained for seven days from confirmation.
+    // Submitted / unconfirmed quotes and orphaned uploads are deleted 30 minutes after upload.
+    const activePathsResult = await rpc("blob_cleanup_active_paths", { p_token: cleanupToken });
+    const activePaths = new Set(Array.isArray(activePathsResult) ? activePathsResult : []);
+    const quoteFiles = await listPrefix("quotes/");
+    const quoteCutoff = now - 30 * 60 * 1000;
+    const expiredQuotes = quoteFiles.filter(file =>
+      /\.stl$/i.test(file.pathname) &&
+      /^quotes\/[0-9a-f-]{36}\/[a-zA-Z0-9._/-]+\.stl$/i.test(file.pathname) &&
+      !file.pathname.includes("..") &&
+      !activePaths.has(file.pathname) &&
+      new Date(file.uploadedAt).getTime() <= quoteCutoff
+    );
+    const removedQuotePaths = [];
+    const quoteDeleteCount = await deleteInBatches(expiredQuotes, async batch => {
+      const paths = batch.map(file => file.pathname);
+      await rpc("blob_cleanup_mark_deleted", { p_token: cleanupToken, p_paths: paths });
+      removedQuotePaths.push(...paths);
+    });
+    perPrefix["quotes/"] = {
+      scanned: quoteFiles.length,
+      retainedConfirmed: activePaths.size,
+      deleted: quoteDeleteCount,
+      unconfirmedRetentionMinutes: 30,
+      confirmedRetentionDays: 7,
+    };
+    deletedCount += quoteDeleteCount;
+    deletedBytes += expiredQuotes.reduce((sum, file) => sum + (file.size || 0), 0);
+
     return res.status(200).json({
       ok: true,
       checkedAt: new Date(now).toISOString(),
@@ -62,7 +105,7 @@ export default async function handler(req, res) {
       perPrefix,
     });
   } catch (error) {
-    console.error('[Blob cleanup]', error);
-    return res.status(500).json({ error: error?.message || 'STL 파일 정리에 실패했습니다.' });
+    console.error("[Blob cleanup]", error);
+    return res.status(500).json({ error: error?.message || "STL 파일 정리에 실패했습니다." });
   }
 }
