@@ -1,0 +1,39 @@
+import { rpc, json, getCookie, clearCookie } from "./_tenant.js";
+
+export default async function handler(req,res){
+ const action=String(req.query?.action||req.body?.action||"context");
+ if(action==="login"){
+  if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
+  const slug=String(req.body?.slug||"").toLowerCase(),password=String(req.body?.password||"");
+  if(!/^[a-z0-9]{5,24}$/.test(slug)||!password)return json(res,400,{ok:false,error:"INVALID_CREDENTIALS"});
+  try{
+   const {requestIpHash}=await import("./_tenant.js");
+   const result=await rpc("tenant_admin_login",{p_slug:slug,p_password:password,p_ip_hash:requestIpHash(req)});
+   if(!result?.ok)return json(res,401,result);
+   setSession(res,result.token);
+   const {token,...safe}=result;return json(res,200,safe);
+  }catch{return json(res,401,{ok:false,error:"INVALID_CREDENTIALS"});}
+ }
+ const token=getCookie(req,"danchu_tenant_admin");
+ if(!token)return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});
+ try{
+  if(action==="logout"){
+   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
+   const result=await rpc("tenant_admin_logout",{p_token:token});clearCookie(res,"danchu_tenant_admin");return json(res,200,result);
+  }
+  if(req.method==="GET"&&action==="context")return json(res,200,await rpc("tenant_admin_context",{p_token:token}));
+  if(req.method==="GET"&&action==="quotes")return json(res,200,await rpc("tenant_admin_quotes",{p_token:token,p_limit:100}));
+  if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
+  const body=req.body||{};
+  if(action==="settings")return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body.payload||{}}));
+  if(action==="pricing")return json(res,200,await rpc("tenant_admin_pricing_update",{p_token:token,p_pricing:body.pricing||[],p_pricing_details:body.details||{}}));
+  if(action==="machine")return json(res,200,await rpc("tenant_admin_machine_update",{p_token:token,p_profile:body.profile,p_display_name:body.displayName,p_settings:body.settings||{}}));
+  if(action==="quote-status")return json(res,200,await rpc("tenant_admin_quote_status_update",{p_token:token,p_quote_id:body.quoteId,p_status:body.status}));
+  if(action==="password")return json(res,200,await rpc("tenant_admin_password_change",{p_token:token,p_current_password:body.currentPassword,p_new_password:body.newPassword}));
+  return json(res,404,{ok:false,error:"UNKNOWN_ACTION"});
+ }catch(error){
+  const message=String(error?.message||"");
+  return json(res,400,{ok:false,error:message.includes("ADMIN_SESSION_EXPIRED")?"ADMIN_SESSION_EXPIRED":"REQUEST_FAILED"});
+ }
+}
+function setSession(res,token){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800`);}
