@@ -2281,3 +2281,24 @@ body.import-loading-open{overflow:hidden}
 .quote-send-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}.quote-send-footer>span{display:flex;align-items:center;gap:7px;color:var(--muted,#9aa7bc);font-size:10px}.quote-send-footer>span i{width:6px;height:6px;border-radius:50%;background:#e5a54b}.quote-send-footer button{padding:8px 15px;border:1px solid var(--line,#45516a);border-radius:8px;background:transparent;color:var(--text,#f4f6fb);font-size:12px;font-weight:700;cursor:pointer}.quote-paper-export{position:absolute!important;left:-10000px!important;top:0!important;pointer-events:none!important}
 :root[data-theme="light"] .quote-send-card{background:#fff;color:#202a35;border-color:#e2e7ef}:root[data-theme="light"] .quote-send-summary{background:#f8fafc;border-color:#e3e8ef;color:#667085}:root[data-theme="light"] .quote-send-summary b{color:#263244}:root[data-theme="light"] .quote-issue-section{background:linear-gradient(145deg,#7767e80b,#8b7cf004);border-color:#c9c1fa}:root[data-theme="light"] .quote-issue-fields label{color:#667085}:root[data-theme="light"] .quote-issue-fields input{background:#fff;color:#263244;border-color:#d7dee8}:root[data-theme="light"] .quote-send-footer button{color:#344054;border-color:#d7dee8}
 @media(max-width:520px){.quote-send-card{padding:24px 18px 18px}.quote-issue-section{padding:15px}.quote-issue-fields{grid-template-columns:1fr}.quote-send-summary{align-items:flex-start}}
+
+
+/* Quote completion dialog: plain Korean heading and compact optional document issue. */
+.quote-send-card{padding:30px;width:min(520px,calc(100vw - 28px))}
+.quote-send-card h2{margin:0 0 18px;font-size:26px;line-height:1.4;font-weight:850;letter-spacing:-.045em}
+.quote-send-summary{margin:0 0 18px;padding:13px 15px}
+.quote-issue-section{padding:14px 15px;border-radius:11px}
+.quote-issue-heading h3{margin:0;font-size:15px;font-weight:750;letter-spacing:-.025em}
+.quote-issue-fields{margin:12px 0;gap:9px}
+.quote-issue-fields input{height:38px}
+.quote-issue-download{height:42px;font-size:13px}
+.quote-issue-status{margin:6px 0 0;font-size:10px}
+.quote-send-footer{justify-content:flex-end;margin-top:10px}
+.quote-send-footer button{padding:7px 13px}
+@media(max-width:520px){
+ .quote-send-card{padding:25px 18px 17px}
+ .quote-send-card h2{font-size:22px;margin-bottom:15px}
+ .quote-issue-section{padding:13px}
+ .quote-issue-fields{grid-template-columns:1fr 1fr}
+}
+@media(max-width:360px){.quote-issue-fields{grid-template-columns:1fr}}
