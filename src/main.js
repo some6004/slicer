@@ -239,10 +239,17 @@ let sourceFileCount = 0;
 let quoteOptionsKey = '';
 window.__danchuGetQuoteSnapshot = () => {
   const quoted = parts.filter(part => part.quote && !part.quoteError);
+  const rates = getRates();
   const items = quoted.map(part => {
     const { size } = geometryBounds(part.geometry);
     const options = part.options || part.quote.options || readOptions();
     const quote = part.quote;
+    const metrics = {
+      grams: Number(quote.grams || 0),
+      supportGrams: Number(quote.supportGrams || 0),
+      seconds: Number(quote.seconds || 0),
+    };
+    const amount = calculatePrice(metrics, options, rates);
     return {
       fileName: String(part.name || "model").slice(0,255),
       material: options.material || "PLA",
@@ -253,13 +260,16 @@ window.__danchuGetQuoteSnapshot = () => {
       supportHandling: options.supportHandling === "remove" ? "remove" : "keep",
       quantity: Number(options.quantity || 1),
       x: Number(size.x.toFixed(2)), y: Number(size.y.toFixed(2)), z: Number(size.z.toFixed(2)),
-      filamentGrams: Number(quote.grams || 0),
-      supportGrams: Number(quote.supportGrams || 0),
-      printSeconds: Number(quote.seconds || 0),
-      printMinutes: Math.ceil(Number(quote.seconds || 0) / 60),
+      filamentGrams: metrics.grams,
+      supportGrams: metrics.supportGrams,
+      printSeconds: metrics.seconds,
+      printMinutes: Math.ceil(metrics.seconds / 60),
+      unitPrice: amount.unitPrice,
+      lineTotal: amount.total,
     };
   });
-  return {items,subtotal:0,total:0};
+  const total = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  return {items,subtotal:total,total};
 };
 window.__danchuUploadQuoteModels = async tenant => {
   if (!tenant?.id || !tenant?.slug) throw new Error("기업 정보를 확인하지 못했습니다.");
