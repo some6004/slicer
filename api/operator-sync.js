@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       });
       const data = await response.json().catch(() => ([]));
       if (!response.ok || !Array.isArray(data)) return json(res, 502, { error: "GITHUB_HISTORY_FAILED", message: "개발 수정 이력을 불러오지 못했습니다." });
-      const commits = data.map(item => ({ sha: String(item.sha || "").slice(0, 8), message: String(item.commit?.message || "").split("\\n")[0], date: item.commit?.author?.date || item.commit?.committer?.date, author: item.commit?.author?.name || item.author?.login || "작성자 미상" }));
+      const commits = data.map(item => ({ sha: String(item.sha || "").slice(0, 8), message: String(item.commit?.message || "").split("\n")[0], date: item.commit?.author?.date || item.commit?.committer?.date, author: item.commit?.author?.name || item.author?.login || "작성자 미상" }));
       return json(res, 200, { ok: true, commits });
     }
     if (!req.query?.deploymentId) {
