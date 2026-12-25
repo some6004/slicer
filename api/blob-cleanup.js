@@ -70,24 +70,33 @@ export default async function handler(req, res) {
 
     // Confirmed orders are retained for seven days from confirmation.
     // Submitted / unconfirmed quotes and orphaned uploads are deleted 30 minutes after upload.
+    // Each runtime sees only its own tenant IDs. This prevents the preview cron
+    // from ever listing or deleting production quote files in the shared Blob store.
+    const tenantIdsResult = await rpc("blob_cleanup_tenant_ids", { p_token: cleanupToken });
+    const tenantIds = Array.isArray(tenantIdsResult) ? tenantIdsResult.filter(id => /^[0-9a-f-]{36}$/i.test(id)) : [];
     const activePathsResult = await rpc("blob_cleanup_active_paths", { p_token: cleanupToken });
     const activePaths = new Set(Array.isArray(activePathsResult) ? activePathsResult : []);
-    const quoteFiles = await listPrefix("quotes/");
+    const quoteFiles = [];
+    for (let i = 0; i < tenantIds.length; i += 5) {
+      const batchIds = tenantIds.slice(i, i + 5);
+      const pages = await Promise.all(batchIds.map(id => listPrefix("quotes/" + id + "/")));
+      for (const files of pages) quoteFiles.push(...files);
+    }
+    const allowedTenantPrefix = new RegExp("^quotes/(" + tenantIds.join("|") + ")/[a-zA-Z0-9._/-]+\\.stl$", "i");
     const quoteCutoff = now - 30 * 60 * 1000;
     const expiredQuotes = quoteFiles.filter(file =>
-      /\.stl$/i.test(file.pathname) &&
-      /^quotes\/[0-9a-f-]{36}\/[a-zA-Z0-9._/-]+\.stl$/i.test(file.pathname) &&
+      /\\.stl$/i.test(file.pathname) &&
+      allowedTenantPrefix.test(file.pathname) &&
       !file.pathname.includes("..") &&
       !activePaths.has(file.pathname) &&
       new Date(file.uploadedAt).getTime() <= quoteCutoff
     );
-    const removedQuotePaths = [];
     const quoteDeleteCount = await deleteInBatches(expiredQuotes, async batch => {
       const paths = batch.map(file => file.pathname);
       await rpc("blob_cleanup_mark_deleted", { p_token: cleanupToken, p_paths: paths });
-      removedQuotePaths.push(...paths);
     });
     perPrefix["quotes/"] = {
+      tenantsScanned: tenantIds.length,
       scanned: quoteFiles.length,
       retainedConfirmed: activePaths.size,
       deleted: quoteDeleteCount,
