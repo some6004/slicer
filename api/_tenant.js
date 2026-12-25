@@ -1,4 +1,10 @@
+import { createHash } from "node:crypto";
 export const json=(res,status,payload)=>res.status(status).json(payload);
+export function requestIpHash(req){
+ const forwarded=String(req.headers?.["x-forwarded-for"]||req.headers?.["x-real-ip"]||req.socket?.remoteAddress||"unknown");
+ const address=forwarded.split(",").pop().trim().toLowerCase();
+ return createHash("sha256").update(address).digest("hex");
+}
 export function getCookie(req,name){
  const direct=req.cookies?.[name];if(direct)return String(direct);
  const raw=String(req.headers?.cookie||"");
@@ -17,5 +23,5 @@ export async function rpc(name,args){
 }
 export function errorCode(error){
  const value=String(error?.message||"");
- return ["INVALID_ACCOUNT_NAME","INVALID_COMPANY_NAME","INVALID_EMAIL","PASSWORD_LENGTH","ACCOUNT_NAME_TAKEN","INVALID_CREDENTIALS","TEMPORARY_PASSWORD_EXPIRED","ADMIN_SESSION_EXPIRED","CURRENT_PASSWORD_INVALID","CUSTOMER_NAME_REQUIRED","INVALID_QUOTE_ITEMS","TENANT_NOT_AVAILABLE","MAIL_PROVIDER_NOT_CONFIGURED"].find(x=>value.includes(x))||"REQUEST_FAILED";
+ return ["INVALID_ACCOUNT_NAME","INVALID_COMPANY_NAME","INVALID_EMAIL","PASSWORD_LENGTH","ACCOUNT_NAME_TAKEN","INVALID_CREDENTIALS","TEMPORARY_PASSWORD_EXPIRED","ADMIN_SESSION_EXPIRED","CURRENT_PASSWORD_INVALID","CUSTOMER_NAME_REQUIRED","INVALID_QUOTE_ITEMS","TENANT_NOT_AVAILABLE","MAIL_PROVIDER_NOT_CONFIGURED","SIGNUP_RATE_LIMIT","TOO_MANY_ATTEMPTS","QUOTE_RATE_LIMIT"].find(x=>value.includes(x))||"REQUEST_FAILED";
 }
