@@ -1806,9 +1806,12 @@ async function processStagedFiles() {
     }
   }
 }
-async function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true, keepSeparate = false) {
+async function createPartsFromGeometries(fileName, sourceGeometries, splitModels = true, keepSeparate = false, onProgress = null) {
   const allParts = [];
-  for (const convertedGeometry of sourceGeometries || []) {
+  const sourceList = sourceGeometries || [];
+  for (let sourceIndex = 0; sourceIndex < sourceList.length; sourceIndex++) {
+    const convertedGeometry = sourceList[sourceIndex];
+    if (onProgress) await new Promise(resolve => requestAnimationFrame(resolve));
     if (splitModels) {
       try {
         allParts.push(...await splitConnectedComponents(convertedGeometry));
@@ -1838,7 +1841,9 @@ async function createPartsFromGeometries(fileName, sourceGeometries, splitModels
   }
   const fileId = 'file-' + (sourceFileCount++);
   const filePartCount = outputGeometries.length;
-  outputGeometries.forEach((sourceGeometry, index) => {
+  for (let index = 0; index < outputGeometries.length; index++) {
+    if (onProgress) await new Promise(resolve => requestAnimationFrame(resolve));
+    const sourceGeometry = outputGeometries[index];
     const autoGeometry = autoOrientGeometry(sourceGeometry);
     const baseName = fileName.replace(/\\.[^.]+$/, '');
     const name = filePartCount > 1 ? baseName + ' · 모델 ' + String(index + 1).padStart(2, '0') : baseName;
@@ -1856,7 +1861,8 @@ async function createPartsFromGeometries(fileName, sourceGeometries, splitModels
     };
     parts.push(part);
     if (!activePartId) activePartId = part.id;
-  });
+    if (onProgress) onProgress(index + 1, outputGeometries.length);
+  }
 }
 function showModelArrangementChoice(fileName, modelCount) {
   return new Promise(resolve => {
@@ -2683,7 +2689,7 @@ async function applyStagedFiles() {
 
     let applied = 0;
     let failedFileCount = 0;
-    const totalUploadModels = ready.reduce((sum, item) => sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
+    const totalUploadModels = ready.reduce((sum, item) => sum + (item.converted || []).reduce((count, converted) => count + ((converted.geometries || []).length ? (converted.keepSeparateModels ? converted.geometries.length : 1) : 0), 0), 0);
     let uploadedModels = 0;
     if (totalUploadModels > 0) {
       showImportLoading();
@@ -2695,17 +2701,21 @@ async function applyStagedFiles() {
         const sourceGeometries = converted.geometries || [];
         if (!sourceGeometries.length) continue;
         try {
-          setImportLoadingMessage('모델 업로드 중… ' + (uploadedModels + 1) + '/' + totalUploadModels + '개');
-          createPartsFromGeometries(
+          await createPartsFromGeometries(
             converted.name || item.file.name,
             sourceGeometries,
             false,
-            Boolean(converted.keepSeparateModels)
+            Boolean(converted.keepSeparateModels),
+            (done, total) => {
+              uploadedModels += done === 1 ? 1 : 0;
+              setImportLoadingMessage('모델 업로드 중… ' + uploadedModels + '/' + totalUploadModels + '개');
+            }
           );
-          uploadedModels += sourceGeometries.length;
-          setImportLoadingMessage('모델 업로드 중… ' + uploadedModels + '/' + totalUploadModels + '개');
+          if (!converted.keepSeparateModels && sourceGeometries.length > 1) {
+            // 여러 형상을 한 항목으로 병합한 경우에도 실제 출력 모델은 1개입니다.
+          }
           converted.geometries = [];
-          applied += sourceGeometries.length;
+          applied += converted.keepSeparateModels ? sourceGeometries.length : 1;
         } catch (error) {
           console.error('변환 형상 적용 실패:', converted.name, error);
           setStatus((converted.name || item.file.name) + ': ' + (error.message || String(error)), 'error');
