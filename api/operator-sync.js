@@ -26,6 +26,8 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
       const action = String(req.body?.action || "start");
       if (action !== "start") return json(res, 400, { error: "INVALID_ACTION" });
+      const version = String(req.body?.version || "").trim();
+      if (!/^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/.test(version)) return json(res, 400, { error: "INVALID_VERSION", message: "버전 번호를 입력해 주세요." });
       const response = await fetch("https://api.vercel.com/v13/deployments?teamId=" + TEAM_ID, {
         method: "POST",
         headers,
@@ -33,14 +35,35 @@ export default async function handler(req, res) {
           name: "slicer",
           project: PROJECT_ID,
           target: "production",
-          gitSource: { type: "github", org: "some6004", repo: "slicer", ref: "danchu-dev" }
+          gitSource: { type: "github", org: "some6004", repo: "slicer", ref: "danchu-dev" },
+          meta: { danchuVersion: version }
         })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) return json(res, response.status, { error: "VERCEL_DEPLOY_FAILED", message: data.error?.message || data.message || "운영 배포를 생성하지 못했습니다." });
-      return json(res, 202, { ok: true, deploymentId: data.id, url: data.url, state: data.readyState || data.status || "INITIALIZING" });
+      return json(res, 202, { ok: true, deploymentId: data.id, url: data.url, version, state: data.readyState || data.status || "INITIALIZING" });
     }
 
+    if (req.query?.action === "history") {
+      const response = await fetch("https://api.vercel.com/v6/deployments?projectId=" + PROJECT_ID + "&target=production&limit=30&teamId=" + TEAM_ID, { headers });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) return json(res, response.status, { error: "VERCEL_HISTORY_FAILED", message: data.error?.message || "운영 동기화 이력을 불러오지 못했습니다." });
+      const deployments = (data.deployments || []).filter(item => item.meta?.githubCommitRef === "danchu-dev" || item.meta?.danchuVersion).map(item => ({
+        deploymentId: item.uid || item.id, createdAt: item.createdAt, state: item.readyState || item.state,
+        version: item.meta?.danchuVersion || "버전 미지정", commit: String(item.meta?.githubCommitSha || "").slice(0, 8),
+        url: item.url ? "https://" + item.url : ""
+      }));
+      return json(res, 200, { ok: true, deployments });
+    }
+    if (req.query?.action === "dev-history") {
+      const response = await fetch("https://api.github.com/repos/some6004/slicer/commits?sha=danchu-dev&per_page=30", {
+        headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
+      });
+      const data = await response.json().catch(() => ([]));
+      if (!response.ok || !Array.isArray(data)) return json(res, 502, { error: "GITHUB_HISTORY_FAILED", message: "개발 수정 이력을 불러오지 못했습니다." });
+      const commits = data.map(item => ({ sha: String(item.sha || "").slice(0, 8), message: String(item.commit?.message || "").split("\\n")[0], date: item.commit?.author?.date || item.commit?.committer?.date, author: item.commit?.author?.name || item.author?.login || "작성자 미상" }));
+      return json(res, 200, { ok: true, commits });
+    }
     if (!req.query?.deploymentId) {
       const response = await fetch("https://api.vercel.com/v9/projects/" + PROJECT_ID + "?teamId=" + TEAM_ID, { headers });
       const data = await response.json().catch(() => ({}));
