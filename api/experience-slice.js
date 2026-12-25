@@ -17,7 +17,7 @@ const materials = {
 let modulePromise;
 
 async function readBlob(pathname) {
-  if (typeof pathname !== 'string' || !/^trial\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
+  if (typeof pathname !== 'string' || !/^(?:trial|repair)\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
     throw new Error('업로드된 STL 파일 경로가 올바르지 않습니다.');
   }
   const file = await getBlob(pathname, { access: 'private' });
