@@ -1,9 +1,12 @@
-const slug=decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"").toLowerCase();
+const devMode=location.pathname.startsWith("/dev/admin/");
+const slug=(devMode?new URLSearchParams(location.search).get("tenant"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")||"").toLowerCase();
 const $=s=>document.querySelector(s);
 const loginView=$("#loginView"),app=$("#adminApp");
 $("#loginSlug").value=slug;
+if(devMode){document.querySelectorAll("#tab-basic input,#tab-basic select,#tab-pricing input,#tab-machine input,#tab-password input,#tab-billing button").forEach(el=>el.disabled=true);}
 let context=null;
 const call=async(action,method="GET",body)=>{
+ if(devMode && method!=="GET")throw new Error("개발용 미리보기에서는 데이터 변경이 비활성화되어 있습니다.");
  const response=await fetch("/api/tenant-admin?action="+encodeURIComponent(action),{method,headers:method==="GET"?{}:{"Content-Type":"application/json"},...(method==="GET"?{}:{body:JSON.stringify(body||{})})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok||data?.ok===false)throw new Error(data.error||"요청을 처리하지 못했습니다.");
