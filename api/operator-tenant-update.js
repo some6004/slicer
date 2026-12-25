@@ -2,7 +2,7 @@ import { rpc,json } from "./_tenant.js";
 export default async function handler(req,res){
  if(req.method!=="POST")return json(res,405,{error:"METHOD_NOT_ALLOWED"});
  const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
- if(!token||token!==process.env.DANCHU_OPERATOR_TOKEN)return json(res,401,{error:"OPERATOR_UNAUTHORIZED"});
+ if(!token)return json(res,401,{error:"OPERATOR_UNAUTHORIZED"});
  const body=req.body||{};
  try{
   const result=await rpc("platform_operator_tenant_update",{p_token:token,p_tenant_id:body.tenantId,
