@@ -281,7 +281,7 @@ window.__danchuUploadQuoteModels = async tenant => {
         detail: { index: index + 1, total: quoted.length, percentage: Math.round(event.percentage || 0), fileName: uploadFile.name }
       })),
     });
-    files.push({ pathname: uploaded.pathname, fileName: uploadFile.name, fileSizeBytes: uploaded.size || uploadFile.size });
+    files.push({ pathname: uploaded.pathname, fileName: String(part.name || uploadFile.name).slice(0,255), fileSizeBytes: uploaded.size || uploadFile.size });
   }
   return files;
 };
