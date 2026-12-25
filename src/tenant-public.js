@@ -58,17 +58,17 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
       if(!window.__danchuGetQuoteSnapshot)return;
       const style=document.createElement("style");style.textContent=".tenant-order-form{display:grid;gap:12px;text-align:left}.tenant-order-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.tenant-order-form input,.tenant-order-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9dce3;border-radius:9px;font:inherit}.tenant-order-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.tenant-order-actions button{padding:11px 16px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.tenant-order-submit{background:#6450c8;color:#fff}.tenant-order-status{font-size:13px;color:#596273;min-height:20px}";
       document.head.append(style);
-      const modal=document.createElement("div");modal.id="tenantOrderDialog";modal.hidden=true;modal.style.cssText="position:fixed;inset:0;z-index:99998;background:#12182680;display:grid;place-items:center;padding:20px";
+      const modal=document.createElement("div");modal.id="tenantOrderDialog";modal.hidden=true;modal.style.cssText="position:fixed;inset:0;z-index:99998;background:#12182680;display:none;place-items:center;padding:20px";
       modal.innerHTML='<section style="width:min(520px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:18px;background:var(--panel,#fff);color:var(--text,#222);box-shadow:0 20px 80px #0003"><button type="button" id="tenantOrderClose" aria-label="닫기" style="float:right;border:0;background:none;font-size:26px;cursor:pointer">×</button><h2 style="margin:0 0 8px">견적 주문 접수</h2><p id="tenantOrderSummary" style="font-size:13px;color:#687080"></p><form class="tenant-order-form" id="tenantOrderForm"><label>고객명<input name="customerName" required maxlength="100" autocomplete="name"></label><label>이메일<input name="customerEmail" type="email" maxlength="254" autocomplete="email"></label><label>연락처<input name="customerPhone" type="tel" maxlength="30" autocomplete="tel"></label><label>요청사항<textarea name="notes" rows="3" maxlength="2000"></textarea></label><div id="tenantOrderStatus" class="tenant-order-status" role="status"></div><div class="tenant-order-actions"><button type="button" id="tenantOrderCancel">취소</button><button type="submit" class="tenant-order-submit">견적 접수</button></div></form></section>';
       document.body.append(modal);
-      const close=()=>{modal.hidden=true;};modal.querySelector("#tenantOrderClose").addEventListener("click",close);modal.querySelector("#tenantOrderCancel").addEventListener("click",close);
+      const close=()=>{modal.hidden=true;modal.style.display="none";};modal.querySelector("#tenantOrderClose").addEventListener("click",close);modal.querySelector("#tenantOrderCancel").addEventListener("click",close);
       document.addEventListener("click",event=>{
         if(event.target.closest("#sendTrialQuote")){
           event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
           const snapshot=window.__danchuGetQuoteSnapshot();
           if(!snapshot?.items?.length){alert("견적이 완료된 모델이 없습니다.");return;}
           modal.querySelector("#tenantOrderSummary").textContent=snapshot.items.length+"개 모델 · 예상 합계 "+new Intl.NumberFormat("ko-KR").format(snapshot.total)+"원";
-          modal.hidden=false;modal.querySelector('[name="customerName"]').focus();
+          modal.hidden=false;modal.style.display="grid";modal.querySelector('[name="customerName"]').focus();
         }
       },true);
       modal.querySelector("#tenantOrderForm").addEventListener("submit",async event=>{
