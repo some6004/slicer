@@ -21,11 +21,13 @@ export default async function handler(req,res){
    const result=await rpc("tenant_admin_logout",{p_token:token});clearCookie(res,"danchu_tenant_admin");return json(res,200,result);
   }
   if(req.method==="GET"&&action==="billing-auth"){
+   const clientKey=process.env.TOSS_CLIENT_KEY||"",secretKey=process.env.TOSS_SECRET_KEY||"";
+   const matching=(clientKey.startsWith("test_ck")&&secretKey.startsWith("test_sk"))||(clientKey.startsWith("live_ck")&&secretKey.startsWith("live_sk"));
+   if(!matching)return json(res,503,{ok:false,error:"TOSS_NOT_CONFIGURED"});
    const context=await rpc("tenant_admin_billing_auth_start",{p_token:token});
    if(!context?.ok)return json(res,400,context);
-   if(!process.env.TOSS_CLIENT_KEY||!process.env.TOSS_SECRET_KEY)return json(res,503,{ok:false,error:"TOSS_NOT_CONFIGURED"});
    const sessionId=encodeURIComponent(context.sessionId);
-   return json(res,200,{ok:true,clientKey:process.env.TOSS_CLIENT_KEY,customerKey:context.customerKey,
+   return json(res,200,{ok:true,clientKey,customerKey:context.customerKey,
     customerName:context.companyName,customerEmail:context.email,
     successUrl:"https://3d.danchu.me/api/toss-card-update-success?sessionId="+sessionId,
     failUrl:"https://3d.danchu.me/api/toss-card-update-fail?sessionId="+sessionId});
