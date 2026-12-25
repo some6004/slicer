@@ -2593,14 +2593,15 @@ function showMeshRepairDialog(entries) {
             entry.repaired = true;
             entry.repairResult = {
               ok: true,
+              unchanged: true,
               partial: false,
               geometry: entry.geometry,
-              changed: true,
+              changed: false,
               serverPending: true
             };
-            card.state.textContent = '서버 수리 예약';
-            card.state.classList.add('is-success');
-            card.card.classList.add('is-repaired');
+            card.state.textContent = '견적 계산 시 서버 수리';
+            card.state.classList.remove('is-success', 'is-partial', 'is-failed');
+            card.card.classList.remove('is-repaired', 'is-partial', 'is-failed');
             recordDiagnostic('server-repair-queued', { file: entry.name, stage: 'quote-slicing' });
           } catch (error) {
             // Repair is optional. Preserve the original geometry when repair fails.
@@ -2633,7 +2634,7 @@ function showMeshRepairDialog(entries) {
       const partial = repairJobs.filter(entry => entry.repairResult?.ok && entry.repairResult.partial).length;
 
       updateSummary('complete', repairTotal, repairTotal, { succeeded, failed, partial });
-      lead.textContent = '전체 ' + entries.length + '개 모델 중 선택한 ' + repairTotal + '개를 처리했습니다. 수리 과정에서 형상이 달라질 수 있으니 3D 미리보기에서 반드시 확인한 뒤 업로드하세요.' +
+      lead.textContent = '선택한 ' + repairTotal + '개 모델은 견적 계산 시 서버에서 수리한 뒤 슬라이싱합니다. 수리 결과 STL은 브라우저로 다시 가져오지 않습니다.' +
         (failed ? ' 수리불가 ' + failed + '개는 원본 형상을 유지했습니다.' : '') +
         (partial ? ' 일부 완료 모델에도 오류가 남아 있을 수 있습니다.' : '');
 
