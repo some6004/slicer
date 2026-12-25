@@ -1816,8 +1816,12 @@ function queueSelectedFiles(fileList) {
     if (keys.has(key)) continue;
     keys.add(key);
     const ext = fileExtension(file.name);
+    const tenantAllowedExtensions = Array.isArray(window.__DANCHU_ALLOWED_EXTENSIONS__)
+      ? window.__DANCHU_ALLOWED_EXTENSIONS__
+      : ALL_MODEL_EXTENSIONS;
     if (ext === 'bin') stagedFileItems.push({ key, file, state: 'linked', progress: 100, message: '연결 파일' });
     else if (!ALL_MODEL_EXTENSIONS.includes(ext)) stagedFileItems.push({ key, file, state: 'error', progress: 0, message: '지원하지 않는 형식', error: '지원 가능한 파일 확장자를 선택해 주세요.' });
+    else if (!tenantAllowedExtensions.includes(ext)) stagedFileItems.push({ key, file, state: 'error', progress: 0, message: '요금제 미지원 형식', error: window.__DANCHU_TENANT_PROFILE__?.tenant?.plan === 'basic' ? 'BASIC은 STL · STEP · STP만 지원합니다. PREMIUM으로 업그레이드해 주세요.' : '현재 요금제에서 지원하지 않는 파일 형식입니다.' });
     else stagedFileItems.push({ key, file, state: 'queued', progress: 0, message: '변환 대기 중', converted: null });
   }
   renderStagedFiles();
