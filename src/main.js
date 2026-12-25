@@ -3501,7 +3501,7 @@ document.addEventListener('change',e=>{if(e.target.closest('.settings-panel,.vie
 document.addEventListener('click',e=>{if(e.target.closest('.settings-panel,.viewer-toolbar,.viewer-model-list,.viewer-view-tools,.orientation-tools,#quoteItems,#splitPanel,#viewerScale'))setTimeout(scheduleDraftSave,100);},true);
 window.addEventListener('pagehide',()=>{if(draftDirty&&engineReady&&!busy)saveDraftNow();});
 
-function openHowtoGuide() {
+function openHowtoGuide(forceOpen = false) {
   const modal = document.getElementById('howtoModal');
   if (!modal || !engineReady) return;
   const steps = [...modal.querySelectorAll('.howto-step')];
@@ -3534,7 +3534,7 @@ function openHowtoGuide() {
   const advance = () => { if (current === 2) close(); else { current += 1; render(); } };
   let hiddenUntil = 0;
   try { hiddenUntil = Number(localStorage.getItem(hideKey) || 0); } catch {}
-  if (hiddenUntil > Date.now()) return;
+  if (!forceOpen && hiddenUntil > Date.now()) return;
   if (hideForDay) hideForDay.checked = false;
   modal.hidden = false;
   document.body.classList.add('howto-open');
@@ -3551,7 +3551,7 @@ function openHowtoGuide() {
 }
 
 
-document.querySelector("#helpGuide")?.addEventListener("click", openHowtoGuide);
+document.querySelector("#helpGuide")?.addEventListener("click", () => openHowtoGuide(true));
 
 const contactModal = document.querySelector('#contactModal');
 document.querySelector('#contactSupport')?.addEventListener('click', () => {
