@@ -1,13 +1,13 @@
 import { handleUpload } from '@vercel/blob/client';
 
 export const config = { maxDuration: 60 };
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' ? ['https://dev.3d.danchu.me', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])] : [])]);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   const origin = req.headers.origin;
-  if (origin && origin !== ALLOWED_ORIGIN) {
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return res.status(403).json({ error: 'Same-origin request required' });
   }
 
