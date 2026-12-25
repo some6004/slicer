@@ -2,9 +2,9 @@ import { list, del as deleteBlobs } from '@vercel/blob';
 
 export const config = { maxDuration: 60 };
 const RETENTION = [
-  { prefix: 'trial/', maxAgeMs: 10 * 60 * 1000 },
-  { prefix: 'repair/', maxAgeMs: 10 * 60 * 1000 },
-  { prefix: 'quotes/', maxAgeMs: 30 * 24 * 60 * 60 * 1000 },
+  { prefix: 'trial/', maxAgeMs: 30 * 60 * 1000 },
+  { prefix: 'repair/', maxAgeMs: 30 * 60 * 1000 },
+  { prefix: 'quotes/', maxAgeMs: 7 * 24 * 60 * 60 * 1000 },
 ];
 
 function isAuthorized(req) {
