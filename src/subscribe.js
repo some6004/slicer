@@ -10,12 +10,10 @@ if(queryPlan==="basic"||queryPlan==="premium"||queryPlan==="premium_coupon"){con
 
 const couponRadio=document.querySelector('input[name="plan"][value="premium_coupon"]');
 const couponTerms=document.querySelector("#couponTerms");
-const couponConsent=document.querySelector("#couponConsent");
 function syncCouponTerms(){
   const selected=!!couponRadio?.checked;
   couponTerms?.classList.toggle("is-open",selected);
   couponTerms?.setAttribute("aria-hidden",String(!selected));
-  if(couponConsent){couponConsent.required=selected;if(!selected)couponConsent.checked=false;}
 }
 document.querySelectorAll('input[name="plan"]').forEach(radio=>radio.addEventListener("change",syncCouponTerms));
 syncCouponTerms();
@@ -38,7 +36,6 @@ signupForm?.addEventListener("submit",async event=>{
  event.preventDefault();
  validatePasswordMatch();
  if(!signupForm.reportValidity())return;
- if(couponRadio?.checked&&!couponConsent?.checked){couponConsent?.focus();couponConsent?.reportValidity();return;}
  const selectedPlan=document.querySelector('input[name="plan"]:checked')?.value||"basic";
  const payload={
   companyName:document.querySelector("#companyName")?.value.trim(),
