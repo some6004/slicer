@@ -162,6 +162,31 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     for(const [id,key] of Object.entries({machineRate:"machineRate",setupFee:"setupFee",supportBaseFee:"supportBaseFee",supportRate:"supportRate",minimumFee:"minimumFee"})){const input=$("#"+id);if(input&&cfgRates[key]!=null)input.value=cfgRates[key];}
     const machine=data.machine;
     if(machine?.profile){const select=$("#machineName");if(select&&[...select.options].some(option=>option.value===machine.profile)){select.value=machine.profile;select.dispatchEvent(new Event("change",{bubbles:true}));}}
+    const settingsPanel=$('[data-panel="settings"]');
+    if(settingsPanel&&!$("#tenantPasswordChangeCard")){
+      const passwordCard=document.createElement("article");
+      passwordCard.id="tenantPasswordChangeCard";passwordCard.className="card";
+      passwordCard.innerHTML='<div class="card-heading"><div><span class="card-index">SECURITY</span><div><h2>관리자 입장 키 변경</h2><p>이 사업장 관리자 페이지에 입장할 때 사용하는 비밀번호를 변경합니다.</p></div></div></div><form id="tenantPasswordChangeForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><label class="field"><span>현재 비밀번호</span><input name="currentPassword" type="password" minlength="10" maxlength="128" required autocomplete="current-password"></label><label class="field"><span>새 비밀번호</span><input name="newPassword" type="password" minlength="10" maxlength="128" required autocomplete="new-password"></label><div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><small id="tenantPasswordChangeStatus" role="status">10자 이상의 새 비밀번호를 입력해 주세요.</small><button class="primary" type="submit">관리자 입장 키 변경</button></div></form>';
+      settingsPanel.append(passwordCard);
+      $("#tenantPasswordChangeForm").addEventListener("submit",async event=>{
+        event.preventDefault();const form=event.currentTarget,button=form.querySelector('[type="submit"]'),status=$("#tenantPasswordChangeStatus");
+        if(!form.reportValidity())return;
+        const values=Object.fromEntries(new FormData(form).entries());
+        if(values.currentPassword===values.newPassword){status.textContent="현재 비밀번호와 다른 비밀번호를 입력해 주세요.";return;}
+        button.disabled=true;button.textContent="변경 중…";status.textContent="새 비밀번호를 안전하게 저장하고 있습니다.";
+        try{
+          const response=await fetch("/api/tenant-admin-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(values),cache:"no-store"});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||!result.ok)throw new Error(result.error||"PASSWORD_CHANGE_FAILED");
+          status.textContent="변경이 완료되었습니다. 새 비밀번호로 다시 입장해 주세요.";
+          button.disabled=true;
+          setTimeout(()=>location.reload(),900);
+        }catch(error){
+          status.textContent=error.message==="CURRENT_PASSWORD_INVALID"?"현재 비밀번호가 올바르지 않습니다.":error.message==="PASSWORD_LENGTH"?"새 비밀번호는 10자 이상이어야 합니다.":"비밀번호 변경에 실패했습니다. 다시 시도해 주세요.";
+          button.disabled=false;button.textContent="관리자 입장 키 변경";
+        }
+      });
+    }
     await loadQuotes();
     const logout=document.createElement("div");logout.className="tenant-admin-session";logout.innerHTML='<span>사업장 관리자</span><button type="button" id="tenantAdminLogout">로그아웃</button>';
     $(".admin-header")?.append(logout);
