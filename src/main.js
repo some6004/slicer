@@ -713,7 +713,7 @@ function autoOrientGeometry(sourceGeometry) {
   normalizeOnBed(geometry);
   return geometry;
 }
-async function splitConnectedComponents(sourceGeometry, onProgress = null) {
+async function splitConnectedComponents(sourceGeometry) {
   const positions = sourceGeometry.attributes.position;
   const triangleCount = Math.floor(positions.count / 3);
   if (triangleCount <= 0) throw new Error('파일에 출력 가능한 삼각형 데이터가 없습니다.');
@@ -784,8 +784,6 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     }
     // Yield periodically so the browser can paint the loader and process UI events.
     if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
-      // This is the first half of component detection: triangle connectivity.
-      onProgress?.(triangle + 1, triangleCount * 2);
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
@@ -796,8 +794,6 @@ async function splitConnectedComponents(sourceGeometry, onProgress = null) {
     if (!groups.has(root)) groups.set(root, []);
     groups.get(root).push(triangle);
     if ((triangle + 1) % 1200 === 0 || triangle + 1 === triangleCount) {
-      // Continue from 50% while collecting the connected-component groups.
-      onProgress?.(triangleCount + triangle + 1, triangleCount * 2);
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
@@ -1928,22 +1924,13 @@ async function prepareStagedModelSplits(ready) {
       if (geometries.length) pending.push({ item, converted, geometries });
     }
   }
-  const totalModelsToCheck = pending.reduce((sum, entry) => sum + entry.geometries.length, 0);
-  let checkedModels = 0;
-
   for (const { item, converted, geometries: sourceGeometries } of pending) {
     // 탐지 결과는 원본 형상에만 적용하고, 분리된 결과에는 재귀적으로 적용하지 않는다.
     const detections = [];
     let componentCount = 0;
     for (const geometry of sourceGeometries) {
-      const currentModel = checkedModels + 1;
-      const detected = await splitConnectedComponents(geometry, (done, total) => {
-        // 두 내부 검사 단계의 진행률을 모델 단위로 합산해 전체 작업에서 한 번만 증가시킨다.
-        const modelProgress = done / Math.max(1, total);
-        const percent = Math.round(((checkedModels + modelProgress) / Math.max(1, totalModelsToCheck)) * 100);
-        setImportLoadingMessage('모델 구성 확인 중… 모델 ' + currentModel + '/' + totalModelsToCheck + '개 · ' + percent + '%');
-      });
-      checkedModels++;
+      // 원본 형상에서만 한 번 구성요소를 찾는다. 진행률 표시는 생략한다.
+      const detected = await splitConnectedComponents(geometry);
       detections.push(detected);
       componentCount += detected.groups.length;
     }
