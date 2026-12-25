@@ -64,7 +64,7 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     gate.remove();if(originalMain)originalMain.hidden=false;
     const tenant=data.tenant||{},settings=data.settings||{},config=settings.settings||{},rates=config.pricing||{};
     const brand=$(".admin-header .brand");
-    if(brand){const b=brand.querySelector(".brand-name"),small=brand.querySelector(".brand-copy small");if(b)b.textContent=tenant.companyName||tenantSlug;if(small)small.textContent=settings.english_name||"";brand.href="/"+tenantSlug+"/admin/";}
+    if(brand){const b=brand.querySelector(".brand-copy b"),small=brand.querySelector(".brand-copy small");if(b)b.textContent=tenant.companyName||tenantSlug;if(small)small.textContent=settings.english_name||"";brand.href="/"+tenantSlug+"/admin/";}
     const link=$(".header-quote-link");if(link)link.href="/"+tenantSlug+"/";
     const notice=$(".demo-notice");if(notice){notice.innerHTML="<b>기업 관리자페이지</b><span>이 화면에서 변경한 설정과 고객 견적은 해당 사업장 계정에 서버 저장됩니다.</span>";}
     const communityTab=$('.tab[data-tab="community"]');communityTab?.remove();
