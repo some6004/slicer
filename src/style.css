@@ -2027,6 +2027,12 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 .mesh-repair-dialog h2{margin:9px 42px 6px 0;font-size:22px;letter-spacing:-.5px}
 .mesh-repair-lead{margin:0 0 15px;color:#aab6c9;font-size:12px;line-height:1.65}
 .mesh-repair-list{display:flex;flex-direction:column;gap:9px;max-height:36dvh;overflow:auto;padding:2px 5px 2px 0}
+.mesh-repair-selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:9px 11px;border:1px solid #35435b;border-radius:10px;background:#172238}
+.mesh-repair-selection-label{color:#cbd5e1;font-size:11px;font-weight:750}
+.mesh-repair-selection-actions{display:flex;gap:7px}
+.mesh-repair-select-all,.mesh-repair-deselect-all{min-height:30px;padding:0 11px;border:1px solid #53627b;border-radius:7px;background:#24334c;color:#edf2ff;font-size:11px;font-weight:750;cursor:pointer}
+.mesh-repair-select-all{border-color:#0e948a;background:#0e948a;color:#fff}
+.mesh-repair-select-all:disabled,.mesh-repair-deselect-all:disabled{opacity:.45;cursor:not-allowed}
 .mesh-repair-card{display:grid;grid-template-columns:142px minmax(0,1fr);gap:13px;align-items:center;padding:10px;border:1px solid #35435b;border-radius:12px;background:#172238}
 .mesh-repair-thumb{display:block;width:142px;height:104px;object-fit:contain;border-radius:8px;background:#e7ebf2}
 .mesh-repair-card-body{min-width:0}
@@ -2046,6 +2052,9 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 :root[data-theme=light] .mesh-repair-dialog{background:#fff;color:#202938;border-color:#dbe2ec}
 :root[data-theme=light] .mesh-repair-lead{color:#667085}
 :root[data-theme=light] .mesh-repair-card{background:#f8faff;border-color:#e0e6ef}
+:root[data-theme=light] .mesh-repair-selection-toolbar{background:#f8faff;border-color:#e0e6ef}
+:root[data-theme=light] .mesh-repair-selection-label{color:#344054}
+:root[data-theme=light] .mesh-repair-deselect-all{background:#fff;color:#344054;border-color:#cbd5e1}
 :root[data-theme=light] .mesh-repair-card-body>b{color:#202938}
 :root[data-theme=light] .mesh-repair-state{color:#667085}
 :root[data-theme=light] .mesh-repair-state.is-success{color:#087b57}
