@@ -21,6 +21,17 @@ function fillContext(data){
  $("#logoUrl").value=s.logo_url||"";
  $("#theme").value=s.theme||"light";
  const priceMap=Object.fromEntries(pricing.map(x=>[x.material,x.pricePerGram]));
+ const sub=data.subscription||{};
+ const statusNames={active:"정상 이용 중",past_due:"자동결제 실패 · 결제수단 확인 필요",cancelled:"해지됨",trial:"체험 중",unpaid:"미결제"};
+ $("#billingPlan").textContent=(sub.plan_code||t.plan||"-").toUpperCase();
+ $("#billingState").textContent=statusNames[sub.status||t.subscriptionStatus]||sub.status||t.subscriptionStatus||"-";
+ $("#billingNextDate").textContent=sub.next_billing_at?new Date(sub.next_billing_at).toLocaleString("ko-KR"):"-";
+ $("#billingAmount").textContent=sub.renewal_amount?Number(sub.renewal_amount).toLocaleString("ko-KR")+"원 / 월":"-";
+ const card=sub.metadata?.card||{};
+ $("#billingCard").textContent=card.number?"등록 카드: "+(card.company||"카드")+" "+card.number:"등록된 카드 정보가 없습니다.";
+ const updateCard=$("#updateBillingCard");
+ updateCard.disabled=!sub.provider;
+ updateCard.textContent=sub.status==="past_due"?"카드 변경 및 미납 결제":"결제 카드 변경";
  const p=raw.pricing||{};
  const values={ratePLA:priceMap.PLA??40,ratePETG:priceMap.PETG??45,rateABS:priceMap.ABS??45,ratePLACF:priceMap["PLA-CF"]??120,rateTPU:priceMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
  Object.entries(values).forEach(([id,v])=>$("#"+id).value=v);
@@ -77,5 +88,22 @@ $("#changePassword").addEventListener("click",async()=>{
  try{await call("password","POST",{currentPassword,newPassword});status.textContent="비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.";app.classList.add("hidden");loginView.classList.remove("hidden");$("#loginPassword").value="";}
  catch(e){status.textContent=e.message;}
 });
+$("#updateBillingCard").addEventListener("click",async()=>{
+ const message=$("#billingStatusMessage");message.textContent="카드 등록창을 준비하고 있습니다.";
+ const button=$("#updateBillingCard");button.disabled=true;
+ try{
+  const response=await fetch("/api/tenant-admin?action=billing-auth",{cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||"카드 변경 요청을 준비하지 못했습니다.");
+  const toss=window.TossPayments(data.clientKey);
+  const payment=toss.payment({customerKey:data.customerKey});
+  await payment.requestBillingAuth({method:"CARD",successUrl:data.successUrl,failUrl:data.failUrl,
+   customerName:data.customerName,customerEmail:data.customerEmail,windowTarget:"self"});
+ }catch(error){message.textContent=error.message||"카드 변경을 시작하지 못했습니다.";button.disabled=false;}
+});
 $("#logoutButton").addEventListener("click",async()=>{try{await call("logout","POST");}catch{}location.reload();});
+const billingResult=new URLSearchParams(location.search).get("billing");
+if(billingResult==="updated")$("#billingStatusMessage").textContent="결제 카드가 변경되었습니다. 구독 상태를 확인해 주세요.";
+else if(billingResult==="failed")$("#billingStatusMessage").textContent="카드 변경 또는 미납 결제에 실패했습니다. 카드 정보를 확인한 뒤 다시 시도해 주세요.";
+else if(billingResult==="card_auth_failed")$("#billingStatusMessage").textContent="카드 인증이 취소되었거나 실패했습니다.";
 loadContext().catch(()=>{});
