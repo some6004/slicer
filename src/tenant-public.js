@@ -88,7 +88,7 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
           if(!response.ok||!result.ok)throw new Error(result.error||"QUOTE_SUBMIT_FAILED");
           form.innerHTML='<h3 style="margin:8px 0">견적 접수가 완료되었습니다.</h3><p>접수번호 '+String(result.quoteNumber||"")+'<br>사업주가 견적 내용을 확인할 수 있습니다.</p><div class="tenant-order-actions"><button type="button" id="tenantOrderDone" class="tenant-order-submit">확인</button></div>';
           form.querySelector("#tenantOrderDone").addEventListener("click",close);
-        }catch(error){status.textContent=error.message==="TENANT_NOT_AVAILABLE"?"현재 이 사업장의 서비스가 일시 중지되어 있습니다.":error.message==="QUOTE_FILE_UPLOAD_UNAVAILABLE"?"파일 업로드 기능을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.":"접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";button.disabled=false;button.textContent="견적 접수";}
+        }catch(error){status.textContent=error.message==="TENANT_NOT_AVAILABLE"?"현재 이 사업장의 서비스가 일시 중지되어 있습니다.":error.message==="QUOTE_FILE_UPLOAD_UNAVAILABLE"?"파일 업로드 기능을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.":error.message==="QUOTE_RATE_LIMIT"?"견적 접수 요청이 많습니다. 잠시 후 다시 시도해 주세요.":"접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";button.disabled=false;button.textContent="견적 접수";}
       });
     }catch(error){block("사업장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");}
   };
