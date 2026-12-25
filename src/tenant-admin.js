@@ -237,7 +237,7 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
       if(data.ok){await showProfile(data);return;}
       throw new Error(data.error||"ADMIN_SESSION_EXPIRED");
     }catch(error){
-      gateError.textContent=error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호가 올바르지 않습니다.":error.message==="TEMPORARY_PASSWORD_EXPIRED"?"임시 비밀번호 유효기간이 지났습니다. 고객지원에 문의해 주세요.":"로그인할 수 없습니다. 입력 내용을 확인해 주세요.";
+      gateError.textContent=error.message==="TOO_MANY_ATTEMPTS"?"로그인 시도 횟수를 초과했습니다. 15분 후 다시 시도해 주세요.":error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호가 올바르지 않습니다.":error.message==="TEMPORARY_PASSWORD_EXPIRED"?"임시 비밀번호 유효기간이 지났습니다. 고객지원에 문의해 주세요.":"로그인할 수 없습니다. 입력 내용을 확인해 주세요.";
       button.disabled=false;button.textContent="관리자 입장";
     }
   });
