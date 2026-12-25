@@ -1931,8 +1931,7 @@ async function prepareStagedModelSplits(ready) {
     const detections = [];
     let componentCount = 0;
     for (const geometry of sourceGeometries) {
-      const currentModel = checkedSourceModels + 1;
-      setImportLoadingMessage('모델 구성 확인 중… ' + currentModel + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
+      setImportLoadingMessage('모델 구성 확인 중… ' + checkedSourceModels + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
       await new Promise(resolve => requestAnimationFrame(resolve));
       const detected = await splitConnectedComponents(geometry);
       detections.push(detected);
@@ -2183,8 +2182,7 @@ async function prepareStagedMeshChecks(ready) {
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
-        const currentModel = checkedModels + 1;
-        setImportLoadingMessage('메시 오류 검사 중… ' + currentModel + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
+        setImportLoadingMessage('메시 오류 검사 중… ' + checkedModels + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
         await new Promise(resolve => requestAnimationFrame(resolve));
         const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
         // Inspect each final split model in the browser only to decide whether server repair is needed.
@@ -2274,9 +2272,10 @@ function showMeshRepairDialog(entries) {
     const progress = document.createElement('div');
     progress.className = 'mesh-repair-progress';
     progress.hidden = true;
-    progress.innerHTML = '<div class="mesh-repair-progress-label"><span>선택 모델 수리 진행률</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="선택 모델 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
+    progress.innerHTML = '<div class="mesh-repair-progress-label"><span data-progress-count>0/' + selectedEntries().length + '개 완료</span><strong data-progress-percent>0%</strong></div><div class="mesh-repair-progress-track" role="progressbar" aria-label="선택 모델 수리 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-fill></span></div>';
 
     const progressPercent = progress.querySelector('[data-progress-percent]');
+    const progressCount = progress.querySelector('[data-progress-count]');
     const progressTrack = progress.querySelector('[role="progressbar"]');
     const progressFill = progress.querySelector('[data-progress-fill]');
 
@@ -2299,16 +2298,7 @@ function showMeshRepairDialog(entries) {
     const startRepairProgressCreep = (done, total) => {
       stopRepairProgressCreep();
       if (!total || done >= total) return;
-      const nextBoundary = ((done + 1) / total) * 100;
-      const ceiling = Math.max(progressValue, Math.ceil(nextBoundary) - 1);
-      progressTimer = setInterval(() => {
-        if (progressValue >= ceiling) {
-          setRepairProgress(ceiling);
-          stopRepairProgressCreep();
-          return;
-        }
-        setRepairProgress(Math.min(ceiling, progressValue + 1));
-      }, 250);
+      // 진행률은 완료된 모델 수에만 비례한다. 처리 중 임의로 증가시키지 않는다.
     };
 
     const animateRepairProgressTo = (target, duration = 360) => {
@@ -2531,8 +2521,8 @@ function showMeshRepairDialog(entries) {
       progress.hidden = false;
       progressValue = 0;
       setRepairProgress(0);
+      if (progressCount) progressCount.textContent = '0/' + repairTotal + '개 완료';
       updateSummary('running', 0, repairTotal);
-      startRepairProgressCreep(0, repairTotal);
       entries.filter(entry => !entry.repairSelected).forEach(entry => {
         entry.repairResult = { ok: true, unchanged: true };
       });
@@ -2604,10 +2594,8 @@ function showMeshRepairDialog(entries) {
             updateRunningButton();
             progressQueue = progressQueue.then(async () => {
               await animateRepairProgressTo((doneSnapshot / repairTotal) * 100, 360);
-              updateSummary('running', doneSnapshot, repairTotal);
-              if (doneSnapshot < repairTotal && doneSnapshot === processed) {
-                startRepairProgressCreep(doneSnapshot, repairTotal);
-              }
+                      updateSummary('running', doneSnapshot, repairTotal);
+              if (progressCount) progressCount.textContent = doneSnapshot + '/' + repairTotal + '개 완료';
             });
             await progressQueue;
           }
@@ -2651,7 +2639,7 @@ function showImportLoading() {
     importLoadingOverlay.setAttribute('role', 'dialog');
     importLoadingOverlay.setAttribute('aria-modal', 'true');
     importLoadingOverlay.setAttribute('aria-label', '모델 파일 업로드 준비 중');
-    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><img src="/danchu-loading.svg" alt="DANCHU LAB 로딩 중"><p class="import-loading-message" aria-live="polite">모델 파일 준비 중…</p></div>';
+    importLoadingOverlay.innerHTML = '<div class="import-loading-dialog"><p class="import-loading-message" aria-live="polite">모델 파일 준비 중…</p></div>';
     document.body.append(importLoadingOverlay);
   }
   importLoadingOverlay.hidden = false;
