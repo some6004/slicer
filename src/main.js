@@ -1916,72 +1916,82 @@ function meshIssueSummary(stats) {
 }
 
 async function prepareStagedModelSplits(ready) {
-  const totalModelsToCheck = ready
-    .filter(item => !item.modelsPrepared)
-    .reduce((sum, item) => sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
+  // 구성요소 탐지는 원본 형상에 대해서만 수행한다.
+  // 한 번 분리해 만든 최종 모델은 각 모델별로 다시 구성요소 탐지를 하지 않는다.
+  const pending = [];
+  for (const item of ready) {
+    for (const converted of item.converted || []) {
+      if (converted.componentsPrepared) continue;
+      const geometries = converted.geometries || [];
+      if (geometries.length) pending.push({ item, converted, geometries });
+    }
+  }
+  const totalModelsToCheck = pending.reduce((sum, entry) => sum + entry.geometries.length, 0);
   let checkedModels = 0;
 
-  for (const item of ready) {
-    if (item.modelsPrepared) continue;
-    item.modelsPrepared = true;
-    for (const converted of item.converted || []) {
-      const sourceGeometries = converted.geometries || [];
-      if (!sourceGeometries.length) continue;
-
-      // Detect disconnected shells only to determine whether to ask the user.
-      // Keep the original geometry untouched until the user explicitly chooses separation.
-      const detections = [];
-      let componentCount = 0;
-      for (const geometry of sourceGeometries) {
-        const currentModel = checkedModels + 1;
-        const detected = await splitConnectedComponents(geometry, (done, total) => {
-          const percent = Math.round(done / Math.max(1, total) * 100);
-          setImportLoadingMessage('모델 구성 확인 중… 모델 ' + currentModel + '/' + totalModelsToCheck + '개 · ' + percent + '%');
-        });
-        checkedModels++;
-        detections.push(detected);
-        componentCount += detected.groups.length;
-      }
-
-      if (componentCount <= 1) {
-        converted.keepSeparateModels = false;
-        continue;
-      }
-
-      hideImportLoading();
-      const choice = await showModelArrangementChoice(converted.name || item.file.name, componentCount);
-      if (!choice) {
-        converted.geometries = [];
-        converted.cancelled = true;
-        sourceGeometries.forEach(geometry => geometry.dispose?.());
-        continue;
-      }
-
-      if (choice === 'together') {
-        // No splitting and no re-merging: retain the exact imported geometry.
-        converted.keepSeparateModels = false;
-        continue;
-      }
-
-      showImportLoading();
-      setImportLoadingMessage('선택한 모델 분리 중…');
-      const separated = [];
-      try {
-        for (let index = 0; index < sourceGeometries.length; index++) {
-          separated.push(...await materializeConnectedComponents(
-            sourceGeometries[index],
-            detections[index],
-            (done, total) => setImportLoadingMessage('모델 분리 중… ' + Math.round(done / total * 100) + '%')
-          ));
-        }
-      } catch (error) {
-        separated.forEach(geometry => geometry.dispose?.());
-        throw error;
-      }
-      sourceGeometries.forEach(geometry => geometry.dispose?.());
-      converted.geometries = separated;
-      converted.keepSeparateModels = true;
+  for (const { item, converted, geometries: sourceGeometries } of pending) {
+    // 탐지 결과는 원본 형상에만 적용하고, 분리된 결과에는 재귀적으로 적용하지 않는다.
+    const detections = [];
+    let componentCount = 0;
+    for (const geometry of sourceGeometries) {
+      const currentModel = checkedModels + 1;
+      const detected = await splitConnectedComponents(geometry, (done, total) => {
+        const percent = Math.round(done / Math.max(1, total) * 100);
+        setImportLoadingMessage('모델 구성 확인 중… 모델 ' + currentModel + '/' + totalModelsToCheck + '개 · ' + percent + '%');
+      });
+      checkedModels++;
+      detections.push(detected);
+      componentCount += detected.groups.length;
     }
+
+    if (componentCount <= sourceGeometries.length) {
+      converted.keepSeparateModels = false;
+      converted.componentsPrepared = true;
+      continue;
+    }
+
+    hideImportLoading();
+    const choice = await showModelArrangementChoice(converted.name || item.file.name, componentCount);
+    if (!choice) {
+      converted.geometries = [];
+      converted.cancelled = true;
+      converted.componentsPrepared = true;
+      sourceGeometries.forEach(geometry => geometry.dispose?.());
+      continue;
+    }
+
+    if (choice === 'together') {
+      converted.keepSeparateModels = false;
+      converted.componentsPrepared = true;
+      continue;
+    }
+
+    showImportLoading();
+    setImportLoadingMessage('선택한 모델 분리 중…');
+    const separated = [];
+    try {
+      for (let index = 0; index < sourceGeometries.length; index++) {
+        separated.push(...await materializeConnectedComponents(
+          sourceGeometries[index],
+          detections[index],
+          (done, total) => setImportLoadingMessage('모델 분리 중… ' + Math.round(done / total * 100) + '%')
+        ));
+      }
+    } catch (error) {
+      separated.forEach(geometry => geometry.dispose?.());
+      throw error;
+    }
+    sourceGeometries.forEach(geometry => geometry.dispose?.());
+    converted.geometries = separated;
+    converted.keepSeparateModels = true;
+    // 분리된 N개 모델은 이미 구성요소 확인을 마쳤으므로 이후 재확인하지 않는다.
+    converted.componentsPrepared = true;
+    recordDiagnostic('model-components-prepared', {
+      file: converted.name || item.file.name,
+      sourceGeometries: sourceGeometries.length,
+      separatedModels: separated.length,
+      componentDetectionPasses: sourceGeometries.length
+    });
   }
 }
 
