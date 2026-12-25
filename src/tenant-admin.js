@@ -91,8 +91,20 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     const mail=$(".email-setting input[type=email]");if(mail)mail.value=tenant.email||"";
     const plan=$(".plan-summary-main strong");if(plan)plan.textContent=(tenant.plan||"basic").toUpperCase();
     const price=$(".plan-summary-price b");if(price)price.textContent=tenant.plan==="premium"?"49,000원":tenant.plan==="premium_coupon"?"10,000원":"29,000원";
-    const statusLabel=$(".plan-summary-price span");if(statusLabel)statusLabel.textContent="구독 상태: "+({active:"이용 중",trial:"체험 이용 중",unpaid:"결제 대기",past_due:"결제 확인 필요",cancelled:"해지됨"}[tenant.subscriptionStatus]||tenant.subscriptionStatus);
-    $$(".subscription-actions button").forEach(button=>{button.disabled=true;button.textContent=button.textContent+" (준비 중)";});
+    const statusText=({active:"이용 중",trial:"체험 이용 중",unpaid:"결제 대기",past_due:"결제 확인 필요",cancelled:"해지됨"}[tenant.subscriptionStatus]||tenant.subscriptionStatus);
+    const statusLabel=$(".plan-summary-price span");if(statusLabel)statusLabel.textContent="구독 상태: "+statusText;
+    const statusPill=$(".subscription-summary")?.closest(".card")?.querySelector(".card-heading .status-pill");
+    if(statusPill)statusPill.textContent=statusText;
+    const planDescription=$(".plan-summary-main span:last-child");
+    if(planDescription)planDescription.textContent=tenant.plan==="premium"?"프리미엄 요금제":tenant.plan==="premium_coupon"?"프리미엄 체험 프로그램":"베이직 요금제";
+    const planPriceLabel=$(".plan-summary-price small");if(planPriceLabel)planPriceLabel.textContent="안내 이용료";
+    const historyHeading=$(".history-heading");
+    if(historyHeading){const label=historyHeading.querySelector("span");if(label)label.textContent="결제 연동 전";}
+    const historyTable=$(".history-heading")?.nextElementSibling?.querySelector("tbody");
+    if(historyTable)historyTable.innerHTML='<tr><td colspan="5" style="text-align:center;color:#667085;padding:22px">현재 결제 내역이 없습니다. 결제 기능 연결 후 실제 내역이 표시됩니다.</td></tr>';
+    const paymentNote=$(".history-heading")?.nextElementSibling?.nextElementSibling;
+    if(paymentNote)paymentNote.textContent="현재는 결제 수단 등록, 자동 정기결제 및 구독 변경 기능이 비활성화되어 있습니다.";
+    $(".subscription-actions button").forEach(button=>{button.disabled=true;button.textContent=button.textContent+" (결제 연동 후)";});
     const pricing=new Map((data.pricing||[]).map(item=>[item.material,item]));
     const rateFields={ratePLA:"PLA",ratePETG:"PETG",rateABS:"ABS",ratePLACF:"PLA-CF",rateTPU:"TPU"};
     for(const [id,material] of Object.entries(rateFields)){const row=pricing.get(material);const input=$("#"+id);if(input&&row)input.value=row.pricePerGram;}
