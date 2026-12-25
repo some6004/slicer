@@ -12,6 +12,8 @@ export default defineConfig({
         subscribeComplete: fileURLToPath(new URL("./subscribe/complete/index.html", import.meta.url)),
         subscribeFail: fileURLToPath(new URL("./subscribe/fail/index.html", import.meta.url)),
         operator: fileURLToPath(new URL("./operator/index.html", import.meta.url)),
+        devQuote: fileURLToPath(new URL("./dev/quote/index.html", import.meta.url)),
+        devAdmin: fileURLToPath(new URL("./dev/admin/index.html", import.meta.url)),
         operatorAdmin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
         community: fileURLToPath(new URL("./community/index.html", import.meta.url)),
         communityIndustry: fileURLToPath(new URL("./community/industry/index.html", import.meta.url)),
