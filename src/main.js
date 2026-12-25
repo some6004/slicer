@@ -1924,15 +1924,21 @@ async function prepareStagedModelSplits(ready) {
       if (geometries.length) pending.push({ item, converted, geometries });
     }
   }
+  const totalSourceModels = pending.reduce((sum, entry) => sum + entry.geometries.length, 0);
+  let checkedSourceModels = 0;
   for (const { item, converted, geometries: sourceGeometries } of pending) {
     // 탐지 결과는 원본 형상에만 적용하고, 분리된 결과에는 재귀적으로 적용하지 않는다.
     const detections = [];
     let componentCount = 0;
     for (const geometry of sourceGeometries) {
-      // 원본 형상에서만 한 번 구성요소를 찾는다. 진행률 표시는 생략한다.
+      const currentModel = checkedSourceModels + 1;
+      setImportLoadingMessage('모델 구성 확인 중… ' + currentModel + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
+      await new Promise(resolve => requestAnimationFrame(resolve));
       const detected = await splitConnectedComponents(geometry);
       detections.push(detected);
       componentCount += detected.groups.length;
+      checkedSourceModels++;
+      setImportLoadingMessage('모델 구성 확인 중… ' + checkedSourceModels + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
     }
 
     if (componentCount <= sourceGeometries.length) {
@@ -2155,8 +2161,12 @@ async function repairStagedModelsWithOrca(ready) {
   }
 }
 
-function prepareStagedMeshChecks(ready) {
+async function prepareStagedMeshChecks(ready) {
   const repairEntries = [];
+  const pendingItems = ready.filter(item => !item.meshPrepared);
+  const totalModels = pendingItems.reduce((sum, item) =>
+    sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
+  let checkedModels = 0;
   for (const item of ready) {
     if (item.meshPrepared) {
       repairEntries.push(...(item.meshRepairEntries || []));
@@ -2173,6 +2183,9 @@ function prepareStagedMeshChecks(ready) {
       for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
         const geometry = converted.geometries[geometryIndex];
         modelNumber++;
+        const currentModel = checkedModels + 1;
+        setImportLoadingMessage('메시 오류 검사 중… ' + currentModel + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
+        await new Promise(resolve => requestAnimationFrame(resolve));
         const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
         // Inspect each final split model in the browser only to decide whether server repair is needed.
         try {
@@ -2195,6 +2208,8 @@ function prepareStagedMeshChecks(ready) {
             inspectionError: error?.message || String(error)
           });
         }
+        checkedModels++;
+        setImportLoadingMessage('메시 오류 검사 중… ' + checkedModels + '/' + totalModels + '개 · ' + Math.round((checkedModels / Math.max(1, totalModels)) * 100) + '%');
       }
     }
     recordDiagnostic('mesh-inspection-batch-timings', {
@@ -2662,7 +2677,7 @@ async function applyStagedFiles() {
   try {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await prepareStagedModelSplits(ready);
-    const repairEntries = prepareStagedMeshChecks(ready);
+    const repairEntries = await prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
       hideImportLoading();
       const decision = await showMeshRepairDialog(repairEntries);
