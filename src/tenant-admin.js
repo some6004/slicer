@@ -14,6 +14,24 @@ function setTab(name){document.querySelectorAll(".nav button").forEach(b=>b.clas
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 function fillContext(data){
  context=data;
+ const access=data.access||{},readOnly=Boolean(access.readOnly);
+ const banner=$("#accessStatus");
+ if(banner){
+  banner.classList.toggle("warning",readOnly);
+  banner.classList.toggle("normal",!readOnly);
+  const until=access.adminGraceUntil?new Date(access.adminGraceUntil).toLocaleString("ko-KR"):"-";
+  banner.innerHTML=readOnly
+   ? "<strong>견적페이지 사용 중지</strong><span>자동결제 실패로 고객용 견적페이지가 즉시 중지되었습니다. 관리자페이지는 "+until+"까지 접속할 수 있으며, 기존 주문정보 열람 및 파일 다운로드가 가능합니다. 설정 변경은 제한됩니다.</span>"
+   : "<strong>견적페이지 정상 운영</strong><span>고객용 견적페이지가 정상적으로 이용 가능한 상태입니다.</span>";
+ }
+ document.querySelectorAll(".nav button").forEach(button=>{
+  const allowed= !readOnly || ["quotes","billing"].includes(button.dataset.tab);
+  button.disabled=!allowed;
+  button.title=allowed?"": "자동결제 실패로 설정 변경이 제한된 상태입니다.";
+ });
+ ["saveBasic","savePricing","saveMachine","changePassword","cancelSubscription"].forEach(id=>{const el=$("#"+id);if(el)el.disabled=readOnly;});
+ if(readOnly){$("#basicStatus").textContent="자동결제 복구 전까지 업체 설정을 변경할 수 없습니다.";}
+
  const t=data.tenant||{},s=data.settings||{},raw=s.settings||{},pricing=data.pricing||[];
  $("#companyHeading").textContent=t.companyName||"업체 관리자";$("#accountCaption").textContent=t.slug||slug;
  $("#companyName").value=t.companyName||s.company_name||"";
@@ -51,9 +69,9 @@ async function loadQuotes(){
    const statusName={submitted:"접수",reviewing:"검토 중",accepted:"승인",rejected:"거절"}[q.status]||q.status;
    return '<tr><td>'+date+'</td><td>'+q.quoteNumber+'</td><td>'+q.customerName+'</td><td>'+Number(q.total||0).toLocaleString("ko-KR")+'원</td><td><span class="status">'+statusName+'</span></td><td><select data-quote="'+q.id+'"><option value="submitted" '+(q.status==="submitted"?"selected":"")+'>접수</option><option value="reviewing" '+(q.status==="reviewing"?"selected":"")+'>검토 중</option><option value="accepted" '+(q.status==="accepted"?"selected":"")+'>승인</option><option value="rejected" '+(q.status==="rejected"?"selected":"")+'>거절</option></select></td></tr>';
   }).join("");
-  body.querySelectorAll("select[data-quote]").forEach(select=>select.addEventListener("change",async()=>{
+  body.querySelectorAll("select[data-quote]").forEach(select=>{select.disabled=Boolean(context?.access?.readOnly);select.addEventListener("change",async()=>{
    try{await call("quote-status","POST",{quoteId:select.dataset.quote,status:select.value});}catch(e){alert(e.message);await loadQuotes();}
-  }));
+  });});
  }catch(e){body.innerHTML='<tr><td colspan="6">'+e.message+'</td></tr>';}
 }
 async function loadContext(){
@@ -62,7 +80,7 @@ async function loadContext(){
 $("#loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("#loginError").textContent="";
  try{await call("login","POST",{slug:$("#loginSlug").value.trim().toLowerCase(),password:$("#loginPassword").value});await loadContext();}
- catch(error){$("#loginError").textContent=error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호를 확인해 주세요.":error.message;}
+ catch(error){$("#loginError").textContent=error.message==="ADMIN_GRACE_EXPIRED"?"자동결제 실패 후 30일이 지나 관리자페이지 이용이 종료되었습니다.":(error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호를 확인해 주세요.":error.message);}
 });
 $("#saveBasic").addEventListener("click",async()=>{
  const status=$("#basicStatus");status.textContent="저장 중…";
