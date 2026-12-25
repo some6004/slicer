@@ -19,12 +19,13 @@ if(["basic","premium","premium_trial"].includes(queryPlan)){
 }
 const couponRadio=document.querySelector('input[name="plan"][value="premium_trial"]');
 const couponTerms=document.querySelector("#couponTerms");
-const couponConsent=document.querySelector("#couponConsent");
+const billingConsentText=document.querySelector("#billingConsentText");
 function syncCouponTerms(){
  const selected=!!couponRadio?.checked;
  couponTerms?.classList.toggle("is-open",selected);
  couponTerms?.setAttribute("aria-hidden",String(!selected));
- if(couponConsent){couponConsent.required=selected;if(!selected)couponConsent.checked=false;}
+ const plan=document.querySelector('input[name="plan"]:checked')?.value;
+ if(billingConsentText){billingConsentText.textContent=plan==="premium_trial"?"첫 결제 10,000원 및 1개월 후부터 프리미엄 월 49,000원의 정기 자동결제에 동의합니다.":plan==="premium"?"프리미엄 월 49,000원의 정기 자동결제에 동의합니다.":plan==="basic"?"베이직 월 29,000원의 정기 자동결제에 동의합니다.":"선택한 요금제의 첫 결제와 이후 매월 정기 자동결제에 동의합니다.";}
 }
 document.querySelectorAll('input[name="plan"]').forEach(radio=>radio.addEventListener("change",syncCouponTerms));
 syncCouponTerms();
@@ -73,7 +74,6 @@ form?.addEventListener("submit",async event=>{
  if(!form.reportValidity())return;
  const selectedPlan=form.querySelector('input[name="plan"]:checked');
  if(!selectedPlan){status.textContent="이용할 요금제를 선택해 주세요.";return;}
- if(couponRadio?.checked&&!couponConsent?.checked){status.textContent="프리미엄 1개월 체험권의 자동결제 조건에 동의해 주세요.";couponConsent?.focus();return;}
  if(!document.querySelector("#billingConsent")?.checked){status.textContent="정기 자동결제 동의에 체크해 주세요.";return;}
  if(!paymentReady||typeof window.TossPayments!=="function"){status.textContent="토스페이먼츠 결제 설정이 준비되지 않았습니다.";return;}
  const payload={
@@ -103,8 +103,7 @@ form?.addEventListener("submit",async event=>{
   });
  }catch(error){
   const msg=error?.message||"결제 요청을 시작하지 못했습니다.";
-  if(!messages[dataErrorCode(error)]&&msg!=="Failed to fetch")status.textContent=msg;
-  else status.textContent=messages[dataErrorCode(error)]||"결제 요청을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  status.textContent=messages[dataErrorCode(error)]|| (msg==="Failed to fetch"?"결제 요청을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.":msg);
   submitButton.disabled=false;submitButton.textContent="카드 등록 및 첫 결제하기";
  }
 });
