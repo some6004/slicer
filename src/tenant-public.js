@@ -103,9 +103,13 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
             if(!enabled||!values?.[0]||!values?.[1])continue;
             try{const url=new URL(String(values[1]).trim());if(["http:","https:"].includes(url.protocol))addContact(icon,label,String(values[0]).trim(),url.href);}catch{}
           }
+          const intro=contactModal.querySelector(".contact-intro");
+          if(intro)intro.textContent=details.childElementCount
+            ?"견적이나 출력 관련 문의가 있으시면 아래 연락처를 이용해 주세요."
+            :"현재 공개된 문의 연락처가 없습니다.";
           if(placeholder){
             if(details.childElementCount){placeholder.hidden=true;}
-            else{placeholder.hidden=false;placeholder.textContent="아직 등록된 문의 수단이 없습니다. 사업주에게 문의해 주세요.";}
+            else{placeholder.hidden=false;placeholder.textContent="사업주가 관리자 페이지에서 문의 수단을 등록하면 이곳에 표시됩니다.";}
           }
         }
       }
