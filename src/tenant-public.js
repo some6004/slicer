@@ -1,0 +1,80 @@
+const reserved=new Set(["admin","operator","experience","subscribe","community","api","assets","src","public","_next"]);
+const slug=location.pathname.split("/").filter(Boolean)[0]||"";
+if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/experience/"){
+  window.__DANCHU_TENANT_SLUG__=slug;
+  const tenantStoragePrefix="danchu.tenant."+slug+".";
+  const originalGet=Storage.prototype.getItem,originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
+  Storage.prototype.getItem=function(key){return originalGet.call(this,this===window.localStorage?tenantStoragePrefix+key:key);};
+  Storage.prototype.setItem=function(key,value){return originalSet.call(this,this===window.localStorage?tenantStoragePrefix+key:key,value);};
+  Storage.prototype.removeItem=function(key){return originalRemove.call(this,this===window.localStorage?tenantStoragePrefix+key:key);};
+  const block=(message)=>{
+    const overlay=document.createElement("div");
+    overlay.style.cssText="position:fixed;inset:0;z-index:999999;background:#f7f8fa;color:#20242d;display:grid;place-items:center;padding:24px;font:16px/1.6 'Noto Sans KR',sans-serif";
+    overlay.innerHTML='<section style="width:min(480px,100%);padding:36px;border:1px solid #e1e4ea;border-radius:20px;background:white;text-align:center;box-shadow:0 18px 60px #18243a12"><div style="font-size:13px;letter-spacing:.16em;color:#777;font-weight:700">DANCHU LAB</div><h1 style="font-size:24px;margin:16px 0 10px">서비스 이용 안내</h1><p style="color:#626b79;margin:0"></p><a href="https://danchu.me" style="display:inline-block;margin-top:24px;color:#6450c8">단추연구소 홈으로</a></section>';
+    overlay.querySelector("p").textContent=message;document.body.append(overlay);
+  };
+  const start=async()=>{
+    try{
+      const response=await fetch("/api/tenant-public?slug="+encodeURIComponent(slug),{cache:"no-store"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.ok){block("이 사업장의 페이지가 아직 개설되지 않았거나 구독이 활성화되지 않았습니다. 사업주에게 문의해 주세요.");return;}
+      const tenant=data.tenant||{}, settings=data.settings||{}, config=settings.settings||{};
+      window.__DANCHU_TENANT_PROFILE__=data;
+      const rates=Object.fromEntries(["PLA","PLA-CF","PETG","ABS","TPU"].map(material=>[material,Number((data.pricing||[]).find(x=>x.material===material)?.pricePerGram??0)]));
+      rates.machineRate=Number(config.pricing?.machineRate??3000);
+      rates.setupFee=Number(config.pricing?.setupFee??1000);
+      rates.supportBaseFee=Number(config.pricing?.supportBaseFee??500);
+      rates.supportRate=Number(config.pricing?.supportRate??20);
+      rates.minimumFee=Number(config.pricing?.minimumFee??3000);
+      localStorage.setItem("slicer.quote.rates.v1",JSON.stringify({
+        ratePLA:String(rates.PLA),ratePLACF:String(rates["PLA-CF"]),ratePETG:String(rates.PETG),rateABS:String(rates.ABS),rateTPU:String(rates.TPU),
+        machineRate:String(rates.machineRate),setupFee:String(rates.setupFee),supportBaseFee:String(rates.supportBaseFee),
+        supportRate:String(rates.supportRate),minimumFee:String(rates.minimumFee)
+      }));
+      const machine=data.machine||{};
+      if(machine.profile)localStorage.setItem("slicer.quote.machine.v1",JSON.stringify({machineName:machine.profile}));
+      localStorage.setItem("slicer.quote.theme.v1",settings.theme==="dark"?"dark":"light");
+      localStorage.setItem("slicer.quote.theme.locked.v1","true");
+      const header=document.querySelector("header.top .brand");
+      if(header){
+        const name=header.querySelector(".brand-name");if(name)name.textContent=tenant.companyName||"3D 프린팅";
+        const english=header.querySelector(".brand-copy small");if(english)english.textContent=settings.englishName||"";
+        const mark=header.querySelector(".mark");
+        if(mark&&settings.logoUrl){const img=document.createElement("img");img.src=settings.logoUrl;img.alt="";img.style.cssText="width:38px;height:38px;object-fit:contain";mark.replaceWith(img);}
+      }
+      const contact=document.querySelector("#contactSupport");if(contact)contact.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
+      const adminLink=document.querySelector(".trial-admin-link");if(adminLink)adminLink.href="/"+slug+"/admin/";
+      document.documentElement.dataset.theme=settings.theme==="dark"?"dark":"light";
+      if(!window.__danchuGetQuoteSnapshot)return;
+      const style=document.createElement("style");style.textContent=".tenant-order-form{display:grid;gap:12px;text-align:left}.tenant-order-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.tenant-order-form input,.tenant-order-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9dce3;border-radius:9px;font:inherit}.tenant-order-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.tenant-order-actions button{padding:11px 16px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.tenant-order-submit{background:#6450c8;color:#fff}.tenant-order-status{font-size:13px;color:#596273;min-height:20px}";
+      document.head.append(style);
+      const modal=document.createElement("div");modal.id="tenantOrderDialog";modal.hidden=true;modal.style.cssText="position:fixed;inset:0;z-index:99998;background:#12182680;display:grid;place-items:center;padding:20px";
+      modal.innerHTML='<section style="width:min(520px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:18px;background:var(--panel,#fff);color:var(--text,#222);box-shadow:0 20px 80px #0003"><button type="button" id="tenantOrderClose" aria-label="닫기" style="float:right;border:0;background:none;font-size:26px;cursor:pointer">×</button><h2 style="margin:0 0 8px">견적 주문 접수</h2><p id="tenantOrderSummary" style="font-size:13px;color:#687080"></p><form class="tenant-order-form" id="tenantOrderForm"><label>고객명<input name="customerName" required maxlength="100" autocomplete="name"></label><label>이메일<input name="customerEmail" type="email" maxlength="254" autocomplete="email"></label><label>연락처<input name="customerPhone" type="tel" maxlength="30" autocomplete="tel"></label><label>요청사항<textarea name="notes" rows="3" maxlength="2000"></textarea></label><div id="tenantOrderStatus" class="tenant-order-status" role="status"></div><div class="tenant-order-actions"><button type="button" id="tenantOrderCancel">취소</button><button type="submit" class="tenant-order-submit">견적 접수</button></div></form></section>';
+      document.body.append(modal);
+      const close=()=>{modal.hidden=true;};modal.querySelector("#tenantOrderClose").addEventListener("click",close);modal.querySelector("#tenantOrderCancel").addEventListener("click",close);
+      document.addEventListener("click",event=>{
+        if(event.target.closest("#sendTrialQuote")){
+          event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+          const snapshot=window.__danchuGetQuoteSnapshot();
+          if(!snapshot?.items?.length){alert("견적이 완료된 모델이 없습니다.");return;}
+          modal.querySelector("#tenantOrderSummary").textContent=snapshot.items.length+"개 모델 · 예상 합계 "+new Intl.NumberFormat("ko-KR").format(snapshot.total)+"원";
+          modal.hidden=false;modal.querySelector('[name="customerName"]').focus();
+        }
+      },true);
+      modal.querySelector("#tenantOrderForm").addEventListener("submit",async event=>{
+        event.preventDefault();const form=event.currentTarget,button=form.querySelector('[type="submit"]'),status=modal.querySelector("#tenantOrderStatus");
+        const snapshot=window.__danchuGetQuoteSnapshot();const values=Object.fromEntries(new FormData(form).entries());
+        if(!values.customerName.trim())return;
+        button.disabled=true;button.textContent="접수 중…";status.textContent="견적을 안전하게 저장하고 있습니다.";
+        try{
+          const response=await fetch("/api/tenant-quotes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,quote:{...values,...snapshot,files:[]}})});
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||!result.ok)throw new Error(result.error||"QUOTE_SUBMIT_FAILED");
+          form.innerHTML='<h3 style="margin:8px 0">견적 접수가 완료되었습니다.</h3><p>접수번호 '+String(result.quoteNumber||"")+'<br>사업주가 견적 내용을 확인할 수 있습니다.</p><div class="tenant-order-actions"><button type="button" id="tenantOrderDone" class="tenant-order-submit">확인</button></div>';
+          form.querySelector("#tenantOrderDone").addEventListener("click",close);
+        }catch(error){status.textContent=error.message==="TENANT_NOT_AVAILABLE"?"현재 이 사업장의 서비스가 일시 중지되어 있습니다.":"접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";button.disabled=false;button.textContent="견적 접수";}
+      });
+    }catch(error){block("사업장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");}
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+}
