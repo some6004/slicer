@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const API = 'https://api.github.com/repos/OrcaSlicer/OrcaSlicer/contents/resources/profiles';
 const RAW = 'https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/main/resources/profiles/';
+const CDN_INDEX = 'https://data.jsdelivr.com/v1/package/gh/OrcaSlicer/OrcaSlicer@main/flat';
 const headers = { 'user-agent': 'danchulab-orca-profile-builder/1.0' };
 const cache = new Map();
 
@@ -66,8 +67,20 @@ async function resolveInherited(brand, profile, index, filter) {
   return { merged, settings: result };
 }
 
-const listing = await json(API);
-const brandFiles = listing.filter(item => item.type === 'file' && item.name.endsWith('.json') && item.name !== 'blacklist.json').map(item => item.name);
+let brandFiles;
+try {
+  const listing = await json(API);
+  brandFiles = listing.filter(item => item.type === 'file' && item.name.endsWith('.json') && item.name !== 'blacklist.json').map(item => item.name);
+} catch (error) {
+  console.warn(`[orca-profiles] GitHub directory API unavailable (${error.message}); using jsDelivr package index.`);
+  const packageIndex = await json(CDN_INDEX);
+  const prefix = '/resources/profiles/';
+  brandFiles = (packageIndex.files || [])
+    .filter(item => item.name.startsWith(prefix))
+    .map(item => item.name.slice(prefix.length))
+    .filter(name => name && !name.includes('/') && name.endsWith('.json') && name !== 'blacklist.json');
+}
+if (brandFiles.length < 60) throw new Error(`[orca-profiles] Profile index list incomplete: ${brandFiles.length} brand files.`);
 console.log(`[orca-profiles] Loading ${brandFiles.length} official brand profile indexes...`);
 const profiles = [];
 let cursor = 0;
