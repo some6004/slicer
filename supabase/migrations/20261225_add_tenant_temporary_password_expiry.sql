@@ -1,0 +1,1 @@
+alter table public.tenant_admin_credentials add column if not exists temporary_password_expires_at timestamptz;
