@@ -184,6 +184,38 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
       }
     }catch(error){toast("견적 목록을 불러오지 못했습니다.");}
   }
+  $("#tenantAdminResetToggle").addEventListener("click",()=>{
+    $("#tenantAdminResetSection").hidden=!$("#tenantAdminResetSection").hidden;
+  });
+  $("#tenantAdminResetRequest").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector("button"),status=$("#tenantAdminResetStatus");
+    if(!form.reportValidity())return;
+    button.disabled=true;button.textContent="발송 중…";status.textContent="등록된 이메일 확인 후 인증번호를 발송합니다.";
+    try{
+      const email=new FormData(form).get("email");
+      await request("/api/tenant-admin-reset",{method:"POST",body:JSON.stringify({action:"request",accountName:tenantSlug,email})});
+      status.textContent="인증번호 발송 요청을 처리했습니다. 메일을 확인해 주세요.";
+    }catch(error){
+      status.textContent=error.message==="MAIL_PROVIDER_NOT_CONFIGURED"?"이메일 발송 서비스가 아직 설정되지 않았습니다. 고객지원에 문의해 주세요.":error.message==="RESET_RATE_LIMIT"?"요청 횟수를 초과했습니다. 한 시간 후 다시 시도해 주세요.":"인증번호 발송에 실패했습니다. 이메일을 확인해 주세요.";
+    }finally{button.disabled=false;button.textContent="인증번호 발송";}
+  });
+  $("#tenantAdminResetConfirm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector("button"),status=$("#tenantAdminResetStatus");
+    if(!form.reportValidity())return;
+    button.disabled=true;button.textContent="변경 중…";status.textContent="인증번호를 확인하고 있습니다.";
+    try{
+      const code=new FormData(form).get("code");
+      const newPassword=new FormData(form).get("newPassword");
+      const email=$("#tenantAdminResetRequest [name=email]").value.trim();
+      await request("/api/tenant-admin-reset",{method:"POST",body:JSON.stringify({action:"confirm",accountName:tenantSlug,email,code,newPassword})});
+      status.textContent="비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.";
+      $("#tenantAdminLoginForm [name=password]").value="";
+    }catch(error){
+      status.textContent=error.message==="RESET_CODE_INVALID"?"인증번호가 올바르지 않거나 만료되었습니다.":error.message==="PASSWORD_LENGTH"?"새 비밀번호는 10자 이상이어야 합니다.":"비밀번호 변경에 실패했습니다.";
+    }finally{button.disabled=false;button.textContent="새 비밀번호로 변경";}
+  });
   $("#tenantAdminLoginForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector("button");
     button.disabled=true;button.textContent="확인 중…";gateError.textContent="";
