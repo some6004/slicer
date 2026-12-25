@@ -67,6 +67,37 @@ async function resolveInherited(brand, profile, index, filter) {
   return { merged, settings: result };
 }
 
+// Reuse the already-built official catalog published with the production app.
+try {
+  const pageResponse = await fetch('https://3d.danchu.me/experience/', { signal: AbortSignal.timeout(30000) });
+  if (!pageResponse.ok) throw new Error(`production page HTTP ${pageResponse.status}`);
+  const pageHtml = await pageResponse.text();
+  const assetPath = pageHtml.match(/(?:href|src)="([^"]*orca-machine-profiles-[^"]+\\.js)"/)?.[1];
+  if (!assetPath) throw new Error('published Orca profile asset was not found');
+  const assetUrl = new URL(assetPath, 'https://3d.danchu.me').toString();
+  const assetResponse = await fetch(assetUrl, { signal: AbortSignal.timeout(45000) });
+  if (!assetResponse.ok) throw new Error(`profile asset HTTP ${assetResponse.status}`);
+  const asset = await assetResponse.text();
+  const startToken = 'JSON.parse(`';
+  const start = asset.indexOf(startToken);
+  const end = start >= 0 ? asset.indexOf('`)', start + startToken.length) : -1;
+  if (start < 0 || end < 0) throw new Error('embedded Orca profile JSON was not found');
+  const officialProfiles = JSON.parse(asset.slice(start + startToken.length, end));
+  if (!Array.isArray(officialProfiles) || officialProfiles.length < 400) throw new Error('published Orca catalog is incomplete');
+  const output = fileURLToPath(new URL('../src/orca-machine-profiles.json', import.meta.url));
+  await mkdir(new URL('../src/', import.meta.url), { recursive: true });
+  await writeFile(output, JSON.stringify({
+    source: 'OrcaSlicer official profiles (published catalog)',
+    sourceUrl: assetUrl,
+    count: officialProfiles.length,
+    profiles: officialProfiles,
+  }));
+  console.log(`[orca-profiles] Reused ${officialProfiles.length} official printers from the published catalog.`);
+  process.exit(0);
+} catch (error) {
+  console.warn(`[orca-profiles] Published catalog unavailable (${error.message}); trying source indexes.`);
+}
+
 let brandFiles;
 try {
   const listing = await json(API);
