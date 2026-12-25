@@ -64,6 +64,45 @@ async function readTrialBlob(pathname, onBlobFound) {
   return data;
 }
 
+
+function inspectBinaryStl(data, label = 'STL') {
+  if (!Buffer.isBuffer(data) || data.length < 84) {
+    throw Object.assign(new Error(label + ' 파일 헤더가 손상되었습니다.'), { statusCode: 400 });
+  }
+  const triangles = data.readUInt32LE(80);
+  if (!triangles || triangles > 8_000_000 || 84 + triangles * 50 > data.length) {
+    throw Object.assign(new Error(label + ' 삼각형 데이터가 손상되었거나 잘렸습니다.'), { statusCode: 400 });
+  }
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let triangle = 0; triangle < triangles; triangle++) {
+    const base = 84 + triangle * 50 + 12;
+    for (let vertex = 0; vertex < 3; vertex++) {
+      const offset = base + vertex * 12;
+      const x = data.readFloatLE(offset);
+      const y = data.readFloatLE(offset + 4);
+      const z = data.readFloatLE(offset + 8);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+        throw Object.assign(new Error(label + '에 유효하지 않은 좌표가 포함되어 있습니다.'), { statusCode: 400 });
+      }
+      minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
+    }
+  }
+  return { triangles, extents: [maxX - minX, maxY - minY, maxZ - minZ] };
+}
+
+function validateRepairDimensions(before, after) {
+  const modelScale = Math.max(...before.extents.map(Math.abs));
+  for (let axis = 0; axis < 3; axis++) {
+    const original = before.extents[axis], repaired = after.extents[axis];
+    const tolerance = Math.max(Math.abs(original) * 0.02, modelScale * 1e-5, 1e-4);
+    if (Math.abs(repaired - original) > tolerance) {
+      throw Object.assign(new Error('수리 결과의 외형 크기가 원본과 크게 달라 수리를 중단했습니다.'), { statusCode: 422 });
+    }
+  }
+}
+
 async function commandText(command, method) {
   try {
     const value = await command[method]();
@@ -167,6 +206,7 @@ export default async function handler(req, res) {
     }
     const presets = buildPresets(body?.options && typeof body.options === 'object' ? body.options : {});
     const stl = await readTrialBlob(body.pathname, url => { blobUrl = url; });
+    const sourceInspection = inspectBinaryStl(stl, '업로드 STL');
     sandbox = await createSandbox(req);
     const id = randomUUID();
     jobDir = '/tmp/danchu-cli-slice-' + id;
@@ -183,6 +223,62 @@ export default async function handler(req, res) {
       { path: processPath, content: Buffer.from(JSON.stringify(presets.process)) },
       { path: filamentPath, content: Buffer.from(JSON.stringify(presets.filament)) },
     ]);
+
+    let repairResult = null;
+    if (body.repair === true) {
+      const repairConfigDir = jobDir + '/repair-config';
+      const repairOutputDir = jobDir + '/repair-output';
+      await sandbox.mkDir(repairConfigDir);
+      await sandbox.mkDir(repairOutputDir);
+      const repairStarted = Date.now();
+      const repairCommand = await sandbox.runCommand({
+        cmd: ORCA_APP,
+        args: ['--datadir', repairConfigDir, '--outputdir', repairOutputDir, '--repair', '--export-stl', inputPath],
+        cwd: jobDir,
+        env: { QT_QPA_PLATFORM: 'offscreen', APPIMAGE_EXTRACT_AND_RUN: '1' },
+        timeoutMs: 600000,
+      });
+      const repairStdout = await commandText(repairCommand, 'stdout');
+      const repairStderr = await commandText(repairCommand, 'stderr');
+      const repairJson = await (async () => {
+        try {
+          const value = await sandbox.readFileToBuffer({ path: repairOutputDir + '/result.json' });
+          return JSON.parse(Buffer.from(value).toString('utf8'));
+        } catch { return null; }
+      })();
+      if (repairCommand.exitCode !== 0 || (repairJson && ![0, null].includes(repairJson.return_code))) {
+        const detail = repairJson?.error_string && repairJson.error_string !== 'Success.'
+          ? repairJson.error_string
+          : repairStderr.slice(-1200) || repairStdout.slice(-1200) || 'OrcaSlicer 모델 수리에 실패했습니다.';
+        throw Object.assign(new Error(detail), { statusCode: 422 });
+      }
+      const listRepairOutputs = await sandbox.runCommand({
+        cmd: 'find',
+        args: [repairOutputDir, '-type', 'f', '-name', '*.stl', '-printf', '%s\\t%p\\n'],
+        cwd: jobDir,
+        timeoutMs: 15000,
+      });
+      const repairCandidates = (await commandText(listRepairOutputs, 'stdout')).split(/\\r?\\n/).map(line => {
+        const separator = line.indexOf('\\t');
+        if (separator > 0) return { bytes: Number(line.slice(0, separator)), path: line.slice(separator + 1) };
+        return line.trim() ? { bytes: 0, path: line.trim() } : null;
+      }).filter(Boolean).sort((a, b) => b.bytes - a.bytes);
+      if (listRepairOutputs.exitCode !== 0 || !repairCandidates.length) {
+        throw Object.assign(new Error('수리 결과 STL 파일을 찾을 수 없습니다.'), { statusCode: 502 });
+      }
+      const repairedBytes = Buffer.from(await sandbox.readFileToBuffer({ path: repairCandidates[0].path }));
+      const repairedInspection = inspectBinaryStl(repairedBytes, '수리 결과 STL');
+      validateRepairDimensions(sourceInspection, repairedInspection);
+      await sandbox.writeFiles([{ path: inputPath, content: repairedBytes }]);
+      repairResult = {
+        changed: !repairedBytes.equals(stl),
+        trianglesBefore: sourceInspection.triangles,
+        trianglesAfter: repairedInspection.triangles,
+        durationMs: Date.now() - repairStarted,
+        verified: true,
+      };
+    }
+
     const command = await sandbox.runCommand({
       cmd: ORCA_APP,
       args: [
@@ -246,6 +342,12 @@ export default async function handler(req, res) {
       slicingSeconds: Number(plate.sliced_time || 0),
       serverDurationMs: Date.now() - started,
       engine: p2sPresets.engineVersion + ' CLI',
+      repair: repairResult,
+      sourceInspection: {
+        triangles: sourceInspection.triangles,
+        extents: sourceInspection.extents,
+        verified: true,
+      },
       warnings: Array.isArray(result.warnings) ? result.warnings : [],
     });
   } catch (error) {
