@@ -55,7 +55,56 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
         const mark=header.querySelector(".mark");
         if(mark&&settings.logoUrl){const img=document.createElement("img");img.src=settings.logoUrl;img.alt="";img.style.cssText="width:38px;height:38px;object-fit:contain";mark.replaceWith(img);}
       }
-      const contact=document.querySelector("#contactSupport");if(contact)contact.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
+      const contact=document.querySelector("#contactSupport");
+      if(contact)contact.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
+      const contactModal=document.querySelector("#contactModal");
+      if(contactModal){
+        const contactConfig=config.contact||{};
+        const methodDefs=[
+          {key:"phone",icon:"☎",label:"전화 문의",type:"phone"},
+          {key:"email",icon:"✉",label:"이메일 문의",type:"email"},
+          {key:"kakao",icon:"↗",label:"카카오톡 문의",type:"url"},
+          {key:"chat",icon:"▤",label:"채팅 상담",type:"url"},
+          {key:"other",icon:"↗",label:"기타 문의",type:"url"}
+        ];
+        const title=contactModal.querySelector("#contactModalTitle");
+        if(title)title.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
+        const intro=contactModal.querySelector(".contact-intro");
+        if(intro)intro.textContent="사업장에 직접 문의하실 수 있는 연락 수단입니다.";
+        const list=contactModal.querySelector(".contact-details");
+        const note=contactModal.querySelector(".contact-placeholder-note");
+        if(list){
+          list.replaceChildren();
+          for(const def of methodDefs){
+            const entry=contactConfig[def.key];
+            if(!entry?.enabled)continue;
+            const values=Array.isArray(entry.values)?entry.values.map(x=>String(x||"").trim()):[];
+            const primary=values[0]||"";
+            const secondary=values[1]||"";
+            if(!primary)continue;
+            const card=document.createElement("div");card.className="contact-detail";
+            const icon=document.createElement("span");icon.className="contact-icon";icon.textContent=def.icon;
+            const body=document.createElement("div");body.append(document.createElement("small"));
+            body.querySelector("small").textContent=def.label;
+            let link;
+            if(def.type==="phone"){
+              link=document.createElement("a");link.href="tel:"+primary.replace(/[^+0-9]/g,"");link.textContent=primary;
+              if(secondary){const hours=document.createElement("span");hours.textContent=secondary;body.append(hours);}
+            }else if(def.type==="email"){
+              link=document.createElement("a");link.href="mailto:"+primary;link.textContent=primary;
+            }else{
+              link=document.createElement("a");
+              try{const u=new URL(secondary||primary,location.origin);if(!["http:","https:"].includes(u.protocol))throw new Error("unsafe");link.href=u.href;}
+              catch{continue;}
+              link.target="_blank";link.rel="noopener noreferrer";link.textContent=primary;
+            }
+            body.append(link);card.append(icon,body);list.append(card);
+          }
+          const hasContacts=list.childElementCount>0;
+          if(note){note.hidden=hasContacts;note.textContent=hasContacts?"":"아직 공개된 문의 연락처가 등록되지 않았습니다. 사업주가 관리자 페이지에서 연락 수단을 설정하면 여기에 표시됩니다.";}
+          if(intro&&!hasContacts)intro.textContent="현재 공개된 문의 연락처가 없습니다.";
+        }
+      }
       const adminLink=document.querySelector(".trial-admin-link");if(adminLink){adminLink.href="/"+slug+"/admin/";adminLink.textContent="관리자페이지";}
       const pageHeading=document.querySelector(".intro h1");if(pageHeading)pageHeading.textContent="3D 프린팅 자동견적";
       const introHint=document.querySelector(".intro-hint");if(introHint)introHint.textContent="모델 파일과 출력 조건을 선택하면 해당 사업장의 견적 기준으로 계산합니다.";
