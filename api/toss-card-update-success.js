@@ -26,7 +26,7 @@ export default async function handler(req,res){
   const saved=await rpc("tenant_billing_card_update_save",{p_customer_key:customerKey,p_billing_key:billingKey,p_card_info:cardInfo});
   if(!saved?.ok)return redirect(res,"/"+context.slug+"/admin/?billing=failed");
   if(context.status==="past_due"){
-   const orderId="DLRUPD"+crypto.randomUUID().replace(/-/g,"");
+   const orderId="DLRUPD"+String(context.tenantId).replace(/-/g,"")+Number(new Date(context.nextBillingAt).getTime()).toString(36);
    try{
     const payment=await tossRequest("/v1/billing/"+encodeURIComponent(billingKey),secret,{
      customerKey,amount:Number(context.renewalAmount),orderId,
