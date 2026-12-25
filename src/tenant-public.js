@@ -46,7 +46,10 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
         if(mark&&settings.logoUrl){const img=document.createElement("img");img.src=settings.logoUrl;img.alt="";img.style.cssText="width:38px;height:38px;object-fit:contain";mark.replaceWith(img);}
       }
       const contact=document.querySelector("#contactSupport");if(contact)contact.textContent=(tenant.companyName||"사업장")+"에게 문의하기";
-      const adminLink=document.querySelector(".trial-admin-link");if(adminLink)adminLink.href="/"+slug+"/admin/";
+      const adminLink=document.querySelector(".trial-admin-link");if(adminLink){adminLink.href="/"+slug+"/admin/";adminLink.textContent="관리자페이지";}
+      const pageHeading=document.querySelector(".intro h1");if(pageHeading)pageHeading.textContent="3D 프린팅 자동견적";
+      const introHint=document.querySelector(".intro-hint");if(introHint)introHint.textContent="모델 파일과 출력 조건을 선택하면 해당 사업장의 견적 기준으로 계산합니다.";
+      document.title=(tenant.companyName||"3D 프린팅")+" | 자동견적";
       document.documentElement.dataset.theme=settings.theme==="dark"?"dark":"light";
       if(!window.__danchuGetQuoteSnapshot)return;
       const style=document.createElement("style");style.textContent=".tenant-order-form{display:grid;gap:12px;text-align:left}.tenant-order-form label{display:grid;gap:6px;font-size:13px;font-weight:600}.tenant-order-form input,.tenant-order-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9dce3;border-radius:9px;font:inherit}.tenant-order-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.tenant-order-actions button{padding:11px 16px;border:0;border-radius:9px;font-weight:700;cursor:pointer}.tenant-order-submit{background:#6450c8;color:#fff}.tenant-order-status{font-size:13px;color:#596273;min-height:20px}";
