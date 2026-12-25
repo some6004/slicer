@@ -10,7 +10,7 @@
 <div class="plan-select">
 <label class="plan-choice"><input type="radio" name="plan" value="basic" required><span class="plan-choice-content"><b>BASIC</b><strong>29,000원 <small>/ 월</small></strong><em>월 정기결제 · 매월 29,000원</em><ul class="plan-feature-list"><li>무제한 자동견적</li><li>전용 견적 페이지와 관리자 페이지</li><li>OrcaSlicer 기반 실제 슬라이싱 견적</li><li>고객의 모델 방향·크기 조정</li><li>회사 로고·회사명 및 기본 단가 설정</li><li>주문 내역과 모델 파일 확인</li><li><b>STL · STEP · STP</b> 파일 지원</li></ul></span><i>✓</i></label>
 <label class="plan-choice premium-choice"><input type="radio" name="plan" value="premium"><span class="plan-choice-content"><b>PREMIUM</b><strong>49,000원 <small>/ 월</small></strong><em>월 정기결제 · 매월 49,000원</em><ul class="plan-feature-list"><li>베이직의 모든 기능 포함</li><li>신규 견적 문자 알림</li><li>고객의 견적서 PDF 직접 다운로드</li><li>관리자 견적서·거래명세서 생성</li><li>브랜드 맞춤 견적서</li><li><b>3MF · 3DM · OBJ · PLY · AMF</b></li><li><b>GLB · GLTF · IGES · IGS · SVG · ZIP</b> 파일 지원</li></ul></span><i>✓</i></label>
-<label class="plan-choice trial-choice"><input type="radio" name="plan" value="premium_trial"><span class="plan-choice-content"><b>PREMIUM TRIAL</b><strong>10,000원 <small>/ 첫 1개월</small></strong><em>첫 1개월 체험 후 월 49,000원 자동결제</em></span><i>✓</i></label>
+<label class="plan-choice trial-choice"><input type="radio" name="plan" value="premium_trial"><span class="plan-choice-content"><b>PREMIUM 체험권</b><strong>10,000원 <small>/ 첫 1개월</small></strong><em>첫 1개월 체험 후 월 49,000원 자동결제</em></span><i>✓</i></label>
 <div class="coupon-terms" id="couponTerms" aria-hidden="true">
  <div class="coupon-terms-inner">
   <div class="coupon-terms-heading"><b>프리미엄 1개월 체험권 안내</b><span>결제 전 꼭 확인해 주세요.</span></div>
@@ -20,7 +20,7 @@
    <li><strong>해지 및 변경:</strong> 다음 결제일 전에 관리자 페이지에서 구독 해지 또는 요금제 변경을 완료해 주세요.</li>
    <li><strong>카드 정보:</strong> 자동결제를 위해 등록한 카드의 빌링키는 안전하게 보관되며 카드번호·CVC는 단추연구소 서버에 저장되지 않습니다.</li>
   </ul>
-  <label class="coupon-consent"><input type="checkbox" id="couponConsent"><span><b>동의합니다.</b> 첫 결제 10,000원 및 1개월 후부터 프리미엄 정상가 월 49,000원의 정기 자동결제에 동의합니다.</span></label>
+  
  </div>
 </div>
 </div>
@@ -32,7 +32,7 @@
 <label class="form-field"><span>비밀번호 재확인</span><input type="password" id="passwordConfirm" name="passwordConfirm" required minlength="10" autocomplete="new-password" placeholder="비밀번호를 다시 입력해 주세요."></label>
 <label class="form-field"><span>이메일 주소</span><input type="email" id="email" name="email" required autocomplete="email" placeholder="관리자 알림을 받을 이메일 주소"></label>
 <label class="form-agree"><input type="checkbox" id="agree" required><span>이용약관 및 개인정보처리방침 내용을 확인했어요.</span><button type="button" data-modal="terms">약관 보기</button></label>
-<label class="form-agree billing-consent"><input type="checkbox" id="billingConsent" required><span>선택한 요금제의 첫 결제와 이후 매월 정기 자동결제에 동의합니다.</span></label>
+<label class="form-agree billing-consent"><input type="checkbox" id="billingConsent" required><span id="billingConsentText">선택한 요금제의 첫 결제와 이후 매월 정기 자동결제에 동의합니다.</span></label>
 <button class="subscribe-pay-button" type="submit">카드 등록 및 첫 결제하기</button>
 <p class="payment-hint" id="signupStatus" role="status" aria-live="polite">결제 승인 후에만 업체 계정과 고객용·관리자용 URL이 발급됩니다.</p>
 
