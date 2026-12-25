@@ -226,11 +226,22 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
       const tbody=$('[data-panel="customers"] .customer-table tbody');
       if(!tbody)return;
       tbody.replaceChildren();
-      for(const quote of rows){
-        const tr=document.createElement("tr");tr.className="clickable-row";
-        const date=new Date(quote.createdAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
-        tr.innerHTML='<td>'+html(date)+'</td><td><b>'+html(quote.customerName||"")+'</b></td><td class="align-right"><b>'+money(quote.total)+'</b></td><td><button type="button" class="mini-secondary" data-tenant-quote="'+html(quote.id)+'">상세</button></td>';
-        tbody.append(tr);
+      const quoteCard=tbody.closest(".card");
+      const quoteHeading=quoteCard?.querySelector(".card-heading p");
+      if(quoteHeading)quoteHeading.textContent="고객이 접수한 실제 견적입니다. 상세 내용을 확인하고 주문을 확정할 수 있습니다.";
+      const countChip=quoteCard?.querySelector(".card-heading .chip");
+      if(countChip)countChip.textContent="실제 접수 "+rows.length+"건";
+      const sampleNote=quoteCard?.querySelector(".sample-caption");
+      if(sampleNote)sampleNote.textContent="표시된 내역은 해당 사업장 계정에 실제 접수된 견적입니다.";
+      if(!rows.length){
+        const tr=document.createElement("tr");tr.innerHTML='<td colspan="4" style="padding:24px;text-align:center;color:#7b8492">아직 접수된 견적이 없습니다.</td>';tbody.append(tr);
+      }else{
+        for(const quote of rows){
+          const tr=document.createElement("tr");tr.className="clickable-row";
+          const date=new Date(quote.createdAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
+          tr.innerHTML='<td>'+html(date)+'</td><td><b>'+html(quote.customerName||"")+'</b></td><td class="align-right"><b>'+money(quote.total)+'</b></td><td><button type="button" class="mini-secondary" data-tenant-quote="'+html(quote.id)+'">상세</button></td>';
+          tbody.append(tr);
+        }
       }
       $("#customerSearchCount")?.replaceChildren(document.createTextNode("총 "+rows.length+"건"));
       $(".customer-list-toolbar .sample-caption")?.remove();
