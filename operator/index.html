@@ -63,12 +63,87 @@ header p{margin:0;font-size:13px;color:#8a91a2}
 .full{margin-top:22px}
 @media(max-width:900px){main{width:calc(100% - 32px)}#dashboard:not(.hidden){grid-template-columns:1fr;gap:16px}.tabs{position:relative;top:auto;grid-column:1;grid-row:auto;flex-direction:row;overflow-x:auto;padding:10px;border-radius:14px}.tabs:before{display:none}.tab{width:auto;flex:0 0 auto;padding:11px 13px}.tab-panel{grid-column:1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{width:calc(100% - 24px);margin:18px auto 36px}header{padding-bottom:16px;margin-bottom:16px}h1{font-size:23px}.stats{gap:9px}.stat{padding:15px}.stat b{font-size:26px}.stat em{font-size:10px}.panel{padding:17px;border-radius:14px}.member-tools{grid-template-columns:1fr 1fr}.member-tools input{grid-column:1/-1}.member-summary{grid-template-columns:minmax(0,1fr) 80px 75px;padding:13px 32px 13px 12px}.member-summary:after{right:10px}.member-detail{padding:0 12px 14px}.member-edit{align-items:stretch}.member-edit label{display:grid;gap:5px}.member-edit .btn{align-self:end}}
+
+/* DANCHU LAB · Control Center */
+:root{--op-purple:#635bdb;--op-sidebar:#171b2d;--op-sidebar-muted:#9299b2;--op-ink:#20243a;--op-line:#e8eaf1}
+body{background:#f6f7fb}
+main{width:min(1540px,calc(100% - 64px));margin:26px auto 52px}
+.operator-header{min-height:82px;padding:0 4px 20px;margin:0 0 24px;border-bottom:1px solid #e8eaf1;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.header-identity{display:flex;align-items:center;min-width:0;gap:13px}
+.header-mark{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+.header-brand-copy{display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+.header-wordmark{font-family:Montserrat,Inter,sans-serif;font-size:15px;font-weight:700;letter-spacing:2.1px;color:#34364a}
+.header-product{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#8b91a3}
+.header-divider{height:36px;width:1px;background:#e2e5ed;margin:0 9px}
+.header-page-title{min-width:0}
+.header-page-title h1{font-size:19px;line-height:1.2;letter-spacing:-.04em;margin:0 0 5px;font-weight:800;color:#20243a}
+.header-page-title p{font-size:11px;margin:0;color:#9298a8;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:16px;flex:0 0 auto}
+.system-state{display:inline-flex;align-items:center;gap:7px;color:#647086;font-size:10px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.system-state i{width:7px;height:7px;border-radius:50%;background:#25b77a;box-shadow:0 0 0 4px #25b77a18}
+#logout{background:#fff;border:1px solid #e1e5ee;color:#596174;box-shadow:none;font-size:12px;padding:10px 13px}
+#logout:hover{background:#f8f8fc;border-color:#cfd3e0}
+#dashboard:not(.hidden){grid-template-columns:244px minmax(0,1fr);gap:28px}
+.tabs{top:16px;min-height:calc(100vh - 150px);padding:17px 12px 14px;border:1px solid #252b43;border-radius:18px;background:linear-gradient(165deg,#1d2238 0%,#15192a 75%);box-shadow:0 14px 32px #19213a1c}
+.tabs:before{display:none}
+.sidebar-section-label{padding:7px 13px 10px;color:#7f87a4;font-size:9px;font-weight:800;letter-spacing:.17em}
+.sidebar-bottom-label{margin-top:26px}
+.tab{gap:12px;padding:12px 13px;border-radius:10px;font-size:12px;letter-spacing:-.01em}
+.tab:before{display:none}
+.tab .nav-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#ffffff0a;color:#aeb4c9;font-size:16px;line-height:1;flex:0 0 auto}
+.tab.active{background:linear-gradient(105deg,#655bdc,#7167e7);box-shadow:0 7px 18px #554bd04d}
+.tab.active .nav-icon{background:#ffffff20;color:#fff}
+.sidebar-footer{display:flex;align-items:center;gap:10px;margin:auto 5px 0;padding:17px 8px 3px;border-top:1px solid #ffffff17;color:#fff}
+.sidebar-footer-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#ffffff12;color:#9f9af9;font-size:11px}
+.sidebar-footer b{display:block;font-family:Montserrat,sans-serif;font-size:9px;letter-spacing:1.2px}
+.sidebar-footer small{display:block;margin-top:4px;color:#8f96ad;font-size:9px}
+.tab-panel{min-width:0}
+.stats{gap:14px}
+.stat{position:relative;min-height:122px;padding:20px 21px;border-radius:15px;box-shadow:0 4px 18px #20294308}
+.stat small{font-size:11px;letter-spacing:-.01em}
+.stat b{font-size:30px}
+.panel{border-radius:16px;box-shadow:0 4px 20px #20294308}
+.panel h2{font-size:16px}
+.table-wrap{border:1px solid #edf0f5;border-radius:12px}
+table{font-size:12px}
+th{background:#f8f9fc}
+@media(max-width:900px){
+ main{width:calc(100% - 32px);margin:20px auto 38px}
+ .operator-header{align-items:flex-start;min-height:unset;padding-bottom:16px}
+ #dashboard:not(.hidden){grid-template-columns:1fr;gap:15px}
+ .tabs{min-height:unset;top:auto;display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto;padding:9px;border-radius:13px}
+ .sidebar-section-label,.sidebar-footer{display:none}
+ .tab{flex:0 0 auto;width:auto;padding:9px 12px}
+ .tab .nav-icon{width:22px;height:22px}
+ .tab-panel{grid-column:1}
+}
+@media(max-width:600px){
+ main{width:calc(100% - 24px);margin:14px auto 30px}
+ .operator-header{gap:10px;align-items:center;padding:0 0 14px;margin-bottom:15px}
+ .header-identity{gap:8px;flex-wrap:wrap}
+ .header-mark{width:34px;height:34px}
+ .header-wordmark{font-size:12px;letter-spacing:1.6px}
+ .header-product{font-size:7px;letter-spacing:.9px}
+ .header-divider{height:29px;margin:0 3px}
+ .header-page-title h1{font-size:15px}
+ .header-page-title p{display:none}
+ .header-actions{gap:7px}
+ .system-state{font-size:0;gap:0}
+ .system-state i{width:8px;height:8px}
+ #logout{font-size:10px;padding:8px 9px}
+ .tabs{gap:3px;padding:7px}
+ .tab{font-size:11px;padding:8px 9px;gap:6px}
+ .tab .nav-icon{width:19px;height:19px;font-size:13px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{min-height:104px;padding:14px}
+ .stat b{font-size:25px}
+}
 </style></head>
 <body><main>
-<header><div><div class="brand">DANCHU LAB · PLATFORM</div><h1>플랫폼 운영자</h1><p>기업별 접속 주소와 실제 구독 상태를 구분해 관리합니다.</p></div><button id="logout" class="btn hidden">로그아웃</button></header>
+<header class="operator-header"><div class="header-identity"><img class="header-mark" src="/danchu-mark.svg" alt="단추연구소 로고"><div class="header-brand-copy"><div class="header-wordmark">DANCHU LAB</div><div class="header-product">PLATFORM CONTROL CENTER</div></div><span class="header-divider"></span><div class="header-page-title"><h1>운영 콘솔</h1><p>단추연구소 서비스와 구독 계정을 통합 관리합니다.</p></div></div><div class="header-actions"><span class="system-state"><i></i> SYSTEM ONLINE</span><button id="logout" class="btn hidden">로그아웃 <span aria-hidden="true">↗</span></button></div></header>
 <section id="login" class="panel login"><h2>운영자 인증</h2><p>플랫폼 운영자 키를 입력해 주세요. 이 기기에서 로그인 유지를 선택하면 다음 방문부터 자동으로 접속합니다.</p><form id="loginForm"><label class="field">운영자 키<input id="operatorToken" type="password" required autocomplete="current-password"></label><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:#475467;font-weight:600"><input id="rememberOperator" type="checkbox" style="width:17px;height:17px"> 이 기기에서 로그인 유지</label><button class="btn full" type="submit">인증 및 접속</button><div class="status" id="loginStatus" role="alert"></div></form></section>
 <div id="dashboard" class="hidden">
-<nav class="tabs" id="operatorTabs"><button class="tab active" data-tab="overview">대시보드</button><button class="tab" data-tab="members">회원관리</button><button class="tab" data-tab="deployments">배포관리</button><button class="tab" data-tab="settings">운영자 설정</button></nav>
+<nav class="tabs" id="operatorTabs"><div class="sidebar-section-label">WORKSPACE</div><button class="tab active" data-tab="overview"><span class="nav-icon">◫</span><span>대시보드</span></button><button class="tab" data-tab="members"><span class="nav-icon">♙</span><span>회원관리</span></button><button class="tab" data-tab="deployments"><span class="nav-icon">⇧</span><span>배포관리</span></button><div class="sidebar-section-label sidebar-bottom-label">PREFERENCES</div><button class="tab" data-tab="settings"><span class="nav-icon">⚙</span><span>운영자 설정</span></button><div class="sidebar-footer"><span class="sidebar-footer-mark">●</span><span><b>DANCHU LAB</b><small>Platform Administration</small></span></div></nav>
 <section class="tab-panel" data-panel="overview"><section class="stats" id="stats"></section><section class="panel"><h2>운영 현황</h2><p>결제 완료 후 발급된 회원 계정 기준입니다.</p></section></section>
 <section class="tab-panel hidden" data-panel="members"><section class="panel"><h2>회원관리</h2><p>계정명을 선택하면 접속 주소와 상세 정보를 확인하고 관리할 수 있습니다.</p><div class="member-tools"><input id="memberSearch" placeholder="계정명·회사명·이메일 검색"><select id="memberFilter"><option value="all">전체 회원</option><option value="paid">유료 이용 중</option><option value="trial">체험 중</option><option value="past_due">자동결제 실패</option><option value="cancelled">해지 회원</option><option value="suspended">이용 정지</option><option value="test">내부 테스트</option></select><select id="memberSort"><option value="name-asc">계정명 오름차순</option><option value="name-desc">계정명 내림차순</option><option value="date-desc">가입일 최신순</option><option value="date-asc">가입일 오래된순</option><option value="billing-asc">매월 결제일 빠른순</option><option value="billing-desc">매월 결제일 늦은순</option></select></div><div id="memberList" class="member-list"></div></section></section>
 <section class="tab-panel hidden" data-panel="deployments"><section class="panel"><h2>플랫폼 배포 이력</h2><p>배포 버전과 현재 버전을 확인합니다. 배포·롤백은 Vercel 배포 관리에서 별도로 수행합니다.</p><div id="releases"></div></section></section>
