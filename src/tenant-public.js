@@ -68,14 +68,24 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
         event.preventDefault();const form=event.currentTarget,button=form.querySelector('[type="submit"]'),status=modal.querySelector("#tenantOrderStatus");
         const snapshot=window.__danchuGetQuoteSnapshot();const values=Object.fromEntries(new FormData(form).entries());
         if(!values.customerName.trim())return;
-        button.disabled=true;button.textContent="접수 중…";status.textContent="견적을 안전하게 저장하고 있습니다.";
+        button.disabled=true;button.textContent="파일 업로드 중…";status.textContent="견적 모델 파일을 사업장 전용 보관함에 업로드하고 있습니다.";
         try{
-          const response=await fetch("/api/tenant-quotes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,quote:{...values,...snapshot,files:[]}})});
+          const tenant=window.__DANCHU_TENANT_PROFILE__?.tenant;
+          if(typeof window.__danchuUploadQuoteModels!=="function")throw new Error("QUOTE_FILE_UPLOAD_UNAVAILABLE");
+          const onProgress=event=>{
+            status.textContent="모델 파일 업로드 중 · "+event.detail.index+"/"+event.detail.total+"개 · "+event.detail.percentage+"%";
+          };
+          window.addEventListener("danchu-quote-file-progress",onProgress);
+          let files;
+          try{files=await window.__danchuUploadQuoteModels(tenant);}finally{window.removeEventListener("danchu-quote-file-progress",onProgress);}
+          snapshot.items=snapshot.items.map((item,index)=>({...item,fileSizeBytes:files[index]?.fileSizeBytes||0}));
+          button.textContent="견적 접수 중…";status.textContent="기업 전용 파일과 견적 금액을 저장하고 있습니다.";
+          const response=await fetch("/api/tenant-quotes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,quote:{...values,...snapshot,files}})});
           const result=await response.json().catch(()=>({}));
           if(!response.ok||!result.ok)throw new Error(result.error||"QUOTE_SUBMIT_FAILED");
           form.innerHTML='<h3 style="margin:8px 0">견적 접수가 완료되었습니다.</h3><p>접수번호 '+String(result.quoteNumber||"")+'<br>사업주가 견적 내용을 확인할 수 있습니다.</p><div class="tenant-order-actions"><button type="button" id="tenantOrderDone" class="tenant-order-submit">확인</button></div>';
           form.querySelector("#tenantOrderDone").addEventListener("click",close);
-        }catch(error){status.textContent=error.message==="TENANT_NOT_AVAILABLE"?"현재 이 사업장의 서비스가 일시 중지되어 있습니다.":"접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";button.disabled=false;button.textContent="견적 접수";}
+        }catch(error){status.textContent=error.message==="TENANT_NOT_AVAILABLE"?"현재 이 사업장의 서비스가 일시 중지되어 있습니다.":error.message==="QUOTE_FILE_UPLOAD_UNAVAILABLE"?"파일 업로드 기능을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.":"접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";button.disabled=false;button.textContent="견적 접수";}
       });
     }catch(error){block("사업장 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");}
   };
