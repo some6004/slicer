@@ -13,6 +13,8 @@ export default defineConfig({
         operatorAdmin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
         community: fileURLToPath(new URL("./community/index.html", import.meta.url)),
         communityIndustry: fileURLToPath(new URL("./community/industry/index.html", import.meta.url)),
+        tenant: fileURLToPath(new URL("./tenant/index.html", import.meta.url)),
+        tenantAdmin: fileURLToPath(new URL("./tenant/admin/index.html", import.meta.url)),
       },
     },
   },
