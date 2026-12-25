@@ -6,7 +6,13 @@ $("#loginSlug").value=slug;
 if(devMode){document.querySelectorAll("#tab-basic input,#tab-basic select,#tab-pricing input,#tab-machine input,#tab-password input,#tab-billing button").forEach(el=>el.disabled=true);}
 let context=null;
 const call=async(action,method="GET",body)=>{
- if(devMode && method!=="GET")throw new Error("개발용 미리보기에서는 데이터 변경이 비활성화되어 있습니다.");
+ if(devMode){
+  if(action==="login"&&method==="POST")return {ok:true};
+  if(method!=="GET")throw new Error("개발용 미리보기에서는 데이터 변경이 비활성화되어 있습니다.");
+  if(action==="context")return {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트",plan:"premium",subscriptionStatus:"trial"},settings:{company_name:"단추연구소 개발 테스트",settings:{english_name:"DANCHU LAB",theme:"light"}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle",name:"Bambu Lab P2S"},subscription:{plan_code:"premium",status:"trial",next_billing_at:"2027-01-25T00:00:00Z",renewal_amount:49000,provider:"preview",metadata:{card:{company:"테스트 카드",number:"****-****-****-1234"}}},access:{readOnly:false}};
+  if(action==="quotes")return {quotes:[{id:"preview-1",createdAt:"2026-12-24T09:30:00Z",quoteNumber:"DEV-0001",customerName:"테스트 고객",total:28900,status:"submitted"},{id:"preview-2",createdAt:"2026-12-23T15:10:00Z",quoteNumber:"DEV-0002",customerName:"샘플 고객",total:12500,status:"reviewing"}]};
+  throw new Error("개발용 미리보기에서 지원하지 않는 요청입니다.");
+ }
  const response=await fetch("/api/tenant-admin?action="+encodeURIComponent(action),{method,headers:method==="GET"?{}:{"Content-Type":"application/json"},...(method==="GET"?{}:{body:JSON.stringify(body||{})})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok||data?.ok===false)throw new Error(data.error||"요청을 처리하지 못했습니다.");
