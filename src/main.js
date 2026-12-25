@@ -2275,6 +2275,24 @@ function showMeshRepairDialog(entries) {
     const list = document.createElement('div');
     list.className = 'mesh-repair-list';
 
+    const selectionToolbar = document.createElement('div');
+    selectionToolbar.className = 'mesh-repair-selection-toolbar';
+    const selectionLabel = document.createElement('span');
+    selectionLabel.className = 'mesh-repair-selection-label';
+    selectionLabel.textContent = '수리할 모델 선택';
+    const selectionActions = document.createElement('div');
+    selectionActions.className = 'mesh-repair-selection-actions';
+    const selectAll = document.createElement('button');
+    selectAll.type = 'button';
+    selectAll.className = 'mesh-repair-select-all';
+    selectAll.textContent = '모두 선택';
+    const deselectAll = document.createElement('button');
+    deselectAll.type = 'button';
+    deselectAll.className = 'mesh-repair-deselect-all';
+    deselectAll.textContent = '모두 해제';
+    selectionActions.append(selectAll, deselectAll);
+    selectionToolbar.append(selectionLabel, selectionActions);
+
     const progress = document.createElement('div');
     progress.className = 'mesh-repair-progress';
     progress.hidden = true;
@@ -2474,10 +2492,23 @@ function showMeshRepairDialog(entries) {
       cards.set(entry, { card, state, toggle, remove });
     }
 
+    const syncBulkSelection = selected => {
+      if (repair.dataset.phase !== 'choose') return;
+      for (const entry of entries) {
+        entry.repairSelected = selected;
+        const card = cards.get(entry);
+        if (card) card.toggle.checked = selected;
+      }
+      updateSummary();
+      updateRepairButton();
+    };
+    selectAll.addEventListener('click', () => syncBulkSelection(true));
+    deselectAll.addEventListener('click', () => syncBulkSelection(false));
+
     updateSummary();
     updateRepairButton();
 
-    dialog.append(close, eyebrow, title, lead, summary, list, progress, actions);
+    dialog.append(close, eyebrow, title, lead, summary, selectionToolbar, list, progress, actions);
     actions.append(cancel, repair);
     overlay.append(dialog);
     document.body.append(overlay);
