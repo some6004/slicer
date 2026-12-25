@@ -1,4 +1,4 @@
-import { rpc,json,getCookie,errorCode } from "./_tenant.js";
+import { rpc,json,getCookie,errorCode,requestIpHash } from "./_tenant.js";
 export default async function handler(req,res){
  try{
   if(req.method==="GET"){
@@ -9,9 +9,9 @@ export default async function handler(req,res){
   if(req.method==="POST"){
    const slug=String(req.body?.slug||"").trim().toLowerCase(),payload=req.body?.quote||{};
    if(!/^[a-z0-9]{5,24}$/.test(slug))return json(res,400,{error:"INVALID_ACCOUNT_NAME"});
-   const data=await rpc("tenant_quote_submit",{p_slug:slug,p_payload:payload});
+   const data=await rpc("tenant_quote_submit",{p_slug:slug,p_payload:payload,p_ip_hash:requestIpHash(req)});
    return json(res,201,data);
   }
   return json(res,405,{error:"METHOD_NOT_ALLOWED"});
- }catch(error){const code=errorCode(error);return json(res,code==="TENANT_NOT_AVAILABLE"?403:400,{error:code});}
+ }catch(error){const code=errorCode(error);return json(res,code==="TENANT_NOT_AVAILABLE"?403:code==="QUOTE_RATE_LIMIT"?429:400,{error:code});}
 }
