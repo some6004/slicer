@@ -1,6 +1,6 @@
 import { rpc, json, requestIpHash } from "./_tenant.js";
 const slugPattern=/^[a-z0-9]{5,24}$/;
-const reserved=new Set(["admin","operator","experience","subscribe","community","api","assets","src","public","_next","tenant"]);
+const reserved=new Set(["admin","operator","experience","subscribe","community","api","assets","src","public","_next","tenant","complete","fail"]);
 export default async function handler(req,res){
  if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
  const body=req.body||{};
