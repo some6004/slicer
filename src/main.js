@@ -237,6 +237,30 @@ let activePartId = null;
 let nextPartId = 1;
 let sourceFileCount = 0;
 let quoteOptionsKey = '';
+window.__danchuGetQuoteSnapshot = () => {
+  const quoted = parts.filter(part => part.quote && !part.quoteError);
+  const items = quoted.map(part => {
+    const { size } = geometryBounds(part.geometry);
+    const options = part.options || part.quote.options || readOptions();
+    const quote = part.quote;
+    return {
+      fileName: String(part.name || "model").slice(0,255),
+      material: options.material || "PLA",
+      color: options.color || "기본",
+      layerHeight: Number(options.layer || 0.20),
+      infillPercent: Number(options.density || 15),
+      supports: options.support !== "none",
+      quantity: Number(options.quantity || 1),
+      x: Number(size.x.toFixed(2)), y: Number(size.y.toFixed(2)), z: Number(size.z.toFixed(2)),
+      filamentGrams: Number(quote.grams || 0),
+      printMinutes: Math.ceil(Number(quote.seconds || 0) / 60),
+      unitPrice: Number(quote.unitPrice || quote.total || 0),
+      lineTotal: Number(quote.total || 0),
+    };
+  });
+  const total = items.reduce((sum,item)=>sum+item.lineTotal,0);
+  return {items,subtotal:total,total};
+};
 
 const rateFields = ['ratePLA','ratePLACF','ratePETG','rateABS','rateTPU','machineRate','setupFee','supportBaseFee','supportRate','minimumFee'];
 const rateStorageKey = 'slicer.quote.rates.v1';
