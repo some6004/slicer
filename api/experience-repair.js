@@ -91,7 +91,7 @@ function validateDimensions(before, after) {
 }
 
 async function readRepairBlob(pathname, onBlobFound) {
-  if (typeof pathname !== 'string' || !/^repair\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
+  if (typeof pathname !== 'string' || !/^(?:repair|trial)\/[a-zA-Z0-9._/-]+\.stl$/i.test(pathname) || pathname.includes('..')) {
     throw Object.assign(new Error('업로드된 STL 파일 경로가 올바르지 않습니다.'), { statusCode: 400 });
   }
   const file = await getBlob(pathname, { access: 'private' });
