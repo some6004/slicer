@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
-const PROJECT_ID = process.env.VERCEL_PROJECT_ID || 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
+const PROJECT_ID = process.env.ORCA_SANDBOX_PROJECT_ID || process.env.VERCEL_PROJECT_ID || 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
 const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' ? ['https://dev.3d.danchu.me', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])] : [])]);
 const MAX_BYTES = 100 * 1024 * 1024;
 const REPAIR_TIMEOUT_MS = 600000;
