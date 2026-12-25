@@ -74,7 +74,7 @@ $("#saveMachine").addEventListener("click",async()=>{
 $("#changePassword").addEventListener("click",async()=>{
  const status=$("#passwordStatus"),currentPassword=$("#currentPassword").value,newPassword=$("#newPassword").value;
  if(newPassword.length<10||newPassword!==$("#newPasswordConfirm").value){status.textContent="새 비밀번호는 10자 이상이며 확인 값과 일치해야 합니다.";return;}
- try{await call("password","POST",{currentPassword,newPassword});status.textContent="비밀번호가 변경되었습니다. 다시 로그인해 주세요.";await call("logout","POST");app.classList.add("hidden");loginView.classList.remove("hidden");}
+ try{await call("password","POST",{currentPassword,newPassword});status.textContent="비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.";app.classList.add("hidden");loginView.classList.remove("hidden");$("#loginPassword").value="";}
  catch(e){status.textContent=e.message;}
 });
 $("#logoutButton").addEventListener("click",async()=>{try{await call("logout","POST");}catch{}location.reload();});
