@@ -154,7 +154,7 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     if(historyTable)historyTable.innerHTML='<tr><td colspan="5" style="text-align:center;color:#667085;padding:22px">현재 결제 내역이 없습니다. 결제 기능 연결 후 실제 내역이 표시됩니다.</td></tr>';
     const paymentNote=$(".history-heading")?.nextElementSibling?.nextElementSibling;
     if(paymentNote)paymentNote.textContent="현재는 결제 수단 등록, 자동 정기결제 및 구독 변경 기능이 비활성화되어 있습니다.";
-    $( ".subscription-actions button").forEach(button=>{button.disabled=true;button.textContent=button.textContent+" (결제 연동 후)";});
+    $(".subscription-actions button").forEach(button=>{button.disabled=true;button.textContent=button.textContent+" (결제 연동 후)";});
     const pricing=new Map((data.pricing||[]).map(item=>[item.material,item]));
     const rateFields={ratePLA:"PLA",ratePETG:"PETG",rateABS:"ABS",ratePLACF:"PLA-CF",rateTPU:"TPU"};
     for(const [id,material] of Object.entries(rateFields)){const row=pricing.get(material);const input=$("#"+id);if(input&&row)input.value=row.pricePerGram;}
