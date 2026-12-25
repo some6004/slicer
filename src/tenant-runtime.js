@@ -21,6 +21,7 @@ else{
   const rateMap=Object.fromEntries(pricing.map(row=>[row.material,row.pricePerGram]));
   const p=raw.pricing||{};
   const rates={ratePLA:rateMap.PLA??40,ratePLACF:rateMap["PLA-CF"]??120,ratePETG:rateMap.PETG??45,rateABS:rateMap.ABS??45,rateTPU:rateMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
+  localStorage.setItem("slicer.quote.theme.v1",settings.theme==="dark"?"dark":"light");
   localStorage.removeItem("slicer.quote.rates.v1");localStorage.setItem("slicer.quote.rates.v1",JSON.stringify(rates));
   localStorage.removeItem("slicer.quote.machine.v1");
   if(machine.profile)localStorage.setItem("slicer.quote.machine.v1",JSON.stringify({machineName:machine.profile}));
