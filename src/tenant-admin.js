@@ -32,6 +32,9 @@ function fillContext(data){
  const updateCard=$("#updateBillingCard");
  updateCard.disabled=!sub.provider;
  updateCard.textContent=sub.status==="past_due"?"카드 변경 및 미납 결제":"결제 카드 변경";
+ const cancelButton=$("#cancelSubscription");
+ cancelButton.disabled=!sub.provider||sub.status==="cancelled";
+ cancelButton.textContent=sub.cancel_at_period_end?"구독 유지하기":"다음 결제일에 구독 해지";
  const p=raw.pricing||{};
  const values={ratePLA:priceMap.PLA??40,ratePETG:priceMap.PETG??45,rateABS:priceMap.ABS??45,ratePLACF:priceMap["PLA-CF"]??120,rateTPU:priceMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
  Object.entries(values).forEach(([id,v])=>$("#"+id).value=v);
@@ -87,6 +90,18 @@ $("#changePassword").addEventListener("click",async()=>{
  if(newPassword.length<10||newPassword!==$("#newPasswordConfirm").value){status.textContent="새 비밀번호는 10자 이상이며 확인 값과 일치해야 합니다.";return;}
  try{await call("password","POST",{currentPassword,newPassword});status.textContent="비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.";app.classList.add("hidden");loginView.classList.remove("hidden");$("#loginPassword").value="";}
  catch(e){status.textContent=e.message;}
+});
+$("#cancelSubscription").addEventListener("click",async()=>{
+ const button=$("#cancelSubscription"),message=$("#billingStatusMessage");
+ const cancel=button.textContent!=="구독 유지하기";
+ if(cancel&&!confirm("현재 결제 기간이 끝나는 시점에 구독을 해지할까요? 기간 종료일까지는 이용할 수 있습니다."))return;
+ if(!cancel&&!confirm("구독 해지 예약을 취소하고 정기결제를 유지할까요?"))return;
+ button.disabled=true;message.textContent="구독 설정을 변경하고 있습니다.";
+ try{
+  await call("cancel-subscription","POST",{cancel});
+  message.textContent=cancel?"다음 결제일에 해지되도록 예약했습니다.":"구독 해지 예약을 취소했습니다.";
+  await loadContext();
+ }catch(error){message.textContent=error.message;button.disabled=false;}
 });
 $("#updateBillingCard").addEventListener("click",async()=>{
  const message=$("#billingStatusMessage");message.textContent="카드 등록창을 준비하고 있습니다.";
