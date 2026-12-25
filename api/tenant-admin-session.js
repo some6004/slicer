@@ -1,11 +1,11 @@
-import { rpc,json,getCookie,setCookie,clearCookie,errorCode } from "./_tenant.js";
+import { rpc,json,getCookie,setCookie,clearCookie,errorCode,requestIpHash } from "./_tenant.js";
 const COOKIE="danchu_tenant_admin";
 export default async function handler(req,res){
  try{
   if(req.method==="POST"){
    const body=req.body||{};
-   const result=await rpc("tenant_admin_login",{p_slug:String(body.accountName||"").trim().toLowerCase(),p_password:String(body.password||"")});
-   if(!result?.ok)return json(res,401,{error:result?.error||"INVALID_CREDENTIALS"});
+   const result=await rpc("tenant_admin_login",{p_slug:String(body.accountName||"").trim().toLowerCase(),p_password:String(body.password||""),p_ip_hash:requestIpHash(req)});
+   if(!result?.ok)return json(res,result?.error==="TOO_MANY_ATTEMPTS"?429:401,{error:result?.error||"INVALID_CREDENTIALS"});
    setCookie(res,COOKIE,result.token,8*60*60);
    return json(res,200,{ok:true,accountName:result.accountName,companyName:result.companyName,requiresPasswordChange:result.requiresPasswordChange});
   }
