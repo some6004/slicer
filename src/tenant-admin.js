@@ -21,6 +21,12 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
   #tenantAdminGate button{border:0;border-radius:9px;background:#6250c8;color:white;padding:13px 16px;font-weight:800;cursor:pointer}
   #tenantAdminGate button:disabled{opacity:.55;cursor:wait}
   #tenantAdminGate .gate-submit{width:100%;margin-top:22px}#tenantAdminGate .gate-error{min-height:20px;color:#b42318}
+  #tenantAdminGate .gate-reset-toggle{border:0;background:transparent;color:#6250c8;text-decoration:underline;font-size:12px;margin-top:14px;cursor:pointer}
+  #tenantAdminGate .gate-reset-section{margin-top:12px;padding:14px;background:#f8f7fc;border:1px solid #e6e0f1;border-radius:12px}
+  #tenantAdminGate .gate-reset-section[hidden]{display:none}
+  #tenantAdminGate .gate-reset-section label{margin-top:10px}
+  #tenantAdminGate .gate-reset-send{width:100%;margin-top:12px}
+  #tenantAdminGate .gate-reset-status{font-size:12px;color:#695a8e;min-height:18px;margin-bottom:0}
   .tenant-admin-session{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;font-size:12px}
   .tenant-admin-session button{border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer}
   .tenant-live-status{padding:12px 16px;border-radius:10px;background:#eef8f2;color:#216b42;margin:0 0 16px;font-size:13px}
@@ -28,7 +34,13 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
   `;
   document.head.append(style);
   const gate=document.createElement("div");gate.id="tenantAdminGate";
-  gate.innerHTML=`<section class="gate-card"><div style="font-size:12px;letter-spacing:.18em;color:#777;font-weight:800">DANCHU LAB</div><h1>${tenantSlug} 관리자페이지</h1><p>가입 시 설정한 관리자 입장 키를 입력해 주세요.</p><form id="tenantAdminLoginForm"><label>관리자 계정명<input name="accountName" value="${html(tenantSlug)}" readonly></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required minlength="10" autofocus></label><div class="gate-error" id="tenantAdminGateError" role="alert"></div><button class="gate-submit" type="submit">관리자 입장</button></form><p style="margin-bottom:0">계정 접속에 문제가 있으면 단추연구소 고객지원으로 문의해 주세요.</p></section>`;
+  gate.innerHTML=`<section class="gate-card"><div style="font-size:12px;letter-spacing:.18em;color:#777;font-weight:800">DANCHU LAB</div><h1>${tenantSlug} 관리자페이지</h1><p>가입 시 설정한 관리자 입장 키를 입력해 주세요.</p><form id="tenantAdminLoginForm"><label>관리자 계정명<input name="accountName" value="${html(tenantSlug)}" readonly></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required minlength="10" autofocus></label><div class="gate-error" id="tenantAdminGateError" role="alert"></div><button class="gate-submit" type="submit">관리자 입장</button></form>
+<button type="button" id="tenantAdminResetToggle" class="gate-reset-toggle">비밀번호를 잊으셨나요?</button>
+<section id="tenantAdminResetSection" class="gate-reset-section" hidden>
+<form id="tenantAdminResetRequest"><label>가입 이메일<input name="email" type="email" required autocomplete="email" placeholder="가입 시 등록한 이메일"></label><button type="submit" class="gate-reset-send">인증번호 발송</button></form>
+<form id="tenantAdminResetConfirm"><label>이메일 인증번호<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6자리 인증번호"></label><label>새 관리자 입장 키<input name="newPassword" type="password" minlength="10" maxlength="128" required autocomplete="new-password" placeholder="10자 이상"></label><button type="submit" class="gate-submit">새 비밀번호로 변경</button></form>
+<p id="tenantAdminResetStatus" class="gate-reset-status" role="status"></p></section>
+<p style="margin-bottom:0">계정 접속에 문제가 있으면 단추연구소 고객지원으로 문의해 주세요.</p></section>`;
   document.body.append(gate);
   const originalBody=originalMain?.innerHTML||"";
   if(originalMain)originalMain.hidden=true;
