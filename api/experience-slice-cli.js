@@ -5,7 +5,7 @@ import p2sPresets from './orca-cli-p2s-profiles.json' with { type: 'json' };
 
 const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
-const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' ? ['https://dev.3d.danchu.me', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])] : [])]);
 const MAX_BYTES = 100 * 1024 * 1024;
 const SANDBOX_TIMEOUT_MS = 720000;
 const ORCA_APP = '/opt/orca/squashfs-root/AppRun';
