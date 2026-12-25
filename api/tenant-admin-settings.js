@@ -10,6 +10,6 @@ export default async function handler(req,res){
   const body=req.body||{};
   if(body.action==="pricing")return json(res,200,await rpc("tenant_admin_pricing_update",{p_token:token,p_pricing:body.pricing||[],p_pricing_details:body.pricingDetails||{}}));
   if(body.action==="machine")return json(res,200,await rpc("tenant_admin_machine_update",{p_token:token,p_profile:body.profile,p_display_name:body.displayName,p_settings:body.settings||{}}));
-  return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body.settings||body}));
+  return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body}));
  }catch(error){return json(res,500,{error:errorCode(error)});}
 }
