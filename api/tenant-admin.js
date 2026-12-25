@@ -28,7 +28,11 @@ export default async function handler(req,res){
   if(action==="pricing")return json(res,200,await rpc("tenant_admin_pricing_update",{p_token:token,p_pricing:body.pricing||[],p_pricing_details:body.details||{}}));
   if(action==="machine")return json(res,200,await rpc("tenant_admin_machine_update",{p_token:token,p_profile:body.profile,p_display_name:body.displayName,p_settings:body.settings||{}}));
   if(action==="quote-status")return json(res,200,await rpc("tenant_admin_quote_status_update",{p_token:token,p_quote_id:body.quoteId,p_status:body.status}));
-  if(action==="password")return json(res,200,await rpc("tenant_admin_password_change",{p_token:token,p_current_password:body.currentPassword,p_new_password:body.newPassword}));
+  if(action==="password"){
+   const result=await rpc("tenant_admin_password_change",{p_token:token,p_current_password:body.currentPassword,p_new_password:body.newPassword});
+   if(result?.ok)clearCookie(res,"danchu_tenant_admin");
+   return json(res,result?.ok?200:400,result);
+  }
   return json(res,404,{ok:false,error:"UNKNOWN_ACTION"});
  }catch(error){
   const message=String(error?.message||"");
