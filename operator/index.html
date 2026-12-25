@@ -165,14 +165,9 @@ th{background:#f8f9fc}
 </section>
 <section class="panel">
 <h2>운영 배포 보호</h2>
-<p>운영 배포는 개발 버전 동기화 API만 허용합니다. 일반 Git 푸시·직접 배포는 차단하고, 긴급 상황에서만 제한적으로 직접 배포 경로를 열 수 있습니다.</p>
-<div class="release"><b>운영 잠금 상태</b><p id="releaseLockStatus" role="status">상태 확인 필요</p><small id="releaseLockDetail">Vercel 배포 정책을 확인합니다.</small></div>
-<div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:14px">
-<button class="btn" id="refreshReleaseLock" type="button">잠금 상태 확인</button>
-<button class="btn" id="emergencyUnlock" type="button" style="background:#b54708">긴급 직접 배포 허용</button>
-<button class="btn" id="emergencyLock" type="button" style="background:#344054">긴급 모드 종료·재잠금</button>
-</div>
-<p style="margin-top:12px">긴급 허용은 Git 기반 운영 배포 경로를 여는 기능입니다. 작업이 끝나면 반드시 재잠금하세요. 긴급 모드 중에는 main 브랜치 변경이 운영에 반영될 수 있습니다.</p>
+<p>Vercel의 Git 배포 단계에서 main 브랜치의 자동 배포를 건너뛰도록 설정했습니다. 운영 도메인은 개발 버전 동기화 절차로만 갱신하는 것을 원칙으로 합니다.</p>
+<div class="release"><b>Git 자동 배포 보호</b><p>main 브랜치 자동 배포 건너뛰기</p><small>Vercel Project · Ignored Build Step</small></div>
+<p style="margin-top:12px">긴급 직접 배포는 Vercel 프로젝트의 배포 설정에서 별도로 수행해야 합니다. 이 화면은 배포 잠금 정책을 직접 변경하지 않습니다.</p>
 </section>
 <section class="panel">
 <h2>운영 버전 동기화</h2>
@@ -208,20 +203,6 @@ async function loginWithToken(value){token=value;await refresh();$("#loginStatus
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const entered=$("#operatorToken").value.trim();const status=$("#loginStatus");status.textContent="인증 중…";try{await loginWithToken(entered);if($("#rememberOperator").checked)localStorage.setItem(savedTokenKey,entered);else localStorage.removeItem(savedTokenKey);}catch(error){token="";localStorage.removeItem(savedTokenKey);status.textContent="운영자 키가 올바르지 않습니다."; }});
 const remembered=localStorage.getItem(savedTokenKey);if(remembered){$("#rememberOperator").checked=true;$("#operatorToken").value=remembered;loginWithToken(remembered).catch(()=>{localStorage.removeItem(savedTokenKey);token="";$("#operatorToken").value="";$("#rememberOperator").checked=false;$("#login").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");$("#loginStatus").textContent="저장된 인증 정보가 만료되었습니다. 다시 인증해 주세요.";});}
 $("#memberList").addEventListener("click",async e=>{const button=e.target.closest("[data-save]");if(!button)return;e.preventDefault();const row=button.closest(".member-item"),id=row.dataset.id;button.disabled=true;button.textContent="저장…";const value=field=>row.querySelector('[data-field="'+field+'"]').value;try{await api("/api/operator-tenant-update",{method:"POST",body:JSON.stringify({tenantId:id,plan:value("plan"),status:value("status"),subscriptionStatus:value("subscriptionStatus")})});await refresh();}catch(error){alert("저장 실패: "+error.message);}finally{button.disabled=false;button.textContent="저장";}});
-async function setReleaseLock(action){
- const status=$("#releaseLockStatus"),detail=$("#releaseLockDetail");
- const unlocking=action==="unlock";
- const phrase=unlocking?"긴급 운영 직접 배포를 허용":"운영 배포를 다시 잠금";
- if(!confirm(unlocking?"긴급 상황에서만 사용하세요. Git 기반 운영 배포 경로를 일시적으로 허용합니다. 작업 완료 후 재잠금해야 합니다. 계속할까요?":"Git 기반 운영 배포를 차단하고 동기화 API만 허용할까요?"))return;
- if(unlocking){const typed=prompt("확인 문구를 입력하세요: 긴급 배포 허용");if(typed!=="긴급 배포 허용")return;}
- const buttons=["#refreshReleaseLock","#emergencyUnlock","#emergencyLock"].map(s=>$(s));buttons.forEach(b=>b.disabled=true);status.textContent="정책 변경 중…";
- try{const result=await api("/api/operator-sync",{method:"POST",body:JSON.stringify({action:unlocking?"unlock":"lock"})});status.textContent=result.locked?"운영 배포 잠금":"긴급 직접 배포 허용 상태";detail.textContent=result.message||"Vercel 배포 정책이 갱신되었습니다.";}
- catch(error){status.textContent="정책 변경 실패";detail.textContent=error.message;}
- finally{buttons.forEach(b=>b.disabled=false);}
-}
-$("#refreshReleaseLock")?.addEventListener("click",async()=>{const status=$("#releaseLockStatus"),detail=$("#releaseLockDetail");status.textContent="확인 중…";try{const r=await api("/api/operator-sync");status.textContent=r.locked?"운영 배포 잠금":"긴급 직접 배포 허용 또는 정책 미확인";detail.textContent=r.message||"Vercel 정책 확인 완료";}catch(e){status.textContent="확인 실패";detail.textContent=e.message;}});
-$("#emergencyUnlock")?.addEventListener("click",()=>setReleaseLock("unlock"));
-$("#emergencyLock")?.addEventListener("click",()=>setReleaseLock("lock"));
 $("#syncDevelopment")?.addEventListener("click",async()=>{
  const button=$("#syncDevelopment"),status=$("#syncStatus"),detail=$("#syncDetail");
  if(!confirm("danchu-dev의 최신 코드를 3d.danchu.me 운영 사이트에 배포할까요?"))return;
