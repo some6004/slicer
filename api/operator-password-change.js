@@ -1,7 +1,7 @@
 import { rpc,json } from "./_tenant.js";
 export default async function handler(req,res){
  if(req.method!=="POST")return json(res,405,{error:"METHOD_NOT_ALLOWED"});
- const token=String(req.headers.authorization||"").replace(/^Bearer\\s+/i,"");
+ const token=String(req.headers.authorization||"").replace(/^Bearer +/i,"");
  const body=req.body||{};
  const currentPassword=String(body.currentPassword||"");
  const newPassword=String(body.newPassword||"");
