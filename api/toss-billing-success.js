@@ -17,12 +17,12 @@ export default async function handler(req,res){
  const customerKey=String(req.query?.customerKey||"");
  const secret=process.env.TOSS_SECRET_KEY;
  if(!secret||!authKey||authKey.length>300||!/^[a-zA-Z0-9_-]{22,255}$/.test(customerKey))return redirect(res,"/subscribe/fail/?reason=invalid_request");
- let pending;
+ let pending;let billingKey=null;
  try{
   pending=await rpc("tenant_payment_pending_get",{p_customer_key:customerKey});
   if(!pending?.ok)return redirect(res,"/subscribe/fail/?reason="+encodeURIComponent(pending?.error||"pending_not_found"));
   if(pending.status==="completed")return redirect(res,"/subscribe/complete/?accountName="+encodeURIComponent(pending.slug));
-  let billingKey=pending.billingKey;
+  billingKey=pending.billingKey||null;
   if(!billingKey){
    const issued=await tossRequest("/v1/billing/authorizations/issue",secret,{authKey,customerKey});
    billingKey=issued.billingKey;
@@ -50,6 +50,7 @@ export default async function handler(req,res){
  }catch(error){
   const code=String(error.code||error.message||"PAYMENT_FAILED").toLowerCase();
   if(pending?.customerKey&&code!=="tenant_activation_pending"){
+   if(billingKey){try{await tossRequest("/v1/billing/"+encodeURIComponent(billingKey),secret,null,"DELETE");}catch{}}
    try{await rpc("tenant_payment_pending_fail",{p_customer_key:customerKey,p_code:code,p_message:"Toss billing payment failed",p_status:"failed"});}catch{}
   }
   return redirect(res,"/subscribe/fail/?reason="+(code==="tenant_activation_pending"?"activation_pending":"payment_failed"));
