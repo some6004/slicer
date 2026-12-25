@@ -3526,7 +3526,9 @@ document.querySelector('#reset').addEventListener('click', () => {
 
 
 /* IndexedDB autosave: persist geometry, options, quotes and camera state locally. */
-const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = 'current-work-v2', LEGACY_DRAFT_KEY = 'current-work';
+const tenantDraftSlug=location.pathname.split('/').filter(Boolean)[0]||'';
+const tenantDraftKey=/^[a-z0-9]{5,24}$/.test(tenantDraftSlug)&&!['admin','operator','experience','subscribe','community','api','assets','src','public','_next'].includes(tenantDraftSlug)?'current-work-v2-'+tenantDraftSlug:'current-work-v2';
+const DRAFT_DB_NAME = 'slicer-experience-drafts', DRAFT_DB_VERSION = 1, DRAFT_STORE = 'drafts', DRAFT_KEY = tenantDraftKey, LEGACY_DRAFT_KEY = 'current-work';
 let draftSaveTimer = null, draftSaveInProgress = false, draftSaveQueued = false, draftRestoring = false, draftDirty = false;
 if (orbitControls) orbitControls.addEventListener('change', scheduleDraftSave);
 function openDraftDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DRAFT_DB_NAME,DRAFT_DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(DRAFT_STORE))r.result.createObjectStore(DRAFT_STORE);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
