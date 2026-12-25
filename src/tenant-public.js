@@ -31,8 +31,13 @@ if(/^[a-z0-9]{5,24}$/.test(slug)&&!reserved.has(slug)&&location.pathname!="/expe
         machineRate:String(rates.machineRate),setupFee:String(rates.setupFee),supportBaseFee:String(rates.supportBaseFee),
         supportRate:String(rates.supportRate),minimumFee:String(rates.minimumFee)
       }));
+      const rateInputs={ratePLA:rates.PLA,ratePLACF:rates["PLA-CF"],ratePETG:rates.PETG,rateABS:rates.ABS,rateTPU:rates.TPU,machineRate:rates.machineRate,setupFee:rates.setupFee,supportBaseFee:rates.supportBaseFee,supportRate:rates.supportRate,minimumFee:rates.minimumFee};
+      for(const [id,value] of Object.entries(rateInputs)){const input=document.getElementById(id);if(input)input.value=String(value);}
+      for(const [id,value] of Object.entries({ratePLA:rates.PLA,ratePLACF:rates["PLA-CF"],ratePETG:rates.PETG,rateABS:rates.ABS,rateTPU:rates.TPU})){const input=document.getElementById(id);if(input)input.value=String(value);}
+
       const machine=data.machine||{};
       if(machine.profile)localStorage.setItem("slicer.quote.machine.v1",JSON.stringify({machineName:machine.profile}));
+      if(machine.profile){const select=document.querySelector("#machineName");if(select&&[...select.options].some(option=>option.value===machine.profile)){const brand=document.querySelector("#machineBrand");const catalogBrand=[...select.options].find(option=>option.value===machine.profile)?.dataset?.brand;if(brand&&catalogBrand)brand.value=catalogBrand;select.value=machine.profile;select.dispatchEvent(new Event("change",{bubbles:true}));}}
       localStorage.setItem("slicer.quote.theme.v1",settings.theme==="dark"?"dark":"light");
       localStorage.setItem("slicer.quote.theme.locked.v1","true");
       const header=document.querySelector("header.top .brand");
