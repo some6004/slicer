@@ -1938,7 +1938,9 @@ async function prepareStagedModelSplits(ready) {
     for (const geometry of sourceGeometries) {
       const currentModel = checkedModels + 1;
       const detected = await splitConnectedComponents(geometry, (done, total) => {
-        const percent = Math.round(done / Math.max(1, total) * 100);
+        // 두 내부 검사 단계의 진행률을 모델 단위로 합산해 전체 작업에서 한 번만 증가시킨다.
+        const modelProgress = done / Math.max(1, total);
+        const percent = Math.round(((checkedModels + modelProgress) / Math.max(1, totalModelsToCheck)) * 100);
         setImportLoadingMessage('모델 구성 확인 중… 모델 ' + currentModel + '/' + totalModelsToCheck + '개 · ' + percent + '%');
       });
       checkedModels++;
