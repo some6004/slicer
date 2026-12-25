@@ -1850,6 +1850,7 @@ async function createPartsFromGeometries(fileName, sourceGeometries, splitModels
     const part = {
       id: nextPartId++, fileId, fileName, filePartCount, name,
       originalGeometry: sourceGeometry,
+      serverRepairRequested: Boolean(sourceGeometry.userData?.serverRepairRequested),
       // The displayed mesh and base mesh are identical until the first edit.
       baseGeometry: autoGeometry,
       scalePercent: {x:100,y:100,z:100}, uniformScale: true,
@@ -2586,46 +2587,21 @@ function showMeshRepairDialog(entries) {
           updateRunningButton();
 
           try {
-            const result = await repairGeometryWithOrca(entry.geometry, entry.name);
-            const postInspectionStartedAt = performance.now();
-            const remainingStats = result.changed || !entry.stats
-              ? inspectMeshGeometry(result.geometry)
-              : entry.stats;
-            recordDiagnostic('repair-post-inspection-timing', {
-              file: entry.name,
-              changed: result.changed,
-              durationMs: result.changed || !entry.stats ? Math.round(performance.now() - postInspectionStartedAt) : 0,
-              reusedOriginalStats: !result.changed && Boolean(entry.stats)
-            });
-            const hasRemainingIssues = Boolean(
-              remainingStats.holeCount || remainingStats.openBoundaryCount || remainingStats.misorientedFaces ||
-              remainingStats.nonManifoldEdges || remainingStats.degenerateFaces || remainingStats.duplicateFaces ||
-              remainingStats.orientationConflicts
-            );
-            const index = entry.converted.geometries.indexOf(entry.geometry);
-            if (index >= 0) entry.converted.geometries[index] = result.geometry;
-            entry.geometry.dispose?.();
-            entry.geometry = result.geometry;
+            // 선택 모델은 STL을 서버에 한 번 올린 뒤 서버에서 수리하고 바로 슬라이싱한다.
+            // 이 단계에서는 브라우저로 수리 결과 STL을 내려받지 않는다.
+            entry.geometry.userData = { ...(entry.geometry.userData || {}), serverRepairRequested: true };
             entry.repaired = true;
             entry.repairResult = {
               ok: true,
-              partial: hasRemainingIssues,
-              geometry: result.geometry,
-              changed: result.changed,
-              remainingIssues: hasRemainingIssues ? meshIssueSummary(remainingStats) : ''
+              partial: false,
+              geometry: entry.geometry,
+              changed: true,
+              serverPending: true
             };
-            card.card.querySelector('img').src = makeThumbnail(result.geometry);
-            if (hasRemainingIssues) {
-              card.state.textContent = '수리 일부 완료 · 남은 오류: ' + entry.repairResult.remainingIssues;
-              card.state.classList.add('is-partial');
-              card.card.classList.add('is-partial');
-              recordDiagnostic('orca-repair-partial', { file: entry.name, remainingIssues: entry.repairResult.remainingIssues });
-            } else {
-              card.state.textContent = '수리완료';
-              card.state.classList.add('is-success');
-              card.card.classList.add('is-repaired');
-              recordDiagnostic('orca-repair-success', { file: entry.name, changed: result.changed, verification: 'client-topology' });
-            }
+            card.state.textContent = '서버 수리 예약';
+            card.state.classList.add('is-success');
+            card.card.classList.add('is-repaired');
+            recordDiagnostic('server-repair-queued', { file: entry.name, stage: 'quote-slicing' });
           } catch (error) {
             // Repair is optional. Preserve the original geometry when repair fails.
             entry.repairResult = { ok: false, reason: error?.message || String(error), unchanged: true };
@@ -3377,6 +3353,7 @@ async function createQuote() {
                 pathname: uploadedBlob.pathname,
                 profileName: getMachineConfig().profileName,
                 options: partOptions,
+                repair: Boolean(part.serverRepairRequested),
               }),
               cache: 'no-store',
             };
@@ -3390,11 +3367,34 @@ async function createQuote() {
                 profileName: getMachineConfig().profileName,
                 reason: payload.error || 'CLI profile unavailable',
               });
+              let fallbackPathname = uploadedBlob.pathname;
+              if (part.serverRepairRequested) {
+                const repairResponse = await fetch('/api/experience-repair', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + tokenResult.token,
+                  },
+                  body: JSON.stringify({ pathname: fallbackPathname }),
+                  cache: 'no-store',
+                });
+                const repaired = await repairResponse.json().catch(() => ({}));
+                if (!repairResponse.ok || !repaired.ok || repaired.verified !== true || !repaired.pathname) {
+                  throw new Error(repaired.error || '서버 모델 수리에 실패했습니다.');
+                }
+                fallbackPathname = repaired.pathname;
+                recordDiagnostic('server-repair-stored', {
+                  modelIndex: index,
+                  pathname: fallbackPathname,
+                  changed: repaired.changed,
+                  triangles: repaired.triangles,
+                });
+              }
               response = await fetch('/api/experience-slice', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  pathname: uploadedBlob.pathname,
+                  pathname: fallbackPathname,
                   profileName: getMachineConfig().profileName,
                   options: partOptions,
                 }),
