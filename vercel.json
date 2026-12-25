@@ -80,6 +80,18 @@
       "regions": [
         "icn1"
       ]
+    },
+    "api/toss-billing-success.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
+    },
+    "api/toss-renewals.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [
