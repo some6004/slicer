@@ -22,6 +22,7 @@ export default async function handler(req,res){
  const secret=process.env.TOSS_SECRET_KEY;
  if(!secret)return json(res,503,{ok:false,error:"TOSS_NOT_CONFIGURED"});
  try{
+  await rpc("tenant_billing_expire_cancellations",{});
   const due=await rpc("tenant_billing_due_list",{p_limit:50});
   const items=due?.items||[];let paid=0,failed=0;
   for(const item of items){
