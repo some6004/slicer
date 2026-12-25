@@ -1,8 +1,9 @@
 import { rpc, getCookie } from "./_tenant.js";
 function redirect(res,path){res.statusCode=303;res.setHeader("Location",path);return res.end();}
 function basicAuth(secret){return "Basic "+Buffer.from(secret+":").toString("base64");}
-async function tossRequest(path,secret,body,method="POST"){
- const response=await fetch("https://api.tosspayments.com"+path,{method,headers:{Authorization:basicAuth(secret),Accept:"application/json","Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+async function tossRequest(path,secret,body,method="POST",idempotencyKey){
+ const headers={Authorization:basicAuth(secret),Accept:"application/json","Content-Type":"application/json"};if(idempotencyKey)headers["Idempotency-Key"]=idempotencyKey;
+ const response=await fetch("https://api.tosspayments.com"+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.message||data.code||"TOSS_REQUEST_FAILED");error.code=data.code||"TOSS_REQUEST_FAILED";throw error;}
  return data;
@@ -30,7 +31,7 @@ export default async function handler(req,res){
     const payment=await tossRequest("/v1/billing/"+encodeURIComponent(billingKey),secret,{
      customerKey,amount:Number(context.renewalAmount),orderId,
      orderName:"단추연구소 미납 구독료 결제",customerEmail:context.email,customerName:context.companyName,taxFreeAmount:0
-    });
+    },"POST",orderId);
     await rpc("tenant_billing_renewal_success",{
      p_tenant_id:context.tenantId,p_order_id:orderId,
      p_payment_key:payment.paymentKey,p_amount:Number(payment.totalAmount??payment.amount),
