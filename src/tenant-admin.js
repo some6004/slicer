@@ -24,7 +24,7 @@ function fillContext(data){
  const sub=data.subscription||{};
  const statusNames={active:"정상 이용 중",past_due:"자동결제 실패 · 결제수단 확인 필요",cancelled:"해지됨",trial:"체험 중",unpaid:"미결제"};
  $("#billingPlan").textContent=(sub.plan_code||t.plan||"-").toUpperCase();
- $("#billingState").textContent=statusNames[sub.status||t.subscriptionStatus]||sub.status||t.subscriptionStatus||"-";
+ $("#billingState").textContent=sub.cancel_at_period_end?"해지 예약됨":(statusNames[sub.status||t.subscriptionStatus]||sub.status||t.subscriptionStatus||"-");
  $("#billingNextDate").textContent=sub.next_billing_at?new Date(sub.next_billing_at).toLocaleString("ko-KR"):"-";
  $("#billingAmount").textContent=sub.renewal_amount?Number(sub.renewal_amount).toLocaleString("ko-KR")+"원 / 월":"-";
  const card=sub.metadata?.card||{};
