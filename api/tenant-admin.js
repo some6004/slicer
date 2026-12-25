@@ -36,6 +36,10 @@ export default async function handler(req,res){
   if(req.method==="GET"&&action==="quotes")return json(res,200,await rpc("tenant_admin_quotes",{p_token:token,p_limit:100}));
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const body=req.body||{};
+  const accessContext=await rpc("tenant_admin_context",{p_token:token});
+  if(!accessContext?.ok)return json(res,403,accessContext);
+  if(accessContext?.access?.readOnly && !["cancel-subscription"].includes(action))
+   return json(res,403,{ok:false,error:"ADMIN_READ_ONLY"});
   if(action==="settings")return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body.payload||{}}));
   if(action==="pricing")return json(res,200,await rpc("tenant_admin_pricing_update",{p_token:token,p_pricing:body.pricing||[],p_pricing_details:body.details||{}}));
   if(action==="machine")return json(res,200,await rpc("tenant_admin_machine_update",{p_token:token,p_profile:body.profile,p_display_name:body.displayName,p_settings:body.settings||{}}));
