@@ -92,6 +92,12 @@
       "regions": [
         "icn1"
       ]
+    },
+    "api/toss-card-update-success.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [
