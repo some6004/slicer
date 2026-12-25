@@ -1,0 +1,81 @@
+const slug=decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"").toLowerCase();
+const $=s=>document.querySelector(s);
+const loginView=$("#loginView"),app=$("#adminApp");
+$("#loginSlug").value=slug;
+let context=null;
+const call=async(action,method="GET",body)=>{
+ const response=await fetch("/api/tenant-admin?action="+encodeURIComponent(action),{method,headers:method==="GET"?{}:{"Content-Type":"application/json"},...(method==="GET"?{}:{body:JSON.stringify(body||{})})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data?.ok===false)throw new Error(data.error||"요청을 처리하지 못했습니다.");
+ return data;
+};
+function showApp(){loginView.classList.add("hidden");app.classList.remove("hidden");}
+function setTab(name){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+name));}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+function fillContext(data){
+ context=data;
+ const t=data.tenant||{},s=data.settings||{},raw=s.settings||{},pricing=data.pricing||[];
+ $("#companyHeading").textContent=t.companyName||"업체 관리자";$("#accountCaption").textContent=t.slug||slug;
+ $("#companyName").value=t.companyName||s.company_name||"";
+ $("#englishName").value=s.english_name||"";
+ $("#logoUrl").value=s.logo_url||"";
+ $("#theme").value=s.theme||"light";
+ const priceMap=Object.fromEntries(pricing.map(x=>[x.material,x.pricePerGram]));
+ const p=raw.pricing||{};
+ const values={ratePLA:priceMap.PLA??40,ratePETG:priceMap.PETG??45,rateABS:priceMap.ABS??45,ratePLACF:priceMap["PLA-CF"]??120,rateTPU:priceMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
+ Object.entries(values).forEach(([id,v])=>$("#"+id).value=v);
+ $("#machineProfile").value=data.machine?.profile||"Bambu Lab P2S 0.4 nozzle";
+ $("#machineDisplay").value=data.machine?.name||"Bambu Lab P2S";
+}
+async function loadQuotes(){
+ const body=$("#quoteRows");body.innerHTML='<tr><td colspan="6">불러오는 중…</td></tr>';
+ try{
+  const data=await call("quotes");const quotes=data.quotes||[];
+  if(!quotes.length){body.innerHTML='<tr><td colspan="6">아직 접수된 견적이 없습니다.</td></tr>';return;}
+  body.innerHTML=quotes.map(q=>{
+   const date=new Date(q.createdAt).toLocaleString("ko-KR");
+   const statusName={submitted:"접수",reviewing:"검토 중",accepted:"승인",rejected:"거절"}[q.status]||q.status;
+   return '<tr><td>'+date+'</td><td>'+q.quoteNumber+'</td><td>'+q.customerName+'</td><td>'+Number(q.total||0).toLocaleString("ko-KR")+'원</td><td><span class="status">'+statusName+'</span></td><td><select data-quote="'+q.id+'"><option value="submitted" '+(q.status==="submitted"?"selected":"")+'>접수</option><option value="reviewing" '+(q.status==="reviewing"?"selected":"")+'>검토 중</option><option value="accepted" '+(q.status==="accepted"?"selected":"")+'>승인</option><option value="rejected" '+(q.status==="rejected"?"selected":"")+'>거절</option></select></td></tr>';
+  }).join("");
+  body.querySelectorAll("select[data-quote]").forEach(select=>select.addEventListener("change",async()=>{
+   try{await call("quote-status","POST",{quoteId:select.dataset.quote,status:select.value});}catch(e){alert(e.message);await loadQuotes();}
+  }));
+ }catch(e){body.innerHTML='<tr><td colspan="6">'+e.message+'</td></tr>';}
+}
+async function loadContext(){
+ const data=await call("context");fillContext(data);showApp();await loadQuotes();
+}
+$("#loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("#loginError").textContent="";
+ try{await call("login","POST",{slug:$("#loginSlug").value.trim().toLowerCase(),password:$("#loginPassword").value});await loadContext();}
+ catch(error){$("#loginError").textContent=error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호를 확인해 주세요.":error.message;}
+});
+$("#saveBasic").addEventListener("click",async()=>{
+ const status=$("#basicStatus");status.textContent="저장 중…";
+ const previous=context?.settings?.settings||{};
+ try{
+  await call("settings","POST",{payload:{companyName:$("#companyName").value.trim(),englishName:$("#englishName").value.trim(),logoUrl:$("#logoUrl").value.trim(),theme:$("#theme").value,settings:previous}});
+  status.textContent="업체 정보가 저장되었습니다.";await loadContext();
+ }catch(e){status.textContent=e.message;}
+});
+$("#savePricing").addEventListener("click",async()=>{
+ const status=$("#pricingStatus");status.textContent="저장 중…";
+ const values=Object.fromEntries(["ratePLA","ratePETG","rateABS","ratePLACF","rateTPU","machineRate","setupFee","supportBaseFee","supportRate","minimumFee"].map(id=>[id,Math.max(0,Number($("#"+id).value)||0)]));
+ const pricing=[["PLA",values.ratePLA],["PETG",values.ratePETG],["ABS",values.rateABS],["PLA-CF",values.ratePLACF],["TPU",values.rateTPU]].map(([material,pricePerGram])=>({material,pricePerGram,pricePerMinute:0,minimumOrderAmount:0}));
+ const details={machineRate:values.machineRate,setupFee:values.setupFee,supportBaseFee:values.supportBaseFee,supportRate:values.supportRate,minimumFee:values.minimumFee};
+ try{await call("pricing","POST",{pricing,details});status.textContent="견적 단가가 저장되었습니다.";await loadContext();}
+ catch(e){status.textContent=e.message;}
+});
+$("#saveMachine").addEventListener("click",async()=>{
+ const status=$("#machineStatus");status.textContent="저장 중…";
+ try{await call("machine","POST",{profile:$("#machineProfile").value.trim(),displayName:$("#machineDisplay").value.trim(),settings:context?.machine?.settings||{}});status.textContent="장비 설정이 저장되었습니다.";await loadContext();}
+ catch(e){status.textContent=e.message;}
+});
+$("#changePassword").addEventListener("click",async()=>{
+ const status=$("#passwordStatus"),currentPassword=$("#currentPassword").value,newPassword=$("#newPassword").value;
+ if(newPassword.length<10||newPassword!==$("#newPasswordConfirm").value){status.textContent="새 비밀번호는 10자 이상이며 확인 값과 일치해야 합니다.";return;}
+ try{await call("password","POST",{currentPassword,newPassword});status.textContent="비밀번호가 변경되었습니다. 다시 로그인해 주세요.";await call("logout","POST");app.classList.add("hidden");loginView.classList.remove("hidden");}
+ catch(e){status.textContent=e.message;}
+});
+$("#logoutButton").addEventListener("click",async()=>{try{await call("logout","POST");}catch{}location.reload();});
+loadContext().catch(()=>{});
