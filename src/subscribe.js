@@ -52,7 +52,7 @@ signupForm?.addEventListener("submit",async event=>{
   if(!response.ok)throw new Error(result.error||"SIGNUP_FAILED");
   signupForm.innerHTML=`<div class="form-heading"><span>✓</span><div><b>계정 개설이 완료되었습니다.</b><small>결제 없이 기업 전용 페이지가 생성되었습니다.</small></div></div><div class="url-preview"><span class="url-preview-label">자동견적페이지</span><b><a href="${result.quoteUrl}">${location.origin}${result.quoteUrl}</a></b><span class="url-preview-label admin-url-label">관리자페이지</span><small><a href="${result.adminUrl}">${location.origin}${result.adminUrl}</a></small></div><p class="payment-hint">관리자 입장 키는 가입 시 설정한 비밀번호입니다. 안전한 곳에 보관해 주세요.</p>`;
  }catch(error){
-  const messages={ACCOUNT_NAME_TAKEN:"이미 사용 중인 계정명입니다.",INVALID_ACCOUNT_NAME:"계정명은 영문 소문자와 숫자 5~24자로 입력해 주세요.",PASSWORD_LENGTH:"비밀번호는 10자 이상 입력해 주세요.",MAIL_NOT_CONFIGURED:"메일 서비스 설정이 필요합니다.",SIGNUP_NOT_CONFIGURED:"서버 설정이 완료되지 않았습니다."};
+  const messages={ACCOUNT_NAME_TAKEN:"이미 사용 중인 계정명입니다.",INVALID_ACCOUNT_NAME:"계정명은 영문 소문자와 숫자 5~24자로 입력해 주세요.",PASSWORD_LENGTH:"비밀번호는 10자 이상 입력해 주세요.",SIGNUP_RATE_LIMIT:"가입 요청 횟수를 초과했습니다. 한 시간 후 다시 시도해 주세요.",MAIL_NOT_CONFIGURED:"메일 서비스 설정이 필요합니다.",SIGNUP_NOT_CONFIGURED:"서버 설정이 완료되지 않았습니다."};
   if(signupStatus)signupStatus.textContent=messages[error.message]||"계정 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.";
   if(signupButton){signupButton.disabled=false;signupButton.textContent="결제 없이 계정 만들기";}
  }
