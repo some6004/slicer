@@ -244,8 +244,26 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
         }
       }
       $("#customerSearchCount")?.replaceChildren(document.createTextNode("총 "+rows.length+"건"));
-      $(".customer-list-toolbar .sample-caption")?.remove();
-      const panel=$('[data-panel="customers"] .sample-caption');if(panel)panel.textContent="실제 고객이 접수한 견적 내역입니다.";
+      const liveQuoteCard=tbody.closest(".card");
+      const liveQuoteHeading=liveQuoteCard?.querySelector(".card-heading p");
+      if(liveQuoteHeading)liveQuoteHeading.textContent="고객이 접수한 실제 견적입니다. 상세 내용을 확인하고 주문을 확정할 수 있습니다.";
+      const liveQuoteChip=liveQuoteCard?.querySelector(".card-heading .chip");
+      if(liveQuoteChip)liveQuoteChip.textContent="실제 접수 "+rows.length+"건";
+      const liveQuoteNote=liveQuoteCard?.querySelector(".sample-caption");
+      if(liveQuoteNote)liveQuoteNote.textContent="표시된 내역은 해당 사업장 계정에 실제 접수된 견적입니다.";
+      const searchInput=$("#customerSearch");
+      if(searchInput&&!searchInput.dataset.tenantSearchBound){
+        searchInput.dataset.tenantSearchBound="1";
+        searchInput.addEventListener("input",()=>{
+          const query=searchInput.value.trim().toLocaleLowerCase("ko-KR");
+          let visible=0;
+          tbody.querySelectorAll("tr").forEach(row=>{
+            const show=!query||row.textContent.toLocaleLowerCase("ko-KR").includes(query);
+            row.hidden=!show;if(show)visible++;
+          });
+          $("#customerSearchCount")?.replaceChildren(document.createTextNode("검색 결과 "+visible+"건"));
+        });
+      }
       tbody.addEventListener("click",event=>{
         const button=event.target.closest("[data-tenant-quote]");if(!button)return;
         const quote=rows.find(row=>row.id===button.dataset.tenantQuote);if(!quote)return;
