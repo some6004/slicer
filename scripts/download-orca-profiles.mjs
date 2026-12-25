@@ -72,7 +72,7 @@ try {
   const pageResponse = await fetch('https://3d.danchu.me/experience/', { signal: AbortSignal.timeout(30000) });
   if (!pageResponse.ok) throw new Error(`production page HTTP ${pageResponse.status}`);
   const pageHtml = await pageResponse.text();
-  const assetPath = pageHtml.match(/(?:href|src)="([^"]*orca-machine-profiles-[^"]+\\.js)"/)?.[1];
+  const assetPath = pageHtml.match(/(?:href|src)="([^"]*orca-machine-profiles-[^"]+\.js)"/)?.[1];
   if (!assetPath) throw new Error('published Orca profile asset was not found');
   const assetUrl = new URL(assetPath, 'https://3d.danchu.me').toString();
   const assetResponse = await fetch(assetUrl, { signal: AbortSignal.timeout(45000) });
