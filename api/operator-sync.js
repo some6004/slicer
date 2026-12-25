@@ -4,7 +4,7 @@ const PROJECT_ID = "prj_CgIPThllK03HbPlARsdsQnXpB2fE";
 const TEAM_ID = "team_JhwHO0hq9hBosF0c6mDphhlv";
 
 async function authorize(req) {
-  const token = String(req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (!token) return false;
   try {
     await rpc("platform_operator_dashboard", { p_token: token });
