@@ -138,7 +138,7 @@ th{background:#f8f9fc}
  .stat{min-height:104px;padding:14px}
  .stat b{font-size:25px}
 }
-.tab .nav-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sidebar-footer-mark{font-size:0}.sidebar-footer-mark:after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#aaa4ff,#655bdc);box-shadow:11px 0 0 #a5a0f4,0 11px 0 #8c86e9,11px 11px 0 #655bdc;transform:scale(.62);margin:-5px}</style></head>
+.tab .nav-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sidebar-footer-mark{font-size:0}.sidebar-footer-mark:after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#aaa4ff,#655bdc);box-shadow:11px 0 0 #a5a0f4,0 11px 0 #8c86e9,11px 11px 0 #655bdc;transform:scale(.62);margin:-5px}.version-stepper{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.version-stepper>label{display:grid;gap:5px;color:#8790a1;font-size:10px;font-weight:700}.version-stepper input{width:76px;min-height:44px;padding:8px 7px;border:1px solid #dfe3eb;border-radius:9px;background:#fbfcfe;color:#20243a;font:700 18px Inter,'Noto Sans KR',sans-serif;text-align:center;font-variant-numeric:tabular-nums}.version-stepper>span{font-size:21px;color:#8b91a3;padding-top:13px}.version-stepper output{margin-left:8px;padding:10px 13px;border-radius:9px;background:#f0efff;color:#554bc0;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}@media(max-width:560px){.version-stepper{gap:5px}.version-stepper input{width:65px}.version-stepper output{margin-left:0}}</style></head>
 <body><main>
 <header class="operator-header"><div class="header-identity"><img class="header-mark" src="/danchu-mark.svg" alt="단추연구소 로고"><div class="header-brand-copy"><div class="header-wordmark">DANCHU LAB</div><div class="header-product">PLATFORM CONTROL CENTER</div></div><span class="header-divider"></span><div class="header-page-title"><h1>운영 콘솔</h1><p>단추연구소 서비스와 구독 계정을 통합 관리합니다.</p></div></div><div class="header-actions"><span class="system-state"><i></i> SYSTEM ONLINE</span><button id="logout" class="btn hidden">로그아웃 <span aria-hidden="true">↗</span></button></div></header>
 <section id="login" class="panel login"><h2>운영자 인증</h2><p>플랫폼 운영자 키를 입력해 주세요. 이 기기에서 로그인 유지를 선택하면 다음 방문부터 자동으로 접속합니다.</p><form id="loginForm"><label class="field">운영자 키<input id="operatorToken" type="password" required autocomplete="current-password"></label><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:#475467;font-weight:600"><input id="rememberOperator" type="checkbox" style="width:17px;height:17px"> 이 기기에서 로그인 유지</label><button class="btn full" type="submit">인증 및 접속</button><div class="status" id="loginStatus" role="alert"></div></form></section>
@@ -153,7 +153,11 @@ th{background:#f8f9fc}
 <section class="panel"><h2>운영 배포 및 버전 동기화</h2><p>개발 브랜치의 지정 버전을 운영 프로젝트로 배포합니다. 동기화가 완료되면 3d.danchu.me 운영 버전이 변경됩니다.</p>
 <div class="release"><b>Git 자동 배포 보호</b><p>main 브랜치 자동 배포 건너뛰기</p><small>Vercel Project · Ignored Build Step</small></div>
 <div class="release"><b>개발 브랜치</b><p>danchu-dev</p><small>GitHub · some6004/slicer</small></div>
-<label class="field" for="releaseVersion">운영 배포 버전 번호<input id="releaseVersion" type="text" maxlength="32" placeholder="예: 1.0.1" autocomplete="off"></label>
+<div class="field"><span>운영 배포 버전 번호</span><div class="version-stepper" id="releaseVersion" role="group" aria-label="운영 배포 버전 번호">
+<label>메이저<input id="versionMajor" type="number" min="0" max="99" step="1" value="1" inputmode="numeric" aria-label="메이저 버전"></label><span>.</span>
+<label>마이너<input id="versionMinor" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="마이너 버전"></label><span>.</span>
+<label>패치<input id="versionPatch" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="패치 버전"></label>
+<output id="versionPreview">v1.00.00</output></div><small style="color:#8790a1;font-weight:500">각 숫자는 위·아래 버튼으로 0~99 범위에서 변경합니다.</small></div>
 <div class="release"><b>동기화 상태</b><p id="syncStatus" role="status">대기 중</p><small id="syncDetail">개발용 페이지에서 변경 사항을 확인한 뒤 버전 번호를 입력하고 동기화하세요.</small></div>
 <button class="btn" id="syncDevelopment" type="button">개발 버전을 운영에 동기화</button>
 <h3 style="margin:28px 0 8px;font-size:15px">최근 운영 동기화 이력</h3><div id="syncHistory"><p>이력을 불러오는 중…</p></div></section>
@@ -193,10 +197,14 @@ async function loadReleaseHistory(){
  dev.innerHTML=(data.commits||[]).map(item=>'<div class="release"><b>'+esc(item.message||"수정 내용 없음")+'</b><p>'+esc(fmtDate(item.date))+' · '+esc(item.author||"작성자 미상")+'</p><small>'+esc(item.sha||"")+'</small></div>').join("")||'<p>개발 브랜치 수정 이력이 없습니다.</p>';
  }catch(error){dev.innerHTML='<p>개발 수정 이력을 불러오지 못했습니다: '+esc(error.message)+'</p>';}
 }
+const versionParts=["versionMajor","versionMinor","versionPatch"];
+function normalizeVersionPart(input){let value=Number.parseInt(input.value,10);if(!Number.isFinite(value))value=0;value=Math.max(0,Math.min(99,value));input.value=String(value);return value;}
+function updateVersionPreview(){const values=versionParts.map(id=>normalizeVersionPart($("#"+id)));$("#versionPreview").textContent="v"+values[0]+"."+String(values[1]).padStart(2,"0")+"."+String(values[2]).padStart(2,"0");}
+versionParts.forEach(id=>{const input=$("#"+id);input.addEventListener("input",updateVersionPreview);input.addEventListener("change",updateVersionPreview);});
+updateVersionPreview();
 $("#syncDevelopment")?.addEventListener("click",async()=>{
- const button=$("#syncDevelopment"),status=$("#syncStatus"),detail=$("#syncDetail"),version=$("#releaseVersion").value.trim();
- if(!version){status.textContent="버전 번호를 입력해 주세요.";$("#releaseVersion").focus();return;}
- if(!/^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$/.test(version)){status.textContent="버전 번호는 영문·숫자와 . _ - 만 사용할 수 있습니다.";return;}
+ const button=$("#syncDevelopment"),status=$("#syncStatus"),detail=$("#syncDetail");
+ const version="v"+String($("#versionMajor").value).padStart(1,"0")+"."+String($("#versionMinor").value).padStart(2,"0")+"."+String($("#versionPatch").value).padStart(2,"0");
  if(!confirm("danchu-dev의 최신 코드를 버전 "+version+"으로 3d.danchu.me 운영 사이트에 배포할까요?"))return;
  button.disabled=true;button.textContent="운영 배포 요청 중…";status.textContent="배포 요청 중";detail.textContent="개발 브랜치의 최신 커밋으로 운영 배포를 생성하고 있습니다.";
  try{const result=await api("/api/operator-sync",{method:"POST",body:JSON.stringify({action:"start",version})});
