@@ -1,0 +1,158 @@
+const pathParts=location.pathname.split("/").filter(Boolean);
+const tenantSlug=pathParts.length>=2&&pathParts[1]==="admin"?pathParts[0]:"";
+const reserved=new Set(["admin","operator","experience","subscribe","community","api","assets","src","public","_next"]);
+if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
+  const prefix="danchu.tenant."+tenantSlug+".";
+  const get=Storage.prototype.getItem,set=Storage.prototype.setItem,remove=Storage.prototype.removeItem;
+  Storage.prototype.getItem=function(key){return get.call(this,this===window.localStorage?prefix+key:key);};
+  Storage.prototype.setItem=function(key,value){return set.call(this,this===window.localStorage?prefix+key:key,value);};
+  Storage.prototype.removeItem=function(key){return remove.call(this,this===window.localStorage?prefix+key:key);};
+  const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
+  const html=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const money=value=>new Intl.NumberFormat("ko-KR").format(Number(value)||0)+"원";
+  const originalMain=$(".admin-main");
+  const style=document.createElement("style");
+  style.textContent=`
+  #tenantAdminGate{position:fixed;inset:0;z-index:1000000;background:#f4f6f9;display:grid;place-items:center;padding:20px;font-family:Inter,'Noto Sans KR',sans-serif}
+  #tenantAdminGate .gate-card{width:min(440px,100%);background:#fff;border:1px solid #e1e5eb;border-radius:20px;padding:32px;box-shadow:0 18px 60px #13213a12}
+  #tenantAdminGate h1{font-size:24px;margin:10px 0 8px}#tenantAdminGate p{color:#667085;font-size:14px;line-height:1.6}
+  #tenantAdminGate label{display:grid;gap:7px;margin-top:16px;font-size:13px;font-weight:700}
+  #tenantAdminGate input{width:100%;box-sizing:border-box;border:1px solid #d7dce5;border-radius:9px;padding:13px;font:inherit}
+  #tenantAdminGate button{border:0;border-radius:9px;background:#6250c8;color:white;padding:13px 16px;font-weight:800;cursor:pointer}
+  #tenantAdminGate button:disabled{opacity:.55;cursor:wait}
+  #tenantAdminGate .gate-submit{width:100%;margin-top:22px}#tenantAdminGate .gate-error{min-height:20px;color:#b42318}
+  .tenant-admin-session{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;font-size:12px}
+  .tenant-admin-session button{border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+  .tenant-live-status{padding:12px 16px;border-radius:10px;background:#eef8f2;color:#216b42;margin:0 0 16px;font-size:13px}
+  .tenant-live-status.error{background:#fff0ed;color:#a43b2c}
+  `;
+  document.head.append(style);
+  const gate=document.createElement("div");gate.id="tenantAdminGate";
+  gate.innerHTML=`<section class="gate-card"><div style="font-size:12px;letter-spacing:.18em;color:#777;font-weight:800">DANCHU LAB</div><h1>${tenantSlug} 관리자페이지</h1><p>가입 시 설정한 관리자 입장 키를 입력해 주세요.</p><form id="tenantAdminLoginForm"><label>관리자 계정명<input name="accountName" value="${html(tenantSlug)}" readonly></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required minlength="10" autofocus></label><div class="gate-error" id="tenantAdminGateError" role="alert"></div><button class="gate-submit" type="submit">관리자 입장</button></form><p style="margin-bottom:0">계정 접속에 문제가 있으면 단추연구소 고객지원으로 문의해 주세요.</p></section>`;
+  document.body.append(gate);
+  const originalBody=originalMain?.innerHTML||"";
+  if(originalMain)originalMain.hidden=true;
+  const gateError=$("#tenantAdminGateError");
+  let profile=null;
+  const request=async(url,options={})=>{
+    const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})},cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"REQUEST_FAILED");
+    return data;
+  };
+  const toast=message=>{
+    let el=$("#tenantAdminToast");
+    if(!el){el=document.createElement("div");el.id="tenantAdminToast";el.style.cssText="position:fixed;z-index:99999;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:#202633;color:#fff;font-size:13px;box-shadow:0 6px 25px #0003";document.body.append(el);}
+    el.textContent=message;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,2600);
+  };
+  const context=async()=>request("/api/tenant-admin-session");
+  const save=async body=>request("/api/tenant-admin-settings",{method:"POST",body:JSON.stringify(body)});
+  const showProfile=async data=>{
+    profile=data;
+    gate.remove();if(originalMain)originalMain.hidden=false;
+    const tenant=data.tenant||{},settings=data.settings||{},config=settings.settings||{},rates=config.pricing||{};
+    const brand=$(".admin-header .brand");
+    if(brand){const b=brand.querySelector(".brand-copy b"),small=brand.querySelector(".brand-copy small");if(b)b.textContent=tenant.companyName||tenantSlug;if(small)small.textContent=settings.english_name||"";brand.href="/"+tenantSlug+"/admin/";}
+    const link=$(".header-quote-link");if(link)link.href="/"+tenantSlug+"/";
+    const notice=$(".demo-notice");if(notice){notice.innerHTML="<b>기업 관리자페이지</b><span>이 화면에서 변경한 설정과 고객 견적은 해당 사업장 계정에 서버 저장됩니다.</span>";}
+    const communityTab=$('.tab[data-tab="community"]');communityTab?.remove();
+    $('[data-panel="community"]')?.remove();
+    $$(".demo-action").forEach(button=>{button.disabled=true;button.title="결제사 연동 후 활성화됩니다.";});
+    const company=$("#companyName"),english=$("#companyEnglish");
+    if(company){company.value=tenant.companyName||"";$("#companyPreview").textContent=company.value;company.addEventListener("change",saveCompany);}
+    if(english){english.value=settings.english_name||"";$("#englishPreview").textContent=english.value;english.addEventListener("change",saveCompany);}
+    const logo=settings.logo_url||"";
+    if(logo&&logo.startsWith("data:image/")){const img=new Image();img.src=logo;$("#logoPreview").replaceChildren(img);}
+    const logoInput=$("#companyLogo");
+    logoInput?.addEventListener("change",async event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith("image/")||file.size>250000){toast("로고는 이미지 파일 250KB 이하로 선택해 주세요.");return;}
+      const reader=new FileReader();reader.onload=async()=>{try{const result=String(reader.result);await save({companyName:company?.value||tenant.companyName,englishName:english?.value||settings.english_name,logoUrl:result,theme:document.querySelector('input[name="theme"]:checked')?.value||"light",settings:config});const img=new Image();img.src=result;$("#logoPreview").replaceChildren(img);toast("회사 로고를 저장했습니다.");}catch{toast("로고 저장에 실패했습니다.");}};reader.readAsDataURL(file);
+    });
+    $$('input[name="theme"]').forEach(input=>{input.checked=input.value===(settings.theme||"light");input.addEventListener("change",saveCompany);});
+    const mail=$(".email-setting input[type=email]");if(mail)mail.value=tenant.email||"";
+    const plan=$(".plan-summary-main strong");if(plan)plan.textContent=(tenant.plan||"basic").toUpperCase();
+    const price=$(".plan-summary-price b");if(price)price.textContent=tenant.plan==="premium"?"49,000원":tenant.plan==="premium_coupon"?"10,000원":"29,000원";
+    const statusLabel=$(".plan-summary-price span");if(statusLabel)statusLabel.textContent="구독 상태: "+({active:"이용 중",trial:"체험 이용 중",unpaid:"결제 대기",past_due:"결제 확인 필요",cancelled:"해지됨"}[tenant.subscriptionStatus]||tenant.subscriptionStatus);
+    $$(".subscription-actions button").forEach(button=>{button.disabled=true;button.textContent=button.textContent+" (준비 중)";});
+    const pricing=new Map((data.pricing||[]).map(item=>[item.material,item]));
+    const rateFields={ratePLA:"PLA",ratePETG:"PETG",rateABS:"ABS",ratePLACF:"PLA-CF",rateTPU:"TPU"};
+    for(const [id,material] of Object.entries(rateFields)){const row=pricing.get(material);const input=$("#"+id);if(input&&row)input.value=row.pricePerGram;}
+    const cfgRates=config.pricing||{};
+    for(const [id,key] of Object.entries({machineRate:"machineRate",setupFee:"setupFee",supportBaseFee:"supportBaseFee",supportRate:"supportRate",minimumFee:"minimumFee"})){const input=$("#"+id);if(input&&cfgRates[key]!=null)input.value=cfgRates[key];}
+    const machine=data.machine;
+    if(machine?.profile){const select=$("#machineName");if(select&&[...select.options].some(option=>option.value===machine.profile)){select.value=machine.profile;select.dispatchEvent(new Event("change",{bubbles:true}));}}
+    await loadQuotes();
+    const logout=document.createElement("div");logout.className="tenant-admin-session";logout.innerHTML='<span>사업장 관리자</span><button type="button" id="tenantAdminLogout">로그아웃</button>';
+    $(".admin-header")?.append(logout);
+    $("#tenantAdminLogout")?.addEventListener("click",async()=>{try{await fetch("/api/tenant-admin-session",{method:"DELETE"});}finally{location.reload();}});
+    document.addEventListener("click",async event=>{
+      const button=event.target.closest("#saveRates,#saveMachine");
+      if(!button)return;
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      const original=button.textContent;button.disabled=true;button.textContent="저장 중…";
+      try{
+        if(button.id==="saveRates"){
+          const items=Object.entries(rateFields).map(([id,material])=>({material,pricePerGram:Number($("#"+id)?.value||0),pricePerMinute:0,minimumOrderAmount:0}));
+          const pricingDetails={};
+          for(const [id,key] of Object.entries({machineRate:"machineRate",setupFee:"setupFee",supportBaseFee:"supportBaseFee",supportRate:"supportRate",minimumFee:"minimumFee"}))pricingDetails[key]=Number($("#"+id)?.value||0);
+          await save({action:"pricing",pricing:items,pricingDetails});toast("기업별 견적 단가를 서버에 저장했습니다.");
+        }else{
+          const select=$("#machineName"),profile=select?.value||"Bambu Lab P2S 0.4 nozzle";
+          await save({action:"machine",profile,displayName:select?.selectedOptions?.[0]?.textContent||profile,settings:{bedX:Number($("#bedSizeX")?.value||256),bedY:Number($("#bedSizeY")?.value||256),bedZ:Number($("#bedSizeZ")?.value||256),nozzle:Number.parseFloat($("#nozzleDiameter")?.value)||0.4}});
+          toast("기업별 장비 설정을 서버에 저장했습니다.");
+        }
+      }catch(error){toast("저장 실패: "+error.message);}finally{button.disabled=false;button.textContent=original;}
+    },true);
+  };
+  async function saveCompany(){
+    const tenant=profile?.tenant||{},settings=profile?.settings||{};
+    try{
+      const payload={companyName:$("#companyName")?.value.trim()||tenant.companyName,englishName:$("#companyEnglish")?.value.trim()||"",theme:document.querySelector('input[name="theme"]:checked')?.value||"light",logoUrl:settings.logo_url||"",settings:settings.settings||{}};
+      await save(payload);
+      $("#companyPreview").textContent=payload.companyName;$("#englishPreview").textContent=payload.englishName;
+      toast("사업장 기본정보를 서버에 저장했습니다.");
+    }catch{toast("기본정보 저장에 실패했습니다.");}
+  }
+  async function loadQuotes(){
+    try{
+      const data=await request("/api/tenant-quotes?limit=100");
+      const rows=Array.isArray(data.quotes)?data.quotes:[];
+      const tbody=$(".customer-table tbody");
+      if(!tbody)return;
+      tbody.replaceChildren();
+      for(const quote of rows){
+        const tr=document.createElement("tr");tr.className="clickable-row";
+        const date=new Date(quote.createdAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"});
+        tr.innerHTML='<td>'+html(date)+'</td><td><b>'+html(quote.customerName||"")+'</b></td><td class="align-right"><b>'+money(quote.total)+'</b></td><td><button type="button" class="mini-secondary" data-tenant-quote="'+html(quote.id)+'">상세</button></td>';
+        tbody.append(tr);
+      }
+      $("#customerSearchCount")?.replaceChildren(document.createTextNode("총 "+rows.length+"건"));
+      $(".customer-list-toolbar .sample-caption")?.remove();
+      const panel=$('[data-panel="customers"] .sample-caption');if(panel)panel.textContent="실제 고객이 접수한 견적 내역입니다.";
+      tbody.addEventListener("click",event=>{
+        const button=event.target.closest("[data-tenant-quote]");if(!button)return;
+        const quote=rows.find(row=>row.id===button.dataset.tenantQuote);if(!quote)return;
+        const items=(quote.items||[]).map(item=>'<div style="padding:12px 0;border-bottom:1px solid #e5e7eb"><b>'+html(item.fileName)+'</b><small style="display:block;color:#697586">'+html(item.material)+' · '+html(item.quantity)+'개 · '+html(item.x)+' × '+html(item.y)+' × '+html(item.z)+'mm</small><strong>'+money(item.lineTotal)+'</strong></div>').join("");
+        $("#customerModalTitle").textContent=(quote.customerName||"고객")+" 견적 상세";
+        $("#customerDetailContent").innerHTML='<div style="display:grid;gap:8px"><span>접수번호 <b>'+html(quote.quoteNumber)+'</b></span><span>접수일시 <b>'+html(new Date(quote.createdAt).toLocaleString("ko-KR"))+'</b></span><span>이메일 <b>'+html(quote.customerEmail||"-")+'</b></span><span>연락처 <b>'+html(quote.customerPhone||"-")+'</b></span><span>요청사항 <b>'+html(quote.notes||"-")+'</b></span><div>'+items+'</div><div style="text-align:right;font-size:18px;font-weight:800">합계 '+money(quote.total)+'</div></div>';
+        $("#customerModal").hidden=false;
+      },{once:true});
+    }catch(error){toast("견적 목록을 불러오지 못했습니다.");}
+  }
+  $("#tenantAdminLoginForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector("button");
+    button.disabled=true;button.textContent="확인 중…";gateError.textContent="";
+    try{
+      await request("/api/tenant-admin-session",{method:"POST",body:JSON.stringify({accountName:tenantSlug,password:new FormData(form).get("password")})});
+      const data=await context();
+      if(data.ok){await showProfile(data);return;}
+      throw new Error(data.error||"ADMIN_SESSION_EXPIRED");
+    }catch(error){
+      gateError.textContent=error.message==="INVALID_CREDENTIALS"?"계정명 또는 비밀번호가 올바르지 않습니다.":error.message==="TEMPORARY_PASSWORD_EXPIRED"?"임시 비밀번호 유효기간이 지났습니다. 고객지원에 문의해 주세요.":"로그인할 수 없습니다. 입력 내용을 확인해 주세요.";
+      button.disabled=false;button.textContent="관리자 입장";
+    }
+  });
+  // Existing session can be resumed without requiring another password entry.
+  context().then(data=>{if(data.ok)showProfile(data);}).catch(()=>{});
+}
