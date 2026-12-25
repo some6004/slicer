@@ -57,6 +57,12 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
     const notice=$(".demo-notice");if(notice){notice.innerHTML="<b>기업 관리자페이지</b><span>이 화면에서 변경한 설정과 고객 견적은 해당 사업장 계정에 서버 저장됩니다.</span>";}
     const communityTab=$('.tab[data-tab="community"]');communityTab?.remove();
     $('[data-panel="community"]')?.remove();
+    if(tenant.plan!=="premium"){
+      $('.tab[data-tab="documents"]')?.remove();
+      $('[data-panel="documents"]')?.remove();
+    }else{
+      $('[data-panel="documents"] .premium-lock-card')?.remove();
+    }
     $$(".demo-action").forEach(button=>{button.disabled=true;button.title="결제사 연동 후 활성화됩니다.";});
     const company=$("#companyName"),english=$("#companyEnglish");
     if(company){company.value=tenant.companyName||"";$("#companyPreview").textContent=company.value;company.addEventListener("change",saveCompany);}
@@ -137,7 +143,32 @@ if(/^[a-z0-9]{5,24}$/.test(tenantSlug)&&!reserved.has(tenantSlug)){
         $("#customerModalTitle").textContent=(quote.customerName||"고객")+" 견적 상세";
         $("#customerDetailContent").innerHTML='<div style="display:grid;gap:8px"><span>접수번호 <b>'+html(quote.quoteNumber)+'</b></span><span>접수일시 <b>'+html(new Date(quote.createdAt).toLocaleString("ko-KR"))+'</b></span><span>이메일 <b>'+html(quote.customerEmail||"-")+'</b></span><span>연락처 <b>'+html(quote.customerPhone||"-")+'</b></span><span>요청사항 <b>'+html(quote.notes||"-")+'</b></span><div>'+items+'</div><div style="text-align:right;font-size:18px;font-weight:800">합계 '+money(quote.total)+'</div></div>';
         $("#customerModal").hidden=false;
-      },{once:true});
+      });
+      const docTbody=$('[data-panel="documents"] .customer-table tbody');
+      if(docTbody){
+        docTbody.replaceChildren();
+        for(const quote of rows){
+          const tr=document.createElement("tr");
+          tr.innerHTML="<td>"+html(new Date(quote.createdAt).toLocaleDateString("ko-KR"))+"</td><td><b>"+html(quote.customerName||"")+"</b></td><td class='align-right'><b>"+money(quote.total)+"</b></td><td><button type='button' class='mini-primary' data-tenant-document='"+html(quote.id)+"'>견적서 생성</button></td>";
+          docTbody.append(tr);
+        }
+        docTbody.addEventListener("click",event=>{
+          const button=event.target.closest("[data-tenant-document]");if(!button)return;
+          const quote=rows.find(row=>row.id===button.dataset.tenantDocument);if(!quote)return;
+          const items=(quote.items||[]).map((item,index)=>"<tr><td>"+(index+1)+"</td><td><b>"+html(item.fileName)+"</b><br><small>"+html(item.x)+" × "+html(item.y)+" × "+html(item.z)+" mm</small></td><td>"+html(item.quantity)+"</td><td>"+money(item.unitPrice)+"</td><td>"+money(item.lineTotal)+"</td><td>"+html(item.material)+" · "+html(item.color)+"<br>"+html(item.infillPercent)+"% · "+html(item.layerHeight)+"mm</td></tr>").join("");
+          $("#paperCustomer").textContent=quote.customerName||"고객";
+          $("#paperSubtotal").textContent=money(quote.subtotal);
+          $("#paperTax").textContent=money(Math.max(0,Number(quote.total)-Number(quote.subtotal)));
+          $("#paperGrandTotal").textContent=money(quote.total);
+          $("#paperRows").innerHTML=items;
+          $("#documentDate").value=new Date(quote.createdAt).toLocaleDateString("en-CA",{timeZone:"Asia/Seoul"});
+          $("#paperDate").textContent=new Date(quote.createdAt).toLocaleDateString("ko-KR");
+          $("#paperDateLabel").textContent=new Date(quote.createdAt).toLocaleDateString("ko-KR");
+          $("#documentTitle").textContent="견 적 서";
+          $("#quotePreviewModal").hidden=false;
+          window.dispatchEvent(new Event("resize"));
+        });
+      }
     }catch(error){toast("견적 목록을 불러오지 못했습니다.");}
   }
   $("#tenantAdminLoginForm").addEventListener("submit",async event=>{
