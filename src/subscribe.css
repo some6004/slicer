@@ -1,6 +1,6 @@
 .subscribe-page{min-height:100%;background:radial-gradient(circle at 12% 13%,#eee7ff,#f7f5fb 50%,#fff)}
 .subscribe-main{min-height:calc(100dvh - 128px);padding:52px 22px 38px}
-.subscribe-shell{width:min(1100px,100%);margin:0 auto;display:grid;grid-template-columns:.82fr 1.18fr;gap:50px;align-items:center}
+.subscribe-shell{width:min(1100px,100%);margin:0 auto;display:grid;grid-template-columns:.82fr 1.18fr;gap:50px;align-items:start}
 .subscribe-intro{padding:25px 0}.subscribe-intro h1{margin:18px 0 17px;font-size:clamp(36px,4.1vw,56px);line-height:1.2;letter-spacing:-2.2px;font-weight:900}.subscribe-intro h1 em{font-style:normal;color:#7954df}.subscribe-intro>p{color:#777087;font-size:13px;line-height:1.9;word-break:keep-all}
 .url-preview{margin-top:32px;padding:17px 19px;border:1px solid #e1d8f2;border-radius:14px;background:#fff;box-shadow:0 12px 35px #38225e0b;display:flex;flex-direction:column;gap:6px}.url-preview-label{font-size:9px;color:#948aa4;font-weight:800;letter-spacing:1px}.url-preview b{color:#714fc9;font-size:16px}.url-preview small{color:#8d8499;font-size:11px}
 .subscribe-card{padding:29px;border:1px solid #e6e0f1;border-radius:20px;background:#fff;box-shadow:0 20px 65px #38225e12}
