@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from 'node:crypto';
 
 const REPAIR_SECRET = process.env.ORCA_REPAIR_TOKEN_SECRET;
-const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' ? ['https://dev.3d.danchu.me', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])] : [])]);
 
 export const config = { maxDuration: 10 };
 
