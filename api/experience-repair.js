@@ -8,7 +8,7 @@ const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
 const ALLOWED_ORIGIN = 'https://3d.danchu.me';
 const MAX_BYTES = 100 * 1024 * 1024;
 const REPAIR_TIMEOUT_MS = 600000;
-const SANDBOX_TIMEOUT_MS = 720000;
+const SANDBOX_TIMEOUT_MS = 1800000; // One quote batch can process multiple waves of up to five models.
 const ORCA_BIN = '/opt/orca/squashfs-root/AppRun';
 
 export const config = { maxDuration: 800 };
