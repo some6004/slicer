@@ -2758,6 +2758,13 @@ async function applyStagedFiles() {
   stagedApplying = true;
   renderStagedFiles();
   try {
+    // Resolve component arrangement once, before inspecting final geometries.
+    if (ready.some(item => (item.converted || []).some(converted =>
+      !converted.componentsPrepared && (converted.geometries || []).length))) {
+      showImportLoading();
+      try { await prepareStagedModelSplits(ready); }
+      finally { hideImportLoading(); }
+    }
     const repairEntries = await prepareStagedMeshChecks(ready);
     if (repairEntries.length) {
       hideImportLoading();
