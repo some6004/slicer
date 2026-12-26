@@ -1,17 +1,46 @@
 import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
+// Read the version of this successful deployment, never the latest attempted deployment.
+const RELEASE_TEAM_ID="team_JhwHO0hq9hBosF0c6mDphhlv";
+let resolvedReleaseVersion;
+function normalizeReleaseVersion(raw){
+ const m=String(raw||"").trim().match(/^(?:3d-)?v?(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/i);
+ return m?"v"+Number(m[1])+"."+m[2].padStart(2,"0")+"."+m[3].padStart(2,"0"):null;
+}
+async function readReleaseVersion(){
+ if(process.env.VERCEL_ENV==="preview"){
+  const response=await fetch("https://3d.danchu.me/api/tenant-admin?action=release-version",{cache:"no-store",signal:AbortSignal.timeout(5000)});
+  if(!response.ok)throw new Error("PRODUCTION_VERSION_UNAVAILABLE");
+  return normalizeReleaseVersion((await response.json()).version);
+ }
+ if(resolvedReleaseVersion)return resolvedReleaseVersion;
+ const deployment=process.env.VERCEL_DEPLOYMENT_ID||process.env.VERCEL_URL;
+ const token=process.env.VERCEL_TOKEN;
+ if(deployment&&token){
+  try{
+   const response=await fetch("https://api.vercel.com/v13/deployments/"+encodeURIComponent(deployment)+"?teamId="+RELEASE_TEAM_ID,{
+    headers:{Authorization:"Bearer "+token},cache:"no-store",signal:AbortSignal.timeout(5000)
+   });
+   if(response.ok){
+    const data=await response.json();
+    const version=normalizeReleaseVersion(data.meta?.danchuVersion);
+    if(version){resolvedReleaseVersion=version;return version;}
+   }
+  }catch{/* The configured current build version remains the fallback. */}
+ }
+ return normalizeReleaseVersion(process.env.DANCHU_APP_VERSION);
+}
+
 export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
  if(action==="environment"&&req.method==="GET")
   return json(res,200,{ok:true,environment:process.env.VERCEL_ENV==="production"?"production":"preview"});
- if(action==="preview-version"&&req.method==="GET"){
-  if(process.env.VERCEL_ENV!=="preview")return json(res,404,{ok:false,error:"NOT_FOUND"});
+ if((action==="release-version"||action==="preview-version")&&req.method==="GET"){
   res.setHeader("Cache-Control","no-store");
   try{
-   const raw=await rpc("danchu_preview_release_version",{});
-   const parts=String(raw||"").match(/^(?:3d-)?v?(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/i);
-   if(!parts)return json(res,404,{ok:false,error:"VERSION_NOT_FOUND"});
-   return json(res,200,{ok:true,version:"v"+Number(parts[1])+"."+parts[2].padStart(2,"0")+"."+parts[3].padStart(2,"0")});
+   const version=await readReleaseVersion();
+   if(!version)return json(res,503,{ok:false,error:"VERSION_UNAVAILABLE"});
+   return json(res,200,{ok:true,version});
   }catch{return json(res,503,{ok:false,error:"VERSION_UNAVAILABLE"});}
  }
  if(action==="emergency-login"){
