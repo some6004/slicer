@@ -137,6 +137,7 @@ export default async function handler(req, res) {
   const totalStarted = nowMs();
   const timings = {};
   let sandbox;
+  let sharedBatch = false;
   let jobDir;
   let blobUrl;
   let requestId;
@@ -144,6 +145,7 @@ export default async function handler(req, res) {
     verifyRepairToken(req);
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
+    sharedBatch = typeof body?.batchId === 'string' && /^[a-f0-9-]{36}$/i.test(body.batchId);
     const pathname = body?.pathname;
 
     let started = nowMs();
@@ -163,7 +165,7 @@ export default async function handler(req, res) {
     requestId = randomUUID();
     started = nowMs();
     const batchId = body?.batchId;
-    const sharedBatch = typeof batchId === 'string' && /^[a-f0-9-]{36}$/i.test(batchId);
+    sharedBatch = typeof batchId === 'string' && /^[a-f0-9-]{36}$/i.test(batchId);
     const sandboxOptions = {
       teamId: TEAM_ID,
       projectId: PROJECT_ID,
@@ -330,7 +332,7 @@ export default async function handler(req, res) {
       try { await sandbox.runCommand('rm', ['-rf', jobDir], { timeoutMs: 15000 }); }
       catch (error) { console.error('[Vercel repair job cleanup]', error); }
     }
-    if (sandbox && !(typeof body?.batchId === 'string' && /^[a-f0-9-]{36}$/i.test(body.batchId))) {
+    if (sandbox && !sharedBatch) {
       try { await sandbox.stop(); } catch (error) { console.error('[legacy repair Sandbox stop]', error); }
     }
   }
