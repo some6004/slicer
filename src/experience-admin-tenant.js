@@ -3,10 +3,10 @@ import orcaMachineCatalog from "./orca-machine-profiles.json";
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const parts = location.pathname.split("/").filter(Boolean);
-const developmentPreview = location.pathname.startsWith("/dev/admin/")
-  && window.DANCHU_ADMIN_ENV === "preview";
+const developmentAdmin = /^\/dev\/admin(?:\/(?:index\.html)?)?$/.test(location.pathname);
+const developmentPreview = developmentAdmin && window.DANCHU_ADMIN_ENV === "preview";
 const requestedTenant = new URLSearchParams(location.search).get("tenant");
-const slug = developmentPreview
+const slug = developmentAdmin
   ? String(requestedTenant || "saasqa").toLowerCase()
   : decodeURIComponent(parts[0] || "").toLowerCase();
 const money = value => new Intl.NumberFormat("ko-KR").format(Number(value || 0)) + "원";
@@ -47,7 +47,9 @@ async function api(action, method = "GET", body = undefined) {
 }
 
 function showLogin(message = "") {
+  document.documentElement.classList.add("tenant-admin-auth-required");
   auth.hidden = false;
+  $("#tenantAdminLogout").hidden = true;
   authError.textContent = message;
   $("#tenantAdminPassword").value = "";
   main?.classList.add("tenant-admin-locked");
@@ -56,6 +58,7 @@ function showLogin(message = "") {
 
 function showAdmin() {
   auth.hidden = true;
+  document.documentElement.classList.remove("tenant-admin-auth-required");
   main?.classList.remove("tenant-admin-locked");
   $("#tenantAdminLogout").hidden = false;
 }
@@ -554,6 +557,7 @@ async function logout(redirect = true) {
 async function loadContext() {
   const data = await api("context");
   if (!data?.ok) throw new Error(data?.error || "ADMIN_SESSION_EXPIRED");
+  if (String(data.tenant?.slug || "").toLowerCase() !== slug) throw new Error("접속한 업체 계정이 일치하지 않습니다.");
   context = data;
   fillCompany(data);
   fillPricing(data);
@@ -570,6 +574,13 @@ async function start() {
   auth.hidden = false;
   main?.classList.add("tenant-admin-locked");
   $("#tenantAdminSlug").value = slug;
+  $(".admin-header .brand").href = location.pathname + location.search;
+  if (developmentAdmin && !developmentPreview) {
+    showLogin("개발용 관리자 페이지는 개발 미리보기 환경에서 접속해 주세요.");
+    authButton.disabled = true;
+    return;
+  }
+  authButton.disabled = false;
   const notice = $(".demo-notice");
   if (notice) {
     notice.innerHTML = developmentPreview
@@ -609,15 +620,15 @@ async function start() {
       return;
     }
   }
-  try { await loadContext(); }
-  catch (error) { showLogin(error.message === "ADMIN_SESSION_EXPIRED" ? "다시 로그인해 주세요." : "업체 관리자 인증이 필요합니다."); }
+  showLogin();
 }
 
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
+  if (developmentAdmin && !developmentPreview) return;
   authError.textContent = "";authButton.disabled=true;authButton.textContent="로그인 중…";
   try {
-    await api("login","POST",{slug:$("#tenantAdminSlug").value.trim().toLowerCase(),password:$("#tenantAdminPassword").value});
+    await api("login","POST",{slug,password:$("#tenantAdminPassword").value});
     await loadContext();
   } catch (error) { authError.textContent = error.message === "INVALID_CREDENTIALS" ? "계정명 또는 비밀번호가 올바르지 않습니다." : error.message; }
   finally { authButton.disabled=false;authButton.textContent="로그인"; }

@@ -60,8 +60,6 @@ else{
    if(contactNote){contactNote.hidden=count>0;contactNote.textContent=count?"":"등록된 문의 방법이 없습니다. 업체 관리자에게 문의해 주세요.";}
   }
   const introHint=document.querySelector(".intro-hint");if(introHint)introHint.textContent="이 페이지는 "+(tenant.companyName||"업체")+"의 전용 자동견적 페이지입니다.";
-  const adminLink=document.querySelector("#tenantAdminLink");
-  if(adminLink)adminLink.href=devMode?"/dev/admin/?tenant="+encodeURIComponent(slug):"/"+slug+"/admin/";
   const rateMap=Object.fromEntries(pricing.map(row=>[row.material,row.pricePerGram]));
   const p=raw.pricing||{};
   const rates={ratePLA:rateMap.PLA??40,ratePLACF:rateMap["PLA-CF"]??120,ratePETG:rateMap.PETG??45,rateABS:rateMap.ABS??45,rateTPU:rateMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
