@@ -2,6 +2,8 @@ import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
 export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
+ if(action==="environment"&&req.method==="GET")
+  return json(res,200,{ok:true,environment:process.env.VERCEL_ENV==="production"?"production":"preview"});
  if(action==="emergency-login"){
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const token=String(req.body?.token||"");

@@ -1,8 +1,17 @@
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 import { OrcaSlicerEngine } from "./orca-engine.js";
 const adminRouteParts = location.pathname.split("/").filter(Boolean);
-const isDevelopmentAdminPreview = location.pathname.startsWith("/dev/admin/")
-  && location.hostname.includes("slicer-git-danchu-dev");
+const isDevAdminPath = location.pathname.startsWith("/dev/admin/");
+let adminDeploymentEnvironment = "production";
+if (isDevAdminPath) {
+  try {
+    const environmentResponse = await fetch("/api/tenant-admin?action=environment", { cache: "no-store" });
+    const environmentData = await environmentResponse.json();
+    adminDeploymentEnvironment = environmentData.environment === "preview" ? "preview" : "production";
+  } catch {}
+}
+window.DANCHU_ADMIN_ENV = adminDeploymentEnvironment;
+const isDevelopmentAdminPreview = isDevAdminPath && adminDeploymentEnvironment === "preview";
 const isRealTenantAdmin = isDevelopmentAdminPreview || (adminRouteParts.length >= 2
   && adminRouteParts[1] === "admin"
   && !["experience", "dev", "tenant"].includes(adminRouteParts[0]));

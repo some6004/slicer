@@ -1,13 +1,19 @@
 const devMode=location.pathname.startsWith("/dev/quote/");
-const previewDatabaseMode=devMode&&location.hostname.includes("slicer-git-danchu-dev");
+let previewDatabaseMode=false;
 const requestedTenant=new URLSearchParams(location.search).get("tenant");
-const slug=(devMode?(requestedTenant||(previewDatabaseMode?"saasqa":"danchudev")):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")).toLowerCase();
+let slug=(devMode?(requestedTenant||"danchudev"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")).toLowerCase();
 const errorView=(message)=>{
  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif;text-align:center"><div><h1 style="font-size:24px">페이지를 열 수 없습니다.</h1><p style="color:#667085">'+message+'</p><a href="/subscribe/">내 업체 계정 만들기</a></div></main>';
 };
 if(!/^[a-z0-9]{5,24}$/.test(slug)){errorView("주소를 확인해 주세요.");}
 else{
  try{
+  if(devMode){
+   const environmentResponse=await fetch("/api/tenant-admin?action=environment",{cache:"no-store"});
+   const environmentData=await environmentResponse.json().catch(()=>({}));
+   previewDatabaseMode=environmentResponse.ok&&environmentData.environment==="preview";
+   if(previewDatabaseMode&&!requestedTenant)slug="saasqa";
+  }
   const profile=devMode&&!previewDatabaseMode
    ? {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트"},settings:{englishName:"DANCHU LAB",theme:"dark",settings:{pricing:{machineRate:3000,setupFee:1000,supportBaseFee:500,supportRate:20,minimumFee:3000}}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle"}}
    : await (async()=>{const response=await fetch("/api/tenant-profile?slug="+encodeURIComponent(slug),{cache:"no-store"});const data=await response.json();if(!response.ok||!data?.ok)throw new Error("이 업체의 서비스 주소가 아직 활성화되지 않았거나 존재하지 않습니다.");return data;})();

@@ -4,7 +4,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const parts = location.pathname.split("/").filter(Boolean);
 const developmentPreview = location.pathname.startsWith("/dev/admin/")
-  && location.hostname.includes("slicer-git-danchu-dev");
+  && window.DANCHU_ADMIN_ENV === "preview";
 const requestedTenant = new URLSearchParams(location.search).get("tenant");
 const slug = developmentPreview
   ? String(requestedTenant || "saasqa").toLowerCase()
