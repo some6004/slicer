@@ -1992,7 +1992,7 @@ async function prepareStagedModelSplits(ready) {
   }
 }
 
-async function repairGeometryWithOrca(geometry, name) {
+async function repairGeometryWithOrca(geometry, name, batchId) {
   const startedAt = performance.now();
   const phases = {};
   let exported;
@@ -2046,7 +2046,7 @@ async function repairGeometryWithOrca(geometry, name) {
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + token,
       },
-      body: JSON.stringify({ pathname: uploaded.pathname }),
+      body: JSON.stringify({ pathname: uploaded.pathname, ...(batchId ? { batchId } : {}) }),
       cache: 'no-store',
     });
     phases.apiWaitMs = Math.round(performance.now() - phaseAt);
@@ -2108,6 +2108,7 @@ async function repairGeometryWithOrca(geometry, name) {
 
 async function repairStagedModelsWithOrca(ready) {
   const jobs = [];
+  const sandboxBatchId = crypto.randomUUID();
   for (const item of ready) {
     for (const converted of item.converted || []) {
       for (let i = 0; i < (converted.geometries || []).length; i++) {
@@ -2136,7 +2137,7 @@ async function repairStagedModelsWithOrca(ready) {
       active++;
       updateStatus();
       try {
-        const result = await repairGeometryWithOrca(job.geometry, job.name);
+        const result = await repairGeometryWithOrca(job.geometry, job.name, sandboxBatchId);
         const currentIndex = job.converted.geometries.indexOf(job.geometry);
         if (currentIndex >= 0) job.converted.geometries[currentIndex] = result.geometry;
         job.geometry.dispose?.();
@@ -2158,6 +2159,7 @@ async function repairStagedModelsWithOrca(ready) {
     await Promise.all(Array.from({ length: workerCount }, () => worker()));
   } finally {
     status.remove();
+    await closeOrcaBatchSandbox(sandboxBatchId);
   }
 }
 
@@ -3298,7 +3300,7 @@ function calculatePrice(metrics, options, rates) {
   };
 }
 
-async function closeOrcaQuoteSandbox(batchId) {
+async function closeOrcaBatchSandbox(batchId) {
   try {
     const tokenResponse = await fetch('/api/repair-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: location.origin }), cache: 'no-store' });
     const tokenResult = await tokenResponse.json().catch(() => ({}));
@@ -3533,7 +3535,7 @@ async function createQuote() {
     console.error(error);
     setStatus(error?.message || String(error), 'error');
   } finally {
-    await closeOrcaQuoteSandbox(sandboxBatchId);
+    await closeOrcaBatchSandbox(sandboxBatchId);
     hideQuoteLoading();
     busy = false;
     updateQuoteButton();
