@@ -6,7 +6,6 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrcaSlicerEngine } from './orca-engine.js';
 import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
-import { inspectMeshGeometry } from './mesh-repair.js';
 
 const diagnosticMode = new URLSearchParams(location.search).get('diag') === '1';
 const diagnosticEvents = [];
@@ -2202,72 +2201,108 @@ async function inspectGeometryOnServer(geometry, name) {
   return result;
 }
 
+// Inspect complete final geometries locally using the exact same topology algorithm
+// as the server. A worker keeps the renderer responsive; the server is only used
+// for very large meshes or when the worker cannot complete.
+function inspectGeometryInWorker(geometry) {
+  const position = geometry.attributes.position;
+  const triangles = Math.floor((geometry.index?.count || position.count) / 3);
+  if (triangles > 250000) return Promise.reject(new Error('large mesh: use server inspection'));
+  const positions = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    positions[i * 3] = position.getX(i);
+    positions[i * 3 + 1] = position.getY(i);
+    positions[i * 3 + 2] = position.getZ(i);
+  }
+  const indices = geometry.index ? new Uint32Array(geometry.index.array) : null;
+  return new Promise((resolve, reject) => {
+    let worker;
+    let timeout;
+    const finish = (error, result) => {
+      clearTimeout(timeout);
+      worker?.terminate();
+      if (error) reject(error); else resolve(result);
+    };
+    try {
+      worker = new Worker(new URL('./mesh-inspection-worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data }) => data.ok ? finish(null, data) : finish(new Error(data.error));
+      worker.onerror = event => finish(new Error(event.message || 'mesh worker failed'));
+      timeout = setTimeout(() => finish(new Error('mesh worker timeout')), 20000);
+      worker.postMessage({ positions, indices }, indices ? [positions.buffer, indices.buffer] : [positions.buffer]);
+    } catch (error) { finish(error); }
+  });
+}
+
 async function prepareStagedMeshChecks(ready) {
   const repairEntries = [];
   const pendingItems = ready.filter(item => !item.meshPrepared);
   const totalModels = pendingItems.reduce((sum, item) =>
     sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
-  let checkedModels = 0;
   if (totalModels > 0) {
     showImportLoading();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }
-  for (const item of ready) {
-    if (item.meshPrepared) {
-      repairEntries.push(...(item.meshRepairEntries || []));
-      continue;
-    }
-    item.meshPrepared = true;
-    const itemRepairEntries = [];
-    let modelNumber = 0;
-    let inspectionTotalMs = 0;
-    let inspectedModels = 0;
-    let inspectionMaxMs = 0;
-    for (const converted of item.converted || []) {
-      // The split/merge decision is complete; inspect each final model independently.
-      for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
-        const geometry = converted.geometries[geometryIndex];
-        modelNumber++;
-        const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
-        setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 1%');
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        // Send each final model to the server for topology inspection; only a lightweight result returns.
-        try {
+  try {
+    for (const item of ready) {
+      if (item.meshPrepared) {
+        repairEntries.push(...(item.meshRepairEntries || []));
+        continue;
+      }
+      const itemRepairEntries = [];
+      let modelNumber = 0;
+      let inspectionTotalMs = 0;
+      let inspectedModels = 0;
+      let inspectionMaxMs = 0;
+      let serverModels = 0;
+      for (const converted of item.converted || []) {
+        for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
+          const geometry = converted.geometries[geometryIndex];
+          modelNumber++;
+          const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
+          setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 1%');
+          await new Promise(resolve => requestAnimationFrame(resolve));
           const inspectionStartedAt = performance.now();
-          const serverInspection = await inspectGeometryOnServer(geometry, name);
-          const stats = serverInspection.stats;
+          let result, inspectionError;
+          try {
+            try {
+              result = await inspectGeometryInWorker(geometry);
+            } catch (error) {
+              serverModels++;
+              recordDiagnostic('mesh-inspection-server-fallback', { file: name, reason: error.message });
+              result = await inspectGeometryOnServer(geometry, name);
+            }
+            inspectedModels++;
+          } catch (error) {
+            inspectionError = error?.message || String(error);
+          }
           const inspectionMs = Math.round(performance.now() - inspectionStartedAt);
           inspectionTotalMs += inspectionMs;
           inspectionMaxMs = Math.max(inspectionMaxMs, inspectionMs);
-          inspectedModels++;
           itemRepairEntries.push({
-            item, converted, geometry, geometryIndex, stats, needsRepair: Boolean(serverInspection.hasIssues),
-            name, thumbnail: makeThumbnail(geometry)
+            item, converted, geometry, geometryIndex, stats: result?.stats || null,
+            needsRepair: !result || Boolean(result.hasIssues), name, inspectionError
           });
-        } catch (error) {
-          itemRepairEntries.push({
-            item, converted, geometry, geometryIndex, stats: null, needsRepair: true,
-            name, thumbnail: makeThumbnail(geometry),
-            inspectionError: error?.message || String(error)
-          });
+          setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 100%');
+          await new Promise(resolve => requestAnimationFrame(resolve));
         }
-        checkedModels++;
-        setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 100%');
-        await new Promise(resolve => requestAnimationFrame(resolve));
       }
+      recordDiagnostic('mesh-inspection-batch-timings', {
+        file: item.file.name, models: itemRepairEntries.length, inspectedModels,
+        serverModels, totalMs: inspectionTotalMs, maxMs: inspectionMaxMs
+      });
+      item.meshRepairEntries = itemRepairEntries;
+      item.meshPrepared = true;
+      repairEntries.push(...itemRepairEntries);
     }
-    recordDiagnostic('mesh-inspection-batch-timings', {
-      file: item.file.name,
-      models: itemRepairEntries.length,
-      inspectedModels,
-      totalMs: inspectionTotalMs,
-      maxMs: inspectionMaxMs
-    });
-    item.meshRepairEntries = itemRepairEntries;
-    repairEntries.push(...itemRepairEntries);
+    if (!repairEntries.some(entry => entry.needsRepair)) return [];
+    // Render thumbnails only if the repair dialog is actually needed.
+    for (const entry of repairEntries) {
+      if (!entry.thumbnail) entry.thumbnail = makeThumbnail(entry.geometry);
+    }
+    return repairEntries;
+  } finally {
+    hideImportLoading();
   }
-  hideImportLoading();
-  return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
 }
 function showMeshRepairDialog(entries) {
   return new Promise(resolve => {
@@ -3696,7 +3731,17 @@ function connectEngine() {
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
   const appVersion = typeof __DANCHU_APP_VERSION__ !== 'undefined' ? __DANCHU_APP_VERSION__ : '1.00.00';
   const versionLabel = document.getElementById('buildVersion');
-  if (versionLabel) versionLabel.textContent = `v${appVersion}`;
+  if (versionLabel) {
+    versionLabel.textContent = `v${appVersion}`;
+    if (location.pathname.startsWith('/dev/quote/')) {
+      fetch('/api/tenant-admin?action=preview-version', { cache: 'no-store' })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          if (data?.ok && /^v\d{1,2}\.\d{2}\.\d{2}$/.test(data.version)) versionLabel.textContent = data.version;
+        })
+        .catch(() => {});
+    }
+  }
   setEngineStatus('오르카슬라이서 서버 정상', 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();

@@ -4,6 +4,16 @@ export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
  if(action==="environment"&&req.method==="GET")
   return json(res,200,{ok:true,environment:process.env.VERCEL_ENV==="production"?"production":"preview"});
+ if(action==="preview-version"&&req.method==="GET"){
+  if(process.env.VERCEL_ENV!=="preview")return json(res,404,{ok:false,error:"NOT_FOUND"});
+  res.setHeader("Cache-Control","no-store");
+  try{
+   const raw=await rpc("danchu_preview_release_version",{});
+   const parts=String(raw||"").match(/^(?:3d-)?v?(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/i);
+   if(!parts)return json(res,404,{ok:false,error:"VERSION_NOT_FOUND"});
+   return json(res,200,{ok:true,version:"v"+Number(parts[1])+"."+parts[2].padStart(2,"0")+"."+parts[3].padStart(2,"0")});
+  }catch{return json(res,503,{ok:false,error:"VERSION_UNAVAILABLE"});}
+ }
  if(action==="emergency-login"){
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const token=String(req.body?.token||"");
