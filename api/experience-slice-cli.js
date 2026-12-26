@@ -185,6 +185,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
   let sandbox;
+  let sharedBatch = false;
   let jobDir;
   let blobUrl;
   const started = Date.now();
@@ -192,6 +193,7 @@ export default async function handler(req, res) {
     verifyToken(req);
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
+    sharedBatch = typeof body?.batchId === 'string' && /^[a-f0-9-]{36}$/i.test(body.batchId);
     if (body?.shutdown === true) {
       const name = getBatchSandboxName(body?.batchId);
       try {
@@ -389,7 +391,7 @@ export default async function handler(req, res) {
       try { await sandbox.runCommand({ cmd: 'rm', args: ['-rf', jobDir], timeoutMs: 15000 }); }
       catch (error) { console.error('[experience CLI job cleanup]', error); }
     }
-    if (sandbox && !(typeof body?.batchId === 'string' && /^[a-f0-9-]{36}$/i.test(body.batchId))) {
+    if (sandbox && !sharedBatch) {
       try { await sandbox.stop(); } catch (error) { console.error('[legacy CLI Sandbox stop]', error); }
     }
   }
