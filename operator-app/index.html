@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6f8"><title>단추연구소 | 플랫폼 운영자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#182230;font-family:Inter,'Noto Sans KR',sans-serif}main{width:min(1180px,calc(100% - 32px));margin:44px auto}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{font-weight:900;letter-spacing:.08em;font-size:13px;color:#6860b8}h1{font-size:26px;margin:8px 0}p{color:#667085;font-size:13px;line-height:1.6}.panel{background:#fff;border:1px solid #e2e6ed;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 3px 16px #17243a08}.login{width:min(420px,100%);margin:90px auto}.field{display:grid;gap:7px;margin-top:18px;font-size:13px;font-weight:700}.field input,.field select{width:100%;padding:13px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}.btn{border:0;background:#6253bb;color:#fff;padding:12px 18px;border-radius:9px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.6}.full{width:100%;margin-top:20px}.status{min-height:20px;color:#b42318;font-size:13px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.stat{padding:17px;background:#fff;border:1px solid #e4e7ec;border-radius:13px;min-width:0}.stat small{display:block;color:#667085;font-weight:700}.stat b{display:block;font-size:27px;margin-top:8px}.stat em{display:block;font-style:normal;color:#667085;font-size:11px;margin-top:5px}.stat.paid{border-color:#abefc6;background:#f6fef9}.stat.trial{border-color:#fedf89;background:#fffcf5}.stat.wait{border-color:#fecdca;background:#fffbfa}.stat.stopped{border-color:#d0d5dd;background:#f9fafb}.tenant-url{display:block;margin-top:7px;color:#475467;font-size:11px;white-space:normal;overflow-wrap:anywhere}.tenant-kind{display:inline-block;margin-left:5px;padding:3px 7px;border-radius:6px;background:#fff1f3;color:#c01048;font-size:10px;font-weight:800}.state-label{display:inline-block;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:800}.state-paid{background:#dcfae6;color:#067647}.state-trial{background:#fef0c7;color:#93370d}.state-unpaid{background:#fee4e2;color:#b42318}.state-other{background:#eaecf0;color:#344054}.table-note{margin:0 0 12px;padding:11px 13px;border-radius:9px;background:#f2f4f7;color:#475467;font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 10px;border-bottom:1px solid #eaecf0;text-align:left;white-space:nowrap}th{color:#667085;font-weight:700}td select{padding:8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff}td button{padding:8px 11px} .pill{display:inline-block;padding:4px 8px;background:#eef2ff;border-radius:20px;font-size:11px}.release{border-top:1px solid #eee;padding:12px 0}.hidden{display:none!important}@media(max-width:760px){main{margin:24px auto}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}.panel{padding:16px}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 14px;border-bottom:1px solid #e4e7ec;margin-bottom:18px}.tab{border:1px solid #e4e7ec;background:#fff;color:#475467;padding:11px 18px;border-radius:9px;font-weight:800;white-space:nowrap;cursor:pointer}.tab.active{background:#6253bb;color:#fff;border-color:#6253bb}.member-tools{display:grid;grid-template-columns:minmax(180px,1fr) 180px 190px;gap:9px;margin:18px 0}.member-tools input,.member-tools select{min-width:0;padding:11px;border:1px solid #d0d5dd;border-radius:9px;background:#fff;font:inherit}.member-item{border:1px solid #e4e7ec;border-radius:11px;margin:8px 0;background:#fff}.member-summary{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px;align-items:center;gap:12px;padding:15px;cursor:pointer;list-style:none}.member-summary::-webkit-details-marker{display:none}.member-summary:after{content:'＋';color:#667085;position:absolute;right:18px}.member-item[open] .member-summary:after{content:'－'}.member-item{position:relative}.member-account{font-weight:800;overflow-wrap:anywhere}.member-plan,.member-billing{font-size:13px;color:#475467}.member-detail{padding:0 15px 16px;border-top:1px solid #eaecf0;font-size:13px}.member-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}.member-detail a{color:#5145a5;overflow-wrap:anywhere}.member-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.member-edit select{padding:8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff}.member-empty{padding:28px;text-align:center;color:#667085}.member-badge{font-size:10px;background:#fff1f3;color:#c01048;border-radius:5px;padding:3px 6px;margin-left:6px}@media(max-width:760px){.member-tools{grid-template-columns:1fr 1fr}.member-tools input{grid-column:1/-1}.member-summary{grid-template-columns:minmax(0,1fr) 90px 90px;padding:13px 28px 13px 12px;font-size:12px}.member-plan,.member-billing{font-size:11px}.member-detail-grid{grid-template-columns:1fr}.tabs{gap:5px}.tab{padding:10px 12px;font-size:12px}}
+/* Operator workspace refresh */
+:root{color-scheme:light;--op-ink:#172033;--op-muted:#7b8496;--op-line:#e7eaf0;--op-purple:#6558d3;--op-purple-soft:#f0efff;--op-sidebar:#171b2e;--op-sidebar-muted:#a9aec2}
+body{background:#f5f6fa;color:var(--op-ink);font-family:Inter,'Noto Sans KR',sans-serif}
+main{width:min(1480px,calc(100% - 56px));margin:30px auto 56px}
+header{padding:0 2px 22px;margin-bottom:24px;border-bottom:1px solid #e8eaf0;align-items:center}
+.brand{font-size:11px;letter-spacing:.16em;color:#7167cf;font-weight:800}
+h1{font-size:28px;letter-spacing:-.045em;margin:7px 0 3px;font-weight:800;color:#171d31}
+header p{margin:0;font-size:13px;color:#8a91a2}
+#logout{background:#fff;color:#4b5365;border:1px solid #e1e4ec;padding:10px 15px;border-radius:10px}
+#dashboard:not(.hidden){display:grid;grid-template-columns:236px minmax(0,1fr);gap:26px;align-items:start}
+.tabs{grid-column:1;grid-row:1 / span 8;position:sticky;top:18px;display:flex;flex-direction:column;gap:7px;overflow:visible;padding:16px 12px;margin:0;border:1px solid #252b43;border-radius:18px;background:var(--op-sidebar);box-shadow:0 12px 28px #11172a18}
+.tabs:before{content:"WORKSPACE";display:block;color:#858ca7;font-size:10px;font-weight:800;letter-spacing:.17em;padding:5px 12px 12px}
+.tab{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#c4c8d7;padding:13px 14px;border-radius:11px;font-size:13px;font-weight:700;transition:background .16s,color .16s}
+.tab:before{content:"";width:7px;height:7px;border-radius:2px;background:#69718e;box-shadow:0 0 0 4px #ffffff08}
+.tab:hover{background:#ffffff0d;color:#fff}
+.tab.active{background:#6558d3;color:#fff;box-shadow:0 5px 14px #5145a54d}
+.tab.active:before{background:#fff;box-shadow:0 0 0 4px #ffffff20}
+.tab-panel{grid-column:2;min-width:0}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{padding:21px 22px;border:1px solid var(--op-line);border-radius:15px;background:#fff;box-shadow:0 3px 14px #1d27400a;transition:transform .15s,box-shadow .15s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 9px 22px #1d274012}
+.stat small{font-size:12px;color:#7b8496;font-weight:700}
+.stat b{font-size:31px;letter-spacing:-.04em;color:#1b2338;margin-top:11px}
+.stat em{font-size:11px;color:#9aa1af;margin-top:6px}
+.stat.paid{background:linear-gradient(145deg,#fff 55%,#f1fbf5);border-color:#d8f0e1}
+.stat.trial{background:linear-gradient(145deg,#fff 55%,#fff9e9);border-color:#f3e6c5}
+.stat.wait{background:linear-gradient(145deg,#fff 55%,#fff3f1);border-color:#f4ddda}
+.stat.stopped{background:linear-gradient(145deg,#fff 55%,#f5f6f8);border-color:#e4e7ec}
+.panel{padding:26px;border:1px solid var(--op-line);border-radius:17px;margin:0 0 16px;box-shadow:0 4px 18px #1d27400a}
+.panel h2{font-size:17px;letter-spacing:-.025em;margin:0 0 7px;color:#20283c}
+.panel>p{margin:0 0 20px;color:#8790a1}
+.table-note{background:#f6f7fb;border:1px solid #eceef4}
+.member-tools{margin:20px 0 16px;gap:10px}
+.member-tools input,.member-tools select,.field input,.field select{border-color:#e0e4ec;border-radius:10px;background:#fbfcfe}
+.member-tools input:focus,.member-tools select:focus,.field input:focus{outline:3px solid #6558d31c;border-color:#9188e6}
+.member-item{border-color:#e8eaf0;border-radius:13px;box-shadow:0 2px 8px #17243a05;overflow:hidden}
+.member-summary{padding:17px 42px 17px 18px;grid-template-columns:minmax(0,1fr) 130px 120px}
+.member-summary:after{right:18px}
+.member-item[open]{border-color:#c9c4f2;box-shadow:0 5px 18px #6558d312}
+.member-detail{background:#fcfcfe;border-top-color:#eceef4;padding:0 18px 18px}
+.member-detail-grid{gap:14px;padding:17px 0}
+.member-detail-grid>div{line-height:1.7;color:#30394d}
+.member-detail-grid b{font-size:11px;color:#8b93a4}
+.member-edit{padding-top:4px}
+.member-edit label{font-size:12px;font-weight:700;color:#697386}
+.member-edit select{border:1px solid #dfe3eb;border-radius:8px;padding:9px}
+.btn{background:var(--op-purple);border-radius:10px;box-shadow:0 4px 10px #6558d326}
+.btn:hover{background:#5749c3}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid #aaa3f4;outline-offset:2px}
+.release{border-top-color:#eceef4;padding:16px 0}
+.pill{background:#eeedff;color:#5a4fc1;font-weight:800}
+.login{padding:30px;width:min(440px,100%);border-radius:18px;box-shadow:0 14px 45px #1d274014}
+.login h2{font-size:20px}
+.field{gap:8px;color:#384257}
+.field input{padding:14px}
+.full{margin-top:22px}
+@media(max-width:900px){main{width:calc(100% - 32px)}#dashboard:not(.hidden){grid-template-columns:1fr;gap:16px}.tabs{position:relative;top:auto;grid-column:1;grid-row:auto;flex-direction:row;overflow-x:auto;padding:10px;border-radius:14px}.tabs:before{display:none}.tab{width:auto;flex:0 0 auto;padding:11px 13px}.tab-panel{grid-column:1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{width:calc(100% - 24px);margin:18px auto 36px}header{padding-bottom:16px;margin-bottom:16px}h1{font-size:23px}.stats{gap:9px}.stat{padding:15px}.stat b{font-size:26px}.stat em{font-size:10px}.panel{padding:17px;border-radius:14px}.member-tools{grid-template-columns:1fr 1fr}.member-tools input{grid-column:1/-1}.member-summary{grid-template-columns:minmax(0,1fr) 80px 75px;padding:13px 32px 13px 12px}.member-summary:after{right:10px}.member-detail{padding:0 12px 14px}.member-edit{align-items:stretch}.member-edit label{display:grid;gap:5px}.member-edit .btn{align-self:end}}
+
+/* DANCHU LAB · Control Center */
+:root{--op-purple:#635bdb;--op-sidebar:#171b2d;--op-sidebar-muted:#9299b2;--op-ink:#20243a;--op-line:#e8eaf1}
+body{background:#f6f7fb}
+main{width:min(1540px,calc(100% - 64px));margin:26px auto 52px}
+.operator-header{min-height:82px;padding:0 4px 20px;margin:0 0 24px;border-bottom:1px solid #e8eaf1;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.header-identity{display:flex;align-items:center;min-width:0;gap:13px}
+.header-mark{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+.header-brand-copy{display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+.header-wordmark{font-family:Montserrat,Inter,sans-serif;font-size:15px;font-weight:700;letter-spacing:2.1px;color:#34364a}
+.header-product{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#8b91a3}
+.header-divider{height:36px;width:1px;background:#e2e5ed;margin:0 9px}
+.header-page-title{min-width:0}
+.header-page-title h1{font-size:19px;line-height:1.2;letter-spacing:-.04em;margin:0 0 5px;font-weight:800;color:#20243a}
+.header-page-title p{font-size:11px;margin:0;color:#9298a8;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:16px;flex:0 0 auto}
+.system-state{display:inline-flex;align-items:center;gap:7px;color:#647086;font-size:10px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.system-state i{width:7px;height:7px;border-radius:50%;background:#25b77a;box-shadow:0 0 0 4px #25b77a18}
+#logout{background:#fff;border:1px solid #e1e5ee;color:#596174;box-shadow:none;font-size:12px;padding:10px 13px}
+#logout:hover{background:#f8f8fc;border-color:#cfd3e0}
+#dashboard:not(.hidden){grid-template-columns:244px minmax(0,1fr);gap:28px}
+.tabs{top:16px;min-height:calc(100vh - 150px);padding:17px 12px 14px;border:1px solid #252b43;border-radius:18px;background:linear-gradient(165deg,#1d2238 0%,#15192a 75%);box-shadow:0 14px 32px #19213a1c}
+.tabs:before{display:none}
+.sidebar-section-label{padding:7px 13px 10px;color:#7f87a4;font-size:9px;font-weight:800;letter-spacing:.17em}
+.sidebar-bottom-label{margin-top:26px}
+.tab{gap:12px;padding:12px 13px;border-radius:10px;font-size:12px;letter-spacing:-.01em}
+.tab:before{display:none}
+.tab .nav-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#ffffff0a;color:#aeb4c9;font-size:16px;line-height:1;flex:0 0 auto}
+.tab.active{background:linear-gradient(105deg,#655bdc,#7167e7);box-shadow:0 7px 18px #554bd04d}
+.tab.active .nav-icon{background:#ffffff20;color:#fff}
+.sidebar-footer{display:flex;align-items:center;gap:10px;margin:auto 5px 0;padding:17px 8px 3px;border-top:1px solid #ffffff17;color:#fff}
+.sidebar-footer-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#ffffff12;color:#9f9af9;font-size:11px}
+.sidebar-footer b{display:block;font-family:Montserrat,sans-serif;font-size:9px;letter-spacing:1.2px}
+.sidebar-footer small{display:block;margin-top:4px;color:#8f96ad;font-size:9px}
+.tab-panel{min-width:0}
+.stats{gap:14px}
+.stat{position:relative;min-height:122px;padding:20px 21px;border-radius:15px;box-shadow:0 4px 18px #20294308}
+.stat small{font-size:11px;letter-spacing:-.01em}
+.stat b{font-size:30px}
+.panel{border-radius:16px;box-shadow:0 4px 20px #20294308}
+.panel h2{font-size:16px}
+.table-wrap{border:1px solid #edf0f5;border-radius:12px}
+table{font-size:12px}
+th{background:#f8f9fc}
+@media(max-width:900px){
+ main{width:calc(100% - 32px);margin:20px auto 38px}
+ .operator-header{align-items:flex-start;min-height:unset;padding-bottom:16px}
+ #dashboard:not(.hidden){grid-template-columns:1fr;gap:15px}
+ .tabs{min-height:unset;top:auto;display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto;padding:9px;border-radius:13px}
+ .sidebar-section-label,.sidebar-footer{display:none}
+ .tab{flex:0 0 auto;width:auto;padding:9px 12px}
+ .tab .nav-icon{width:22px;height:22px}
+ .tab-panel{grid-column:1}
+}
+@media(max-width:600px){
+ main{width:calc(100% - 24px);margin:14px auto 30px}
+ .operator-header{gap:10px;align-items:center;padding:0 0 14px;margin-bottom:15px}
+ .header-identity{gap:8px;flex-wrap:wrap}
+ .header-mark{width:34px;height:34px}
+ .header-wordmark{font-size:12px;letter-spacing:1.6px}
+ .header-product{font-size:7px;letter-spacing:.9px}
+ .header-divider{height:29px;margin:0 3px}
+ .header-page-title h1{font-size:15px}
+ .header-page-title p{display:none}
+ .header-actions{gap:7px}
+ .system-state{font-size:0;gap:0}
+ .system-state i{width:8px;height:8px}
+ #logout{font-size:10px;padding:8px 9px}
+ .tabs{gap:3px;padding:7px}
+ .tab{font-size:11px;padding:8px 9px;gap:6px}
+ .tab .nav-icon{width:19px;height:19px;font-size:13px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{min-height:104px;padding:14px}
+ .stat b{font-size:25px}
+}
+.tab .nav-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sidebar-footer-mark{font-size:0}.sidebar-footer-mark:after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#aaa4ff,#655bdc);box-shadow:11px 0 0 #a5a0f4,0 11px 0 #8c86e9,11px 11px 0 #655bdc;transform:scale(.62);margin:-5px}.version-stepper{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.version-stepper>label{display:grid;gap:5px;color:#8790a1;font-size:10px;font-weight:700}.version-stepper input{width:76px;min-height:44px;padding:8px 7px;border:1px solid #dfe3eb;border-radius:9px;background:#fbfcfe;color:#20243a;font:700 18px Inter,'Noto Sans KR',sans-serif;text-align:center;font-variant-numeric:tabular-nums}.version-stepper>span{font-size:21px;color:#8b91a3;padding-top:13px}.version-stepper output{margin-left:8px;padding:10px 13px;border-radius:9px;background:#f0efff;color:#554bc0;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}@media(max-width:560px){.version-stepper{gap:5px}.version-stepper input{width:65px}.version-stepper output{margin-left:0}}.history-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 4px}.history-pagination .btn{padding:8px 14px;min-height:36px}.history-page-number{font-size:13px;font-weight:700;color:#667085;min-width:64px;text-align:center}</style></head>
+<body><main>
+<header class="operator-header"><div class="header-identity"><img class="header-mark" src="/danchu-mark.svg" alt="단추연구소 로고"><div class="header-brand-copy"><div class="header-wordmark">DANCHU LAB</div><div class="header-product">PLATFORM CONTROL CENTER</div></div><span class="header-divider"></span><div class="header-page-title"><h1>운영 콘솔</h1><p>단추연구소 서비스와 구독 계정을 통합 관리합니다.</p></div></div><div class="header-actions"><span class="system-state"><i></i> SYSTEM ONLINE</span><button id="logout" class="btn hidden">로그아웃 <span aria-hidden="true">↗</span></button></div></header>
+<section id="login" class="panel login"><h2>운영자 인증</h2><p>플랫폼 운영자 키를 입력해 주세요. 이 기기에서 로그인 유지를 선택하면 다음 방문부터 자동으로 접속합니다.</p><form id="loginForm"><label class="field">운영자 키<input id="operatorToken" type="password" required autocomplete="current-password"></label><label style="display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:#475467;font-weight:600"><input id="rememberOperator" type="checkbox" style="width:17px;height:17px"> 이 기기에서 로그인 유지</label><button class="btn full" type="submit">인증 및 접속</button><div class="status" id="loginStatus" role="alert"></div></form></section>
+<div id="dashboard" class="hidden">
+<nav class="tabs" id="operatorTabs"><div class="sidebar-section-label">WORKSPACE</div><button class="tab active" data-tab="overview"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg></span><span>대시보드</span></button><button class="tab" data-tab="members"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.5 3-5.3 7-5.3s6.4 1.8 7 5.3"/></svg></span><span>회원관리</span></button><button class="tab" data-tab="release"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/><path d="M3 4v5h5"/></svg></span><span>배포·버전관리</span></button><div class="sidebar-section-label sidebar-bottom-label">PREFERENCES</div><button class="tab" data-tab="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.2-2.1 1.2-.9a7 7 0 0 1 0-1.8l-1.2-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h2.4l.2 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.2 2.1-1.2.9a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1) scale(1.08)"/></svg></span><span>운영자 설정</span></button><div class="sidebar-footer"><span class="sidebar-footer-mark">●</span><span><b>DANCHU LAB</b><small>Platform Administration</small></span></div></nav>
+<section class="tab-panel" data-panel="overview"><section class="stats" id="stats"></section><section class="panel"><h2>운영 현황</h2><p>결제 완료 후 발급된 회원 계정 기준입니다.</p></section></section>
+<section class="tab-panel hidden" data-panel="members"><section class="panel"><h2>회원관리</h2><p>계정명을 선택하면 접속 주소와 상세 정보를 확인하고 관리할 수 있습니다.</p><div class="member-tools"><input id="memberSearch" placeholder="계정명·회사명·이메일 검색"><select id="memberFilter"><option value="all">전체 회원</option><option value="paid">유료 이용 중</option><option value="trial">체험 중</option><option value="past_due">자동결제 실패</option><option value="cancelled">해지 회원</option><option value="suspended">이용 정지</option><option value="test">내부 테스트</option></select><select id="memberSort"><option value="name-asc">계정명 오름차순</option><option value="name-desc">계정명 내림차순</option><option value="date-desc">가입일 최신순</option><option value="date-asc">가입일 오래된순</option><option value="billing-asc">매월 결제일 빠른순</option><option value="billing-desc">매월 결제일 늦은순</option></select></div><div id="memberList" class="member-list"></div></section></section>
+<section class="tab-panel hidden" data-panel="release">
+<section class="panel"><h2>개발 페이지</h2><p>운영 서비스와 분리된 개발 브랜치에서 두 페이지를 확인합니다. 개발 미리보기는 내부 테스트 계정(danchuqa26)을 사용하며 실제 견적 제출 및 설정 변경은 차단됩니다.</p>
+<div class="release"><b>고객용 견적 페이지</b><p><a href="https://slicer-git-danchu-dev-some6004.vercel.app/dev/quote/?tenant=danchuqa26" target="_blank" rel="noopener">개발용 견적 페이지 열기 ↗</a></p><small>독립 개발 주소 · /dev/quote/</small></div>
+<div class="release"><b>업체 관리자 페이지</b><p><a href="https://slicer-git-danchu-dev-some6004.vercel.app/dev/admin/?tenant=danchuqa26" target="_blank" rel="noopener">개발용 관리자 페이지 열기 ↗</a></p><small>독립 개발 주소 · /dev/admin/</small></div></section>
+<section class="panel"><h2>운영 배포 및 버전 동기화</h2><p>개발 브랜치의 지정 버전을 운영 프로젝트로 배포합니다. 동기화가 완료되면 3d.danchu.me 운영 버전이 변경됩니다.</p>
+<div class="release"><b>Git 자동 배포 보호</b><p>main 브랜치 자동 배포 건너뛰기</p><small>Vercel Project · Ignored Build Step</small></div>
+<div class="release"><b>개발 브랜치</b><p>danchu-dev</p><small>GitHub · some6004/slicer</small></div>
+<div class="field"><span>운영 배포 버전 번호</span><div class="version-stepper" id="releaseVersion" role="group" aria-label="운영 배포 버전 번호">
+<label>메이저<input id="versionMajor" type="number" min="0" max="99" step="1" value="1" inputmode="numeric" aria-label="메이저 버전"></label><span>.</span>
+<label>마이너<input id="versionMinor" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="마이너 버전"></label><span>.</span>
+<label>패치<input id="versionPatch" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="패치 버전"></label>
+<output id="versionPreview">v1.00.00</output></div><small style="color:#8790a1;font-weight:500">각 숫자는 위·아래 버튼으로 0~99 범위에서 변경합니다.</small></div>
+<div class="release"><b>동기화 상태</b><p id="syncStatus" role="status">대기 중</p><small id="syncDetail">개발용 페이지에서 변경 사항을 확인한 뒤 버전 번호를 입력하고 동기화하세요.</small></div>
+<button class="btn" id="syncDevelopment" type="button">개발 버전을 운영에 동기화</button>
+<h3 style="margin:28px 0 8px;font-size:15px">최근 운영 동기화 이력</h3><div id="syncHistory"><p>이력을 불러오는 중…</p></div></section>
+<section class="panel"><h2>개발 페이지 수정 이력</h2><p>danchu-dev 브랜치에 반영된 커밋을 최신순으로 표시합니다.</p><div id="developmentHistory"><p>이력을 불러오는 중…</p></div></section>
+</section>
+<section class="tab-panel hidden" data-panel="settings"><section class="panel"><h2>운영자 비밀번호 변경</h2><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 교체합니다.</p><form id="passwordForm"><label class="field">현재 비밀번호<input id="currentPassword" type="password" required autocomplete="current-password"></label><label class="field">새 비밀번호<input id="newPassword" type="password" required autocomplete="new-password"></label><label class="field">새 비밀번호 확인<input id="confirmPassword" type="password" required autocomplete="new-password"></label><button class="btn" type="submit">비밀번호 변경</button><div class="status" id="passwordStatus" role="status"></div></form></section></section>
+</div>
+</main>
+<script>
+(()=>{const $=s=>document.querySelector(s);let token="",dashboard=null;const savedTokenKey="danchu_operator_token";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=v=>v?new Date(v).toLocaleString("ko-KR"):"-";
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...(options.headers||{})},cache:"no-store"});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"요청 실패");return data;}
+function render(data){dashboard=data;$("#login").classList.add("hidden");$("#dashboard").classList.remove("hidden");$("#logout").classList.remove("hidden");
+ const tenants=(data.tenants||[]).filter(t=>t.subscriptionStatus!=="unpaid");
+ const counts={total:tenants.length,paid:tenants.filter(t=>t.status==="active"&&t.subscriptionStatus==="active").length,trial:tenants.filter(t=>t.status==="active"&&t.subscriptionStatus==="trial").length,pastDue:tenants.filter(t=>t.subscriptionStatus==="past_due").length,cancelled:tenants.filter(t=>t.subscriptionStatus==="cancelled").length,suspended:tenants.filter(t=>t.status==="suspended").length};
+ $("#stats").innerHTML=[["전체 회원",counts.total,"결제 완료 후 발급된 계정",""],["유료 이용 중",counts.paid,"정상 구독","paid"],["체험 중",counts.trial,"체험 기간","trial"],["자동결제 실패",counts.pastDue,"결제수단 확인 필요","wait"],["해지 회원",counts.cancelled,"해지된 구독 계정","stopped"],["이용 정지",counts.suspended,"관리자 정지 계정","stopped"]].map(([label,value,desc,kind])=>'<div class="stat '+kind+'"><small>'+label+'</small><b>'+value+'</b><em>'+desc+'</em></div>').join("");
+ const testSlugs=["saasqa","qa8f20a3","danchuqa26","danchuqa27","danchuqa28"];
+ const renderMembers=()=>{const q=$("#memberSearch").value.trim().toLowerCase(),filter=$("#memberFilter").value,sort=$("#memberSort").value;
+ let rows=tenants.filter(t=>{const test=testSlugs.includes(t.slug),status=t.subscriptionStatus;const matches=![t.slug,t.companyName,t.email].some(v=>String(v||"").toLowerCase().includes(q));if(matches)return false;if(filter==="paid"&&!(t.status==="active"&&status==="active"))return false;if(filter==="trial"&&status!=="trial")return false;if(filter==="past_due"&&status!=="past_due")return false;if(filter==="cancelled"&&status!=="cancelled")return false;if(filter==="suspended"&&t.status!=="suspended")return false;if(filter==="test"&&!test)return false;return true;});
+ rows.sort((x,y)=>{if(sort==="name-asc")return String(x.slug).localeCompare(String(y.slug));if(sort==="name-desc")return String(y.slug).localeCompare(String(x.slug));if(sort==="date-asc")return new Date(x.createdAt||0)-new Date(y.createdAt||0);if(sort==="billing-asc"||sort==="billing-desc"){const dx=x.currentPeriodStart||x.currentPeriodEnd,dy=y.currentPeriodStart||y.currentPeriodEnd;const ax=dx?new Date(dx).getDate():99,ay=dy?new Date(dy).getDate():99;return (sort==="billing-asc"?ax-ay:ay-ax);}return new Date(y.createdAt||0)-new Date(x.createdAt||0);});
+ $("#memberList").innerHTML=rows.map(t=>{const test=testSlugs.includes(t.slug),billing=t.currentPeriodStart?new Date(t.currentPeriodStart).getDate()+"일":t.currentPeriodEnd?new Date(t.currentPeriodEnd).getDate()+"일":"미설정",plan=({basic:"BASIC",premium:"PREMIUM",premium_coupon:"PREMIUM TRIAL"}[t.plan]||t.plan||"-"),status=({active:"유료 이용 중",trial:"체험 중",past_due:"자동결제 실패",cancelled:"해지"}[t.subscriptionStatus]||t.subscriptionStatus||"-"),quoteUrl=location.origin+"/"+encodeURIComponent(t.slug)+"/",adminUrl=quoteUrl+"admin/";
+ return '<details class="member-item" data-id="'+esc(t.id)+'"><summary class="member-summary"><span class="member-account">'+esc(t.slug)+(test?'<span class="member-badge">내부 테스트</span>':"")+'</span><span class="member-plan">'+esc(plan)+'</span><span class="member-billing">매월 '+esc(billing)+'</span></summary><div class="member-detail"><div class="member-detail-grid"><div><b>회사명</b><br>'+esc(t.companyName||"-")+'</div><div><b>가입 이메일</b><br>'+esc(t.email||"-")+'</div><div><b>견적 페이지</b><br><a href="'+esc(quoteUrl)+'" target="_blank" rel="noopener">'+esc(quoteUrl)+'</a></div><div><b>관리자 페이지</b><br><a href="'+esc(adminUrl)+'" target="_blank" rel="noopener">'+esc(adminUrl)+'</a></div><div><b>가입일</b><br>'+esc(fmtDate(t.createdAt))+'</div><div><b>구독 기간</b><br>'+esc(fmtDate(t.currentPeriodStart))+' ~ '+esc(fmtDate(t.currentPeriodEnd))+'</div><div><b>계정 상태</b><br>'+esc(t.status||"-")+'</div><div><b>구독 상태</b><br>'+esc(status)+'</div></div><div class="member-edit"><label>요금제 <select data-field="plan"><option value="basic" '+(t.plan==="basic"?"selected":"")+'>BASIC</option><option value="premium" '+(t.plan==="premium"?"selected":"")+'>PREMIUM</option><option value="premium_coupon" '+(t.plan==="premium_coupon"?"selected":"")+'>PREMIUM TRIAL</option></select></label><label>계정 <select data-field="status"><option value="active" '+(t.status==="active"?"selected":"")+'>활성</option><option value="suspended" '+(t.status==="suspended"?"selected":"")+'>정지</option></select></label><label>구독 <select data-field="subscriptionStatus">'+["trial","active","past_due","cancelled"].map(v=>'<option value="'+v+'" '+(t.subscriptionStatus===v?"selected":"")+'>'+({trial:"체험 중",active:"유료 구독",past_due:"자동결제 실패",cancelled:"해지"}[v])+'</option>').join("")+'</select></label><button class="btn" data-save>저장</button></div></div></details>';}).join("")||'<div class="member-empty">조건에 맞는 회원이 없습니다.</div>';};
+ renderMembers();["memberSearch","memberFilter","memberSort"].forEach(id=>$("#"+id).addEventListener(id==="memberSearch"?"input":"change",renderMembers));
+}
+async function refresh(){const data=await api("/api/operator-dashboard");render(data);await loadReleaseHistory();}
+async function loginWithToken(value){token=value;await refresh();$("#loginStatus").textContent="";}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const entered=$("#operatorToken").value.trim();const status=$("#loginStatus");status.textContent="인증 중…";try{await loginWithToken(entered);if($("#rememberOperator").checked)localStorage.setItem(savedTokenKey,entered);else localStorage.removeItem(savedTokenKey);}catch(error){token="";localStorage.removeItem(savedTokenKey);status.textContent="운영자 키가 올바르지 않습니다."; }});
+const remembered=localStorage.getItem(savedTokenKey);if(remembered){$("#rememberOperator").checked=true;$("#operatorToken").value=remembered;loginWithToken(remembered).catch(()=>{localStorage.removeItem(savedTokenKey);token="";$("#operatorToken").value="";$("#rememberOperator").checked=false;$("#login").classList.remove("hidden");$("#dashboard").classList.add("hidden");$("#logout").classList.add("hidden");$("#loginStatus").textContent="저장된 인증 정보가 만료되었습니다. 다시 인증해 주세요.";});}
+$("#memberList").addEventListener("click",async e=>{const button=e.target.closest("[data-save]");if(!button)return;e.preventDefault();const row=button.closest(".member-item"),id=row.dataset.id;button.disabled=true;button.textContent="저장…";const value=field=>row.querySelector('[data-field="'+field+'"]').value;try{await api("/api/operator-tenant-update",{method:"POST",body:JSON.stringify({tenantId:id,plan:value("plan"),status:value("status"),subscriptionStatus:value("subscriptionStatus")})});await refresh();}catch(error){alert("저장 실패: "+error.message);}finally{button.disabled=false;button.textContent="저장";}});
+const historyPages={sync:{page:1,hasMore:false,total:0},dev:{page:1,hasMore:false,total:0}};
+function renderHistoryPager(target,key){
+ const state=historyPages[key],pages=[];
+ const last=state.total?Math.ceil(state.total/5):state.page+(state.hasMore?1:0);
+ const first=Math.max(1,state.page-2),end=Math.max(state.page,Math.min(last,state.page+2));
+ for(let n=first;n<=end;n++)pages.push('<button type="button" class="btn '+(n===state.page?'':'secondary')+'" data-history="'+key+'" data-page="'+n+'" '+(n===state.page?'disabled':'')+'>'+n+'</button>');
+ target.insertAdjacentHTML("beforeend",'<div class="history-pagination">'+(state.page>1?'<button type="button" class="btn secondary" data-history="'+key+'" data-page="'+(state.page-1)+'">이전</button>':'')+pages.join("")+(state.hasMore?'<button type="button" class="btn secondary" data-history="'+key+'" data-page="'+(state.page+1)+'">다음</button>':'')+'</div>');
+}
+async function loadHistoryPage(key,page){
+ const target=key==="sync"?$("#syncHistory"):$("#developmentHistory"),state=historyPages[key];
+ target.innerHTML='<p>이력을 불러오는 중…</p>';
+ try{
+  const url=key==="sync"?"/api/operator-sync?action=history&page="+page:"/api/operator-sync?action=dev-history&page="+page;
+  const data=await api(url),items=key==="sync"?(data.deployments||[]):(data.commits||[]);
+  state.page=page;state.hasMore=!!data.hasMore;state.total=Number(data.total||0);
+  target.innerHTML=items.map(item=>key==="sync"
+   ?'<div class="release"><b>'+esc(item.version||"버전 미지정")+'</b> <span class="pill">'+esc(item.state||"-")+'</span><p>'+esc(fmtDate(item.createdAt))+' · '+esc(item.commit||"커밋 정보 없음")+'</p><small>'+esc(item.url||"배포 URL 없음")+'</small></div>'
+   :'<div class="release"><b>'+esc(item.message||"수정 내용 없음")+'</b><p>'+esc(fmtDate(item.date))+' · '+esc(item.author||"작성자 미상")+'</p><small>'+esc(item.sha||"")+'</small></div>').join("")||(page===1?'<p>이력이 없습니다.</p>':'<p>해당 페이지에 이력이 없습니다.</p>');
+  renderHistoryPager(target,key);
+ }catch(error){target.innerHTML='<p>이력을 불러오지 못했습니다: '+esc(error.message)+'</p>';}
+}
+async function loadReleaseHistory(){await Promise.all([loadHistoryPage("sync",1),loadHistoryPage("dev",1)]);}
+document.addEventListener("click",e=>{const button=e.target.closest("[data-history]");if(!button)return;const key=button.dataset.history,page=Number(button.dataset.page);if(page>0)loadHistoryPage(key,page);});
+
+const versionParts=["versionMajor","versionMinor","versionPatch"];
+function normalizeVersionPart(input){let value=Number.parseInt(input.value,10);if(!Number.isFinite(value))value=0;value=Math.max(0,Math.min(99,value));input.value=String(value);return value;}
+function updateVersionPreview(){const values=versionParts.map(id=>normalizeVersionPart($("#"+id)));$("#versionPreview").textContent="v"+values[0]+"."+String(values[1]).padStart(2,"0")+"."+String(values[2]).padStart(2,"0");}
+versionParts.forEach(id=>{const input=$("#"+id);input.addEventListener("input",updateVersionPreview);input.addEventListener("change",updateVersionPreview);});
+updateVersionPreview();
+$("#syncDevelopment")?.addEventListener("click",async()=>{
+ const button=$("#syncDevelopment"),status=$("#syncStatus"),detail=$("#syncDetail");
+ const version="v"+String($("#versionMajor").value).padStart(1,"0")+"."+String($("#versionMinor").value).padStart(2,"0")+"."+String($("#versionPatch").value).padStart(2,"0");
+ if(!confirm("danchu-dev의 최신 코드를 버전 "+version+"으로 3d.danchu.me 운영 사이트에 배포할까요?"))return;
+ button.disabled=true;button.textContent="운영 배포 요청 중…";status.textContent="배포 요청 중";detail.textContent="개발 브랜치의 최신 커밋으로 운영 배포를 생성하고 있습니다.";
+ try{const result=await api("/api/operator-sync",{method:"POST",body:JSON.stringify({action:"start",version})});
+ status.textContent="배포 생성됨";detail.textContent="버전 "+version+" · 배포 ID: "+(result.deploymentId||"-")+" · "+(result.url||"URL 준비 중");await loadReleaseHistory();
+ }catch(error){status.textContent="동기화 실패";detail.textContent=error.message;}
+ finally{button.disabled=false;button.textContent="개발 버전을 운영에 동기화";}
+});
+$("#operatorTabs").addEventListener("click",e=>{const tab=e.target.closest("[data-tab]");if(!tab)return;$("#operatorTabs").querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll("[data-panel]").forEach(x=>x.classList.toggle("hidden",x.dataset.panel!==tab.dataset.tab));});
+$("#passwordForm").addEventListener("submit",async e=>{e.preventDefault();const currentPassword=$("#currentPassword").value;const newPassword=$("#newPassword").value;const confirmPassword=$("#confirmPassword").value;const status=$("#passwordStatus");if(!newPassword){status.textContent="새 비밀번호를 입력하세요.";return;}if(newPassword!==confirmPassword){status.textContent="새 비밀번호가 서로 일치하지 않습니다.";return;}const button=e.submitter;button.disabled=true;status.textContent="변경 중…";try{await api("/api/operator-password-change",{method:"POST",body:JSON.stringify({currentPassword,newPassword})});token=newPassword;$("#currentPassword").value="";$("#newPassword").value="";$("#confirmPassword").value="";status.style.color="#067647";status.textContent="비밀번호가 변경되었습니다. 새 비밀번호로 다시 인증되었습니다.";}catch(error){status.style.color="#b42318";status.textContent=error.message==="CURRENT_PASSWORD_INVALID"?"현재 비밀번호가 올바르지 않습니다.":"비밀번호 변경에 실패했습니다."; }finally{button.disabled=false;}});
+$("#logout").addEventListener("click",()=>{token="";dashboard=null;localStorage.removeItem(savedTokenKey);$("#rememberOperator").checked=false;$("#operatorToken").value="";$("#dashboard").classList.add("hidden");$("#login").classList.remove("hidden");$("#logout").classList.add("hidden");});
+})();
+</script></body></html>
