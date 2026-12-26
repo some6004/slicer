@@ -1,5 +1,5 @@
 const devMode=location.pathname.startsWith("/dev/quote/");
-const slug=(devMode?new URLSearchParams(location.search).get("tenant"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")||"").toLowerCase();
+const slug=(devMode?(new URLSearchParams(location.search).get("tenant")||"danchudev"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")).toLowerCase();
 const errorView=(message)=>{
  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif;text-align:center"><div><h1 style="font-size:24px">페이지를 열 수 없습니다.</h1><p style="color:#667085">'+message+'</p><a href="/subscribe/">내 업체 계정 만들기</a></div></main>';
 };

@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
+import { execFileSync } from "node:child_process";
+import packageJson from "./package.json" with { type: "json" };
 
-const appVersion = (process.env.DANCHU_APP_VERSION || "1.00.00").replace(/^v/i, "");
+const commitId = process.env.VERCEL_GIT_COMMIT_SHA || (() => { try { return execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { return "local"; } })();
+const appVersion = (process.env.DANCHU_APP_VERSION || `${packageJson.version}+${commitId.slice(0, 7)}`).replace(/^v/i, "");
 import { fileURLToPath, URL } from "node:url";
 export default defineConfig({define:{__DANCHU_APP_VERSION__:JSON.stringify(appVersion)},build:{rollupOptions:{input:{
 main:fileURLToPath(new URL("./index.html",import.meta.url)),
