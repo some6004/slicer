@@ -2295,10 +2295,6 @@ async function prepareStagedMeshChecks(ready) {
       repairEntries.push(...itemRepairEntries);
     }
     if (!repairEntries.some(entry => entry.needsRepair)) return [];
-    // Render thumbnails only if the repair dialog is actually needed.
-    for (const entry of repairEntries) {
-      if (!entry.thumbnail) entry.thumbnail = makeThumbnail(entry.geometry);
-    }
     return repairEntries;
   } finally {
     hideImportLoading();
@@ -2485,7 +2481,7 @@ function showMeshRepairDialog(entries) {
 
       const thumb = document.createElement('img');
       thumb.className = 'mesh-repair-thumb';
-      thumb.src = entry.thumbnail;
+      if (entry.thumbnail) thumb.src = entry.thumbnail;
       thumb.alt = '메쉬 검사 대상 모델 미리보기';
 
       const body = document.createElement('div');
@@ -2565,7 +2561,7 @@ function showMeshRepairDialog(entries) {
         }
       });
 
-      cards.set(entry, { card, state, toggle, remove });
+      cards.set(entry, { card, state, toggle, remove, thumb });
     }
 
     const syncBulkSelection = selected => {
@@ -2589,6 +2585,20 @@ function showMeshRepairDialog(entries) {
     overlay.append(dialog);
     document.body.append(overlay);
     document.body.classList.add('mesh-repair-open');
+    // Paint the dialog before generating thumbnails, prioritizing defective models.
+    const thumbnailQueue = [...entries].sort((a, b) => Number(b.needsRepair) - Number(a.needsRepair));
+    const renderNextThumbnail = () => {
+      if (!overlay.isConnected) return;
+      const entry = thumbnailQueue.shift();
+      if (!entry) return;
+      const target = cards.get(entry);
+      if (target?.card.isConnected && entries.includes(entry) && !entry.thumbnail) {
+        try { entry.thumbnail = makeThumbnail(entry.geometry); target.thumb.src = entry.thumbnail; }
+        catch (error) { recordDiagnostic('repair-thumbnail-failed', { file: entry.name, message: String(error) }); }
+      }
+      requestAnimationFrame(renderNextThumbnail);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(renderNextThumbnail));
 
     let settled = false;
     const finish = result => {
