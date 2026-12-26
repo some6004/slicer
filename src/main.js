@@ -3695,9 +3695,9 @@ function connectEngine() {
   engineReady = true;
   session = null;
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
-  const buildVersion = typeof __DANCHU_BUILD_VERSION__ !== 'undefined' ? __DANCHU_BUILD_VERSION__ : 'local';
+  const appVersion = typeof __DANCHU_APP_VERSION__ !== 'undefined' ? __DANCHU_APP_VERSION__ : '1.00.00';
   const versionLabel = document.getElementById('buildVersion');
-  if (versionLabel) versionLabel.textContent = `v${buildVersion}`;
+  if (versionLabel) versionLabel.textContent = `v${appVersion}`;
   setEngineStatus('오르카슬라이서 서버 정상', 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();
