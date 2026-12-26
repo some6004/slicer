@@ -162,12 +162,19 @@ export default async function handler(req, res) {
 
     requestId = randomUUID();
     started = nowMs();
-    sandbox = await Sandbox.create({
+    const batchId = body?.batchId;
+    if (typeof batchId !== 'string' || !/^[a-f0-9-]{36}$/i.test(batchId)) {
+      throw Object.assign(new Error('수리 작업 식별자가 올바르지 않습니다.'), { statusCode: 400 });
+    }
+    // Reuse the quote's named sandbox so repair fallback and CLI slicing do
+    // not allocate separate microVMs for every individual model.
+    sandbox = await Sandbox.getOrCreate({
+      name: 'danchu-quote-' + batchId.replace(/-/g, '').toLowerCase(),
       teamId: TEAM_ID,
       projectId: PROJECT_ID,
       token: oidcToken,
       source: { type: 'snapshot', snapshotId },
-      resources: { vcpus: 2 },
+      resources: { vcpus: 4 },
       region: 'icn1',
       timeout: SANDBOX_TIMEOUT_MS,
       persistent: false,
@@ -321,9 +328,9 @@ export default async function handler(req, res) {
       try { await deleteBlob(blobUrl); }
       catch (error) { console.error('[Vercel repair Blob cleanup]', error); }
     }
-    if (sandbox) {
-      try { if (jobDir) await sandbox.runCommand('rm', ['-rf', jobDir], { timeoutMs: 15000 }); } catch {}
-      try { await sandbox.stop(); } catch (error) { console.error('[Vercel Sandbox stop]', error); }
+    if (sandbox && jobDir) {
+      try { await sandbox.runCommand('rm', ['-rf', jobDir], { timeoutMs: 15000 }); }
+      catch (error) { console.error('[Vercel repair job cleanup]', error); }
     }
   }
 }
