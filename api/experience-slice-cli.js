@@ -7,7 +7,7 @@ const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
 const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...(process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]);
 const MAX_BYTES = 100 * 1024 * 1024;
-const SANDBOX_TIMEOUT_MS = 720000;
+const SANDBOX_TIMEOUT_MS = 1800000; // One quote batch can process multiple waves of up to five models.
 const ORCA_APP = '/opt/orca/squashfs-root/AppRun';
 
 export const config = { maxDuration: 800 };
