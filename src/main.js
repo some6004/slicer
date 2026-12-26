@@ -3542,7 +3542,7 @@ function deserializeGeometry(d){const g=new THREE.BufferGeometry();for(const [na
 function collectDraftSnapshot(){
  const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input,#machineName,#bedSizeX,#bedSizeY,#bedSizeZ,#nozzleDiameter').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
  const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:(p.orientationMode||'auto')==='auto'?null:serializeGeometry(p.baseGeometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null,sliceCacheKey:p.sliceCacheKey||null,sliceMetrics:p.sliceMetrics?{...p.sliceMetrics}:null}));
- return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'dark'};
+ return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'light'};
 }
 async function saveDraftNow(){
  if(draftRestoring||!engineReady||busy){if(busy)draftSaveQueued=true;return;}if(!parts.length&&!draftDirty)return;if(draftSaveInProgress){draftSaveQueued=true;return;}
@@ -3568,7 +3568,7 @@ function restoreDraftSnapshot(snap){
    activePartId=snap.activePartId??parts[0]?.id??null;sourceFileCount=snap.sourceFileCount||0;nextPartId=snap.nextPartId||parts.reduce((n,p)=>Math.max(n,p.id),0)+1;quoteOptionsKey=snap.quoteOptionsKey||'';
    renderQuoteList();updateFileMeta();renderActivePart();
    if(snap.camera&&camera&&orbitControls){camera.position.fromArray(snap.camera.position);camera.quaternion.fromArray(snap.camera.quaternion);camera.zoom=snap.camera.zoom||1;camera.updateProjectionMatrix();orbitControls.target.fromArray(snap.camera.target);orbitControls.update();}
-   document.querySelector('#quoteTimestamp').textContent=snap.quoteTimestamp||'';applyTheme(snap.theme||'dark');if(scene)scene.background=new THREE.Color((snap.theme||'dark')==='light'?'#e5e7eb':'#111827');
+   document.querySelector('#quoteTimestamp').textContent=snap.quoteTimestamp||'';applyTheme(snap.theme||'light');if(scene)scene.background=new THREE.Color((snap.theme||'light')==='light'?'#e5e7eb':'#111827');
    renderQuoteList();updateQuoteButton();draftDirty=true;updateDraftStatus('임시 저장 · '+new Date(snap.savedAt).toLocaleString('ko-KR'),snap.savedAt);setStatus('임시 저장된 작업을 불러왔습니다.','success');
   }finally{draftRestoring=false;}
  }
@@ -3671,7 +3671,8 @@ function connectEngine() {
   engineReady = true;
   session = null;
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
-  setEngineStatus('오르카슬라이서 서버 정상 · 자동견적 빌드번호 v1.00.00', 'ready');
+  const buildVersion = typeof __DANCHU_BUILD_VERSION__ !== 'undefined' ? __DANCHU_BUILD_VERSION__ : 'local';
+   setEngineStatus(`오르카슬라이서 서버 정상 · 자동견적 빌드번호 v${buildVersion}`, 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();
   handleDraftOnReady();
