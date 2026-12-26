@@ -1,6 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const PREVIEW_ORIGINS = process.env.VERCEL_ENV === 'preview'
+  ? ['https://slicer-git-danchu-dev-some6004.vercel.app', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]
+  : [];
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...PREVIEW_ORIGINS]);
 
 function verifyToken(req) {
   const secret = process.env.ORCA_REPAIR_TOKEN_SECRET;
@@ -18,7 +21,7 @@ function verifyToken(req) {
   }
   const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
   const now = Math.floor(Date.now() / 1000);
-  if (!claims || claims.exp <= now || claims.iat > now + 30 || claims.origin !== ALLOWED_ORIGIN) {
+  if (!claims || claims.exp <= now || claims.iat > now + 30 || !ALLOWED_ORIGINS.has(claims.origin)) {
     throw Object.assign(new Error('수리 인증이 만료되었거나 유효하지 않습니다.'), { statusCode: 401 });
   }
 }
@@ -26,7 +29,7 @@ function verifyToken(req) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  if (req.headers.origin && req.headers.origin !== ALLOWED_ORIGIN) {
+  if (req.headers.origin && !ALLOWED_ORIGINS.has(req.headers.origin)) {
     return res.status(403).json({ error: '허용되지 않은 사이트입니다.' });
   }
   try {
