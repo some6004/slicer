@@ -154,6 +154,34 @@
   ],
   "rewrites": [
     {
+      "source": "/operator",
+      "destination": "https://danchu-operator.vercel.app/"
+    },
+    {
+      "source": "/operator/",
+      "destination": "https://danchu-operator.vercel.app/"
+    },
+    {
+      "source": "/api/operator-dashboard",
+      "destination": "https://danchu-operator.vercel.app/api/operator-dashboard"
+    },
+    {
+      "source": "/api/operator-password-change",
+      "destination": "https://danchu-operator.vercel.app/api/operator-password-change"
+    },
+    {
+      "source": "/api/operator-sync",
+      "destination": "https://danchu-operator.vercel.app/api/operator-sync"
+    },
+    {
+      "source": "/api/operator-tenant-update",
+      "destination": "https://danchu-operator.vercel.app/api/operator-tenant-update"
+    },
+    {
+      "source": "/danchu-mark.svg",
+      "destination": "https://danchu-operator.vercel.app/danchu-mark.svg"
+    },
+    {
       "source": "/:slug((?!admin|operator|experience|subscribe|community|api|assets|src|public|_next|tenant|complete|fail)[a-z0-9]{5,24})/admin/",
       "destination": "/tenant/admin/index.html"
     },
