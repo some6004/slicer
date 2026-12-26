@@ -251,7 +251,7 @@ function setStatus(message, kind = '') {
 function setEngineStatus(message, kind = '') {
   const el = document.getElementById('engineStatus');
   if (!el) return;
-  const label = el.querySelector('span:last-child');
+  const label = el.querySelector('.engine-status-label');
   if (label) label.textContent = message;
   el.classList.toggle('is-ready', kind === 'ready');
   el.classList.toggle('is-error', kind === 'error');
@@ -3696,7 +3696,9 @@ function connectEngine() {
   session = null;
   recordDiagnostic('server-slicing-ready', { endpoint: '/api/experience-slice' });
   const buildVersion = typeof __DANCHU_BUILD_VERSION__ !== 'undefined' ? __DANCHU_BUILD_VERSION__ : 'local';
-   setEngineStatus(`오르카슬라이서 서버 정상 · 자동견적 빌드번호 v${buildVersion}`, 'ready');
+  const versionLabel = document.getElementById('buildVersion');
+  if (versionLabel) versionLabel.textContent = `v${buildVersion}`;
+  setEngineStatus('오르카슬라이서 서버 정상', 'ready');
   setStatus('모델링 파일을 추가하고 서버에서 견적을 확인할 수 있습니다.');
   updateQuoteButton();
   handleDraftOnReady();
