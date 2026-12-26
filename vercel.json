@@ -140,6 +140,12 @@
       "regions": [
         "icn1"
       ]
+    },
+    "api/operator-emergency-session.js": {
+      "maxDuration": 15,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [

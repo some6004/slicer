@@ -1,5 +1,17 @@
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 import { OrcaSlicerEngine } from "./orca-engine.js";
+const adminRouteParts = location.pathname.split("/").filter(Boolean);
+const isRealTenantAdmin = adminRouteParts.length >= 2 && adminRouteParts[1] === "admin"
+  && !["experience", "dev", "tenant"].includes(adminRouteParts[0]);
+if (isRealTenantAdmin) {
+  import("./experience-admin-tenant.js");
+} else {
+  if (location.pathname.startsWith("/dev/admin/")) {
+    const quoteLink = document.querySelector("#headerQuoteLink");
+    if (quoteLink) quoteLink.href = "/dev/quote/?tenant=danchuqa26";
+    const notice = document.querySelector(".demo-notice");
+    if (notice) notice.innerHTML = "<b>개발 환경</b><span>개발 테스트 데이터와 개발용 견적 페이지를 사용합니다.</span>";
+  }
 const tabInfo={settings:["기본설정","사업장 정보와 관리자 계정, 구독 상태를 확인하고 설정합니다."],customers:["고객관리","문의 접수 방법을 설정하고 고객이 보낸 견적 내역을 확인합니다."],rates:["견적단가설정","재료비와 작업·장비 비용 등 견적 산출 기준을 확인합니다."],machine:["장비설정","사용 장비의 프로파일과 출력 베드 크기를 확인합니다."],documents:["견적서","프리미엄 전용 문서 생성과 견적서 양식을 미리 확인합니다."],community:["게시판","관리자 게시판과 업계 커뮤니티에서 의견을 공유합니다."]};
 const thumbs={holder:`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 20h80v13H20zM27 33v39h12V33m42 0v39h12V33M18 72h84v7H18z" fill="#8ca6ad" stroke="#45616a" stroke-width="3" stroke-linejoin="round"/><path d="M38 20v-8h44v8" fill="none" stroke="#45616a" stroke-width="3" stroke-linecap="round"/></svg>`,clip:`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M35 18c-15 0-23 12-23 27s8 27 23 27h12V58H35c-7 0-10-5-10-13s3-13 10-13h50c7 0 10 5 10 13s-3 13-10 13H73v14h12c15 0 23-12 23-27s-8-27-23-27z" fill="#6f9f91" stroke="#365e53" stroke-width="3"/><path d="M48 18v54m25-54v54" stroke="#365e53" stroke-width="3"/></svg>`,robot:`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M43 15h34v10H43zM32 28h56v37H32z" rx="8" fill="#a7aeb8" stroke="#596675" stroke-width="3"/><rect x="43" y="39" width="10" height="8" rx="3" fill="#3c6570"/><rect x="67" y="39" width="10" height="8" rx="3" fill="#3c6570"/><path d="M47 55h26M43 65v13m34-13v13M32 39H20v18h12m56-18h12v18H88" fill="none" stroke="#596675" stroke-width="5" stroke-linecap="round"/></svg>`};
 const customers=[
@@ -238,3 +250,5 @@ contactSettingsToggle?.addEventListener("click", () => {
   contactSettingsToggle.closest(".contact-settings-card")?.classList.toggle("is-collapsed", !expanded);
   contactSettingsContent.hidden = !expanded;
 });
+
+}

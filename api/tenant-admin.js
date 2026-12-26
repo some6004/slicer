@@ -2,6 +2,19 @@ import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
 export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
+ if(action==="emergency-login"){
+  if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
+  const token=String(req.body?.token||"");
+  if(!/^[a-f0-9]{64}$/i.test(token))return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});
+  try{
+   const context=await rpc("tenant_admin_context",{p_token:token});
+   if(!context?.ok)return json(res,401,context);
+   const expiresAt=context?.access?.emergencySessionExpiresAt;
+   const maxAge=expiresAt?Math.max(60,Math.min(7200,Math.floor((new Date(expiresAt).getTime()-Date.now())/1000))):3600;
+   setSession(res,token,maxAge);
+   return json(res,200,{ok:true,tenant:context.tenant,access:context.access});
+  }catch{return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});}
+ }
  if(action==="login"){
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const slug=String(req.body?.slug||"").toLowerCase(),password=String(req.body?.password||"");
@@ -21,6 +34,8 @@ export default async function handler(req,res){
    const result=await rpc("tenant_admin_logout",{p_token:token});clearCookie(res,"danchu_tenant_admin");return json(res,200,result);
   }
   if(req.method==="GET"&&action==="billing-auth"){
+   const access=await rpc("tenant_admin_context",{p_token:token});
+   if(access?.access?.isEmergencySession)return json(res,403,{ok:false,error:"ADMIN_EMERGENCY_RESTRICTED"});
    const clientKey=process.env.TOSS_CLIENT_KEY||"",secretKey=process.env.TOSS_SECRET_KEY||"";
    const matching=(clientKey.startsWith("test_ck")&&secretKey.startsWith("test_sk"))||(clientKey.startsWith("live_ck")&&secretKey.startsWith("live_sk"));
    if(!matching)return json(res,503,{ok:false,error:"TOSS_NOT_CONFIGURED"});
@@ -38,6 +53,8 @@ export default async function handler(req,res){
   const body=req.body||{};
   const accessContext=await rpc("tenant_admin_context",{p_token:token});
   if(!accessContext?.ok)return json(res,403,accessContext);
+  if(accessContext?.access?.isEmergencySession && ["password","cancel-subscription"].includes(action))
+   return json(res,403,{ok:false,error:"ADMIN_EMERGENCY_RESTRICTED"});
   if(accessContext?.access?.readOnly && !["cancel-subscription"].includes(action))
    return json(res,403,{ok:false,error:"ADMIN_READ_ONLY"});
   if(action==="settings")return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body.payload||{}}));
@@ -56,4 +73,4 @@ export default async function handler(req,res){
   return json(res,400,{ok:false,error:message.includes("ADMIN_SESSION_EXPIRED")?"ADMIN_SESSION_EXPIRED":"REQUEST_FAILED"});
  }
 }
-function setSession(res,token){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800`);}
+function setSession(res,token,maxAge=28800){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60,Math.min(28800,Number(maxAge)||28800))}`);}
