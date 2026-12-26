@@ -240,8 +240,8 @@ $("#sampleCubeDemo")?.addEventListener("click",async()=>{
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||`서버 요청 실패 (${response.status})`);
   const values=allRateInputs.map(el=>Math.max(0,Number(el.value)||0));
   const rates={PLA:values[0]??40,PETG:values[1]??45,ABS:values[2]??45,"PLA-CF":values[3]??120,TPU:values[4]??100,machineRate:values[5]??3000,setupFee:values[6]??1000,supportBaseFee:values[7]??500,supportRate:values[8]??20,minimumFee:values[9]??3000};
-  // Match the customer quote time correction in the admin sample calculation.
-  const adjustedSeconds=Number(data.seconds)/3;
+  // Use the original slicer estimate.
+  const adjustedSeconds=Number(data.seconds);
   const materialCost=data.grams*rates[material],machineCost=adjustedSeconds/3600*rates.machineRate,raw=materialCost+machineCost+rates.setupFee;
   const total=Math.max(rates.minimumFee,Math.ceil(raw/100)*100);
   result.textContent=`서버 실제 결과 · ${data.printer} · 기본값 적용 · 재료 ${data.grams.toFixed(2)}g · 출력 ${formatSeconds(adjustedSeconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
