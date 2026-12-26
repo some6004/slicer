@@ -3,7 +3,10 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { inspectMeshGeometry } from '../src/mesh-repair.js';
 
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const PREVIEW_ORIGINS = process.env.VERCEL_ENV === 'preview'
+  ? ['https://slicer-git-danchu-dev-some6004.vercel.app', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]
+  : [];
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...PREVIEW_ORIGINS]);
 const MAX_BYTES = 100 * 1024 * 1024;
 export const config = { maxDuration: 120 };
 
@@ -21,11 +24,11 @@ function verifyToken(req) {
   }
   const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
   const now = Math.floor(Date.now() / 1000);
-  if (!claims || claims.exp <= now || claims.iat > now + 30 || claims.origin !== ALLOWED_ORIGIN) {
+  if (!claims || claims.exp <= now || claims.iat > now + 30 || !ALLOWED_ORIGINS.has(claims.origin)) {
     throw Object.assign(new Error('검사 인증이 만료되었거나 유효하지 않습니다.'), { statusCode: 401 });
   }
   const origin = req.headers.origin;
-  if (origin && origin !== ALLOWED_ORIGIN) throw Object.assign(new Error('허용되지 않은 사이트입니다.'), { statusCode: 403 });
+  if (origin && !ALLOWED_ORIGINS.has(origin)) throw Object.assign(new Error('허용되지 않은 사이트입니다.'), { statusCode: 403 });
 }
 
 export default async function handler(req, res) {
