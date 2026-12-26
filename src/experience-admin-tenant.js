@@ -3,7 +3,12 @@ import orcaMachineCatalog from "./orca-machine-profiles.json";
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const parts = location.pathname.split("/").filter(Boolean);
-const slug = decodeURIComponent(parts[0] || "").toLowerCase();
+const developmentPreview = location.pathname.startsWith("/dev/admin/")
+  && location.hostname.includes("slicer-git-danchu-dev");
+const requestedTenant = new URLSearchParams(location.search).get("tenant");
+const slug = developmentPreview
+  ? String(requestedTenant || "saasqa").toLowerCase()
+  : decodeURIComponent(parts[0] || "").toLowerCase();
 const money = value => new Intl.NumberFormat("ko-KR").format(Number(value || 0)) + "원";
 const dateText = value => value ? new Date(value).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" }) : "-";
 const auth = $("#tenantAdminAuth");
@@ -87,6 +92,13 @@ function fillCompany(contextData) {
   const logoUrl = settingRow.logo_url || "";
   $(".brand-copy b").textContent = companyName;
   $(".brand-copy small").textContent = englishName || tenant.slug || slug;
+  const quoteLink = $("#headerQuoteLink");
+  if (quoteLink) {
+    quoteLink.href = developmentPreview
+      ? "/dev/quote/?tenant=" + encodeURIComponent(tenant.slug || slug)
+      : "/" + encodeURIComponent(tenant.slug || slug) + "/";
+    quoteLink.textContent = "자동견적페이지 ↗";
+  }
   $("#companyName").value = companyName;
   $("#companyEnglish").value = englishName;
   $("#companyLogoUrl").value = logoUrl;
@@ -559,7 +571,11 @@ async function start() {
   main?.classList.add("tenant-admin-locked");
   $("#tenantAdminSlug").value = slug;
   const notice = $(".demo-notice");
-  if (notice) { notice.innerHTML = "<b>실제 업체 데이터</b><span>설정과 견적 내역은 업체 계정에 저장되며 고객용 견적 페이지에 적용됩니다.</span>"; }
+  if (notice) {
+    notice.innerHTML = developmentPreview
+      ? "<b>개발 DB · 테스트 계정</b><span>미리보기 환경의 데이터베이스와 테스트 계정을 사용합니다.</span>"
+      : "<b>실제 업체 데이터</b><span>설정과 견적 내역은 업체 계정에 저장되며 고객용 견적 페이지에 적용됩니다.</span>";
+  }
   const settingsNotice = $("[data-panel=\"rates\"] .settings-warning p");
   if (settingsNotice) settingsNotice.textContent = "실제 판매 단가를 입력하세요. 저장하면 해당 업체의 고객용 견적에 적용됩니다.";
   const machineNotice = $("[data-panel=\"machine\"] .settings-warning p");
@@ -617,7 +633,9 @@ $("#companyLogo").addEventListener("change",event=>{
   if(!file.type.startsWith("image/")){toast("이미지 파일을 선택해 주세요.");return;}
   const reader=new FileReader();reader.onload=()=>{const image=document.createElement("img");image.src=String(reader.result);image.alt="회사 로고";image.style.cssText="max-width:100%;max-height:100%;object-fit:contain";$("#logoPreview").replaceChildren(image);};reader.readAsDataURL(file);
 });
-$("#headerQuoteLink").href = "/" + encodeURIComponent(slug) + "/";
+$("#headerQuoteLink").href = developmentPreview
+  ? "/dev/quote/?tenant=" + encodeURIComponent(slug)
+  : "/" + encodeURIComponent(slug) + "/";
 $("#headerQuoteLink").textContent = "자동견적페이지 ↗";
 $("#tenantSaveBasic").addEventListener("click",async()=>{const button=$("#tenantSaveBasic");button.disabled=true;try{await saveBasic();}catch(error){toast(error.message);}finally{button.disabled=false;}});
 $("#saveRates")?.addEventListener("click",async()=>{try{await savePricing();}catch(error){toast(error.message);}});

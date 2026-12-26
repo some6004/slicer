@@ -1,8 +1,11 @@
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 import { OrcaSlicerEngine } from "./orca-engine.js";
 const adminRouteParts = location.pathname.split("/").filter(Boolean);
-const isRealTenantAdmin = adminRouteParts.length >= 2 && adminRouteParts[1] === "admin"
-  && !["experience", "dev", "tenant"].includes(adminRouteParts[0]);
+const isDevelopmentAdminPreview = location.pathname.startsWith("/dev/admin/")
+  && location.hostname.includes("slicer-git-danchu-dev");
+const isRealTenantAdmin = isDevelopmentAdminPreview || (adminRouteParts.length >= 2
+  && adminRouteParts[1] === "admin"
+  && !["experience", "dev", "tenant"].includes(adminRouteParts[0]));
 if (isRealTenantAdmin) {
   import("./experience-admin-tenant.js");
 } else {

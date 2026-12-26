@@ -1,12 +1,14 @@
 const devMode=location.pathname.startsWith("/dev/quote/");
-const slug=(devMode?(new URLSearchParams(location.search).get("tenant")||"danchudev"):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")).toLowerCase();
+const previewDatabaseMode=devMode&&location.hostname.includes("slicer-git-danchu-dev");
+const requestedTenant=new URLSearchParams(location.search).get("tenant");
+const slug=(devMode?(requestedTenant||(previewDatabaseMode?"saasqa":"danchudev")):decodeURIComponent(location.pathname.split("/").filter(Boolean)[0]||"")).toLowerCase();
 const errorView=(message)=>{
  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,sans-serif;text-align:center"><div><h1 style="font-size:24px">페이지를 열 수 없습니다.</h1><p style="color:#667085">'+message+'</p><a href="/subscribe/">내 업체 계정 만들기</a></div></main>';
 };
 if(!/^[a-z0-9]{5,24}$/.test(slug)){errorView("주소를 확인해 주세요.");}
 else{
  try{
-  const profile=devMode
+  const profile=devMode&&!previewDatabaseMode
    ? {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트"},settings:{englishName:"DANCHU LAB",theme:"dark",settings:{pricing:{machineRate:3000,setupFee:1000,supportBaseFee:500,supportRate:20,minimumFee:3000}}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle"}}
    : await (async()=>{const response=await fetch("/api/tenant-profile?slug="+encodeURIComponent(slug),{cache:"no-store"});const data=await response.json();if(!response.ok||!data?.ok)throw new Error("이 업체의 서비스 주소가 아직 활성화되지 않았거나 존재하지 않습니다.");return data;})();
   const tenant=profile.tenant||{},settings=profile.settings||{},raw=settings.settings||{},pricing=profile.pricing||[],machine=profile.machine||{};
@@ -52,7 +54,8 @@ else{
    if(contactNote){contactNote.hidden=count>0;contactNote.textContent=count?"":"등록된 문의 방법이 없습니다. 업체 관리자에게 문의해 주세요.";}
   }
   const introHint=document.querySelector(".intro-hint");if(introHint)introHint.textContent="이 페이지는 "+(tenant.companyName||"업체")+"의 전용 자동견적 페이지입니다.";
-  const adminLink=document.querySelector("#tenantAdminLink");if(adminLink)adminLink.href="/"+slug+"/admin/";
+  const adminLink=document.querySelector("#tenantAdminLink");
+  if(adminLink)adminLink.href=devMode?"/dev/admin/?tenant="+encodeURIComponent(slug):"/"+slug+"/admin/";
   const rateMap=Object.fromEntries(pricing.map(row=>[row.material,row.pricePerGram]));
   const p=raw.pricing||{};
   const rates={ratePLA:rateMap.PLA??40,ratePLACF:rateMap["PLA-CF"]??120,ratePETG:rateMap.PETG??45,rateABS:rateMap.ABS??45,rateTPU:rateMap.TPU??100,machineRate:p.machineRate??3000,setupFee:p.setupFee??1000,supportBaseFee:p.supportBaseFee??500,supportRate:p.supportRate??20,minimumFee:p.minimumFee??3000};
@@ -67,7 +70,7 @@ else{
   await import("/src/main.js");
   const submit=document.querySelector("#tenantSubmitQuote");
   submit?.addEventListener("click",async()=>{
-   if(devMode){const status=document.querySelector("#tenantSubmitStatus");if(status)status.textContent="개발용 미리보기에서는 실제 견적 제출이 비활성화되어 있습니다.";return;}
+   if(devMode&&!previewDatabaseMode){const status=document.querySelector("#tenantSubmitStatus");if(status)status.textContent="체험용 개발 샘플에서는 실제 견적 제출이 비활성화되어 있습니다.";return;}
    const status=document.querySelector("#tenantSubmitStatus");
    const customerName=document.querySelector("#quotationCustomer")?.value.trim()||"";
    const items=window.DANCHU_TENANT_GET_QUOTE?.()||[];
