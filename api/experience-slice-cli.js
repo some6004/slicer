@@ -146,19 +146,30 @@ function buildPresets(options) {
   return { machine, process, filament, material, layer, density };
 }
 
-async function createSandbox(req, timeout = SANDBOX_TIMEOUT_MS) {
+function getBatchSandboxName(batchId) {
+  if (typeof batchId !== 'string' || !/^[a-f0-9-]{36}$/i.test(batchId)) {
+    throw Object.assign(new Error('슬라이싱 작업 식별자가 올바르지 않습니다.'), { statusCode: 400 });
+  }
+  return 'danchu-quote-' + batchId.replace(/-/g, '').toLowerCase();
+}
+
+async function createSandbox(req, batchId, timeout = SANDBOX_TIMEOUT_MS) {
   const snapshotId = process.env.ORCA_REPAIR_SNAPSHOT_ID;
   const oidcToken = req.headers['x-vercel-oidc-token'];
   if (!snapshotId) throw Object.assign(new Error('OrcaSlicer CLI 실행 환경이 준비되지 않았습니다.'), { statusCode: 503 });
   if (typeof oidcToken !== 'string' || !oidcToken) {
     throw Object.assign(new Error('Vercel 실행 인증 토큰을 확인할 수 없습니다.'), { statusCode: 503 });
   }
-  return Sandbox.create({
+  // Share one isolated microVM across all model requests in this quote batch.
+  // Every request uses its own working directory; the client stops the VM
+  // after all model workers finish.
+  return Sandbox.getOrCreate({
+    name: getBatchSandboxName(batchId),
     teamId: TEAM_ID,
     projectId: PROJECT_ID,
     token: oidcToken,
     source: { type: 'snapshot', snapshotId },
-    resources: { vcpus: 2 },
+    resources: { vcpus: 4 },
     region: 'icn1',
     timeout,
     persistent: false,
@@ -180,8 +191,19 @@ export default async function handler(req, res) {
     verifyToken(req);
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
+    if (body?.shutdown === true) {
+      const name = getBatchSandboxName(body?.batchId);
+      try {
+        const existing = await Sandbox.get({ name, teamId: TEAM_ID, projectId: PROJECT_ID, token: req.headers['x-vercel-oidc-token'] });
+        await existing.stop();
+      } catch (error) {
+        if (Number(error?.status) !== 404 && !/not found|does not exist/i.test(error?.message || '')) throw error;
+      }
+      return res.status(200).json({ ok: true, stopped: true });
+    }
+
     if (body?.warmup === true) {
-      sandbox = await createSandbox(req, 60000);
+      sandbox = await createSandbox(req, body?.batchId, 60000);
       const check = await sandbox.runCommand({
         cmd: ORCA_APP,
         args: ['--help'],
@@ -207,7 +229,7 @@ export default async function handler(req, res) {
     const presets = buildPresets(body?.options && typeof body.options === 'object' ? body.options : {});
     const stl = await readTrialBlob(body.pathname, url => { blobUrl = url; });
     const sourceInspection = inspectBinaryStl(stl, '업로드 STL');
-    sandbox = await createSandbox(req);
+    sandbox = await createSandbox(req, body?.batchId);
     const id = randomUUID();
     jobDir = '/tmp/danchu-cli-slice-' + id;
     await sandbox.mkDir(jobDir);
@@ -362,9 +384,9 @@ export default async function handler(req, res) {
       try { await deleteBlob(blobUrl); }
       catch (error) { console.error('[experience CLI Blob cleanup]', error); }
     }
-    if (sandbox) {
-      try { if (jobDir) await sandbox.runCommand({ cmd: 'rm', args: ['-rf', jobDir], timeoutMs: 15000 }); } catch {}
-      try { await sandbox.stop(); } catch (error) { console.error('[experience CLI Sandbox stop]', error); }
+    if (sandbox && jobDir) {
+      try { await sandbox.runCommand({ cmd: 'rm', args: ['-rf', jobDir], timeoutMs: 15000 }); }
+      catch (error) { console.error('[experience CLI job cleanup]', error); }
     }
   }
 }
