@@ -3507,7 +3507,7 @@ async function createQuote() {
               payload = await response.json().catch(() => ({}));
             }
             if (!response.ok || !payload.ok) throw new Error(payload.error || ('서버 슬라이싱 요청 실패 (' + response.status + ')'));
-            const adjustedSeconds = Number(payload.seconds) / 3;
+            const adjustedSeconds = Number(payload.seconds);
             metrics = {
               grams: Number(payload.grams),
               supportGrams: Number(payload.supportGrams) || 0,
