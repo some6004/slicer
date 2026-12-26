@@ -123,9 +123,9 @@ function fillContactSettings(data) {
   $$(".contact-setting").forEach((setting, index) => {
     const item = data[index] || {};
     const checkbox = $("input[type=checkbox]", setting);
-    if (checkbox) checkbox.checked = item.enabled !== false;
+    if (checkbox) checkbox.checked = item.enabled === true;
     const fields = $$('input:not([type="checkbox"])', setting);
-    fields.forEach((field, i) => { if (item.values?.[i] != null) field.value = item.values[i]; });
+    fields.forEach((field, i) => { field.value = String(item.values?.[i] ?? ""); });
     setting.classList.toggle("contact-disabled", !checkbox?.checked);
   });
 }
@@ -166,6 +166,15 @@ function fillBilling(data) {
   cancel.disabled = !sub.provider || isCancelled;
   update.disabled = !sub.provider || isCancelled || Boolean(sub.cancel_at_period_end);
   const card = sub.metadata?.card || {};
+  const statusPill = $("[data-panel=\"settings\"] .status-pill");
+  if (statusPill) statusPill.textContent = statusNames[sub.status || tenant.subscriptionStatus] || sub.status || tenant.subscriptionStatus || "상태 미확인";
+  const historyHeading = $("[data-panel=\"settings\"] .history-heading span");
+  if (historyHeading) historyHeading.textContent = "실제 결제 내역";
+  const exampleNote = $("[data-panel=\"settings\"] .subscription-summary + .subscription-actions + #tenantBillingStatus + .sample-caption");
+  if (exampleNote) exampleNote.textContent = "결제 내역은 실제 구독 정보를 기준으로 표시됩니다.";
+  $$('[data-panel="settings"] .sample-caption').forEach(note => {
+    if (note.textContent.includes("예시이며 실제 결제")) note.textContent = "구독과 결제 상태는 실제 계정 정보를 기준으로 표시됩니다.";
+  });
   const historyBody = $("[data-panel=\"settings\"] .history-heading")?.nextElementSibling?.querySelector("tbody");
   if (historyBody) {
     historyBody.replaceChildren();
@@ -354,7 +363,31 @@ function showQuoteDetail(quote) {
     card.append(info,price); list.append(card);
   });
   host.append(list);
-  const status = document.createElement("p"); status.className = "sample-caption"; status.textContent = "견적 상태: " + quoteStatusLabel(quote.status) + " · 접수 파일은 보관 정책에 따라 만료 후 삭제됩니다."; host.append(status);
+  const statusPanel = document.createElement("div");
+  statusPanel.className = "quote-status-editor";
+  statusPanel.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px;border:1px solid var(--line,#e5e7eb);border-radius:10px";
+  const statusLabel = document.createElement("b"); statusLabel.textContent = "견적 진행 상태";
+  const statusSelect = document.createElement("select");
+  statusSelect.style.cssText = "min-width:140px;min-height:38px;padding:7px 10px;border:1px solid var(--line,#d7dee5);border-radius:8px;background:var(--surface,#fff);color:inherit";
+  const statusOptions = [["submitted","접수"],["reviewing","검토 중"],["accepted","승인"],["rejected","거절"]];
+  statusOptions.forEach(([value,label]) => statusSelect.add(new Option(label,value)));
+  statusSelect.value = statusOptions.some(([value]) => value === quote.status) ? quote.status : "submitted";
+  const statusMessage = document.createElement("small"); statusMessage.className = "quote-status-message"; statusMessage.textContent = "변경하면 고객 견적 상태에 저장됩니다.";
+  statusSelect.addEventListener("change",async()=>{
+    const previous = quote.status || "submitted";
+    statusSelect.disabled = true; statusMessage.textContent = "상태 저장 중…";
+    try {
+      const response = await api("quote-status","POST",{quoteId:quote.id,status:statusSelect.value});
+      quote.status = statusSelect.value;
+      statusMessage.textContent = "견적 상태를 ‘" + quoteStatusLabel(quote.status) + "’으로 저장했습니다.";
+      renderQuoteRows();
+    } catch(error) {
+      statusSelect.value = previous;
+      statusMessage.textContent = "저장 실패: " + error.message;
+    } finally { statusSelect.disabled = false; }
+  });
+  statusPanel.append(statusLabel,statusSelect,statusMessage); host.append(statusPanel);
+  const status = document.createElement("p"); status.className = "sample-caption"; status.textContent = "접수 파일은 보관 정책에 따라 만료 후 삭제됩니다."; host.append(status);
   $("#customerModal").hidden = false;
 }
 
@@ -521,6 +554,9 @@ async function loadContext() {
 }
 
 async function start() {
+  // Block the sample screen immediately. A production tenant must never see demo values while auth is loading.
+  auth.hidden = false;
+  main?.classList.add("tenant-admin-locked");
   $("#tenantAdminSlug").value = slug;
   const notice = $(".demo-notice");
   if (notice) { notice.innerHTML = "<b>실제 업체 데이터</b><span>설정과 견적 내역은 업체 계정에 저장되며 고객용 견적 페이지에 적용됩니다.</span>"; }
