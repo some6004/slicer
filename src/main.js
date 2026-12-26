@@ -744,6 +744,7 @@ async function splitConnectedComponents(sourceGeometry) {
   const contactTolerance = 0.05; // mm
   const cellSize = contactTolerance;
   const vertexBuckets = new Map();
+  const exactOwners = new Map();
   const bucketKey = (x, y, z) => {
     const bx = Math.floor(x / cellSize);
     const by = Math.floor(y / cellSize);
@@ -775,6 +776,13 @@ async function splitConnectedComponents(sourceGeometry) {
       const x = positions.getX(index);
       const y = positions.getY(index);
       const z = positions.getZ(index);
+      const exactKey = x + ',' + y + ',' + z;
+      const owner = exactOwners.get(exactKey);
+      if (owner !== undefined) {
+        union(triangle, owner);
+        continue;
+      }
+      exactOwners.set(exactKey, triangle);
       nearbyOwners(x, y, z, triangle);
       const { key } = bucketKey(x, y, z);
       if (!vertexBuckets.has(key)) vertexBuckets.set(key, []);
@@ -1913,8 +1921,6 @@ function meshIssueSummary(stats) {
 }
 
 async function prepareStagedModelSplits(ready) {
-  // 구성요소 탐지는 원본 형상에 대해서만 수행한다.
-  // 한 번 분리해 만든 최종 모델은 각 모델별로 다시 구성요소 탐지를 하지 않는다.
   const pending = [];
   for (const item of ready) {
     for (const converted of item.converted || []) {
@@ -1924,27 +1930,25 @@ async function prepareStagedModelSplits(ready) {
     }
   }
   const totalSourceModels = pending.reduce((sum, entry) => sum + entry.geometries.length, 0);
-  let checkedSourceModels = 0;
   for (const { item, converted, geometries: sourceGeometries } of pending) {
-    // 탐지 결과는 원본 형상에만 적용하고, 분리된 결과에는 재귀적으로 적용하지 않는다.
-    const detections = [];
-    let componentCount = 0;
-    for (const geometry of sourceGeometries) {
-      setImportLoadingMessage('모델 구성 확인 중… ' + checkedSourceModels + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
+    // The file parser already produced discrete models. Do not run a second
+    // connected-component traversal on every model of an established batch.
+    let detections = null;
+    let componentCount = sourceGeometries.length;
+    if (totalSourceModels === 1 && sourceGeometries.length === 1) {
+      // Only an undivided source needs its initial separation: STL may hold
+      // many loose shells even though the loader returned one geometry.
+      showImportLoading();
+      setImportLoadingMessage('모델 분리 분석 중…');
       await new Promise(resolve => requestAnimationFrame(resolve));
-      const detected = await splitConnectedComponents(geometry);
-      detections.push(detected);
-      componentCount += detected.groups.length;
-      checkedSourceModels++;
-      setImportLoadingMessage('모델 구성 확인 중… ' + checkedSourceModels + '/' + totalSourceModels + '개 · ' + Math.round((checkedSourceModels / Math.max(1, totalSourceModels)) * 100) + '%');
+      detections = [await splitConnectedComponents(sourceGeometries[0])];
+      componentCount = detections[0].groups.length;
     }
-
-    if (componentCount <= sourceGeometries.length) {
+    if (componentCount <= 1) {
       converted.keepSeparateModels = false;
       converted.componentsPrepared = true;
       continue;
     }
-
     hideImportLoading();
     const choice = await showModelArrangementChoice(converted.name || item.file.name, componentCount);
     if (!choice) {
@@ -1954,38 +1958,24 @@ async function prepareStagedModelSplits(ready) {
       sourceGeometries.forEach(geometry => geometry.dispose?.());
       continue;
     }
-
     if (choice === 'together') {
       converted.keepSeparateModels = false;
       converted.componentsPrepared = true;
       continue;
     }
-
-    showImportLoading();
-    setImportLoadingMessage('선택한 모델 분리 중…');
-    const separated = [];
-    try {
-      for (let index = 0; index < sourceGeometries.length; index++) {
-        separated.push(...await materializeConnectedComponents(
-          sourceGeometries[index],
-          detections[index],
-          (done, total) => setImportLoadingMessage('모델 분리 중… ' + Math.round(done / total * 100) + '%')
-        ));
-      }
-    } catch (error) {
-      separated.forEach(geometry => geometry.dispose?.());
-      throw error;
+    if (detections) {
+      showImportLoading();
+      setImportLoadingMessage('선택한 모델 분리 중…');
+      const separated = await materializeConnectedComponents(sourceGeometries[0], detections[0],
+        (done, total) => setImportLoadingMessage('모델 분리 중… ' + Math.round(done / total * 100) + '%'));
+      sourceGeometries[0].dispose?.();
+      converted.geometries = separated;
     }
-    sourceGeometries.forEach(geometry => geometry.dispose?.());
-    converted.geometries = separated;
     converted.keepSeparateModels = true;
-    // 분리된 N개 모델은 이미 구성요소 확인을 마쳤으므로 이후 재확인하지 않는다.
     converted.componentsPrepared = true;
     recordDiagnostic('model-components-prepared', {
-      file: converted.name || item.file.name,
-      sourceGeometries: sourceGeometries.length,
-      separatedModels: separated.length,
-      componentDetectionPasses: sourceGeometries.length
+      file: converted.name || item.file.name, sourceGeometries: sourceGeometries.length,
+      separatedModels: converted.geometries.length, componentDetectionPasses: detections ? 1 : 0
     });
   }
 }
@@ -2208,11 +2198,15 @@ function inspectGeometryInWorker(geometry) {
   const position = geometry.attributes.position;
   const triangles = Math.floor((geometry.index?.count || position.count) / 3);
   if (triangles > 250000) return Promise.reject(new Error('large mesh: use server inspection'));
-  const positions = new Float32Array(position.count * 3);
-  for (let i = 0; i < position.count; i++) {
-    positions[i * 3] = position.getX(i);
-    positions[i * 3 + 1] = position.getY(i);
-    positions[i * 3 + 2] = position.getZ(i);
+  const positions = !position.isInterleavedBufferAttribute && position.itemSize === 3 && !position.normalized
+    ? new Float32Array(position.array)
+    : new Float32Array(position.count * 3);
+  if (position.isInterleavedBufferAttribute || position.itemSize !== 3 || position.normalized) {
+    for (let i = 0; i < position.count; i++) {
+      positions[i * 3] = position.getX(i);
+      positions[i * 3 + 1] = position.getY(i);
+      positions[i * 3 + 2] = position.getZ(i);
+    }
   }
   const indices = geometry.index ? new Uint32Array(geometry.index.array) : null;
   return new Promise((resolve, reject) => {
@@ -2234,68 +2228,78 @@ function inspectGeometryInWorker(geometry) {
 }
 
 async function prepareStagedMeshChecks(ready) {
-  const repairEntries = [];
+  const jobs = [];
   const pendingItems = ready.filter(item => !item.meshPrepared);
-  const totalModels = pendingItems.reduce((sum, item) =>
-    sum + (item.converted || []).reduce((count, converted) => count + (converted.geometries || []).length, 0), 0);
-  if (totalModels > 0) {
+  const summaries = new Map();
+  for (const item of pendingItems) {
+    let modelNumber = 0;
+    const summary = { entries: [], inspectionTotalMs: 0, inspectedModels: 0, inspectionMaxMs: 0, serverModels: 0 };
+    summaries.set(item, summary);
+    for (const converted of item.converted || []) {
+      for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
+        const geometry = converted.geometries[geometryIndex];
+        modelNumber++;
+        const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
+        const entry = { item, converted, geometry, geometryIndex, name, stats: null, needsRepair: false };
+        summary.entries.push(entry);
+        jobs.push({ entry, summary });
+      }
+    }
+  }
+  const totalModels = jobs.length;
+  if (totalModels) {
     showImportLoading();
+    setImportLoadingMessage('메시 오류 검사 중… 0/' + totalModels + '개');
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }
   try {
-    for (const item of ready) {
-      if (item.meshPrepared) {
-        repairEntries.push(...(item.meshRepairEntries || []));
-        continue;
-      }
-      const itemRepairEntries = [];
-      let modelNumber = 0;
-      let inspectionTotalMs = 0;
-      let inspectedModels = 0;
-      let inspectionMaxMs = 0;
-      let serverModels = 0;
-      for (const converted of item.converted || []) {
-        for (let geometryIndex = 0; geometryIndex < (converted.geometries || []).length; geometryIndex++) {
-          const geometry = converted.geometries[geometryIndex];
-          modelNumber++;
-          const name = (converted.name || item.file.name) + (converted.geometries.length > 1 ? ' · 모델 ' + modelNumber : '');
-          setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 1%');
-          await new Promise(resolve => requestAnimationFrame(resolve));
-          const inspectionStartedAt = performance.now();
-          let result, inspectionError;
+    // Keep exact inspection and server fallback; only overlap independent jobs.
+    // Limit concurrency on memory-constrained clients and large meshes.
+    const cores = Number(navigator.hardwareConcurrency) || 2;
+    const memory = Number(navigator.deviceMemory) || 4;
+    const largest = jobs.reduce((max, job) => Math.max(max,
+      Math.floor((job.entry.geometry.index?.count || job.entry.geometry.attributes.position.count) / 3)), 0);
+    const concurrency = Math.max(1, Math.min(5, Math.max(1, cores - 1),
+      memory <= 2 ? 1 : memory <= 4 || largest > 150000 ? 2 : 5));
+    let next = 0, completed = 0;
+    async function inspectNext() {
+      while (next < jobs.length) {
+        const { entry, summary } = jobs[next++];
+        const { geometry, name } = entry;
+        const inspectionStartedAt = performance.now();
+        let result, inspectionError;
+        try {
           try {
-            try {
-              result = await inspectGeometryInWorker(geometry);
-            } catch (error) {
-              serverModels++;
-              recordDiagnostic('mesh-inspection-server-fallback', { file: name, reason: error.message });
-              result = await inspectGeometryOnServer(geometry, name);
-            }
-            inspectedModels++;
+            result = await inspectGeometryInWorker(geometry);
           } catch (error) {
-            inspectionError = error?.message || String(error);
+            summary.serverModels++;
+            recordDiagnostic('mesh-inspection-server-fallback', { file: name, reason: error.message });
+            result = await inspectGeometryOnServer(geometry, name);
           }
-          const inspectionMs = Math.round(performance.now() - inspectionStartedAt);
-          inspectionTotalMs += inspectionMs;
-          inspectionMaxMs = Math.max(inspectionMaxMs, inspectionMs);
-          itemRepairEntries.push({
-            item, converted, geometry, geometryIndex, stats: result?.stats || null,
-            needsRepair: !result || Boolean(result.hasIssues), name, inspectionError
-          });
-          setImportLoadingMessage('메시 오류 검사 중… ' + name + ' · 100%');
-          await new Promise(resolve => requestAnimationFrame(resolve));
+          summary.inspectedModels++;
+        } catch (error) {
+          inspectionError = error?.message || String(error);
         }
+        const inspectionMs = Math.round(performance.now() - inspectionStartedAt);
+        summary.inspectionTotalMs += inspectionMs;
+        summary.inspectionMaxMs = Math.max(summary.inspectionMaxMs, inspectionMs);
+        Object.assign(entry, { stats: result?.stats || null, needsRepair: !result || Boolean(result.hasIssues), inspectionError });
+        completed++;
+        setImportLoadingMessage('메시 오류 검사 중… ' + completed + '/' + totalModels + '개');
+        await new Promise(resolve => requestAnimationFrame(resolve));
       }
-      recordDiagnostic('mesh-inspection-batch-timings', {
-        file: item.file.name, models: itemRepairEntries.length, inspectedModels,
-        serverModels, totalMs: inspectionTotalMs, maxMs: inspectionMaxMs
-      });
-      item.meshRepairEntries = itemRepairEntries;
-      item.meshPrepared = true;
-      repairEntries.push(...itemRepairEntries);
     }
-    if (!repairEntries.some(entry => entry.needsRepair)) return [];
-    return repairEntries;
+    await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, () => inspectNext()));
+    for (const [item, summary] of summaries) {
+      item.meshRepairEntries = summary.entries;
+      item.meshPrepared = true;
+      recordDiagnostic('mesh-inspection-batch-timings', {
+        file: item.file.name, models: summary.entries.length, inspectedModels: summary.inspectedModels,
+        serverModels: summary.serverModels, totalMs: summary.inspectionTotalMs, maxMs: summary.inspectionMaxMs, concurrency
+      });
+    }
+    const repairEntries = ready.flatMap(item => item.meshRepairEntries || []);
+    return repairEntries.some(entry => entry.needsRepair) ? repairEntries : [];
   } finally {
     hideImportLoading();
   }
@@ -2771,7 +2775,6 @@ async function applyStagedFiles() {
     // Resolve component arrangement once, before inspecting final geometries.
     if (ready.some(item => (item.converted || []).some(converted =>
       !converted.componentsPrepared && (converted.geometries || []).length))) {
-      showImportLoading();
       try { await prepareStagedModelSplits(ready); }
       finally { hideImportLoading(); }
     }
