@@ -160,11 +160,7 @@ async function createSandbox(req, batchId, timeout = SANDBOX_TIMEOUT_MS) {
   if (typeof oidcToken !== 'string' || !oidcToken) {
     throw Object.assign(new Error('Vercel 실행 인증 토큰을 확인할 수 없습니다.'), { statusCode: 503 });
   }
-  // Share one isolated microVM across all model requests in this quote batch.
-  // Every request uses its own working directory; the client stops the VM
-  // after all model workers finish.
-  return Sandbox.getOrCreate({
-    name: getBatchSandboxName(batchId),
+  const options = {
     teamId: TEAM_ID,
     projectId: PROJECT_ID,
     token: oidcToken,
@@ -174,7 +170,12 @@ async function createSandbox(req, batchId, timeout = SANDBOX_TIMEOUT_MS) {
     timeout,
     persistent: false,
     networkPolicy: 'deny-all',
-  });
+  };
+  // Cached older browser tabs without a batch ID keep the one-off sandbox flow.
+  if (typeof batchId === 'string' && /^[a-f0-9-]{36}$/i.test(batchId)) {
+    return Sandbox.getOrCreate({ ...options, name: getBatchSandboxName(batchId) });
+  }
+  return Sandbox.create(options);
 }
 
 export default async function handler(req, res) {
@@ -387,6 +388,9 @@ export default async function handler(req, res) {
     if (sandbox && jobDir) {
       try { await sandbox.runCommand({ cmd: 'rm', args: ['-rf', jobDir], timeoutMs: 15000 }); }
       catch (error) { console.error('[experience CLI job cleanup]', error); }
+    }
+    if (sandbox && !(typeof body?.batchId === 'string' && /^[a-f0-9-]{36}$/i.test(body.batchId))) {
+      try { await sandbox.stop(); } catch (error) { console.error('[legacy CLI Sandbox stop]', error); }
     }
   }
 }
