@@ -2130,7 +2130,7 @@ body.contact-open,body.mesh-repair-open{overflow:hidden}
 
 
 /* Live slicer engine status shown directly beneath the local draft status. */
-.engine-status{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:var(--muted,#94a3b8);font-size:12px;font-weight:650;line-height:1.5}
+.engine-status{display:flex;align-items:flex-start;gap:8px;margin:0 0 7px;color:var(--muted,#94a3b8);font-size:12px;font-weight:650;line-height:1.5}.engine-status-copy{display:grid;gap:2px}.engine-status-copy small{font-size:10px;font-weight:600;opacity:.78}
 .engine-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d69e36}
 .engine-status.is-ready .engine-status-dot{background:#16a085;box-shadow:0 0 0 3px rgba(22,160,133,.12)}
 .engine-status.is-error{color:#dc5555}
