@@ -5,7 +5,10 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 
 const TEAM_ID = 'team_JhwHO0hq9hBosF0c6mDphhlv';
 const PROJECT_ID = 'prj_CgIPThllK03HbPlARsdsQnXpB2fE';
-const ALLOWED_ORIGIN = 'https://3d.danchu.me';
+const PREVIEW_ORIGINS = process.env.VERCEL_ENV === 'preview'
+  ? ['https://slicer-git-danchu-dev-some6004.vercel.app', ...(process.env.VERCEL_URL ? ['https://' + process.env.VERCEL_URL] : [])]
+  : [];
+const ALLOWED_ORIGINS = new Set(['https://3d.danchu.me', ...PREVIEW_ORIGINS]);
 const MAX_BYTES = 100 * 1024 * 1024;
 const REPAIR_TIMEOUT_MS = 600000;
 const SANDBOX_TIMEOUT_MS = 1800000; // One quote batch can process multiple waves of up to five models.
@@ -38,7 +41,7 @@ function verifyRepairToken(req) {
     throw Object.assign(new Error('수리 인증 정보가 손상되었습니다.'), { statusCode: 401 });
   }
   const now = Math.floor(Date.now() / 1000);
-  if (!claims || claims.exp <= now || claims.iat > now + 30 || claims.origin !== ALLOWED_ORIGIN) {
+  if (!claims || claims.exp <= now || claims.iat > now + 30 || !ALLOWED_ORIGINS.has(claims.origin)) {
     throw Object.assign(new Error('수리 인증이 만료되었거나 유효하지 않습니다.'), { statusCode: 401 });
   }
 }
@@ -130,7 +133,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
-  if (req.headers.origin && req.headers.origin !== ALLOWED_ORIGIN) {
+  if (req.headers.origin && !ALLOWED_ORIGINS.has(req.headers.origin)) {
     return res.status(403).json({ error: '허용되지 않은 사이트입니다.' });
   }
 
