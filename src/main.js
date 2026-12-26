@@ -215,9 +215,8 @@ function applyTheme(theme, persist = true) {
   themeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selected)));
   if(persist&&!quoteThemeLocked){try { localStorage.setItem(QUOTE_THEME_KEY, selected); } catch {}}
 }
-let savedTheme = 'light';
-try { savedTheme = localStorage.getItem(QUOTE_THEME_KEY) || 'light'; } catch {}
-applyTheme(savedTheme,false);
+// 개발/체험 페이지는 매번 화이트 테마로 시작합니다. 사용자가 직접 전환한 다크 테마는 현재 화면에서만 적용됩니다.
+applyTheme('light',false);
 themeButtons.forEach(button => button.addEventListener('click', () => {
   if(quoteThemeLocked)return;
   applyTheme(button.dataset.themeChoice);
