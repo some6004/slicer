@@ -3298,8 +3298,33 @@ function calculatePrice(metrics, options, rates) {
   };
 }
 
+async function closeOrcaQuoteSandbox(batchId) {
+  try {
+    const tokenResponse = await fetch('/api/repair-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: location.origin }),
+      cache: 'no-store',
+    });
+    const tokenResult = await tokenResponse.json().catch(() => ({}));
+    if (!tokenResponse.ok || !tokenResult.token) return;
+    const response = await fetch('/api/experience-slice-cli', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
+      body: JSON.stringify({ shutdown: true, batchId }),
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error('Orca 작업 서버 종료 확인 실패 (' + response.status + ')');
+    recordDiagnostic('orca-quote-sandbox-stopped', { batchId });
+  } catch (error) {
+    recordDiagnostic('orca-quote-sandbox-stop-failed', { batchId, message: error?.message || String(error) });
+    console.warn('Orca quote sandbox cleanup failed:', error);
+  }
+}
+
 async function createQuote() {
   if (!parts.length || busy) return;
+  const sandboxBatchId = crypto.randomUUID();
   recordDiagnostic('quote-start', { modelCount: parts.length, modelVertexCounts: parts.map(p => p.geometry?.attributes?.position?.count || 0) });
   if (parts.some(part => !isWithinBuildVolume(part.geometry))) { setStatus('출력 영역을 초과한 모델이 있습니다. 크기를 축소하거나 분할해 주세요.', 'error'); return; }
   if(parts.some(p=>!isWithinBuildVolume(p.geometry))){setStatus('출력 영역을 초과한 모델이 있어 견적을 진행할 수 없습니다. 모델을 축소하거나 분할해 주세요.','error');return;}
@@ -3391,6 +3416,7 @@ async function createQuote() {
               },
               body: JSON.stringify({
                 pathname: uploadedBlob.pathname,
+                batchId: sandboxBatchId,
                 profileName: getMachineConfig().profileName,
                 options: partOptions,
                 repair: Boolean(part.serverRepairRequested),
@@ -3415,7 +3441,7 @@ async function createQuote() {
                     'Content-Type': 'application/json',
                     Authorization: 'Bearer ' + tokenResult.token,
                   },
-                  body: JSON.stringify({ pathname: fallbackPathname }),
+                  body: JSON.stringify({ pathname: fallbackPathname, batchId: sandboxBatchId }),
                   cache: 'no-store',
                 });
                 const repaired = await repairResponse.json().catch(() => ({}));
@@ -3512,6 +3538,7 @@ async function createQuote() {
     console.error(error);
     setStatus(error?.message || String(error), 'error');
   } finally {
+    await closeOrcaQuoteSandbox(sandboxBatchId);
     hideQuoteLoading();
     busy = false;
     updateQuoteButton();
@@ -3697,29 +3724,8 @@ connectEngine();
     });
     const tokenResult = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !tokenResult.token) throw new Error(tokenResult.error || '수리 인증 준비 실패');
-    if (document.querySelector('#machineName')?.value === 'Bambu Lab P2S 0.4 nozzle') {
-      try {
-        const cliWarmupResponse = await fetch('/api/experience-slice-cli', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenResult.token },
-          body: JSON.stringify({ warmup: true }),
-          cache: 'no-store',
-        });
-        const cliWarmupResult = await cliWarmupResponse.json().catch(() => ({}));
-        if (!cliWarmupResponse.ok || !cliWarmupResult.ready) {
-          throw new Error(cliWarmupResult.error || 'OrcaSlicer CLI 사전 준비 실패');
-        }
-        recordDiagnostic('slice-cli-warmup-ready', {
-          durationMs: Date.now() - startedAt,
-          engine: cliWarmupResult.engine,
-        });
-      } catch (error) {
-        recordDiagnostic('slice-cli-warmup-failed', {
-          durationMs: Date.now() - startedAt,
-          message: error?.message || String(error),
-        });
-      }
-    }
+    // OrcaSlicer is initialized only when a quote batch actually starts.
+    // Page-load warmup used to create and immediately stop an extra Sandbox.
 
   } catch (error) {
     recordDiagnostic('server-warmup-failed', { durationMs: Date.now() - startedAt, message: error?.message || String(error) });
