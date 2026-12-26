@@ -7,5 +7,12 @@ export default async function handler(req,res){
   const data=await rpc("tenant_public_profile",{p_slug:slug});
   if(!data?.ok)return json(res,404,{ok:false,error:"TENANT_NOT_AVAILABLE"});
   return json(res,200,data);
- }catch{return json(res,404,{ok:false,error:"TENANT_NOT_AVAILABLE"});}
+ }catch(error){
+  const message=String(error?.message||"");
+  const environment=process.env.VERCEL_ENV==="production"?"production":"preview";
+  const code=message.includes("RUNTIME_AUTH_REQUIRED")?"RUNTIME_AUTH_REQUIRED"
+    :message.includes("TENANT_NOT_AVAILABLE")?"TENANT_NOT_AVAILABLE":"SUPABASE_RPC_FAILED";
+  console.error("[tenant-profile] RPC failure",{environment,code,message});
+  return json(res,code==="RUNTIME_AUTH_REQUIRED"?503:404,{ok:false,error:code});
+ }
 }
