@@ -1,3 +1,5 @@
+import { get as getBlob } from "@vercel/blob";
+import { Readable } from "node:stream";
 import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
 // Read the version of this successful deployment, never the latest attempted deployment.
@@ -90,6 +92,29 @@ export default async function handler(req,res){
   }
   if(req.method==="GET"&&action==="context")return json(res,200,await rpc("tenant_admin_context",{p_token:token}));
   if(req.method==="GET"&&action==="quotes")return json(res,200,await rpc("tenant_admin_quotes",{p_token:token,p_limit:100}));
+  if(req.method==="GET"&&action==="download-file"){
+   res.setHeader("Cache-Control","private, no-store");
+   const quoteId=String(req.query?.quoteId||""),indexText=String(req.query?.index??"");
+   if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(quoteId)||!/^\d{1,3}$/.test(indexText))return json(res,400,{ok:false,error:"INVALID_FILE_REQUEST"});
+   const access=await rpc("tenant_admin_context",{p_token:token});
+   if(!access?.ok)return json(res,403,access);
+   const data=await rpc("tenant_admin_quotes",{p_token:token,p_limit:100});
+   if(!data?.ok)return json(res,403,data);
+   const quote=data.quotes?.find(row=>row.id===quoteId);
+   const pathname=quote?.files?.[Number(indexText)]?.pathname;
+   const prefix="quotes/"+access.tenant.id+"/";
+   if(typeof pathname!=="string"||!pathname.startsWith(prefix)||!/^[-a-zA-Z0-9._/]+\.stl$/i.test(pathname)||pathname.includes(".."))return json(res,404,{ok:false,error:"FILE_NOT_FOUND"});
+   if(Date.now()-Date.parse(quote.createdAt)>=7*24*60*60*1000)return json(res,410,{ok:false,error:"FILE_EXPIRED"});
+   let file;
+   try{file=await getBlob(pathname,{access:"private"});}
+   catch(error){if(error?.name==="BlobNotFoundError")return json(res,404,{ok:false,error:"FILE_NOT_FOUND"});throw error;}
+   if(file?.statusCode!==200||!file.stream)return json(res,404,{ok:false,error:"FILE_NOT_FOUND"});
+   const filename=pathname.split("/").pop().replace(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-/i,"")||"model.stl";
+   res.setHeader("Content-Type","application/octet-stream");
+   res.setHeader("X-Content-Type-Options","nosniff");
+   res.setHeader("Content-Disposition",'attachment; filename="'+filename+'"');
+   return Readable.fromWeb(file.stream).pipe(res);
+  }
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const body=req.body||{};
   const accessContext=await rpc("tenant_admin_context",{p_token:token});

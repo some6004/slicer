@@ -379,6 +379,38 @@ function showQuoteDetail(quote) {
     card.append(info,price); list.append(card);
   });
   host.append(list);
+  const files = Array.isArray(quote.files) ? quote.files : [];
+  const expired = Number.isFinite(Date.parse(quote.createdAt)) && Date.now()-Date.parse(quote.createdAt)>=7*24*60*60*1000;
+  const filePanel = document.createElement("div"); filePanel.className="customer-file-panel";
+  const heading = document.createElement("b"); heading.textContent="접수 파일"; filePanel.append(heading);
+  const caption = document.createElement("small");
+  caption.textContent=expired?"파일 보관 기간(7일)이 만료되었습니다.":files.length?"접수 파일은 7일 동안 다운로드할 수 있습니다.":"저장된 첨부 파일이 없습니다.";
+  filePanel.append(caption);
+  if (!files.length || expired) {
+    const button=document.createElement("button");button.type="button";button.className="mini-secondary";button.disabled=true;button.textContent="파일 다운로드";filePanel.append(button);
+  } else files.forEach((file,index)=>{
+    const row=document.createElement("div");row.className="customer-file-row";
+    const name=String(file.pathname||"").split("/").pop().replace(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-/i,"")||"model.stl";
+    const label=document.createElement("span");label.textContent=name;
+    const button=document.createElement("button");button.className="mini-secondary";button.type="button";button.textContent="파일 다운로드";
+    button.addEventListener("click",async()=>{
+      button.disabled=true;button.textContent="다운로드 중…";
+      try{
+        const params=new URLSearchParams({action:"download-file",quoteId:quote.id,index:String(index)});
+        const response=await fetch("/api/tenant-admin?"+params,{credentials:"same-origin",cache:"no-store"});
+        if(!response.ok){
+          const data=await response.json().catch(()=>({}));
+          throw new Error(response.status===404||response.status===410?"파일이 만료되었거나 삭제되었습니다.":data.error==="ADMIN_SESSION_EXPIRED"?"관리자 페이지에 다시 로그인해 주세요.":"파일을 불러오지 못했습니다.");
+        }
+        const url=URL.createObjectURL(await response.blob());const link=document.createElement("a");
+        link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+        toast("파일 다운로드를 시작했습니다.");
+      }catch(error){toast(error.message);}
+      finally{button.disabled=false;button.textContent="파일 다운로드";}
+    });
+    row.append(label,button);filePanel.append(row);
+  });
+  host.append(filePanel);
   const statusPanel = document.createElement("div");
   statusPanel.className = "quote-status-editor";
   statusPanel.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px;border:1px solid var(--line,#e5e7eb);border-radius:10px";
@@ -403,7 +435,6 @@ function showQuoteDetail(quote) {
     } finally { statusSelect.disabled = false; }
   });
   statusPanel.append(statusLabel,statusSelect,statusMessage); host.append(statusPanel);
-  const status = document.createElement("p"); status.className = "sample-caption"; status.textContent = "접수 파일은 보관 정책에 따라 만료 후 삭제됩니다."; host.append(status);
   $("#customerModal").hidden = false;
 }
 
@@ -438,6 +469,16 @@ function renderDocumentList() {
     row.append(date,name,total,action); tbody.append(row);
   });
 }
+
+function fitA4Preview() {
+  const viewport=$(".document-preview-viewport"),paper=$("#quotationPaper");
+  if(!viewport||!paper||!viewport.clientWidth||!viewport.clientHeight||!paper.offsetWidth||!paper.offsetHeight)return;
+  const scale=Math.min((viewport.clientWidth-24)/paper.offsetWidth,(viewport.clientHeight-24)/paper.offsetHeight,1);
+  paper.style.setProperty("--preview-scale",String(Math.max(0.01,scale)));
+}
+const previewObserver=new ResizeObserver(fitA4Preview);
+previewObserver.observe($(".document-preview-viewport"));
+window.addEventListener("resize",fitA4Preview);
 
 function openQuoteDocument(quote) {
   selectedQuote = quote;
@@ -481,10 +522,7 @@ function openQuoteDocument(quote) {
   const footer = $(".paper-footer");
   if(footer){$("b",footer).textContent=tenant.companyName||"업체";$("span",footer).textContent=[values[4],values[3],values[5]].filter(Boolean).join(" · ");$("i",footer).textContent=values[1]||"";}
   $("#quotePreviewModal").hidden=false;
-  requestAnimationFrame(()=>{
-    const paper=$("#quotationPaper"),viewport=$(".document-preview-viewport");
-    if(paper&&viewport){const scale=Math.min((viewport.clientWidth-24)/paper.offsetWidth,1);paper.style.setProperty("--preview-scale",String(scale));}
-  });
+  requestAnimationFrame(()=>{fitA4Preview();requestAnimationFrame(fitA4Preview);});
 }
 
 async function saveBasic() {
@@ -712,9 +750,9 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
   if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다.");return;}
   button.disabled=true;button.textContent="PDF 생성 중…";
   const host=document.createElement("div");host.style.cssText="position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff";
-  const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText="display:block!important;position:relative!important;width:743px!important;height:1050px!important;max-width:none!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important";
+  const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex:none!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important";
   host.append(clone);document.body.append(host);
-  try{const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:["avoid-all"]}}).from(clone).save();toast("A4 PDF 다운로드를 시작했습니다.");}
+  try{const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}}).from(clone).toContainer().get("container",container=>{Object.assign(container.style,{width:"743px",height:"1050px",left:"0",right:"auto",top:"0",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});}).toCanvas().toPdf().save();toast("A4 PDF 다운로드를 시작했습니다.");}
   catch(error){console.error(error);toast("PDF 생성에 실패했습니다.");}
   finally{host.remove();button.disabled=false;button.textContent="PDF 저장";}
 });

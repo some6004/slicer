@@ -103,11 +103,11 @@
 .quote-preview-modal{width:min(1040px,calc(100vw - 28px));max-height:94dvh;display:flex;flex-direction:column;overflow:hidden}
 .quote-preview-modal .quote-modal-heading{flex:0 0 auto}
 .quote-preview-modal .document-toolbar{flex:0 0 auto}
-.document-preview-viewport{height:min(66dvh,760px);min-height:280px;flex:0 1 auto;overflow:hidden!important;display:flex;align-items:center;justify-content:center;padding:12px;background:#e8edf0;border-radius:8px;box-sizing:border-box}
+.document-preview-viewport{height:min(66dvh,760px);min-height:0;flex:0 1 auto;overflow:hidden!important;display:flex;align-items:center;justify-content:center;padding:12px;background:#e8edf0;border-radius:8px;box-sizing:border-box}
 .quotation-paper{width:210mm;height:297mm;min-height:297mm;max-width:none;flex:0 0 auto;box-sizing:border-box;overflow:hidden;transform:scale(var(--preview-scale,1));transform-origin:center center;margin:0;padding:14mm 13mm;box-shadow:0 3px 18px #17263128}
 @media(max-width:760px){
  .quote-preview-modal{width:calc(100vw - 18px);max-height:96dvh;padding:10px}
- .document-preview-viewport{height:min(64dvh,680px);min-height:260px;padding:8px}
+ .document-preview-viewport{height:min(64dvh,680px);min-height:0;padding:8px}
  .quotation-paper{width:210mm;height:297mm;min-height:297mm;padding:12mm 11mm}
  .document-toolbar{gap:7px}
 }
@@ -319,3 +319,9 @@
 /* A custom logo is an image, not the default teal 3D placeholder. */
 .preview-mark:has(>img),.admin-header .mark:has(>img),.paper-company-logo:has(>img){background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
 .preview-mark>img,.admin-header .mark>img,.paper-company-logo>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+
+.customer-file-panel{display:grid;gap:8px;margin:16px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.customer-file-panel>small{color:var(--muted,#687681)}
+.customer-file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.customer-file-row span{min-width:0;overflow-wrap:anywhere;font-size:13px}
+.customer-file-row button{flex:none}.customer-file-panel>button{justify-self:start}
