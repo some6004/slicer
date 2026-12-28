@@ -2,7 +2,10 @@ const board$ = (selector) => document.querySelector(selector);
 const board$$ = (selector) => [...document.querySelectorAll(selector)];
 const BOARD_SUPABASE_URL = "https://wcoyotoqymjimwqioawt.supabase.co";
 const BOARD_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indjb3lvdG9xeW1qaW13cWlvYXd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzUxMDcsImV4cCI6MjExMzExMTEwN30.iJfvDmSMX16zovDHDWbyI9AzvaoAB3VhN6T47llF1uA";
-const boardState = { token:"", type:"inquiry", posts:[], post:null, editing:null, sessionPromise:null };
+const BOARD_AUTHOR_KEY="danchu-board-author-v1";
+let savedAuthor={};try{savedAuthor=JSON.parse(localStorage.getItem(BOARD_AUTHOR_KEY)||"{}");}catch{}
+const boardState = { token:"", ownedPosts:new Set(savedAuthor.posts||[]), ownedComments:new Set(savedAuthor.comments||[]), type:"inquiry", posts:[], post:null, editing:null, sessionPromise:null };
+function boardSaveAuthor(){try{localStorage.setItem(BOARD_AUTHOR_KEY,JSON.stringify({token:boardState.token,posts:[...boardState.ownedPosts],comments:[...boardState.ownedComments]}));}catch{}}
 const boardInfo = {
   inquiry:{title:"관리자 게시판",description:"관리자 공지와 업무 공유, 내부 의견을 나누는 공간입니다."},
   community:{title:"업계 커뮤니티",description:"3D 프린팅 업계 소식과 장비, 출력 노하우, 협업 정보를 나누는 공간입니다."}
@@ -22,10 +25,15 @@ async function boardRpc(name,args){
 async function ensureBoardSession(force=false){
   if(boardState.token&&!force)return boardState.token;
   if(boardState.sessionPromise&&!force)return boardState.sessionPromise;
-  boardState.sessionPromise=boardRpc("operator_guest_session_create",{}).then(token=>{
+  boardState.sessionPromise=(async()=>{
+    const previous=boardState.token||savedAuthor.token;
+    if(previous){
+      try{if(await boardRpc("operator_guest_session_resume",{p_session_token:previous})){boardState.token=previous;boardSaveAuthor();return previous;}}catch{}
+    }
+    const token=await boardRpc("operator_guest_session_create",{});
     if(typeof token!=="string"||token.length<48)throw new Error("게시판 연결 토큰을 발급하지 못했습니다.");
-    boardState.token=token;return token;
-  }).finally(()=>{boardState.sessionPromise=null;});
+    boardState.token=token;boardState.ownedPosts.clear();boardState.ownedComments.clear();savedAuthor={};boardSaveAuthor();return token;
+  })().finally(()=>{boardState.sessionPromise=null;});
   return boardState.sessionPromise;
 }
 async function boardCall(name,args){
@@ -122,8 +130,8 @@ async function boardOpenPost(row){
     board$("#internalBoardPostTitle").textContent=post.title;
     board$("#internalBoardPostMeta").replaceChildren(boardAuthor(post),document.createTextNode(" · "+boardDate(post.created_at)+(post.updated_at&&post.updated_at!==post.created_at?" · 수정 "+boardDate(post.updated_at):"")));
     const official=post.nickname==="단추연구소"&&post.is_admin;
-    board$("#internalBoardEdit").hidden=official;
-    board$("#internalBoardDelete").hidden=official;
+    board$("#internalBoardEdit").hidden=official||!boardState.ownedPosts.has(post.id);
+    board$("#internalBoardDelete").hidden=official||!boardState.ownedPosts.has(post.id);
     board$("#internalBoardPostContent").textContent=post.content;
     await boardLoadComments(post.id);
   }catch(error){boardToast(error.message);}
@@ -142,7 +150,7 @@ async function boardLoadComments(postId){
       const actions=boardNode("div","internal-board-comment-actions");
       const edit=boardNode("button","","수정");edit.type="button";edit.addEventListener("click",()=>boardEditComment(comment));
       const remove=boardNode("button","","삭제");remove.type="button";remove.addEventListener("click",()=>boardDeleteComment(comment));
-      actions.append(edit,remove);row.append(main,actions);list.append(row);
+      if(boardState.ownedComments.has(comment.id))actions.append(edit,remove);row.append(main,actions);list.append(row);
     });
   }catch(error){list.replaceChildren(boardNode("div","internal-board-empty",error.message));}
 }
@@ -168,7 +176,7 @@ async function boardSavePost(event){
     if(editing){
       await boardCall("operator_board_update",{p_id:editing.id,p_nickname:nickname,p_title:title,p_content:content});
     }else{
-      await boardCall("operator_board_create",{p_board:boardState.type,p_nickname:nickname,p_title:title,p_content:content});
+      const id=await boardCall("operator_board_create",{p_board:boardState.type,p_nickname:nickname,p_title:title,p_content:content});boardState.ownedPosts.add(id);boardSaveAuthor();
     }
     boardState.editing=null;board$("#internalBoardEditor").hidden=true;
     await boardLoadPosts();
@@ -184,7 +192,7 @@ async function boardDeletePost(){
   if(!boardState.post||!confirm("게시글과 댓글을 모두 삭제할까요?"))return;
   const button=board$("#internalBoardDelete");button.disabled=true;
   try{
-    await boardCall("operator_board_delete",{p_id:boardState.post.id});
+    await boardCall("operator_board_delete",{p_id:boardState.post.id});boardState.ownedPosts.delete(boardState.post.id);boardSaveAuthor();
     boardState.post=null;board$("#internalBoardDetail").hidden=true;board$("#internalBoardListView").hidden=false;
     await boardLoadPosts();boardToast("게시글을 삭제했습니다.");
   }catch(error){boardToast(error.message);}
@@ -198,7 +206,7 @@ async function boardSaveComment(event){
   if(!nickname||!content)return;
   button.disabled=true;button.textContent="등록 중…";
   try{
-    await boardCall("operator_comment_create",{p_post_id:boardState.post.id,p_nickname:nickname,p_content:content});
+    const id=await boardCall("operator_comment_create",{p_post_id:boardState.post.id,p_nickname:nickname,p_content:content});boardState.ownedComments.add(id);boardSaveAuthor();
     board$("#internalBoardCommentContent").value="";
     await boardLoadComments(boardState.post.id);boardToast("댓글을 등록했습니다.");
   }catch(error){boardMessage("#internalBoardCommentError",error.message);}
@@ -216,7 +224,7 @@ async function boardEditComment(comment){
 async function boardDeleteComment(comment){
   if(!confirm("이 댓글을 삭제할까요?"))return;
   try{
-    await boardCall("operator_comment_delete",{p_id:comment.id});
+    await boardCall("operator_comment_delete",{p_id:comment.id});boardState.ownedComments.delete(comment.id);boardSaveAuthor();
     await boardLoadComments(boardState.post.id);boardToast("댓글을 삭제했습니다.");
   }catch(error){boardToast(error.message);}
 }
