@@ -254,7 +254,7 @@ if (requestedAdminTab && tabInfo[requestedAdminTab]) setTab(requestedAdminTab);
 const demoContactKey = "danchu.experience.contact-settings.v1";
 try {
   const stored = JSON.parse(localStorage.getItem(demoContactKey) || "null");
-  if (Array.isArray(stored)) $(".contact-setting").forEach((row, index) => {
+  if (Array.isArray(stored)) $$(".contact-setting").forEach((row, index) => {
     const item = stored[index]; if (!item) return;
     const checkbox = row.querySelector("input[type=checkbox]"); checkbox.checked = !!item.enabled;
     checkbox.dispatchEvent(new Event("change"));
@@ -264,11 +264,11 @@ try {
 $("#saveContactSettings")?.addEventListener("click", () => {
   const status = $("#contactSaveStatus");
   try {
-    for (const row of $(".contact-setting")) {
+    for (const row of $$(".contact-setting")) {
       if (!row.querySelector("input[type=checkbox]")?.checked) continue;
       for (const field of row.querySelectorAll("input:not([type=checkbox])")) if (!field.reportValidity()) return;
     }
-    localStorage.setItem(demoContactKey, JSON.stringify($(".contact-setting").map(row => ({
+    localStorage.setItem(demoContactKey, JSON.stringify($$(".contact-setting").map(row => ({
       enabled: !!row.querySelector("input[type=checkbox]")?.checked,
       values: [...row.querySelectorAll("input:not([type=checkbox])")].map(field => field.value.trim())
     }))));

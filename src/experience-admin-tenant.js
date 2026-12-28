@@ -506,7 +506,7 @@ async function saveContactSettings() {
   const button = $("#saveContactSettings"), status = $("#contactSaveStatus");
   if (context?.access?.readOnly || button.disabled) return;
   const settingRow = context?.settings || {};
-  for (const field of $(".contact-setting input:not([type=checkbox])")) {
+  for (const field of $$(".contact-setting input:not([type=checkbox])")) {
     if (field.closest(".contact-setting")?.querySelector("input[type=checkbox]")?.checked && !field.reportValidity()) {
       status.dataset.state = "error"; status.textContent = "입력값을 확인해 주세요."; return;
     }
