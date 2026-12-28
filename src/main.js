@@ -3743,6 +3743,11 @@ document.addEventListener('keydown', event => {
 });
 
 
+// The trial admin shortcut must never appear on customer or development quote routes.
+if (!/^\/experience\/?$/.test(location.pathname)) {
+  document.querySelectorAll('.trial-admin-link').forEach(link => link.remove());
+}
+
 function connectEngine() {
   // The browser only prepares model geometry. All production slicing runs in
   // the Vercel Node.js API so device memory and browser WASM do not affect quotes.
