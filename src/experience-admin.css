@@ -300,3 +300,18 @@
  }
  .admin-header .admin-tabs .tab.active:after{left:3px!important;right:3px!important;bottom:0!important}
 }
+
+@media(min-width:761px){
+ .admin-header .header-topline{width:auto!important;flex:0 1 auto!important;min-width:0!important;max-width:38%!important;padding:0 12px 0 22px!important;overflow:hidden}
+ .admin-header .header-topline .brand{min-width:0;max-width:100%;overflow:hidden}
+ .admin-header .header-topline .mark{flex:0 0 40px}
+ .admin-header .header-topline .brand-copy{min-width:0;flex:1 1 auto;overflow:hidden}
+ .admin-header .header-topline .brand-copy>b,.admin-header .header-topline .brand-copy>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .admin-header .admin-tabs{flex:1 1 0!important;min-width:0!important;justify-content:flex-start!important}
+ .admin-header .admin-header-actions{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center}
+}
+@media(min-width:761px) and (max-width:1100px){.admin-header .header-topline .brand-copy{display:grid;gap:1px;align-content:center}}
+.contact-settings-content .contact-save-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px}
+.contact-save-status{font-size:12px;color:var(--muted);margin:0;flex:1 1 auto}
+.contact-save-status[data-state="error"]{color:#dc2626}
+.contact-save-status[data-state="success"]{color:var(--accent)}

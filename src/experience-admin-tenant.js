@@ -140,7 +140,7 @@ function fillContactSettings(data) {
     const checkbox = $("input[type=checkbox]", setting);
     if (checkbox) checkbox.checked = item.enabled === true;
     const fields = $$('input:not([type="checkbox"])', setting);
-    fields.forEach((field, i) => { field.value = String(item.values?.[i] ?? ""); });
+    fields.forEach((field, i) => { field.value = String(item.values?.[i] ?? ""); field.dispatchEvent(new Event("input")); });
     setting.classList.toggle("contact-disabled", !checkbox?.checked);
   });
 }
@@ -226,7 +226,7 @@ function applyAccess(data) {
     note.textContent = "자동결제 실패로 설정 변경이 제한된 읽기 전용 상태입니다.";
     banner.after(note);
   }
-  ["tenantSaveBasic", "saveRates", "saveMachine", "saveDocumentSettings", "tenantChangePassword", "tenantCancelSubscription", "tenantUpdateBillingCard"].forEach(id => {
+  ["tenantSaveBasic", "saveContactSettings", "saveRates", "saveMachine", "saveDocumentSettings", "tenantChangePassword", "tenantCancelSubscription", "tenantUpdateBillingCard"].forEach(id => {
     const element = $("#" + id);
     if (element) element.disabled = locked || (emergencySession && ["tenantChangePassword", "tenantCancelSubscription", "tenantUpdateBillingCard"].includes(id));
   });
@@ -502,6 +502,32 @@ async function saveBasic() {
   await loadContext();
 }
 
+async function saveContactSettings() {
+  const button = $("#saveContactSettings"), status = $("#contactSaveStatus");
+  if (context?.access?.readOnly || button.disabled) return;
+  const settingRow = context?.settings || {};
+  for (const field of $(".contact-setting input:not([type=checkbox])")) {
+    if (field.closest(".contact-setting")?.querySelector("input[type=checkbox]")?.checked && !field.reportValidity()) {
+      status.dataset.state = "error"; status.textContent = "입력값을 확인해 주세요."; return;
+    }
+  }
+  button.disabled = true; status.dataset.state = ""; status.textContent = "저장 중…";
+  try {
+    const settings = { ...savedSettings, contactSettings: readContactSettings() };
+    await api("settings", "POST", { payload: {
+      companyName: context?.tenant?.companyName || settingRow.company_name || "",
+      englishName: settingRow.english_name || "", logoUrl: settingRow.logo_url || "",
+      theme: settingRow.theme || "light", settings,
+    }});
+    savedSettings = settings;
+    if (context?.settings) context.settings.settings = settings;
+    status.dataset.state = "success"; status.textContent = "문의하기 정보가 저장되었습니다.";
+    toast("문의하기 정보를 저장했습니다.");
+  } catch (error) {
+    status.dataset.state = "error"; status.textContent = error.message || "저장에 실패했습니다. 다시 시도해 주세요.";
+  } finally { button.disabled = Boolean(context?.access?.readOnly); }
+}
+
 async function saveMachine() {
   const profile = (orcaMachineCatalog.profiles || []).find(item => item.profileName === $("#machineName").value);
   if (!profile) throw new Error("장비 프로파일을 선택해 주세요.");
@@ -699,6 +725,7 @@ $("#sampleCubeDemo").addEventListener("click",async()=>{
   }catch(error){output.textContent=error.message;}
   finally{button.disabled=false;button.textContent="서버에서 미리 계산";}
 });
+$("#saveContactSettings")?.addEventListener("click",saveContactSettings);
 $("#contactSettingsToggle")?.addEventListener("click",()=>{
   const button=$("#contactSettingsToggle"),content=$("#contactSettingsContent");
   const expanded=button.getAttribute("aria-expanded")==="true";

@@ -251,6 +251,30 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$(".modal-backdrop:n
 const requestedAdminTab = new URLSearchParams(location.search).get("tab");
 if (requestedAdminTab && tabInfo[requestedAdminTab]) setTab(requestedAdminTab);
 
+const demoContactKey = "danchu.experience.contact-settings.v1";
+try {
+  const stored = JSON.parse(localStorage.getItem(demoContactKey) || "null");
+  if (Array.isArray(stored)) $(".contact-setting").forEach((row, index) => {
+    const item = stored[index]; if (!item) return;
+    const checkbox = row.querySelector("input[type=checkbox]"); checkbox.checked = !!item.enabled;
+    checkbox.dispatchEvent(new Event("change"));
+    row.querySelectorAll("input:not([type=checkbox])").forEach((field, i) => { field.value = item.values?.[i] || ""; field.dispatchEvent(new Event("input")); });
+  });
+} catch {}
+$("#saveContactSettings")?.addEventListener("click", () => {
+  const status = $("#contactSaveStatus");
+  try {
+    for (const row of $(".contact-setting")) {
+      if (!row.querySelector("input[type=checkbox]")?.checked) continue;
+      for (const field of row.querySelectorAll("input:not([type=checkbox])")) if (!field.reportValidity()) return;
+    }
+    localStorage.setItem(demoContactKey, JSON.stringify($(".contact-setting").map(row => ({
+      enabled: !!row.querySelector("input[type=checkbox]")?.checked,
+      values: [...row.querySelectorAll("input:not([type=checkbox])")].map(field => field.value.trim())
+    }))));
+    status.dataset.state = "success"; status.textContent = "체험 문의정보가 저장되었습니다."; toast("체험 문의정보를 저장했습니다.");
+  } catch { status.dataset.state = "error"; status.textContent = "저장할 수 없습니다. 다시 시도해 주세요."; }
+});
 const contactSettingsToggle = $("#contactSettingsToggle");
 const contactSettingsContent = $("#contactSettingsContent");
 contactSettingsToggle?.addEventListener("click", () => {
