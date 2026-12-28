@@ -35,6 +35,12 @@ async function readReleaseVersion(){
 
 export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
+ if(action==="version-history"&&req.method==="GET"){
+  res.setHeader("Cache-Control","no-store");
+  const page=Math.max(1,Math.min(10000,Number.parseInt(req.query?.page||"1",10)||1));
+  try{const response=await fetch("https://danchu-operator.vercel.app/api/operator-sync?action=public-history&page="+page,{signal:AbortSignal.timeout(8000),cache:"no-store"});if(response.ok){const data=await response.json();if(data.ok)return json(res,200,data);}}catch{}
+  try{return json(res,200,await rpc("danchu_release_archive",{p_action:"public-list",p_token:null,p_payload:{page}}));}catch{return json(res,503,{ok:false,error:"VERSION_HISTORY_UNAVAILABLE"});}
+ }
  if(action==="environment"&&req.method==="GET")
   return json(res,200,{ok:true,environment:process.env.VERCEL_ENV==="production"?"production":"preview"});
  if((action==="release-version"||action==="preview-version")&&req.method==="GET"){

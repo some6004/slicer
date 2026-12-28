@@ -327,3 +327,19 @@
 .customer-file-row button{flex:none}.customer-file-panel>button{justify-self:start}
 
 .internal-board-author{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}.internal-board-author img{width:18px;height:18px;object-fit:contain}
+
+/* Release history */
+.admin-version-card .card-heading{align-items:center;gap:12px}
+.admin-version-card .card-heading h2{margin:0}
+.admin-version-card .admin-version-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.admin-version-summary>div,.admin-version-notes{border:1px solid var(--border,#8a9aa344);border-radius:10px;padding:13px 16px;min-width:0}
+.admin-version-card small{display:block;font-size:12px;opacity:.75;margin-bottom:6px}
+.admin-version-summary strong{display:block;font-size:16px}
+.admin-version-card .admin-version-notes{margin-top:12px}
+.admin-version-card .admin-version-notes p,.admin-version-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+#adminVersionHistory[hidden]{display:none!important}
+#adminVersionHistory{border-top:1px solid var(--border,#8a9aa344);margin-top:16px;padding-top:12px}
+.admin-version-entry{padding:12px 0;border-bottom:1px solid var(--border,#8a9aa344)}
+.admin-version-entry h3{font-size:14px;margin:0 0 6px}
+.admin-version-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+@media(max-width:480px){.admin-version-summary strong{font-size:14px}.admin-version-summary>div,.admin-version-notes{padding:12px}.admin-version-card .card-heading{flex-wrap:wrap}}
