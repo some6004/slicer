@@ -23,7 +23,7 @@ else{
   document.title=(tenant.companyName||slug)+" | 3D 프린팅 자동견적";
   document.querySelector(".brand-name")?.replaceChildren(document.createTextNode(tenant.companyName||slug));
   const english=document.querySelector(".brand-copy small");if(english)english.textContent=settings.englishName||"3D PRINTING SERVICE";
-  const logo=document.querySelector(".brand .mark");if(logo&&settings.logoUrl){logo.textContent="";logo.style.backgroundImage="url("+JSON.stringify(settings.logoUrl)+")";logo.style.backgroundSize="contain";logo.style.backgroundPosition="center";logo.style.backgroundRepeat="no-repeat";}
+  const logo=document.querySelector(".brand .mark");if(logo&&settings.logoUrl){const image=document.createElement("img");image.src=settings.logoUrl;image.alt="회사 로고";logo.replaceChildren(image);}
   const contact=document.querySelector("#contactSupport");if(contact)contact.textContent=(tenant.companyName||"업체")+"에게 문의하기";
   const contactHeading=document.querySelector("#contactModalTitle");if(contactHeading)contactHeading.textContent=(tenant.companyName||"업체")+"에게 문의하기";
   renderContactSettings(raw.contactSettings);

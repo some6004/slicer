@@ -107,15 +107,16 @@ function fillCompany(contextData) {
   $("#companyLogoUrl").value = logoUrl;
   $("#companyPreview").textContent = companyName;
   $("#englishPreview").textContent = englishName || "영문명";
-  const logo = $("#logoPreview");
-  logo.replaceChildren();
-  if (logoUrl) {
-    const image = document.createElement("img");
-    image.src = logoUrl;
-    image.alt = "회사 로고";
-    image.style.cssText = "max-width:100%;max-height:100%;object-fit:contain";
-    logo.append(image);
-  } else logo.textContent = "3D";
+  for (const logo of [$("#logoPreview"), $(".admin-header .mark")]) {
+    if (!logo) continue;
+    logo.replaceChildren();
+    if (logoUrl) {
+      const image = document.createElement("img");
+      image.src = logoUrl;
+      image.alt = "회사 로고";
+      logo.append(image);
+    } else logo.textContent = "3D";
+  }
   $("#tenantAdminEmail").value = savedSettings.notificationEmail || tenant.email || "";
   const theme = settingRow.theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
@@ -451,9 +452,9 @@ function openQuoteDocument(quote) {
   $("#documentTitle").textContent = "견 적 서";
   const paperBrand = $(".paper-brand");
   if (paperBrand) {
-    const logo = $(".paper-company-logo",paperBrand); logo.textContent = "";
-    if (settingRow.logo_url) { logo.style.backgroundImage = `url("${settingRow.logo_url}")`; logo.style.backgroundSize="contain"; logo.style.backgroundPosition="center"; logo.style.backgroundRepeat="no-repeat"; }
-    else { logo.style.backgroundImage="none"; logo.textContent="3D"; }
+    const logo = $(".paper-company-logo",paperBrand); logo.replaceChildren(); logo.style.removeProperty("background-image");
+    if (settingRow.logo_url) { const image = document.createElement("img"); image.src = settingRow.logo_url; image.alt = "회사 로고"; logo.append(image); }
+    else { logo.textContent="3D"; }
     $(".paper-brand b").textContent = tenant.companyName || settingRow.company_name || "업체";
     $(".paper-brand small").textContent = (settingRow.english_name || "") + " · 3D PRINTING SERVICE";
   }
