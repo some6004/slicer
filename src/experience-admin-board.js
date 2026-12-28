@@ -70,6 +70,13 @@ function boardSetType(type){
   board$("#internalBoardEditor").hidden=true;
   boardLoadPosts();
 }
+function boardAuthor(row){
+  const author=boardNode("span","internal-board-author");
+  if(row.nickname==="단추연구소"&&row.is_admin){
+    const logo=document.createElement("img");logo.src="/danchu-mark.svg";logo.alt="";author.append(logo);
+  }
+  author.append(document.createTextNode(row.nickname||"관리자"));return author;
+}
 function boardRenderPosts(){
   const list=board$("#internalBoardPosts");list.replaceChildren();
   const q=board$("#internalBoardSearch").value.trim().toLocaleLowerCase("ko-KR");
@@ -83,7 +90,8 @@ function boardRenderPosts(){
     const button=boardNode("button","internal-board-post-row");
     button.type="button";
     const main=boardNode("span","internal-board-post-row-main");
-    main.append(boardNode("span","internal-board-post-row-title",row.title),boardNode("span","internal-board-post-row-meta",(row.nickname||"관리자")+" · "+boardDate(row.created_at)));
+    const meta=boardNode("span","internal-board-post-row-meta");meta.append(boardAuthor(row),document.createTextNode(" · "+boardDate(row.created_at)));
+    main.append(boardNode("span","internal-board-post-row-title",row.title),meta);
     button.append(main,boardNode("span","internal-board-post-row-date",boardDate(row.updated_at||row.created_at)));
     button.addEventListener("click",()=>boardOpenPost(row));
     list.append(button);
@@ -112,7 +120,10 @@ async function boardOpenPost(row){
     board$("#internalBoardEditor").hidden=true;
     board$("#internalBoardDetail").hidden=false;
     board$("#internalBoardPostTitle").textContent=post.title;
-    board$("#internalBoardPostMeta").textContent=(post.nickname||"관리자")+" · "+boardDate(post.created_at)+(post.updated_at&&post.updated_at!==post.created_at?" · 수정 "+boardDate(post.updated_at):"");
+    board$("#internalBoardPostMeta").replaceChildren(boardAuthor(post),document.createTextNode(" · "+boardDate(post.created_at)+(post.updated_at&&post.updated_at!==post.created_at?" · 수정 "+boardDate(post.updated_at):"")));
+    const official=post.nickname==="단추연구소"&&post.is_admin;
+    board$("#internalBoardEdit").hidden=official;
+    board$("#internalBoardDelete").hidden=official;
     board$("#internalBoardPostContent").textContent=post.content;
     await boardLoadComments(post.id);
   }catch(error){boardToast(error.message);}
@@ -211,7 +222,7 @@ async function boardDeleteComment(comment){
 }
 function boardInit(){
   const tab=board$('[data-tab="community"]');
-  if(!tab)return;
+  if(!tab||/^\/experience\/admin(?:\/(?:index\.html)?)?$/.test(location.pathname))return;
   board$$("[data-internal-board]").forEach(button=>button.addEventListener("click",()=>boardSetType(button.dataset.internalBoard)));
   board$("#internalBoardWrite").addEventListener("click",()=>boardOpenEditor());
   board$("#internalBoardSearch").addEventListener("input",boardRenderPosts);

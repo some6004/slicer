@@ -1,5 +1,6 @@
 import { get as getBlob, put as putBlob, del as deleteBlob } from '@vercel/blob';
 import { Sandbox } from '@vercel/sandbox';
+import {getBatchSandbox} from './_orca-batch.js';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
@@ -181,7 +182,7 @@ export default async function handler(req, res) {
       networkPolicy: 'deny-all',
     };
     sandbox = sharedBatch
-      ? await Sandbox.getOrCreate({ ...sandboxOptions, name: 'danchu-quote-' + batchId.replace(/-/g, '').toLowerCase() })
+      ? await getBatchSandbox(sandboxOptions,'danchu-quote-' + batchId.replace(/-/g, '').toLowerCase())
       : await Sandbox.create(sandboxOptions);;
     timings.sandboxCreateMs = Math.round(nowMs() - started);
 

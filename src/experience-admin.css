@@ -325,3 +325,5 @@
 .customer-file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .customer-file-row span{min-width:0;overflow-wrap:anywhere;font-size:13px}
 .customer-file-row button{flex:none}.customer-file-panel>button{justify-self:start}
+
+.internal-board-author{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}.internal-board-author img{width:18px;height:18px;object-fit:contain}

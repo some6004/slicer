@@ -1,5 +1,6 @@
 import { get as getBlob, del as deleteBlob } from '@vercel/blob';
 import { Sandbox } from '@vercel/sandbox';
+import {getBatchSandbox} from './_orca-batch.js';
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import p2sPresets from './orca-cli-p2s-profiles.json' with { type: 'json' };
 
@@ -176,7 +177,7 @@ async function createSandbox(req, batchId, timeout = SANDBOX_TIMEOUT_MS) {
   };
   // Cached older browser tabs without a batch ID keep the one-off sandbox flow.
   if (typeof batchId === 'string' && /^[a-f0-9-]{36}$/i.test(batchId)) {
-    return Sandbox.getOrCreate({ ...options, name: getBatchSandboxName(batchId) });
+    return getBatchSandbox(options,getBatchSandboxName(batchId));
   }
   return Sandbox.create(options);
 }
@@ -209,7 +210,7 @@ export default async function handler(req, res) {
     }
 
     if (body?.warmup === true) {
-      sandbox = await createSandbox(req, body?.batchId, 60000);
+      sandbox = await createSandbox(req, body?.batchId, body?.batchId ? SANDBOX_TIMEOUT_MS : 60000);
       const check = await sandbox.runCommand({
         cmd: ORCA_APP,
         args: ['--help'],
@@ -307,32 +308,45 @@ export default async function handler(req, res) {
       };
     }
 
-    const command = await sandbox.runCommand({
-      cmd: ORCA_APP,
-      args: [
-        '--debug', '0',
-        '--load-settings', processPath + ';' + machinePath,
-        '--load-filaments', filamentPath,
-        '--load-defaultfila',
-        '--arrange', '1',
-        '--slice', '0',
-        '--export-statistics',
-        '--outputdir', outputDir,
-        inputPath,
-      ],
-      cwd: jobDir,
-      env: { QT_QPA_PLATFORM: 'offscreen', APPIMAGE_EXTRACT_AND_RUN: '1' },
-      timeoutMs: 600000,
-    });
-    const stderr = await commandText(command, 'stderr');
-    if (command.exitCode !== 0) {
-      if (stderr) console.error('[Orca CLI slice stderr]', stderr.slice(-1800));
-      throw Object.assign(new Error('OrcaSlicer CLI 슬라이싱에 실패했습니다. ' + stderr.slice(-400)), { statusCode: 422 });
+    let result,statistics,completedOutputDir;
+    // Each concurrent Orca process must have its own datadir and output tree.
+    // Missing results are an infrastructure failure; retry only that model.
+    for(let attempt=1;attempt<=3;attempt++){
+      const attemptDir=jobDir+'/attempt-'+attempt;
+      const configDir=attemptDir+'/config';
+      const currentOutputDir=attemptDir+'/out';
+      await sandbox.mkDir(attemptDir);
+      await sandbox.mkDir(configDir);
+      await sandbox.mkDir(currentOutputDir);
+      const remaining=750000-(Date.now()-started);
+      if(remaining<2000)throw Object.assign(new Error('슬라이싱 서버 제한시간을 초과했습니다.'),{statusCode:504});
+      try{
+        const command=await sandbox.runCommand({
+          cmd:ORCA_APP,
+          args:['--datadir',configDir,'--debug','0','--load-settings',processPath+';'+machinePath,
+            '--load-filaments',filamentPath,'--load-defaultfila','--arrange','1','--slice','0',
+            '--export-statistics','--outputdir',currentOutputDir,inputPath],
+          cwd:attemptDir,
+          env:{QT_QPA_PLATFORM:'offscreen',APPIMAGE_EXTRACT_AND_RUN:'1'},
+          timeoutMs:Math.min(600000,remaining),
+        });
+        const stderr=await commandText(command,'stderr');
+        if(command.exitCode!==0){
+          if(stderr)console.error('[Orca CLI slice stderr]',stderr.slice(-1800));
+          throw Object.assign(new Error('OrcaSlicer CLI 슬라이싱에 실패했습니다. '+stderr.slice(-400)),{statusCode:422});
+        }
+        const resultBuffer=await sandbox.readFileToBuffer({path:currentOutputDir+'/result.json'});
+        const statisticsBuffer=await sandbox.readFileToBuffer({path:currentOutputDir+'/plate_1.statistics.json'});
+        if(!resultBuffer?.length||!statisticsBuffer?.length)throw Object.assign(new Error('OrcaSlicer 결과 파일이 생성되지 않았습니다.'),{statusCode:502});
+        try{result=JSON.parse(Buffer.from(resultBuffer).toString('utf8'));statistics=JSON.parse(Buffer.from(statisticsBuffer).toString('utf8'));}
+        catch{throw Object.assign(new Error('OrcaSlicer 결과 파일을 읽을 수 없습니다.'),{statusCode:502});}
+        completedOutputDir=currentOutputDir;break;
+      }catch(error){
+        if(error?.statusCode===422||attempt===3||750000-(Date.now()-started)<2000)throw error;
+        console.warn('[Orca CLI retry] model attempt '+attempt+' failed:',String(error?.message||error));
+        await new Promise(resolve=>setTimeout(resolve,300*attempt));
+      }
     }
-    const resultBuffer = await sandbox.readFileToBuffer({ path: outputDir + '/result.json' });
-    const statisticsBuffer = await sandbox.readFileToBuffer({ path: outputDir + '/plate_1.statistics.json' });
-    const result = JSON.parse(Buffer.from(resultBuffer).toString('utf8'));
-    const statistics = JSON.parse(Buffer.from(statisticsBuffer).toString('utf8'));
     const summary = statistics.summary || {};
     const plate = result.sliced_plates?.[0] || {};
     if (result.return_code !== 0 || !Number.isFinite(Number(summary.time)) || Number(summary.time) <= 0
@@ -341,7 +355,7 @@ export default async function handler(req, res) {
     }
     const statCommand = await sandbox.runCommand({
       cmd: '/usr/bin/stat',
-      args: ['-c', '%s', outputDir + '/plate_1.gcode'],
+      args: ['-c', '%s', completedOutputDir + '/plate_1.gcode'],
       timeoutMs: 10000,
     });
     const gcodeBytes = Number((await commandText(statCommand, 'stdout')).trim()) || 0;
