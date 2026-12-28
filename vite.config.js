@@ -15,6 +15,7 @@ const releaseVersionPlugin={
 };
 
 export default defineConfig({plugins:[releaseVersionPlugin],define:{__DANCHU_APP_VERSION__:JSON.stringify(appVersion)},build:{rollupOptions:{input:{
+qaSlice:fileURLToPath(new URL("./qa-slice.html",import.meta.url)),
 main:fileURLToPath(new URL("./index.html",import.meta.url)),
 experience:fileURLToPath(new URL("./experience/index.html",import.meta.url)),
 experienceAdmin:fileURLToPath(new URL("./experience/admin/index.html",import.meta.url)),
