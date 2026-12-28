@@ -37,9 +37,9 @@ export default async function handler(req,res){
  const action=String(req.query?.action||req.body?.action||"context");
  if(action==="version-history"&&req.method==="GET"){
   res.setHeader("Cache-Control","no-store");
-  const page=Math.max(1,Math.min(10000,Number.parseInt(req.query?.page||"1",10)||1));
-  try{const response=await fetch("https://danchu-operator.vercel.app/api/operator-sync?action=public-history&page="+page,{signal:AbortSignal.timeout(8000),cache:"no-store"});if(response.ok){const data=await response.json();if(data.ok)return json(res,200,data);}}catch{}
-  try{return json(res,200,await rpc("danchu_release_archive",{p_action:"public-list",p_token:null,p_payload:{page}}));}catch{return json(res,503,{ok:false,error:"VERSION_HISTORY_UNAVAILABLE"});}
+  const page=Math.max(1,Math.min(10000,Number.parseInt(req.query?.page||"1",10)||1)),limit=req.query?.limit==="3"?3:10;
+  try{const response=await fetch("https://danchu-operator.vercel.app/api/operator-sync?action=public-history&limit="+limit+"&page="+page,{signal:AbortSignal.timeout(8000),cache:"no-store"});if(response.ok){const data=await response.json();if(data.ok)return json(res,200,data);}}catch{}
+  try{return json(res,200,await rpc("danchu_release_archive",{p_action:"public-list",p_token:null,p_payload:{page,limit}}));}catch{return json(res,503,{ok:false,error:"VERSION_HISTORY_UNAVAILABLE"});}
  }
  if(action==="environment"&&req.method==="GET")
   return json(res,200,{ok:true,environment:process.env.VERCEL_ENV==="production"?"production":"preview"});
@@ -69,14 +69,15 @@ export default async function handler(req,res){
   const slug=String(req.body?.slug||"").toLowerCase(),password=String(req.body?.password||"");
   if(!/^[a-z0-9]{5,24}$/.test(slug)||!password)return json(res,400,{ok:false,error:"INVALID_CREDENTIALS"});
   try{
-   const result=await rpc("tenant_admin_login",{p_slug:slug,p_password:password,p_ip_hash:requestIpHash(req)});
+   const result=await rpc("tenant_admin_login_remember",{p_slug:slug,p_password:password,p_ip_hash:requestIpHash(req),p_remember:req.body?.remember===true});
    if(!result?.ok)return json(res,401,result);
-   setSession(res,result.token);
+   setSession(res,result.token,req.body?.remember===true&&!result.requiresPasswordChange?2592000:28800);
    const {token,...safe}=result;return json(res,200,safe);
   }catch{return json(res,401,{ok:false,error:"INVALID_CREDENTIALS"});}
  }
  const token=getCookie(req,"danchu_tenant_admin");
  if(!token)return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});
+ if(action==="board"&&req.method==="POST"){try{return json(res,200,await rpc("tenant_board_action",{p_token:token,p_action:String(req.body?.boardAction||""),p_payload:req.body?.payload||{}}));}catch(e){const m=String(e.message||"");return json(res,m.includes("FORBIDDEN")||m.includes("ACCESS_DENIED")?403:400,{ok:false,error:["BOARD_FORBIDDEN","ADMIN_SESSION_EXPIRED","BOARD_ACCESS_DENIED","BOARD_READ_ONLY","INVALID_COMPANY_NAME","INVALID_POST","INVALID_COMMENT","POST_NOT_FOUND"].find(x=>m.includes(x))||"게시판 요청을 처리하지 못했습니다."});}}
  try{
   if(action==="logout"){
    if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
@@ -145,4 +146,4 @@ export default async function handler(req,res){
   return json(res,400,{ok:false,error:message.includes("ADMIN_SESSION_EXPIRED")?"ADMIN_SESSION_EXPIRED":"REQUEST_FAILED"});
  }
 }
-function setSession(res,token,maxAge=28800){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60,Math.min(28800,Number(maxAge)||28800))}`);}
+function setSession(res,token,maxAge=28800){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60,Math.min(2592000,Number(maxAge)||28800))}`);}

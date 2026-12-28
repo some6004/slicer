@@ -17,6 +17,9 @@ const authError = $("#tenantAdminLoginError");
 const authButton = $("#tenantAdminLoginButton");
 const main = $(".admin-main");
 const tabs = $(".admin-tabs");
+const rememberKey='danchu-admin-remember:'+slug;
+const remembered=()=>{try{return localStorage.getItem(rememberKey)==='1';}catch{return false;}};
+const setRemember=value=>{try{if(value)localStorage.setItem(rememberKey,'1');else localStorage.removeItem(rememberKey);}catch{}};
 let context = null;
 let quotes = [];
 let selectedQuote = null;
@@ -77,7 +80,7 @@ function setTab(name) {
       rates: "실제 고객 견적에 적용되는 소재·작업 단가를 설정합니다.",
       machine: "업체에서 사용하는 장비 프로파일과 출력 영역을 설정합니다.",
       documents: "접수된 견적을 이용해 견적서와 거래 문서를 생성합니다.",
-      community: "관리자 게시판과 3D 프린팅 업계 커뮤니티입니다.",
+      community: "단추연구소에 문의하거나 커뮤니티 공간을 이용하세요.",
     };
     description.textContent = summaries[name] || "";
   }
@@ -615,6 +618,7 @@ async function updateBillingCard() {
 }
 
 async function logout(redirect = true) {
+  setRemember(false);
   try { await api("logout","POST"); } catch {}
   if (redirect) location.reload();
 }
@@ -685,6 +689,7 @@ async function start() {
       return;
     }
   }
+  if(remembered()){try{await loadContext();return;}catch{setRemember(false);}}
   showLogin();
 }
 
@@ -693,7 +698,10 @@ authForm.addEventListener("submit", async event => {
   if (developmentAdmin && !developmentPreview) return;
   authError.textContent = "";authButton.disabled=true;authButton.textContent="로그인 중…";
   try {
-    await api("login","POST",{slug,password:$("#tenantAdminPassword").value});
+    const remember=$("#tenantAdminRemember").checked;
+    const result=await api("login","POST",{slug,password:$("#tenantAdminPassword").value,remember});
+    setRemember(remember&&!result.requiresPasswordChange);
+    $("#tenantAdminPassword").value="";
     await loadContext();
   } catch (error) { authError.textContent = error.message === "INVALID_CREDENTIALS" ? "계정명 또는 비밀번호가 올바르지 않습니다." : error.message; }
   finally { authButton.disabled=false;authButton.textContent="로그인"; }

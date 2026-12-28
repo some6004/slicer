@@ -343,3 +343,5 @@
 .admin-version-entry h3{font-size:14px;margin:0 0 6px}
 .admin-version-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
 @media(max-width:480px){.admin-version-summary strong{font-size:14px}.admin-version-summary>div,.admin-version-notes{padding:12px}.admin-version-card .card-heading{flex-wrap:wrap}}
+
+.tenant-remember{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0 12px;cursor:pointer}.tenant-remember input{width:16px;height:16px;accent-color:#159b99}.internal-board-editor input[readonly],.internal-board-comment-form input[readonly]{opacity:.78;cursor:default}

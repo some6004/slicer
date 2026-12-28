@@ -12,6 +12,7 @@
     <p>업체 계정의 관리자 비밀번호를 입력해 주세요.</p>
     <label class="field"><span>업체 계정명</span><input id="tenantAdminSlug" autocomplete="username" readonly required></label>
     <label class="field"><span>관리자 비밀번호</span><input id="tenantAdminPassword" type="password" autocomplete="current-password" required></label>
+    <label class="tenant-remember"><input type="checkbox" id="tenantAdminRemember"> 이 브라우저에서 로그인 유지 (30일)</label>
     <button type="submit" class="primary" id="tenantAdminLoginButton" disabled>로그인</button>
     <p class="tenant-admin-auth-error" id="tenantAdminLoginError" role="alert"></p>
   </form>
@@ -94,16 +95,16 @@
 <section class="tab-panel" data-panel="community">
   <article class="card internal-board-card">
     <div class="card-heading internal-board-heading">
-      <div><span class="card-index">01</span><div><h2>내부 소통공간</h2><p>관리자 게시판과 3D 프린팅 업계 커뮤니티입니다.</p></div></div>
+      <div><span class="card-index">01</span><div><h2>내부 소통공간</h2><p>단추연구소에 문의하기과 3D 프린팅 커뮤니티 공간입니다.</p></div></div>
       <span class="chip">관리자용</span>
     </div>
     <div class="internal-board-tabs" role="tablist" aria-label="게시판 종류">
-      <button type="button" class="internal-board-tab active" data-internal-board="inquiry" aria-selected="true">관리자 게시판</button>
-      <button type="button" class="internal-board-tab" data-internal-board="community" aria-selected="false">업계 커뮤니티</button>
+      <button type="button" class="internal-board-tab active" data-internal-board="inquiry" aria-selected="true">단추연구소에 문의하기</button>
+      <button type="button" class="internal-board-tab" data-internal-board="community" aria-selected="false">커뮤니티 공간</button>
     </div>
     <div class="internal-board-list-view" id="internalBoardListView">
       <div class="internal-board-toolbar">
-        <div><h3 id="internalBoardTitle">관리자 게시판</h3><p id="internalBoardDescription">관리자 공지와 업무 공유, 내부 의견을 나누는 공간입니다.</p></div>
+        <div><h3 id="internalBoardTitle">단추연구소에 문의하기</h3><p id="internalBoardDescription">단추연구소에 오류를 신고하고 개선사항을 제안하는 공간입니다.</p></div>
         <button type="button" class="mini-primary" id="internalBoardWrite">글쓰기 ＋</button>
       </div>
       <div class="internal-board-search-row">
@@ -113,14 +114,14 @@
       <div id="internalBoardPosts" class="internal-board-posts" aria-live="polite"><div class="internal-board-empty">게시글을 불러오고 있습니다.</div></div>
     </div>
     <div class="internal-board-detail" id="internalBoardDetail" hidden>
-      <div class="internal-board-detail-top"><button type="button" class="text-button" id="internalBoardBack">← 목록</button><span id="internalBoardDetailCategory">관리자 게시판</span></div>
+      <div class="internal-board-detail-top"><button type="button" class="text-button" id="internalBoardBack">← 목록</button><span id="internalBoardDetailCategory">단추연구소에 문의하기</span></div>
       <div class="internal-board-post-heading"><div><h3 id="internalBoardPostTitle"></h3><p id="internalBoardPostMeta"></p></div><div class="internal-board-post-actions"><button type="button" class="text-button" id="internalBoardEdit">수정</button><button type="button" class="text-button danger" id="internalBoardDelete">삭제</button></div></div>
       <div class="internal-board-post-content" id="internalBoardPostContent"></div>
       <section class="internal-board-comments">
         <div class="internal-board-comments-title"><h4>댓글</h4><span id="internalBoardCommentCount">0</span></div>
         <div id="internalBoardComments" class="internal-board-comment-list" aria-live="polite"></div>
         <form id="internalBoardCommentForm" class="internal-board-comment-form">
-          <label for="internalBoardCommentNickname">작성자</label><input id="internalBoardCommentNickname" maxlength="24" required value="관리자">
+          <label for="internalBoardCommentNickname">작성자</label><input id="internalBoardCommentNickname" readonly required>
           <label for="internalBoardCommentContent">댓글 내용</label><textarea id="internalBoardCommentContent" rows="3" maxlength="3000" required placeholder="의견을 남겨주세요."></textarea>
           <div class="internal-board-form-actions"><span id="internalBoardCommentError" role="alert"></span><button type="submit" class="mini-primary" id="internalBoardCommentSubmit">댓글 등록</button></div>
         </form>
@@ -128,7 +129,7 @@
     </div>
     <form id="internalBoardEditor" class="internal-board-editor" hidden>
       <div class="internal-board-editor-heading"><h3 id="internalBoardEditorTitle">새 게시글</h3><button type="button" id="internalBoardEditorClose" aria-label="닫기">×</button></div>
-      <label for="internalBoardNickname">작성자</label><input id="internalBoardNickname" maxlength="24" required value="관리자">
+      <label for="internalBoardNickname">작성자</label><input id="internalBoardNickname" readonly required>
       <label for="internalBoardTitleInput">제목</label><input id="internalBoardTitleInput" maxlength="100" required placeholder="제목을 입력하세요.">
       <label for="internalBoardContentInput">내용</label><textarea id="internalBoardContentInput" rows="9" maxlength="10000" required placeholder="내용을 입력하세요."></textarea>
       <p id="internalBoardEditorError" role="alert"></p>
