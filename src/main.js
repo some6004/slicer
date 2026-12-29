@@ -870,40 +870,14 @@ function calculateVolume(geometry) {
 }
 
 function makeThumbnail(geometry, colorHex = '#c4c8ce') {
-  const width = 161, height = 117, pixelRatio = 1;
+  const width = 161, height = 117, pixelRatio = 2;
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
   const ctx = canvas.getContext('2d');
   if (!renderer || !ctx || !geometry?.attributes?.position?.count) return canvas.toDataURL('image/png');
 
-  // Use a sampled mesh for thumbnails; the full model remains untouched in the viewer.
-  let thumbnailGeometry = null, renderGeometry = geometry;
-  const sourcePosition = geometry.attributes.position;
-  const sourceIndices = geometry.index;
-  const sourceTriangles = Math.floor((sourceIndices?.count || sourcePosition.count) / 3);
-  const maxThumbnailTriangles = 5000;
-  if (sourceTriangles > maxThumbnailTriangles) {
-    const sampled = new Float32Array(maxThumbnailTriangles * 9);
-    const stride = sourceTriangles / maxThumbnailTriangles;
-    let offset = 0;
-    for (let triangle = 0; triangle < maxThumbnailTriangles; triangle++) {
-      const first = Math.floor(triangle * stride) * 3;
-      for (let vertex = 0; vertex < 3; vertex++) {
-        const sourceVertex = sourceIndices ? sourceIndices.getX(first + vertex) : first + vertex;
-        sampled[offset++] = sourcePosition.getX(sourceVertex);
-        sampled[offset++] = sourcePosition.getY(sourceVertex);
-        sampled[offset++] = sourcePosition.getZ(sourceVertex);
-      }
-    }
-    thumbnailGeometry = new THREE.BufferGeometry();
-    thumbnailGeometry.setAttribute('position', new THREE.BufferAttribute(sampled, 3));
-    thumbnailGeometry.computeVertexNormals();
-    thumbnailGeometry.computeBoundingBox();
-    thumbnailGeometry.computeBoundingSphere();
-    renderGeometry = thumbnailGeometry;
-  }
-
+  // Render the complete surface; dropping individual triangles creates holes.
   const { box } = geometryBounds(geometry);
   const center = new THREE.Vector3();
   box.getCenter(center);
@@ -933,7 +907,7 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
     roughness: 0.68,
     side: THREE.DoubleSide
   });
-  const previewMesh = new THREE.Mesh(renderGeometry, previewMaterial);
+  const previewMesh = new THREE.Mesh(geometry, previewMaterial);
   previewScene.add(previewMesh);
 
   const previewCamera = new THREE.PerspectiveCamera(34, width / height, Math.max(0.01, radius / 1000), radius * 20);
@@ -967,7 +941,6 @@ function makeThumbnail(geometry, colorHex = '#c4c8ce') {
     renderer.toneMapping = previousToneMapping;
     target.dispose();
     previewMaterial.dispose();
-    thumbnailGeometry?.dispose();
   }
   return canvas.toDataURL('image/png');
 }
