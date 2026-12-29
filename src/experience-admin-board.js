@@ -57,7 +57,7 @@ function boardAuthor(row){
 function boardRenderPosts(){
   const list=board$("#internalBoardPosts");list.replaceChildren();
   const q=board$("#internalBoardSearch").value.trim().toLocaleLowerCase("ko-KR");
-  const rows=boardState.posts.filter(row=>!q||[row.title,row.nickname].some(v=>String(v||"").toLocaleLowerCase("ko-KR").includes(q)));
+  const rows=boardState.posts.filter(row=>!q||[row.title,row.nickname].some(v=>String(v||"").toLocaleLowerCase("ko-KR").includes(q))).sort((a,b)=>Number(!!b.is_admin)-Number(!!a.is_admin)||new Date(b.created_at)-new Date(a.created_at));
   board$("#internalBoardCount").textContent=q?"검색 "+rows.length+"건":"총 "+boardState.posts.length+"건";
   if(!rows.length){
     list.append(boardNode("div","internal-board-empty",q?"검색 결과가 없습니다.":"아직 게시글이 없습니다. 첫 글을 작성해 보세요."));
@@ -68,7 +68,7 @@ function boardRenderPosts(){
     button.type="button";
     const main=boardNode("span","internal-board-post-row-main");
     const meta=boardNode("span","internal-board-post-row-meta");meta.append(boardAuthor(row),document.createTextNode(" · "+boardDate(row.created_at)));
-    main.append(boardNode("span","internal-board-post-row-title",row.title),meta);
+    const title=boardNode("span","internal-board-post-row-title",row.title); title.style.fontWeight=row.is_admin?"700":"400"; main.append(title,meta);
     button.append(main,boardNode("span","internal-board-post-row-date",boardDate(row.updated_at||row.created_at)));
     button.addEventListener("click",()=>boardOpenPost(row));
     list.append(button);
