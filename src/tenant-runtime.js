@@ -19,7 +19,7 @@ else{
    ? {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트"},settings:{englishName:"DANCHU LAB",theme:"dark",settings:{pricing:{machineRate:3000,setupFee:1000,supportBaseFee:500,supportRate:20,minimumFee:3000}}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle"}}
    : await (async()=>{const response=await fetch("/api/tenant-profile?slug="+encodeURIComponent(slug),{cache:"no-store"});const data=await response.json();if(!response.ok||!data?.ok)throw new Error("이 업체의 서비스 주소가 아직 활성화되지 않았거나 존재하지 않습니다.");return data;})();
   const tenant=profile.tenant||{},settings=profile.settings||{},raw=settings.settings||{},pricing=profile.pricing||[],machine=profile.machine||{};
-  window.DANCHU_TENANT={slug,tenant,settings,pricing,machine};
+  window.DANCHU_TENANT={slug,tenant,settings,pricing,machine,canSubmit:!devMode||previewDatabaseMode};
   document.title=(tenant.companyName||slug)+" | 3D 프린팅 자동견적";
   document.querySelector(".brand-name")?.replaceChildren(document.createTextNode(tenant.companyName||slug));
   const english=document.querySelector(".brand-copy small");if(english)english.textContent=settings.englishName||"3D PRINTING SERVICE";
@@ -40,27 +40,5 @@ else{
   localStorage.removeItem("danchu.admin.demo.machine.v1");
   if(machine.profile)localStorage.setItem("danchu.admin.demo.machine.v1",JSON.stringify({profileName:machine.profile}));
   await import("/src/main.js");
-  const submit=document.querySelector("#tenantSubmitQuote");
-  submit?.addEventListener("click",async()=>{
-   if(devMode&&!previewDatabaseMode){const status=document.querySelector("#tenantSubmitStatus");if(status)status.textContent="체험용 개발 샘플에서는 실제 견적 제출이 비활성화되어 있습니다.";return;}
-   const status=document.querySelector("#tenantSubmitStatus");
-   const customerName=document.querySelector("#quotationCustomer")?.value.trim()||"";
-   if(!customerName){status.dataset.state="error";status.textContent="고객명을 입력해 주세요.";document.querySelector("#quotationCustomer")?.focus();return;}
-   const email=document.querySelector("#tenantCustomerEmail");
-   if(email && !email.reportValidity()){status.dataset.state="error";status.textContent="이메일 주소를 확인해 주세요.";return;}
-   submit.disabled=true;submit.textContent="견적 제출 중…";status.dataset.state="";status.textContent="업체에 견적을 전달하고 있습니다.";
-   try{
-    const items=await window.DANCHU_TENANT_GET_QUOTE?.()||[];
-    if(!items.length)throw new Error("제출할 수 있는 견적 모델이 없습니다. 견적을 다시 확인해 주세요.");
-    status.textContent="견적 모델 파일을 보관하고 있습니다…";
-    const files=await window.DANCHU_TENANT_UPLOAD_FILES?.((done,total)=>{status.textContent=`견적 모델 파일 보관 중 (${done}/${total})…`;})||[];
-    status.textContent="업체에 견적을 접수하고 있습니다…";
-    const response=await fetch("/api/tenant-quote-submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug,payload:{customerName,customerEmail:document.querySelector("#tenantCustomerEmail")?.value.trim()||"",customerPhone:document.querySelector("#tenantCustomerPhone")?.value.trim()||"",notes:document.querySelector("#tenantCustomerNotes")?.value.trim()||"",items,files}})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok||!data.ok)throw new Error(data.error||"견적 제출에 실패했습니다.");
-    status.dataset.state="success";status.textContent="견적이 정상적으로 접수되었습니다. 견적번호: "+(data.quoteNumber||"접수 완료");
-    submit.textContent="견적 제출 완료";submit.disabled=true;
-   }catch(error){console.error("견적 제출 실패",error);status.dataset.state="error";status.textContent=error.message||"견적 제출에 실패했습니다. 다시 시도해 주세요.";submit.disabled=false;submit.textContent="견적 제출하기 →";}
-  });
  }catch(error){errorView(error.message||"업체 정보를 불러오지 못했습니다.");}
 }
