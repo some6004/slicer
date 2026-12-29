@@ -1,5 +1,6 @@
 import {formatCubeQuote,sampleMaterialEnabled} from "./sample-cube-quote.js";
-import {isModelThumbnail,legacyModelThumbnail,createThumbnailPainter} from "./quote-thumbnail.js";
+import {isModelThumbnail,legacyModelThumbnail} from "./quote-thumbnail.js";
+import {saveCustomerQuotationPdf} from "./customer-quotation-pdf.js";
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -524,7 +525,7 @@ function openQuoteDocument(quote) {
         const setThumbnail=src=>{if(!isModelThumbnail(src))return;const image=document.createElement("img");image.src=src;image.alt="모델 미리보기";thumb.replaceChildren(image);};
         if(isModelThumbnail(item.thumbnail))setThumbnail(item.thumbnail);
         else missingThumbnails.push({item,setThumbnail});
-        cell.append(thumb,document.createTextNode(value));
+        const wrapper=document.createElement("div");wrapper.className="paper-model-cell";const name=document.createElement("span");name.textContent=value;wrapper.append(thumb,name);cell.append(wrapper);
       }else cell.textContent=value;
       row.append(cell);
     });rows.append(row);
@@ -769,17 +770,12 @@ $$("[data-link-preview]").forEach(preview=>{
   label.addEventListener("input",update);urlField.addEventListener("input",update);update();
 });
 $("#saveDocumentPdf").addEventListener("click",async()=>{
-  const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
-  if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다.");return;}
-  button.disabled=true;button.textContent="PDF 생성 중…";
-  await pendingQuoteThumbnails;
-  await Promise.all([...paper.querySelectorAll(".paper-model-thumb img")].map(img=>img.decode().catch(()=>{})));
-  const host=document.createElement("div");host.style.cssText="position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff";
-  const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex:none!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important";
-  host.append(clone);document.body.append(host);const thumbnailPainter=createThumbnailPainter(clone);
-  try{const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}}).from(clone).toContainer().get("container",container=>{Object.assign(container.style,{width:"743px",height:"1050px",left:"0",right:"auto",top:"0",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});thumbnailPainter.capture(container);}).toCanvas().get("canvas",canvas=>thumbnailPainter.paint(canvas)).toPdf().save();toast("A4 PDF 다운로드를 시작했습니다.");}
-  catch(error){console.error(error);toast("PDF 생성에 실패했습니다.");}
-  finally{host.remove();button.disabled=false;button.textContent="PDF 저장";}
+ const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
+ if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다.");return;}
+ button.disabled=true;button.textContent="PDF 생성 중…";
+ try{await pendingQuoteThumbnails;const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await saveCustomerQuotationPdf(paper,title+"_"+customer+"_"+date+".pdf");toast("A4 PDF 다운로드를 시작했습니다.");}
+ catch(error){console.error(error);toast("PDF 생성에 실패했습니다.");}
+ finally{button.disabled=false;button.textContent="PDF 저장";}
 });
 $("#sampleCubeDemo").addEventListener("click",async()=>{
   const button=$("#sampleCubeDemo"),output=$("#sampleCubeResult"),profile=orcaMachineCatalog.profiles.find(item=>item.profileName===$("#machineName").value);

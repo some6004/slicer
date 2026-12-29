@@ -1,4 +1,4 @@
-import {smallModelThumbnail} from "./quote-thumbnail.js";
+import {smallModelThumbnail,rasterizePaperThumbnails} from "./quote-thumbnail.js";
 
 // Use the same opaque JPEG data as submitted customer orders. Embed each JPEG
 // directly in the generated PDF, so html2canvas cannot omit the model image.
@@ -11,6 +11,8 @@ export async function saveCustomerQuotationPdf(paper,filename){
  clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important;flex:none!important";
  host.append(clone);document.body.append(host);
  try{
+  await rasterizePaperThumbnails(clone);
+  await Promise.all([...clone.querySelectorAll(".paper-company-logo img")].map(img=>img.decode().catch(()=>{})));
   const slots=[...clone.querySelectorAll(".paper-model-thumb")];
   const images=await Promise.all(slots.map(async slot=>{
    const img=slot.querySelector("img");
@@ -27,7 +29,7 @@ export async function saveCustomerQuotationPdf(paper,filename){
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   await window.html2pdf().set({margin:0,filename,image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:WIDTH,height:HEIGHT,windowWidth:WIDTH,windowHeight:HEIGHT,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}})
    .from(clone).toContainer().get("container",container=>{
-    Object.assign(container.style,{width:WIDTH+"px",height:HEIGHT+"px",left:"0",right:"auto",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});
+    Object.assign(container.style,{width:WIDTH+"px",height:HEIGHT+"px",left:"0",right:"auto",top:"0",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});
     const base=container.getBoundingClientRect();
     positions=[...container.querySelectorAll(".paper-model-thumb")].map(slot=>{const r=slot.getBoundingClientRect();return {x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height};});
    }).toCanvas().toPdf().get("pdf",pdf=>{

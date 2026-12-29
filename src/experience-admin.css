@@ -347,3 +347,5 @@
 .tenant-remember{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0 12px;cursor:pointer}.tenant-remember input{width:16px;height:16px;accent-color:#159b99}.internal-board-editor input[readonly],.internal-board-comment-form input[readonly]{opacity:.78;cursor:default}
 
 .paper-model-thumb img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px}
+
+.paper-model-cell{display:flex;align-items:center;gap:6px;text-align:left}.paper-model-cell .paper-model-thumb{flex:0 0 38px;margin:0}.paper-model-cell>span:last-child{min-width:0;overflow-wrap:anywhere}

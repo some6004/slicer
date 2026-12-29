@@ -2341,3 +2341,6 @@ body.import-loading-open{overflow:hidden}
 .quotation-paper .paper-model-thumb img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;margin:0;border-radius:4px}
 
 .quotation-paper .paper-model-cell{display:flex;align-items:center;gap:6px;text-align:left}.quotation-paper .paper-model-cell .paper-model-thumb{flex:0 0 38px;margin:0}.quotation-paper .paper-model-info{display:block;min-width:0;overflow-wrap:anywhere}.quotation-paper .paper-model-info small{display:block;margin-top:2px}
+
+/* Submission receipt is separate from the customer information dialog. */
+.quote-result-card{text-align:center}.quote-result-card h2{font-size:clamp(23px,5vw,30px);margin:0 0 16px}.quote-result-card #quoteResultStatus{line-height:1.6;overflow-wrap:anywhere}.quote-result-card [hidden]{display:none!important}.quote-result-spinner{width:36px;height:36px;border:4px solid #8b98a640;border-top-color:#087e79;border-radius:50%;margin:20px auto;animation:quote-result-spin .9s linear infinite}@keyframes quote-result-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.quote-result-spinner{animation:none}}
