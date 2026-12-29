@@ -2339,3 +2339,5 @@ body.import-loading-open{overflow:hidden}
 
 /* Customer quotation model thumbnails override generic quotation table image sizing. */
 .quotation-paper .paper-model-thumb img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;margin:0;border-radius:4px}
+
+.quotation-paper .paper-model-cell{display:flex;align-items:center;gap:6px;text-align:left}.quotation-paper .paper-model-cell .paper-model-thumb{flex:0 0 38px;margin:0}.quotation-paper .paper-model-info{display:block;min-width:0;overflow-wrap:anywhere}.quotation-paper .paper-model-info small{display:block;margin-top:2px}
