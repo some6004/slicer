@@ -1,3 +1,4 @@
+import {formatCubeQuote,sampleMaterialEnabled} from "./sample-cube-quote.js";
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 import { OrcaSlicerEngine } from "./orca-engine.js";
 const adminRouteParts = location.pathname.split("/").filter(Boolean);
@@ -12,6 +13,7 @@ if (isDevAdminPath) {
   } catch {}
 }
 window.DANCHU_ADMIN_ENV = adminDeploymentEnvironment;
+if(!isExperienceAdmin)document.getElementById('documentSampleStamp')?.remove();
 const isRealTenantAdmin = isDevAdminPath || (adminRouteParts.length >= 2
   && adminRouteParts[1] === "admin"
   && /^[a-z0-9]{5,24}$/.test(adminRouteParts[0])
@@ -231,20 +233,12 @@ $("#sampleCubeDemo")?.addEventListener("click",async()=>{
  if(sampleBusy)return;
  const result=$("#sampleCubeResult"),button=$("#sampleCubeDemo"),material=$("#sampleCubeMaterial").value,profile=ORCA_PROFILE_BY_NAME.get($("#machineName").value);
  if(!profile){toast("장비 프로파일을 먼저 선택해 주세요.");return;}
- const enabled=rateIds.map(id=>!!$("#"+id)?.closest(".material-rate-row")?.querySelector('input[type=checkbox]')?.checked);
- const matIndex={PLA:0,PETG:1,ABS:2,"PLA-CF":3,TPU:4}[material];
- if(!enabled[matIndex]){toast("선택한 소재가 비활성화되어 있습니다.");return;}
+ if(!sampleMaterialEnabled(material)){toast("선택한 소재가 비활성화되어 있습니다.");return;}
  sampleBusy=true;button.disabled=true;button.textContent="서버 슬라이싱 중…";result.textContent="Vercel 서버에서 OrcaSlicer 엔진을 초기화하고 있습니다.";
  try{
   const response=await fetch('/api/admin-sample-slice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({material,profileName:profile.profileName})});
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||`서버 요청 실패 (${response.status})`);
-  const values=allRateInputs.map(el=>Math.max(0,Number(el.value)||0));
-  const rates={PLA:values[0]??40,PETG:values[1]??45,ABS:values[2]??45,"PLA-CF":values[3]??120,TPU:values[4]??100,machineRate:values[5]??3000,setupFee:values[6]??1000,supportBaseFee:values[7]??500,supportRate:values[8]??20,minimumFee:values[9]??3000};
-  // Use the original slicer estimate.
-  const adjustedSeconds=Number(data.seconds);
-  const materialCost=data.grams*rates[material],machineCost=adjustedSeconds/3600*rates.machineRate,raw=materialCost+machineCost+rates.setupFee;
-  const total=Math.max(rates.minimumFee,Math.ceil(raw/100)*100);
-  result.textContent=`서버 실제 결과 · ${data.printer} · 기본값 적용 · 재료 ${data.grams.toFixed(2)}g · 출력 ${formatSeconds(adjustedSeconds)} · 예상 견적 ${new Intl.NumberFormat("ko-KR").format(total)}원 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
+  result.textContent=formatCubeQuote(data,material);
  }catch(error){result.textContent="서버 슬라이싱 실패 · "+(error?.message||String(error));}
  finally{sampleBusy=false;button.disabled=false;button.textContent="서버에서 미리 계산";}
 });

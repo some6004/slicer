@@ -1,3 +1,5 @@
+import {formatCubeQuote,sampleMaterialEnabled} from "./sample-cube-quote.js";
+import {isModelThumbnail,legacyModelThumbnail} from "./quote-thumbnail.js";
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -483,6 +485,7 @@ const previewObserver=new ResizeObserver(fitA4Preview);
 previewObserver.observe($(".document-preview-viewport"));
 window.addEventListener("resize",fitA4Preview);
 
+let pendingQuoteThumbnails=Promise.resolve();
 function openQuoteDocument(quote) {
   selectedQuote = quote;
   const tenant = context.tenant || {};
@@ -510,12 +513,24 @@ function openQuoteDocument(quote) {
   const sub = Number(quote.subtotal || quote.total || 0); const total = Number(quote.total || sub); const tax = Math.max(0,total-sub);
   $("#paperSubtotal").textContent=money(sub);$("#paperTax").textContent=money(tax);$("#paperGrandTotal").textContent=money(total);
   const rows = $("#paperRows"); rows.replaceChildren();
+  const missingThumbnails=[];
   (quote.items || []).forEach((item,index)=>{
     const row=document.createElement("tr");
     const vals=[String(index+1),item.fileName||"모델",String(item.quantity||1),money(item.unitPrice||0),money(item.lineTotal||0),[item.material,item.color,"밀도 "+(item.infillPercent??15)+"%","레이어 "+(item.layerHeight??0.2),item.supports?"서포트":"서포트 없음"].filter(Boolean).join(" · ")];
-    vals.forEach((value,col)=>{const cell=document.createElement("td");cell.textContent=value;row.append(cell);});rows.append(row);
+    vals.forEach((value,col)=>{
+      const cell=document.createElement("td");
+      if(col===1){
+        const thumb=document.createElement("span");thumb.className="paper-model-thumb";thumb.textContent="3D";
+        const setThumbnail=src=>{if(!isModelThumbnail(src))return;const image=document.createElement("img");image.src=src;image.alt="모델 미리보기";thumb.replaceChildren(image);};
+        if(isModelThumbnail(item.thumbnail))setThumbnail(item.thumbnail);
+        else missingThumbnails.push({item,setThumbnail});
+        cell.append(thumb,document.createTextNode(value));
+      }else cell.textContent=value;
+      row.append(cell);
+    });rows.append(row);
   });
-  const notes = $$(".paper-notes span");
+  pendingQuoteThumbnails=(async()=>{let next=0;await Promise.all(Array.from({length:Math.min(3,missingThumbnails.length)},async()=>{while(next<missingThumbnails.length&&selectedQuote===quote){const entry=missingThumbnails[next++];try{const src=await legacyModelThumbnail(quote,entry.item);if(src&&selectedQuote===quote)entry.setThumbnail(src);}catch{}}}));})();
+  const notes = $(".paper-notes span");
   const payment = values[6] || "계좌이체 / 카드결제 협의";
   const account = (values[7] || "") + " " + (values[8] || "");
   if(notes[0])notes[0].textContent=payment;
@@ -757,6 +772,8 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
   const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
   if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다.");return;}
   button.disabled=true;button.textContent="PDF 생성 중…";
+  await pendingQuoteThumbnails;
+  await Promise.all([...paper.querySelectorAll(".paper-model-thumb img")].map(img=>img.decode().catch(()=>{})));
   const host=document.createElement("div");host.style.cssText="position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff";
   const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex:none!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important";
   host.append(clone);document.body.append(host);
@@ -767,8 +784,10 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
 $("#sampleCubeDemo").addEventListener("click",async()=>{
   const button=$("#sampleCubeDemo"),output=$("#sampleCubeResult"),profile=orcaMachineCatalog.profiles.find(item=>item.profileName===$("#machineName").value);
   if(!profile){toast("장비 프로파일을 선택해 주세요.");return;}
+  const material=$("#sampleCubeMaterial").value;
+  if(!sampleMaterialEnabled(material)){toast("선택한 소재가 비활성화되어 있습니다.");return;}
   button.disabled=true;button.textContent="서버 슬라이싱 중…";output.textContent="Vercel 서버에서 OrcaSlicer 엔진을 실행하고 있습니다.";
-  try{const response=await fetch("/api/admin-sample-slice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({material:$("#sampleCubeMaterial").value,profileName:profile.profileName})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||"서버 슬라이싱 실패");output.textContent=`${data.printer} · 재료 ${Number(data.grams).toFixed(2)}g · 출력 시간 ${Math.round(Number(data.seconds)/3/60)}분 · 서버 ${((data.serverDurationMs||0)/1000).toFixed(1)}초`;
+  try{const response=await fetch("/api/admin-sample-slice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({material,profileName:profile.profileName})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||"서버 슬라이싱 실패");output.textContent=formatCubeQuote(data,material);
   }catch(error){output.textContent=error.message;}
   finally{button.disabled=false;button.textContent="서버에서 미리 계산";}
 });

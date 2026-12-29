@@ -50,7 +50,7 @@ else{
    if(email && !email.reportValidity()){status.dataset.state="error";status.textContent="이메일 주소를 확인해 주세요.";return;}
    submit.disabled=true;submit.textContent="견적 제출 중…";status.dataset.state="";status.textContent="업체에 견적을 전달하고 있습니다.";
    try{
-    const items=window.DANCHU_TENANT_GET_QUOTE?.()||[];
+    const items=await window.DANCHU_TENANT_GET_QUOTE?.()||[];
     if(!items.length)throw new Error("제출할 수 있는 견적 모델이 없습니다. 견적을 다시 확인해 주세요.");
     status.textContent="견적 모델 파일을 보관하고 있습니다…";
     const files=await window.DANCHU_TENANT_UPLOAD_FILES?.((done,total)=>{status.textContent=`견적 모델 파일 보관 중 (${done}/${total})…`;})||[];
