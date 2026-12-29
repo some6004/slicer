@@ -77,6 +77,7 @@ export default async function handler(req,res){
  }
  const token=getCookie(req,"danchu_tenant_admin");
  if(!token)return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});
+ if(action==="board"&&req.method==="POST"){try{return json(res,200,await rpc("tenant_board_action",{p_token:token,p_action:String(req.body?.boardAction||""),p_payload:req.body?.payload||{}}));}catch(e){const m=String(e.message||"");return json(res,m.includes("FORBIDDEN")||m.includes("ACCESS_DENIED")?403:400,{ok:false,error:["BOARD_FORBIDDEN","ADMIN_SESSION_EXPIRED","BOARD_ACCESS_DENIED","BOARD_READ_ONLY","INVALID_COMPANY_NAME","INVALID_POST","INVALID_COMMENT","POST_NOT_FOUND"].find(x=>m.includes(x))||"게시판 요청을 처리하지 못했습니다."});}}
  try{
   if(action==="logout"){
    if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
