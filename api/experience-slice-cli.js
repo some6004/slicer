@@ -182,7 +182,12 @@ async function createSandbox(req, batchId, timeout = SANDBOX_TIMEOUT_MS) {
   return Sandbox.create(options);
 }
 
-export default async function handler(req, res) {
+export function supportsCliProfile(profileName) { return profileName === p2sPresets.profileName; }
+
+export default function handler(req, res) { return sliceCli(req, res); }
+
+// The admin sample supplies a server-generated STL, never a client-supplied buffer.
+export async function sliceCli(req, res, sampleStl = null) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -226,7 +231,7 @@ export default async function handler(req, res) {
     }
 
     const profileName = String(body?.profileName || '');
-    if (profileName !== p2sPresets.profileName) {
+    if (!supportsCliProfile(profileName)) {
       return res.status(409).json({
         ok: false,
         fallback: true,
@@ -234,8 +239,9 @@ export default async function handler(req, res) {
       });
     }
     const presets = buildPresets(body?.options && typeof body.options === 'object' ? body.options : {});
-    const stl = await readTrialBlob(body.pathname, url => { blobUrl = url; });
+    const stl = sampleStl ?? await readTrialBlob(body.pathname, url => { blobUrl = url; });
     const sourceInspection = inspectBinaryStl(stl, '업로드 STL');
+    if (sampleStl && !sourceInspection.extents.every(size => size === 100)) throw new Error('100mm 샘플 STL 크기가 올바르지 않습니다.');
     sandbox = await createSandbox(req, body?.batchId);
     const id = randomUUID();
     jobDir = '/tmp/danchu-cli-slice-' + id;
@@ -366,6 +372,7 @@ export default async function handler(req, res) {
     const supportGrams = filaments.reduce((sum, item) => sum + Number(item.support?.weight || 0), 0);
     return res.status(200).json({
       ok: true,
+      ...(sampleStl ? {sizeMm: sourceInspection.extents[0]} : {}),
       printer: 'Bambu Lab P2S',
       profileName,
       appliedDefaults: {

@@ -20,7 +20,7 @@
   ],
   "functions": {
     "api/admin-sample-slice.js": {
-      "maxDuration": 300,
+      "maxDuration": 800,
       "includeFiles": "public/engine/slicer-mt.wasm",
       "regions": [
         "icn1"

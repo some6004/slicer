@@ -3868,10 +3868,10 @@ function installMaterialControls(){
    const payload=await response.json().catch(()=>({}));
    if(!response.ok||!payload.ok)throw new Error(payload.error||'서버 슬라이싱에 실패했습니다.');
    if(Number(payload.sizeMm)!==100)throw new Error('서버의 큐브 크기가 올바르지 않습니다.');
-   const options={...readOptions(),material,quantity:1};
-   const metrics={grams:Number(payload.grams),seconds:Number(payload.seconds),supportGrams:0};
+   const options={...readOptions(),material,quantity:1,supportHandling:'remove'};
+   const metrics={grams:Number(payload.grams),seconds:Number(payload.seconds),supportGrams:Number(payload.supportGrams)||0};
    const price=calculatePrice(metrics,options,getRates());
-   result.textContent='서버 실제 결과 · '+payload.printer+' · 100mm 큐브 · 재료 '+metrics.grams.toFixed(2)+'g · 예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds);
+   result.textContent='서버 실제 결과 · '+payload.printer+' · 100mm 큐브 · 재료 '+metrics.grams.toFixed(2)+'g · 예상 금액 '+formatMoney(price.total)+' · 출력 '+formatDuration(metrics.seconds)+' · '+payload.engine;
    recordDiagnostic('sample-server-quote-complete',{material,profileName:payload.profileName,grams:metrics.grams,seconds:metrics.seconds,total:price.total,serverDurationMs:payload.serverDurationMs});
   }catch(error){
    recordDiagnostic('sample-server-quote-failed',{message:error?.message||String(error)});

@@ -63,7 +63,8 @@ function parseStats(bytes, material) {
   }
   return {grams,seconds,supportGrams:total>0?grams*supported/total:0,gcodeBytes:bytes.byteLength};
 }
-export default async function handler(req,res){
+export default function handler(req,res){return sliceWasm(req,res);}
+export async function sliceWasm(req,res,sampleStl=null){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
   const origin=req.headers.origin;if(origin&&origin!==`https://${req.headers.host}`)return res.status(403).json({error:'Same-origin request required'});
@@ -84,7 +85,7 @@ export default async function handler(req,res){
     const profile=profilesData.profiles.find(p=>p.profileName===profileName);
     if(!profile?.settings||!profile?.processSettings)throw new Error('선택한 장비의 기본 프로파일을 찾지 못했습니다.');
     const material=String(options.material||'PLA');if(!materials[material])return res.status(400).json({error:'지원하지 않는 소재입니다.'});
-    const stl = await readBlob(requestBody.pathname);
+    const stl = sampleStl ?? await readBlob(requestBody.pathname);
     const cfg={...profile.settings,...profile.processSettings,
       printer_model:profile.name,printer_settings_id:profile.profileName,
       bed_size_x:String(profile.x),bed_size_y:String(profile.y),printable_height:String(profile.z),nozzle_diameter:String(profile.nozzle),
@@ -101,7 +102,7 @@ export default async function handler(req,res){
     let outputPtr=0,stats;
     try{const rc=mod._orc_slice(session,input,stl.length,outPtrPtr,outLenPtr);outputPtr=mod.HEAPU32[outPtrPtr>>2];const len=mod.HEAPU32[outLenPtr>>2];if(rc!==0||!outputPtr||!len)throw new Error('서버 슬라이싱 실패: '+mod.UTF8ToString(mod._orc_decode_exception(session)));stats=parseStats(mod.HEAPU8.slice(outputPtr,outputPtr+len),material);}
     finally{if(outputPtr)mod._orc_free(outputPtr);mod._free(input);mod._free(outPtrPtr);mod._free(outLenPtr);}
-    return res.status(200).json({ok:true,printer:profile.name,profileName,appliedDefaults:{layerHeight:cfg.layer_height,infillDensity:cfg.sparse_infill_density,infillPattern:cfg.sparse_infill_pattern,wallLoops:cfg.wall_loops,topShellLayers:cfg.top_shell_layers,bottomShellLayers:cfg.bottom_shell_layers,nozzleDiameter:cfg.nozzle_diameter},...stats,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
+    return res.status(200).json({ok:true,...(sampleStl?{sizeMm:100}:{}),printer:profile.name,profileName,appliedDefaults:{layerHeight:cfg.layer_height,infillDensity:cfg.sparse_infill_density,infillPattern:cfg.sparse_infill_pattern,wallLoops:cfg.wall_loops,topShellLayers:cfg.top_shell_layers,bottomShellLayers:cfg.bottom_shell_layers,nozzleDiameter:cfg.nozzle_diameter},...stats,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
   }catch(e){console.error('[experience server slice]',e);return res.status(500).json({error:e?.message||String(e),serverDurationMs:Date.now()-started});}
   finally{if(mod&&session)try{mod._orc_session_destroy(session);}catch{}}
 }
