@@ -335,9 +335,6 @@ function fillMachine(data) {
   }
 }
 
-function quoteStatusLabel(status) {
-  return ({ submitted: "접수", reviewing: "검토 중", accepted: "승인", rejected: "거절", draft: "임시 저장" })[status] || status || "-";
-}
 function renderQuoteRows() {
   const tbody = $(".customer-table", $('[data-panel="customers"]'))?.querySelector("tbody");
   if (!tbody) return;
@@ -417,30 +414,6 @@ function showQuoteDetail(quote) {
     row.append(label,button);filePanel.append(row);
   });
   host.append(filePanel);
-  const statusPanel = document.createElement("div");
-  statusPanel.className = "quote-status-editor";
-  statusPanel.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px;border:1px solid var(--line,#e5e7eb);border-radius:10px";
-  const statusLabel = document.createElement("b"); statusLabel.textContent = "견적 진행 상태";
-  const statusSelect = document.createElement("select");
-  statusSelect.style.cssText = "min-width:140px;min-height:38px;padding:7px 10px;border:1px solid var(--line,#d7dee5);border-radius:8px;background:var(--surface,#fff);color:inherit";
-  const statusOptions = [["submitted","접수"],["reviewing","검토 중"],["accepted","승인"],["rejected","거절"]];
-  statusOptions.forEach(([value,label]) => statusSelect.add(new Option(label,value)));
-  statusSelect.value = statusOptions.some(([value]) => value === quote.status) ? quote.status : "submitted";
-  const statusMessage = document.createElement("small"); statusMessage.className = "quote-status-message"; statusMessage.textContent = "변경하면 고객 견적 상태에 저장됩니다.";
-  statusSelect.addEventListener("change",async()=>{
-    const previous = quote.status || "submitted";
-    statusSelect.disabled = true; statusMessage.textContent = "상태 저장 중…";
-    try {
-      const response = await api("quote-status","POST",{quoteId:quote.id,status:statusSelect.value});
-      quote.status = statusSelect.value;
-      statusMessage.textContent = "견적 상태를 ‘" + quoteStatusLabel(quote.status) + "’으로 저장했습니다.";
-      renderQuoteRows();
-    } catch(error) {
-      statusSelect.value = previous;
-      statusMessage.textContent = "저장 실패: " + error.message;
-    } finally { statusSelect.disabled = false; }
-  });
-  statusPanel.append(statusLabel,statusSelect,statusMessage); host.append(statusPanel);
   $("#customerModal").hidden = false;
 }
 
