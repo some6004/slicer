@@ -41,3 +41,23 @@ export async function rasterizePaperThumbnails(paper){
  }));
  await Promise.all([...paper.querySelectorAll(".paper-model-thumb img")].map(img=>img.decode()));
 }
+
+export function createThumbnailPainter(source){
+ const images=[...source.querySelectorAll(".paper-model-thumb")].map(el=>el.querySelector("img"));
+ let positions=[];
+ return {
+  capture(container){
+   const base=container.getBoundingClientRect();
+   positions=[...container.querySelectorAll(".paper-model-thumb")].map(el=>{const r=el.getBoundingClientRect();return {x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height};});
+  },
+  paint(canvas){
+   const ctx=canvas.getContext("2d"),sx=canvas.width/743,sy=canvas.height/1050;
+   images.forEach((img,i)=>{
+    const r=positions[i];if(!img?.naturalWidth||!r?.w||!r?.h)return;
+    const w=r.w*sx,h=r.h*sy,x=r.x*sx,y=r.y*sy;
+    const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+    ctx.save();ctx.fillStyle="#ebf1f2";ctx.fillRect(x,y,w,h);ctx.drawImage(img,x+(w-img.naturalWidth*scale)/2,y+(h-img.naturalHeight*scale)/2,img.naturalWidth*scale,img.naturalHeight*scale);ctx.restore();
+   });
+  }
+ };
+}

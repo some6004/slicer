@@ -1,5 +1,5 @@
 import {formatCubeQuote,sampleMaterialEnabled} from "./sample-cube-quote.js";
-import {isModelThumbnail,legacyModelThumbnail} from "./quote-thumbnail.js";
+import {isModelThumbnail,legacyModelThumbnail,createThumbnailPainter} from "./quote-thumbnail.js";
 import orcaMachineCatalog from "./orca-machine-profiles.json";
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -776,8 +776,8 @@ $("#saveDocumentPdf").addEventListener("click",async()=>{
   await Promise.all([...paper.querySelectorAll(".paper-model-thumb img")].map(img=>img.decode().catch(()=>{})));
   const host=document.createElement("div");host.style.cssText="position:fixed;left:0;top:0;width:743px;height:1050px;overflow:hidden;z-index:-1000;background:#fff";
   const clone=paper.cloneNode(true);clone.id="quotationPdfExport";clone.style.cssText="display:block!important;position:relative!important;left:0!important;top:0!important;width:743px!important;height:1050px!important;min-height:1050px!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex:none!important;transform:none!important;overflow:hidden!important;margin:0!important;padding:50px 46px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important";
-  host.append(clone);document.body.append(host);
-  try{const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}}).from(clone).toContainer().get("container",container=>{Object.assign(container.style,{width:"743px",height:"1050px",left:"0",right:"auto",top:"0",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});}).toCanvas().toPdf().save();toast("A4 PDF 다운로드를 시작했습니다.");}
+  host.append(clone);document.body.append(host);const thumbnailPainter=createThumbnailPainter(clone);
+  try{const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await window.html2pdf().set({margin:0,filename:title+"_"+customer+"_"+date+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,width:743,height:1050,windowWidth:743,windowHeight:1050,scrollX:0,scrollY:0,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}}).from(clone).toContainer().get("container",container=>{Object.assign(container.style,{width:"743px",height:"1050px",left:"0",right:"auto",top:"0",margin:"0",padding:"0",boxSizing:"border-box",background:"#fff"});thumbnailPainter.capture(container);}).toCanvas().get("canvas",canvas=>thumbnailPainter.paint(canvas)).toPdf().save();toast("A4 PDF 다운로드를 시작했습니다.");}
   catch(error){console.error(error);toast("PDF 생성에 실패했습니다.");}
   finally{host.remove();button.disabled=false;button.textContent="PDF 저장";}
 });
