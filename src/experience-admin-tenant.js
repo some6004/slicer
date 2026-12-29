@@ -29,6 +29,37 @@ let selectedQuote = null;
 let savedSettings = {};
 let toastTimer = null;
 let emergencySession = false;
+let logoValue = "";
+let logoPending = Promise.resolve();
+let logoSelection = 0;
+
+function renderLogoPreview(url) {
+  const logo = $("#logoPreview");
+  logo.replaceChildren();
+  if (!url) { logo.textContent = "3D"; return; }
+  const image = document.createElement("img");
+  image.src = url; image.alt = "회사 로고";
+  image.style.cssText = "max-width:100%;max-height:100%;object-fit:contain";
+  logo.append(image);
+}
+
+async function readCompanyLogo(file) {
+  if (!file.type.startsWith("image/")) throw new Error("이미지 파일을 선택해 주세요.");
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image(); image.src = objectUrl; await image.decode();
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error("이미지를 읽을 수 없습니다.");
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 768 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    let data = canvas.toDataURL("image/png");
+    if (data.length > 500000) data = canvas.toDataURL("image/webp", 0.9);
+    if (data.length > 500000 || !/^data:image\/(png|webp);base64,/.test(data)) throw new Error("로고 이미지 용량이 너무 큽니다. 작은 파일을 선택해 주세요.");
+    return data;
+  } finally { URL.revokeObjectURL(objectUrl); }
+}
 
 function toast(message) {
   const element = $("#toast");
@@ -110,7 +141,10 @@ function fillCompany(contextData) {
   }
   $("#companyName").value = companyName;
   $("#companyEnglish").value = englishName;
-  $("#companyLogoUrl").value = logoUrl;
+  logoValue = logoUrl;
+  const logoInput = $("#companyLogoUrl");
+  logoInput.value = logoUrl.startsWith("data:image/") ? "" : logoUrl;
+  logoInput.placeholder = logoUrl.startsWith("data:image/") ? "업로드된 로고 이미지" : "https://.../logo.png";
   $("#companyPreview").textContent = companyName;
   $("#englishPreview").textContent = englishName || "영문명";
   for (const logo of [$("#logoPreview"), $(".admin-header .mark")]) {
@@ -518,6 +552,7 @@ function openQuoteDocument(quote) {
 }
 
 async function saveBasic() {
+  await logoPending;
   const previous = { ...savedSettings };
   previous.notificationEmail = $("#tenantAdminEmail").value.trim();
   previous.contactSettings = readContactSettings();
@@ -525,12 +560,14 @@ async function saveBasic() {
   await api("settings", "POST", { payload: {
     companyName: $("#companyName").value.trim(),
     englishName: $("#companyEnglish").value.trim(),
-    logoUrl: $("#companyLogoUrl").value.trim(),
+    logoUrl: logoValue,
     theme: $("input[name=theme]:checked")?.value || "light",
     settings: previous,
   }});
+  const savedLogo = logoValue;
+  const refreshed = await loadContext();
+  if ((refreshed.settings?.logo_url || "") !== savedLogo) throw new Error("로고가 저장되지 않았습니다. 다시 시도해 주세요.");
   toast("업체 기본정보와 문의 설정을 저장했습니다.");
-  await loadContext();
 }
 
 async function saveContactSettings() {
@@ -703,8 +740,16 @@ $$('input[name="theme"]').forEach(input=>input.addEventListener("change",async()
 }));
 $("#companyLogo").addEventListener("change",event=>{
   const file=event.target.files?.[0]; if(!file)return;
-  if(!file.type.startsWith("image/")){toast("이미지 파일을 선택해 주세요.");return;}
-  const reader=new FileReader();reader.onload=()=>{const image=document.createElement("img");image.src=String(reader.result);image.alt="회사 로고";image.style.cssText="max-width:100%;max-height:100%;object-fit:contain";$("#logoPreview").replaceChildren(image);};reader.readAsDataURL(file);
+  const selection = ++logoSelection;
+  logoPending = readCompanyLogo(file).then(data => {
+    if (selection !== logoSelection) return;
+    logoValue = data;
+    $("#companyLogoUrl").value = "";
+    $("#companyLogoUrl").placeholder = file.name;
+    renderLogoPreview(data);
+  }).catch(error => {
+    if (selection === logoSelection) { event.target.value = ""; toast(error.message || "로고 이미지를 읽을 수 없습니다."); }
+  });
 });
 $("#headerQuoteLink").href = developmentPreview
   ? "/dev/quote/?tenant=" + encodeURIComponent(slug)
@@ -783,8 +828,11 @@ $$(".admin-tabs .tab").forEach(button=>button.addEventListener("click",()=>setTa
 $("#companyName").addEventListener("input",event=>$("#companyPreview").textContent=event.target.value||"회사명");
 $("#companyEnglish").addEventListener("input",event=>$("#englishPreview").textContent=event.target.value||"영문명");
 $("#companyLogoUrl").addEventListener("input",()=>{
-  const url=$("#companyLogoUrl").value.trim(),logo=$("#logoPreview");logo.replaceChildren();
-  if(url){const image=document.createElement("img");image.src=url;image.alt="회사 로고";image.style.cssText="max-width:100%;max-height:100%;object-fit:contain";logo.append(image);}else logo.textContent="3D";
+  ++logoSelection;
+  logoPending = Promise.resolve();
+  logoValue = $("#companyLogoUrl").value.trim();
+  $("#companyLogo").value = "";
+  renderLogoPreview(logoValue);
 });
 
 start();
