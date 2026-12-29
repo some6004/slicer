@@ -45,19 +45,19 @@ function renderLogoPreview(url) {
 
 async function readCompanyLogo(file) {
   if (!file.type.startsWith("image/")) throw new Error("이미지 파일을 선택해 주세요.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("로고 파일은 최대 5MB까지 첨부할 수 있습니다.");
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = new Image(); image.src = objectUrl; await image.decode();
     if (!image.naturalWidth || !image.naturalHeight) throw new Error("이미지를 읽을 수 없습니다.");
     const canvas = document.createElement("canvas");
-    const scale = Math.min(1, 768 / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-    let data = canvas.toDataURL("image/png");
-    if (data.length > 500000) data = canvas.toDataURL("image/webp", 0.9);
-    if (data.length > 500000 || !/^data:image\/(png|webp);base64,/.test(data)) throw new Error("로고 이미지 용량이 너무 큽니다. 작은 파일을 선택해 주세요.");
-    return data;
+    const png = canvas.toDataURL("image/png");
+    const webp = canvas.toDataURL("image/webp", 0.92);
+    return webp.startsWith("data:image/webp;") && webp.length < png.length ? webp : png;
   } finally { URL.revokeObjectURL(objectUrl); }
 }
 
