@@ -89,6 +89,6 @@ export default async function handler(req,res) {
     try { const rc=mod._orc_slice(session,input,stl.length,outPtrPtr,outLenPtr); outputPtr=mod.HEAPU32[outPtrPtr>>2]; const len=mod.HEAPU32[outLenPtr>>2]; if(rc!==0||!outputPtr||!len) throw new Error('100mm 큐브 슬라이싱 실패: '+mod.UTF8ToString(mod._orc_decode_exception(session))); stats=readStats(mod.HEAPU8.slice(outputPtr,outputPtr+len),material); }
     finally { if(outputPtr)mod._orc_free(outputPtr); mod._free(input); mod._free(outPtrPtr); mod._free(outLenPtr); }
     return res.status(200).json({ok:true,sizeMm:SAMPLE_SIZE_MM,material,printer:profile.name,profileName:profile.profileName,appliedDefaults:{layerHeight:cfg.layer_height,initialLayerHeight:cfg.initial_layer_print_height,infillDensity:cfg.sparse_infill_density,infillPattern:cfg.sparse_infill_pattern,wallLoops:cfg.wall_loops,topShellLayers:cfg.top_shell_layers,bottomShellLayers:cfg.bottom_shell_layers,support:cfg.enable_support,nozzleDiameter:cfg.nozzle_diameter},grams:stats.grams,seconds:stats.seconds,gcodeBytes:stats.gcodeBytes,serverDurationMs:Date.now()-started,engine:'OrcaWasm Node.js server'});
-  } catch(e) { console.error('[admin 50mm cube slice]',e); return res.status(500).json({error:e?.message||String(e),serverDurationMs:Date.now()-started}); }
+  } catch(e) { console.error('[admin 100mm cube slice]',e); return res.status(500).json({error:e?.message||String(e),serverDurationMs:Date.now()-started}); }
   finally { if(mod&&session)try{mod._orc_session_destroy(session);}catch{} busy=false; }
 }

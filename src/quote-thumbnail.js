@@ -31,3 +31,13 @@ export async function legacyModelThumbnail(quote,item){
  return encode(c);
  }finally{geometry.dispose();}
 }
+
+export async function rasterizePaperThumbnails(paper){
+ await Promise.all([...paper.querySelectorAll(".paper-model-thumb svg")].map(async svg=>{
+  const copy=svg.cloneNode(true);copy.setAttribute("xmlns","http://www.w3.org/2000/svg");copy.setAttribute("width","144");copy.setAttribute("height","108");
+  const image=new Image();image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(copy));await image.decode();
+  const c=canvas();c.getContext("2d").drawImage(image,0,0,c.width,c.height);
+  const replacement=new Image();replacement.src=c.toDataURL("image/png");replacement.alt="모델 미리보기";await replacement.decode();svg.replaceWith(replacement);
+ }));
+ await Promise.all([...paper.querySelectorAll(".paper-model-thumb img")].map(img=>img.decode()));
+}
