@@ -707,7 +707,7 @@ $$('input[name="theme"]').forEach(input=>input.addEventListener("change",async()
 $("#companyLogo").addEventListener("change",event=>{
   const file=event.target.files?.[0]; if(!file)return;
   if(!file.type.startsWith("image/")){toast("이미지 파일을 선택해 주세요.");return;}
-  const reader=new FileReader();reader.onload=()=>{const image=document.createElement("img");image.src=String(reader.result);image.alt="회사 로고";image.style.cssText="max-width:100%;max-height:100%;object-fit:contain";$("#logoPreview").replaceChildren(image);};reader.readAsDataURL(file);
+  const reader=new FileReader();reader.onload=()=>{const image=document.createElement("img");image.src=String(reader.result);$("#companyLogoUrl").value=image.src;image.alt="회사 로고";image.style.cssText="max-width:100%;max-height:100%;object-fit:contain";$("#logoPreview").replaceChildren(image);};reader.readAsDataURL(file);
 });
 $("#headerQuoteLink").href = developmentPreview
   ? "/dev/quote/?tenant=" + encodeURIComponent(slug)
