@@ -19,6 +19,8 @@ export async function saveCustomerQuotationPdf(paper,filename){
    if(!jpeg)throw new Error("모델 썸네일을 PDF용 이미지로 변환하지 못했습니다.");
    img.src=jpeg;img.style.cssText="display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;margin:0!important";
    await img.decode();
+   // The PDF overlay is the only printed thumbnail; reserve the slot without a duplicate raster.
+   img.style.visibility="hidden";slot.style.background="transparent";
    return {jpeg,width:img.naturalWidth,height:img.naturalHeight};
   }));
   let positions=[];
@@ -37,7 +39,6 @@ export async function saveCustomerQuotationPdf(paper,filename){
      if(r.y<0||r.y+r.h>HEIGHT)return; // Existing A4 layout clips overflow.
      const width=r.w*sx,height=r.h*sy,x=r.x*sx,y=r.y*sy;
      const scale=Math.min(width/image.width,height/image.height);
-     pdf.setFillColor(255,255,255);pdf.rect(x,y,width,height,"F");
      pdf.addImage(image.jpeg,"JPEG",x+(width-image.width*scale)/2,y+(height-image.height*scale)/2,image.width*scale,image.height*scale);
     });
    }).save();
