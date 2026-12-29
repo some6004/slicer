@@ -188,7 +188,7 @@ function fillContactSettings(data) {
 
 function fillDocumentSettings(data) {
   const fields = $$("#documentSettingsModal .modal-form-grid input");
-  (data.values || []).forEach((value, index) => { if (fields[index]) fields[index].value = value; });
+  fields.forEach((field, index) => { field.value = data.values?.[index] ?? ""; });
   (data.fields || []).forEach((checked, index) => {
     const input = $(`#documentSettingsModal [data-document-field="${index}"]`);
     if (input) input.checked = checked !== false;
@@ -510,13 +510,13 @@ function openQuoteDocument(quote) {
     const logo = $(".paper-company-logo",paperBrand); logo.replaceChildren(); logo.style.removeProperty("background-image");
     if (settingRow.logo_url) { const image = document.createElement("img"); image.src = settingRow.logo_url; image.alt = "회사 로고"; logo.append(image); }
     else { logo.textContent="3D"; }
-    $(".paper-brand b").textContent = tenant.companyName || settingRow.company_name || "업체";
-    $(".paper-brand small").textContent = (settingRow.english_name || "") + " · 3D PRINTING SERVICE";
+    $(".paper-brand b").textContent = values[0] || "";
+    $(".paper-brand small").textContent = values[8] || "";
   }
   const infos = $$(".paper-info span");
   if (infos[0]) infos[0].textContent = "문서번호 " + (quote.quoteNumber || "-");
   if (infos[1]) infos[1].textContent = "작성일 " + $("#paperDate").textContent;
-  if (infos[2]) infos[2].textContent = "공급자 " + (tenant.companyName || "업체");
+  if (infos[2]) infos[2].textContent = "공급자 " + [values[0],values[1]].filter(Boolean).join(" · ");
   if (infos[3]) infos[3].textContent = "사업자 정보 " + (values[2] || "미등록");
   const sub = Number(quote.subtotal || quote.total || 0); const total = Number(quote.total || sub); const tax = Math.max(0,total-sub);
   $("#paperSubtotal").textContent=money(sub);$("#paperTax").textContent=money(tax);$("#paperGrandTotal").textContent=money(total);
@@ -539,14 +539,14 @@ function openQuoteDocument(quote) {
   });
   pendingQuoteThumbnails=(async()=>{let next=0;await Promise.all(Array.from({length:Math.min(3,missingThumbnails.length)},async()=>{while(next<missingThumbnails.length&&selectedQuote===quote){const entry=missingThumbnails[next++];try{const src=await legacyModelThumbnail(quote,entry.item);if(src&&selectedQuote===quote)entry.setThumbnail(src);}catch{}}}));})();
   const notes = $(".paper-notes span");
-  const payment = values[6] || "계좌이체 / 카드결제 협의";
-  const account = (values[7] || "") + " " + (values[8] || "");
+  const payment = "계좌이체 / 카드결제 협의";
+  const account = [values[6],values[7]].filter(Boolean).join(" · ");
   if(notes[0])notes[0].textContent=payment;
   if(notes[1])notes[1].textContent=account.trim() || "계좌 정보 미등록";
   if(notes[2])notes[2].textContent="견적일로부터 30일 이내";
   if(notes[3])notes[3].textContent=doc.note || "제작 일정은 협의 후 확정합니다.";
   const footer = $(".paper-footer");
-  if(footer){$("b",footer).textContent=tenant.companyName||"업체";$("span",footer).textContent=[values[4],values[3],values[5]].filter(Boolean).join(" · ");$("i",footer).textContent=values[1]||"";}
+  if(footer){$("b",footer).textContent=values[0]||"";$("span",footer).textContent=[values[4],values[3],values[5]].filter(Boolean).join(" · ");$("i",footer).textContent=values[1]||"";}
   $("#quotePreviewModal").hidden=false;
   requestAnimationFrame(()=>{fitA4Preview();requestAnimationFrame(fitA4Preview);});
 }
