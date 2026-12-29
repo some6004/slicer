@@ -146,6 +146,12 @@
       "regions": [
         "icn1"
       ]
+    },
+    "api/tenant-mail-cron.js": {
+      "maxDuration": 60,
+      "regions": [
+        "icn1"
+      ]
     }
   },
   "crons": [
@@ -156,6 +162,10 @@
     {
       "path": "/api/toss-renewals",
       "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/tenant-mail-cron",
+      "schedule": "* * * * *"
     }
   ],
   "rewrites": [

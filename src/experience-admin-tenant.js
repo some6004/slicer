@@ -719,15 +719,43 @@ async function start() {
   showLogin();
 }
 
+const passwordDialog=$("#tenantPasswordDialog");
+let resetMode="request",temporaryValue="";
+function openPasswordDialog(mode,temporary=""){
+ resetMode=mode;temporaryValue=temporary;
+ $("#tenantPasswordDialogTitle").textContent=mode==="request"?"비밀번호 초기화":"새 비밀번호 설정";
+ $("#tenantPasswordDialogText").textContent=mode==="request"?"가입 시 등록한 이메일을 입력해 주세요. 일치하면 임시 비밀번호가 발송됩니다. 발급된 비밀번호는 24시간 이내 변경해 주세요.":"임시 비밀번호로 확인했습니다. 새 비밀번호를 설정한 뒤 다시 로그인해 주세요.";
+ $("#tenantResetEmailField").hidden=mode!=="request";$("#tenantResetChangeFields").hidden=mode!=="change";
+ $("#tenantResetSubmit").textContent=mode==="request"?"임시 비밀번호 발송":"비밀번호 변경";
+ $("#tenantResetEmail").value="";$("#tenantResetNew").value="";$("#tenantResetConfirm").value="";$("#tenantPasswordDialogStatus").textContent="";
+ if(!passwordDialog.open)passwordDialog.showModal();
+}
+$("#tenantForgotPassword").addEventListener("click",()=>openPasswordDialog("request"));
+$("#tenantResetClose").addEventListener("click",()=>passwordDialog.close());
+passwordDialog.addEventListener("close",()=>{temporaryValue="";$("#tenantResetNew").value="";$("#tenantResetConfirm").value="";});
+$("#tenantPasswordDialogForm").addEventListener("submit",async e=>{
+ e.preventDefault();const status=$("#tenantPasswordDialogStatus"),button=$("#tenantResetSubmit");status.textContent="";button.disabled=true;
+ try{
+  if(developmentAdmin){throw new Error("개발용 페이지에서는 실제 비밀번호 초기화를 진행하지 않습니다.");}
+  if(resetMode==="request"){const email=$("#tenantResetEmail").value.trim();if(!email||!$("#tenantResetEmail").checkValidity())throw new Error("가입 이메일을 입력해 주세요.");
+   const result=await api("password-reset","POST",{slug,email});status.textContent=result.message||"가입 이메일과 일치하면 임시 비밀번호가 발송됩니다.";$("#tenantResetEmail").value="";
+  }else{const newPassword=$("#tenantResetNew").value;if(newPassword.length<10||newPassword!==$("#tenantResetConfirm").value||newPassword===temporaryValue)throw new Error("10자 이상의 새 비밀번호를 입력하고 확인 값과 일치시켜 주세요.");
+   await api("temporary-password-change","POST",{slug,temporary:temporaryValue,newPassword});passwordDialog.close();showLogin("비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.");
+  }
+ }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+});
+
 authForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (developmentAdmin && !developmentPreview) return;
   authError.textContent = "";authButton.disabled=true;authButton.textContent="로그인 중…";
   try {
     const remember=$("#tenantAdminRemember").checked;
-    const result=await api("login","POST",{slug,password:$("#tenantAdminPassword").value,remember});
+    const password=$("#tenantAdminPassword").value;
+    const result=await api("login","POST",{slug,password,remember});
     setRemember(remember&&!result.requiresPasswordChange);
     $("#tenantAdminPassword").value="";
+    if(result.requiresPasswordChange){openPasswordDialog("change",password);return;}
     await loadContext();
   } catch (error) { authError.textContent = error.message === "INVALID_CREDENTIALS" ? "계정명 또는 비밀번호가 올바르지 않습니다." : error.message; }
   finally { authButton.disabled=false;authButton.textContent="로그인"; }
@@ -836,3 +864,4 @@ $("#companyLogoUrl").addEventListener("input",()=>{
 });
 
 start();
+

@@ -1,5 +1,6 @@
 import { get as getBlob } from "@vercel/blob";
 import { Readable } from "node:stream";
+import {resetPassword,changeTemporaryPassword} from "./_password-mail.js";
 import { rpc, json, getCookie, clearCookie, requestIpHash } from "./_tenant.js";
 
 // Read the version of this successful deployment, never the latest attempted deployment.
@@ -64,6 +65,8 @@ export default async function handler(req,res){
    return json(res,200,{ok:true,tenant:context.tenant,access:context.access});
   }catch{return json(res,401,{ok:false,error:"ADMIN_SESSION_EXPIRED"});}
  }
+ if(action==="password-reset")return resetPassword(req,res);
+ if(action==="temporary-password-change")return changeTemporaryPassword(req,res);
  if(action==="login"){
   if(req.method!=="POST")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
   const slug=String(req.body?.slug||"").toLowerCase(),password=String(req.body?.password||"");
@@ -71,7 +74,8 @@ export default async function handler(req,res){
   try{
    const result=await rpc("tenant_admin_login_remember",{p_slug:slug,p_password:password,p_ip_hash:requestIpHash(req),p_remember:req.body?.remember===true});
    if(!result?.ok)return json(res,401,result);
-   setSession(res,result.token,req.body?.remember===true&&!result.requiresPasswordChange?2592000:28800);
+   if(result.requiresPasswordChange){await rpc("tenant_admin_logout",{p_token:result.token});clearCookie(res,"danchu_tenant_admin");return json(res,200,{ok:true,requiresPasswordChange:true});}
+   setSession(res,result.token,req.body?.remember===true?2592000:28800);
    const {token,...safe}=result;return json(res,200,safe);
   }catch{return json(res,401,{ok:false,error:"INVALID_CREDENTIALS"});}
  }
@@ -147,3 +151,4 @@ export default async function handler(req,res){
  }
 }
 function setSession(res,token,maxAge=28800){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60,Math.min(2592000,Number(maxAge)||28800))}`);}
+
