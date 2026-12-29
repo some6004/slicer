@@ -259,3 +259,12 @@ body.subscribe-page>.site-footer{
 .signup-result-link{display:block;margin-top:8px;padding:12px 14px;border-radius:9px;background:#0f9f9a;color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:800;text-align:center}
 .signup-result-link.secondary{background:#fff;color:#087e79!important;border:1px solid #9bcfc9}
 .signup-result>small{display:block;margin-top:10px;font-size:10px;line-height:1.5;color:#647a76}
+
+/* The paid form is preserved; only its availability is paused. */
+.subscribe-page .subscribe-pay-button:disabled{opacity:.48;cursor:not-allowed!important}
+#freeSignupSection{margin-top:18px;padding-top:13px;border-top:1px solid #dcebea}
+#freeSignupSection .payment-hint{line-height:1.65;text-align:left;word-break:keep-all}
+#freeSignupSection .form-agree{align-items:flex-start}
+#freeSignupSection .form-agree span{flex:1}
+
+.plan-choice:has(input:disabled){cursor:default}

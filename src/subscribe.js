@@ -13,9 +13,9 @@ function updateAccountPreview(){
 accountInput?.addEventListener("input",updateAccountPreview);updateAccountPreview();
 
 const queryPlan=new URLSearchParams(location.search).get("plan");
-if(["basic","premium","premium_trial"].includes(queryPlan)){
+if(["basic","premium","premium_trial","premium_free_trial"].includes(queryPlan)){
  const radio=document.querySelector('input[name="plan"][value="'+queryPlan+'"]');
- if(radio)radio.checked=true;
+ if(radio&&!radio.disabled)radio.checked=true;
 }
 const couponRadio=document.querySelector('input[name="plan"][value="premium_trial"]');
 const couponTerms=document.querySelector("#couponTerms");
@@ -57,18 +57,19 @@ const messages={
 let paymentReady=false;
 fetch("/api/tenant-billing-config",{cache:"no-store"}).then(r=>r.json()).then(data=>{
  paymentReady=Boolean(data?.ok&&data?.clientKey&&typeof window.TossPayments==="function");
- if(!paymentReady){
+ if(!paymentReady && !submitButton.disabled){
   status.textContent="현재 토스페이먼츠 결제 키 설정이 완료되지 않아 결제를 시작할 수 없습니다.";
   submitButton.disabled=true;
  }
 }).catch(()=>{
  paymentReady=false;
- status.textContent="결제 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+ if(!submitButton.disabled)status.textContent="결제 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.";
  submitButton.disabled=true;
 });
 
 form?.addEventListener("submit",async event=>{
  event.preventDefault();
+ if(submitButton.disabled)return;
  validatePasswordMatch();
  syncCouponTerms();
  if(!form.reportValidity())return;
