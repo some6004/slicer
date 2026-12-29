@@ -11,7 +11,7 @@ export default async function handler(req,res){
  const result=await work("claim"),config=normalize(result.config||{});let sent=0,failed=0,skipped=0;
  for(const item of result.items||[]){
   const t=config.templates.find(t=>t.id===item.type);
-  if(!t?.enabled){await work("skipped",{id:item.id});skipped++;continue;}
+  if(!t || (t.automatic&&!t.enabled)){await work("skipped",{id:item.id});skipped++;continue;}
   try{
    const message=render(config.settings,t,item.variables);
    const reply=await resend("/emails",{method:"POST",headers:{"Idempotency-Key":"danchu-event/"+item.id},body:JSON.stringify({from:config.settings.senderName+" <"+config.settings.senderEmail+">",to:[item.recipient],reply_to:config.settings.senderEmail,...message,tags:[{name:"category",value:item.type}]})});
