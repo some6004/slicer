@@ -603,8 +603,8 @@ async function saveContactSettings() {
       englishName: settingRow.english_name || "", logoUrl: settingRow.logo_url || "",
       theme: settingRow.theme || "light", settings,
     }});
-    savedSettings = settings;
-    if (context?.settings) context.settings.settings = settings;
+    savedSettings = { ...savedSettings, ...settings };
+    if (context?.settings) context.settings.settings = savedSettings;
     status.dataset.state = "success"; status.textContent = "문의하기 정보가 저장되었습니다.";
     toast("문의하기 정보를 저장했습니다.");
   } catch (error) {
