@@ -1,3 +1,4 @@
+import {isPremiumPlan,PREMIUM_REQUIRED} from "./plan-access.js";
 import {formatCubeQuote,sampleMaterialEnabled} from "./sample-cube-quote.js";
 import {isModelThumbnail,legacyModelThumbnail} from "./quote-thumbnail.js";
 import {saveCustomerQuotationPdf} from "./customer-quotation-pdf.js";
@@ -24,6 +25,16 @@ const rememberKey='danchu-admin-remember:'+slug;
 const remembered=()=>{try{return localStorage.getItem(rememberKey)==='1';}catch{return false;}};
 const setRemember=value=>{try{if(value)localStorage.setItem(rememberKey,'1');else localStorage.removeItem(rememberKey);}catch{}};
 let context = null;
+const premium=()=>isPremiumPlan(context?.tenant?.plan);
+function applyPlan(){
+ const allowed=premium(),tab=$('[data-tab="documents"]'),panel=$('[data-panel="documents"]');
+ tab.textContent=allowed?"견적서":"견적서 🔒";
+ tab.title=allowed?"":PREMIUM_REQUIRED;
+ const lock=panel.querySelector(".premium-lock-card");
+ lock.querySelector("p").textContent=allowed?"견적서 생성, 거래명세서 및 납품확인서 출력은 프리미엄 전용 기능입니다.":PREMIUM_REQUIRED;
+ for(const card of panel.querySelectorAll(":scope > .card:not(.premium-lock-card)"))card.style.display=allowed?"":"none";
+ if(!allowed){$("#documentSettingsModal").hidden=true;$("#quotePreviewModal").hidden=true;}
+}
 let quotes = [];
 let selectedQuote = null;
 let savedSettings = {};
@@ -116,10 +127,10 @@ function setTab(name) {
       documents: "접수된 견적을 이용해 견적서와 거래 문서를 생성합니다.",
       community: "단추연구소에 문의하거나 커뮤니티 공간을 이용하세요.",
     };
-    description.textContent = summaries[name] || "";
+    description.textContent = name==="documents"&&!premium()?PREMIUM_REQUIRED:summaries[name] || "";
   }
   if (name === "customers") loadQuotes();
-  if (name === "documents") renderDocumentList();
+  if (name === "documents" && premium()) renderDocumentList();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -465,6 +476,7 @@ async function loadQuotes() {
 }
 
 function renderDocumentList() {
+  if(!premium())return;
   const tbody = $('[data-panel="documents"] .customer-table tbody');
   if (!tbody) return;
   tbody.replaceChildren();
@@ -494,7 +506,9 @@ previewObserver.observe($(".document-preview-viewport"));
 window.addEventListener("resize",fitA4Preview);
 
 let pendingQuoteThumbnails=Promise.resolve();
-function openQuoteDocument(quote) {
+async function openQuoteDocument(quote) {
+  if(!premium())return toast(PREMIUM_REQUIRED);
+  try{await api("document-access");}catch(error){toast(error.message);return;}
   selectedQuote = quote;
   const tenant = context.tenant || {};
   const settingRow = context.settings || {};
@@ -551,12 +565,13 @@ function openQuoteDocument(quote) {
   requestAnimationFrame(()=>{fitA4Preview();requestAnimationFrame(fitA4Preview);});
 }
 
-async function saveBasic() {
+async function saveBasic(saveDocument=false) {
   await logoPending;
   const previous = { ...savedSettings };
   previous.notificationEmail = $("#tenantAdminEmail").value.trim();
   previous.contactSettings = readContactSettings();
-  previous.document = readDocumentSettings();
+  delete previous.document;
+  if(saveDocument){if(!premium())throw new Error(PREMIUM_REQUIRED);previous.document=readDocumentSettings();}
   await api("settings", "POST", { payload: {
     companyName: $("#companyName").value.trim(),
     englishName: $("#companyEnglish").value.trim(),
@@ -582,6 +597,7 @@ async function saveContactSettings() {
   button.disabled = true; status.dataset.state = ""; status.textContent = "저장 중…";
   try {
     const settings = { ...savedSettings, contactSettings: readContactSettings() };
+    delete settings.document;
     await api("settings", "POST", { payload: {
       companyName: context?.tenant?.companyName || settingRow.company_name || "",
       englishName: settingRow.english_name || "", logoUrl: settingRow.logo_url || "",
@@ -659,6 +675,7 @@ async function loadContext() {
   fillMachine(data);
   fillBilling(data);
   applyAccess(data);
+  applyPlan();
   showAdmin();
   if (!quotes.length) await loadQuotes();
   return data;
@@ -816,10 +833,11 @@ $$("[data-link-preview]").forEach(preview=>{
   label.addEventListener("input",update);urlField.addEventListener("input",update);update();
 });
 $("#saveDocumentPdf").addEventListener("click",async()=>{
+ if(!premium())return toast(PREMIUM_REQUIRED);
  const button=$("#saveDocumentPdf"),paper=$("#quotationPaper");
  if(typeof window.html2pdf!=="function"){toast("PDF 생성 모듈을 불러오지 못했습니다.");return;}
  button.disabled=true;button.textContent="PDF 생성 중…";
- try{await pendingQuoteThumbnails;const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await saveCustomerQuotationPdf(paper,title+"_"+customer+"_"+date+".pdf");toast("A4 PDF 다운로드를 시작했습니다.");}
+ try{await api("document-access");await pendingQuoteThumbnails;const customer=$("#paperCustomer").textContent.trim()||"고객";const date=$("#documentDate").value||today;const title=$("#documentTitle").textContent.replace(/\s/g,"")||"견적서";await saveCustomerQuotationPdf(paper,title+"_"+customer+"_"+date+".pdf");toast("A4 PDF 다운로드를 시작했습니다.");}
  catch(error){console.error(error);toast("PDF 생성에 실패했습니다.");}
  finally{button.disabled=false;button.textContent="PDF 저장";}
 });
@@ -844,9 +862,9 @@ $$(".contact-setting").forEach(setting=>{
   const checkbox=$("input[type=checkbox]",setting);
   checkbox?.addEventListener("change",()=>setting.classList.toggle("contact-disabled",!checkbox.checked));
 });
-$("#openDocumentSettings").addEventListener("click",()=>$("#documentSettingsModal").hidden=false);
+$("#openDocumentSettings").addEventListener("click",async()=>{if(!premium())return toast(PREMIUM_REQUIRED);try{await api("document-access");$("#documentSettingsModal").hidden=false;}catch(error){toast(error.message);}});
 $("#saveDocumentSettings").addEventListener("click",async()=>{
-  try { await saveBasic(); $("#documentSettingsModal").hidden=true; $("#documentSettingsStatus").textContent="문서 설정이 저장되었습니다."; }
+  try { await saveBasic(true); $("#documentSettingsModal").hidden=true; $("#documentSettingsStatus").textContent="문서 설정이 저장되었습니다."; }
   catch(error) { $("#documentSettingsStatus").textContent=error.message; }
 });
 $$('[data-close]').forEach(button=>button.addEventListener("click",()=>$("#"+button.dataset.close).hidden=true));
@@ -864,4 +882,5 @@ $("#companyLogoUrl").addEventListener("input",()=>{
 });
 
 start();
+
 

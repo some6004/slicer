@@ -16,7 +16,7 @@ else{
    if(previewDatabaseMode&&!requestedTenant)slug="saasqa";
   }
   const profile=devMode&&!previewDatabaseMode
-   ? {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트"},settings:{englishName:"DANCHU LAB",theme:"dark",settings:{pricing:{machineRate:3000,setupFee:1000,supportBaseFee:500,supportRate:20,minimumFee:3000}}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle"}}
+   ? {ok:true,tenant:{slug,companyName:"단추연구소 개발 테스트",plan:"premium"},settings:{englishName:"DANCHU LAB",theme:"dark",settings:{pricing:{machineRate:3000,setupFee:1000,supportBaseFee:500,supportRate:20,minimumFee:3000}}},pricing:[{material:"PLA",pricePerGram:40},{material:"PETG",pricePerGram:45},{material:"ABS",pricePerGram:45},{material:"PLA-CF",pricePerGram:120},{material:"TPU",pricePerGram:100}],machine:{profile:"Bambu Lab P2S 0.4 nozzle"}}
    : await (async()=>{const response=await fetch("/api/tenant-profile?slug="+encodeURIComponent(slug),{cache:"no-store"});const data=await response.json();if(!response.ok||!data?.ok)throw new Error("이 업체의 서비스 주소가 아직 활성화되지 않았거나 존재하지 않습니다.");return data;})();
   const tenant=profile.tenant||{},settings=profile.settings||{},raw=settings.settings||{},pricing=profile.pricing||[],machine=profile.machine||{};
   window.DANCHU_TENANT={slug,tenant,settings,pricing,machine,canSubmit:!devMode||previewDatabaseMode};
@@ -42,3 +42,4 @@ else{
   await import("/src/main.js");
  }catch(error){errorView(error.message||"업체 정보를 불러오지 못했습니다.");}
 }
+

@@ -1,3 +1,4 @@
+import {isPremiumPlan,PREMIUM_REQUIRED} from "../src/plan-access.js";
 import { get as getBlob } from "@vercel/blob";
 import { Readable } from "node:stream";
 import {resetPassword,changeTemporaryPassword} from "./_password-mail.js";
@@ -101,7 +102,14 @@ export default async function handler(req,res){
     successUrl:"https://3d.danchu.me/api/toss-card-update-success?sessionId="+sessionId,
     failUrl:"https://3d.danchu.me/api/toss-card-update-fail?sessionId="+sessionId});
   }
-  if(req.method==="GET"&&action==="context")return json(res,200,await rpc("tenant_admin_context",{p_token:token}));
+  if(req.method==="GET"&&["context","document-access"].includes(action)){
+   res.setHeader("Cache-Control","private, no-store");
+   const data=await rpc("tenant_admin_context",{p_token:token});
+   const allowed=isPremiumPlan(data?.tenant?.plan);
+   if(action==="document-access")return data?.ok&&allowed?json(res,200,{ok:true}):json(res,403,{ok:false,error:PREMIUM_REQUIRED});
+   if(!allowed&&data?.settings?.settings)delete data.settings.settings.document;
+   return json(res,200,data);
+  }
   if(req.method==="GET"&&action==="quotes")return json(res,200,await rpc("tenant_admin_quotes",{p_token:token,p_limit:100}));
   if(req.method==="GET"&&action==="download-file"){
    res.setHeader("Cache-Control","private, no-store");
@@ -134,7 +142,13 @@ export default async function handler(req,res){
    return json(res,403,{ok:false,error:"ADMIN_EMERGENCY_RESTRICTED"});
   if(accessContext?.access?.readOnly && !["cancel-subscription"].includes(action))
    return json(res,403,{ok:false,error:"ADMIN_READ_ONLY"});
-  if(action==="settings")return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:body.payload||{}}));
+  if(action==="settings"){
+   const payload=body.payload||{},settings=payload.settings||{};
+   if(Object.hasOwn(settings,"document")&&!isPremiumPlan(accessContext.tenant?.plan))return json(res,403,{ok:false,error:PREMIUM_REQUIRED});
+   const previous=accessContext.settings?.settings||{};
+   const merged={...previous,...settings};
+   return json(res,200,await rpc("tenant_admin_settings_update",{p_token:token,p_payload:{...payload,settings:merged}}));
+  }
   if(action==="pricing")return json(res,200,await rpc("tenant_admin_pricing_update",{p_token:token,p_pricing:body.pricing||[],p_pricing_details:body.details||{}}));
   if(action==="machine")return json(res,200,await rpc("tenant_admin_machine_update",{p_token:token,p_profile:body.profile,p_display_name:body.displayName,p_settings:body.settings||{}}));
   if(action==="quote-status")return json(res,200,await rpc("tenant_admin_quote_status_update",{p_token:token,p_quote_id:body.quoteId,p_status:body.status}));
@@ -151,4 +165,5 @@ export default async function handler(req,res){
  }
 }
 function setSession(res,token,maxAge=28800){res.setHeader("Set-Cookie",`danchu_tenant_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.max(60,Math.min(2592000,Number(maxAge)||28800))}`);}
+
 

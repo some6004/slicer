@@ -1,3 +1,4 @@
+import {isPremiumPlan,isBasicModel} from './plan-access.js';
 import {isModelThumbnail,smallModelThumbnail} from "./quote-thumbnail.js";
 import {installQuoteSubmission} from "./quote-submission-flow.js";
 import * as THREE from 'three';
@@ -10,6 +11,7 @@ import { OrcaSlicerEngine } from './orca-engine.js';
 import orcaMachineCatalog from './orca-machine-profiles.json';
 import { convertUploadFile, ALL_MODEL_EXTENSIONS } from './model-importers.js';
 
+const premiumMode = window.DANCHU_TENANT ? isPremiumPlan(window.DANCHU_TENANT.tenant?.plan) : /^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname);
 const diagnosticMode = new URLSearchParams(location.search).get('diag') === '1';
 const diagnosticEvents = [];
 function recordDiagnostic(event, detail = {}) {
@@ -1740,7 +1742,8 @@ function queueSelectedFiles(fileList) {
     if (keys.has(key)) continue;
     keys.add(key);
     const ext = fileExtension(file.name);
-    if (ext === 'bin') stagedFileItems.push({ key, file, state: 'linked', progress: 100, message: '연결 파일' });
+    if (!premiumMode && !isBasicModel(file.name)) stagedFileItems.push({ key, file, state: 'error', progress: 0, message: '지원하지 않는 파일입니다.', error: 'STL, STEP, STP 파일만 지원합니다.' });
+    else if (ext === 'bin') stagedFileItems.push({ key, file, state: 'linked', progress: 100, message: '연결 파일' });
     else if (!ALL_MODEL_EXTENSIONS.includes(ext)) stagedFileItems.push({ key, file, state: 'error', progress: 0, message: '지원하지 않는 형식', error: '지원 가능한 파일 확장자를 선택해 주세요.' });
     else stagedFileItems.push({ key, file, state: 'queued', progress: 0, message: '변환 대기 중', converted: null });
   }
@@ -2780,6 +2783,7 @@ async function applyStagedFiles() {
         const sourceGeometries = converted.geometries || [];
         if (!sourceGeometries.length) continue;
         try {
+          const before=parts.length;
           await createPartsFromGeometries(
             converted.name || item.file.name,
             sourceGeometries,
@@ -2790,6 +2794,7 @@ async function applyStagedFiles() {
               setImportLoadingMessage('모델 업로드 중… ' + uploadedModels + '/' + totalUploadModels + '개');
             }
           );
+          for (const part of parts.slice(before)) part.sourceFileName = item.file.name;
           converted.geometries = [];
           applied += converted.keepSeparateModels ? sourceGeometries.length : 1;
         } catch (error) {
@@ -2826,19 +2831,27 @@ async function applyStagedFiles() {
   }
 }
 
-// Disable the browser's native file-drop navigation; file selection is exclusively button-driven.
+// Prevent browser navigation and send dropped files through the same plan validation.
 document.addEventListener('dragover', event => {
   if (event.dataTransfer?.types?.includes('Files')) event.preventDefault();
 }, true);
 document.addEventListener('drop', event => {
-  if (event.dataTransfer?.files?.length) event.preventDefault();
+  if (!event.dataTransfer?.files?.length) return;
+  event.preventDefault();
+  if (stagedApplying || stagedProcessing) return;
+  if (fileImportModal.hidden) showFileImportModal();
+  queueSelectedFiles(event.dataTransfer.files);
 }, true);
 addFilesButton?.addEventListener('click', showFileImportModal);
 
 // Native label-to-input activation is used here for iOS Safari, Android and desktop browsers.
 fileInput.disabled = false;
 fileInput.removeAttribute('disabled');
-fileInput.removeAttribute('accept');
+fileInput.removeAttribute('accept'); // Permit selection so unsupported files receive an explicit error.
+if (!premiumMode) {
+  const note=document.querySelector('.file-plan-note');
+  if(note) {note.querySelectorAll('p')[1]?.remove();const small=note.querySelector('small');if(small)small.textContent='STL, STEP, STP 파일을 선택해 주세요.';}
+} else if(window.DANCHU_TENANT) {const small=document.querySelector('.file-plan-note small');if(small)small.textContent='색상·재질·텍스처 정보는 가져오지 않고 형상만 변환합니다. GLTF 외부 BIN 파일은 함께 선택해 주세요.';}
 fileInput.multiple = true;
 fileInput.addEventListener('change', event => {
   queueSelectedFiles(event.target.files);
@@ -3351,6 +3364,7 @@ async function closeOrcaBatchSandbox(batchId) {
 
 async function createQuote() {
   if (!parts.length || busy) return;
+  if(!premiumMode&&parts.some(part=>!isBasicModel(part.sourceFileName||part.fileName))){setStatus("지원하지 않는 파일입니다. STL, STEP, STP 이외의 모델을 제거해 주세요.","error");return;}
   const sandboxBatchId = crypto.randomUUID();
   recordDiagnostic('quote-start', { modelCount: parts.length, modelVertexCounts: parts.map(p => p.geometry?.attributes?.position?.count || 0) });
   if (parts.some(part => !isWithinBuildVolume(part.geometry))) { setStatus('출력 영역을 초과한 모델이 있습니다. 크기를 축소하거나 분할해 주세요.', 'error'); return; }
@@ -3419,6 +3433,7 @@ async function createQuote() {
             const uploadedBlob = await uploadToBlob(blobPath, uploadFile, {
               access: 'private',
               handleUploadUrl: '/api/experience-upload',
+              clientPayload:window.DANCHU_TENANT?.tenant?.id?JSON.stringify({slug:window.DANCHU_TENANT.slug,sourceFileName:part.sourceFileName||part.fileName}):undefined,
               multipart: uploadFile.size > 5 * 1024 * 1024,
               onUploadProgress: event => {
                 recordDiagnostic('quote-blob-upload-progress', { modelIndex: index, percentage: Math.round(event.percentage || 0) });
@@ -3595,7 +3610,7 @@ function typedArrayFrom(type,values){const types={Float32Array,Float64Array,Uint
 function deserializeGeometry(d){const g=new THREE.BufferGeometry();for(const [name,a] of Object.entries(d.attributes||{}))g.setAttribute(name,new THREE.BufferAttribute(typedArrayFrom(a.arrayType,a.array),a.itemSize,a.normalized));if(d.index)g.setIndex(new THREE.BufferAttribute(typedArrayFrom(d.index.arrayType,d.index.array),1));for(const x of d.groups||[])g.addGroup(x.start,x.count,x.materialIndex);g.computeBoundingBox();g.computeBoundingSphere();if(!g.attributes.normal&&g.attributes.position)g.computeVertexNormals();return g;}
 function collectDraftSnapshot(){
  const fields={};document.querySelectorAll('.settings-panel input,.settings-panel select,.settings-panel textarea,.viewer-scale input,#machineName,#bedSizeX,#bedSizeY,#bedSizeZ,#nozzleDiameter').forEach(el=>{if(el.id&&el.type!=='file')fields[el.id]=el.type==='checkbox'?el.checked:el.value;});
- const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:(p.orientationMode||'auto')==='auto'?null:serializeGeometry(p.baseGeometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null,sliceCacheKey:p.sliceCacheKey||null,sliceMetrics:p.sliceMetrics?{...p.sliceMetrics}:null}));
+ const savedParts=parts.map(p=>({id:p.id,fileId:p.fileId,fileName:p.fileName,sourceFileName:p.sourceFileName,filePartCount:p.filePartCount,name:p.name,originalGeometry:serializeGeometry(p.originalGeometry),baseGeometry:(p.orientationMode||'auto')==='auto'?null:serializeGeometry(p.baseGeometry),scalePercent:{...(p.scalePercent||{x:100,y:100,z:100})},uniformScale:!!p.uniformScale,orientationMode:p.orientationMode||'auto',options:p.options?{...p.options}:null,volume:p.volume,surfaceArea:p.surfaceArea,quote:p.quote?JSON.parse(JSON.stringify(p.quote)):null,quoteError:p.quoteError||null,sliceCacheKey:p.sliceCacheKey||null,sliceMetrics:p.sliceMetrics?{...p.sliceMetrics}:null}));
  return {version:1,savedAt:Date.now(),fields,parts:savedParts,activePartId,sourceFileCount,nextPartId,quoteOptionsKey,quoteTimestamp:document.querySelector('#quoteTimestamp')?.textContent||'',camera:camera?{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbitControls?.target.toArray()||[0,0,5],zoom:camera.zoom}:null,theme:document.documentElement.dataset.theme||'light'};
 }
 async function saveDraftNow(){
@@ -3796,8 +3811,8 @@ function closeAdminSettings(){
 document.querySelector('#openRateSettings')?.addEventListener('click',()=>openAdminSettings('rates'));
 document.querySelector('#openMachineSettings')?.addEventListener('click',()=>openAdminSettings('machine'));
 adminSettingsModal?.querySelectorAll('[data-admin-close]').forEach(x=>x.addEventListener('click',closeAdminSettings));
-window.DANCHU_TENANT_GET_QUOTE=()=>Promise.all(parts.filter(part=>part.quote).map(async part=>{const options=part.quote.options||part.options||{};const geometry=part.geometry;if(geometry&&!geometry.boundingBox)geometry.computeBoundingBox();const size=geometry?.boundingBox?geometry.boundingBox.getSize(new THREE.Vector3()):{x:0,y:0,z:0};return {fileName:part.name||part.fileName||"model",thumbnail:await smallModelThumbnail(part.thumbnail||(geometry?makeThumbnail(geometry,options.colorHex):null)),material:options.material||"PLA",color:options.color||"기본",layerHeight:Number(options.layer)||0.2,infillPercent:Number(options.density)||15,supports:options.support!=="none",supportHandling:options.supportHandling||"remove",quantity:Number(options.quantity)||1,x:Number(size.x)||0,y:Number(size.y)||0,z:Number(size.z)||0,filamentGrams:Number(part.quote.grams)||0,supportGrams:Number(part.quote.supportGrams)||0,printSeconds:Number(part.quote.seconds)||0};}));
-window.DANCHU_TENANT_UPLOAD_FILES=async(onProgress)=>{const tenantId=window.DANCHU_TENANT?.tenant?.id;if(!tenantId)throw new Error("업체 정보를 확인할 수 없습니다.");const quoted=parts.filter(part=>part.quote);const files=[];for(const part of quoted){const bytes=toBinarySTL(part.geometry);const name=(part.name||part.fileName||"model").replace(/[^a-zA-Z0-9._-]/g,"_")+".stl";const file=new File([bytes],name,{type:"model/stl"});const pathname="quotes/"+tenantId+"/"+crypto.randomUUID()+"-"+name;const uploaded=await uploadToBlob(pathname,file,{access:"private",handleUploadUrl:"/api/experience-upload",multipart:file.size>5*1024*1024});files.push({pathname:uploaded.pathname});onProgress?.(files.length,quoted.length);}return files;};
+window.DANCHU_TENANT_GET_QUOTE=()=>Promise.all(parts.filter(part=>part.quote).map(async part=>{const options=part.quote.options||part.options||{};const geometry=part.geometry;if(geometry&&!geometry.boundingBox)geometry.computeBoundingBox();const size=geometry?.boundingBox?geometry.boundingBox.getSize(new THREE.Vector3()):{x:0,y:0,z:0};return {fileName:part.name||part.fileName||"model",sourceFileName:part.sourceFileName||part.fileName,thumbnail:await smallModelThumbnail(part.thumbnail||(geometry?makeThumbnail(geometry,options.colorHex):null)),material:options.material||"PLA",color:options.color||"기본",layerHeight:Number(options.layer)||0.2,infillPercent:Number(options.density)||15,supports:options.support!=="none",supportHandling:options.supportHandling||"remove",quantity:Number(options.quantity)||1,x:Number(size.x)||0,y:Number(size.y)||0,z:Number(size.z)||0,filamentGrams:Number(part.quote.grams)||0,supportGrams:Number(part.quote.supportGrams)||0,printSeconds:Number(part.quote.seconds)||0};}));
+window.DANCHU_TENANT_UPLOAD_FILES=async(onProgress)=>{const tenantId=window.DANCHU_TENANT?.tenant?.id;if(!tenantId)throw new Error("업체 정보를 확인할 수 없습니다.");const quoted=parts.filter(part=>part.quote);const files=[];for(const part of quoted){const bytes=toBinarySTL(part.geometry);const name=(part.name||part.fileName||"model").replace(/[^a-zA-Z0-9._-]/g,"_")+".stl";const file=new File([bytes],name,{type:"model/stl"});const pathname="quotes/"+tenantId+"/"+crypto.randomUUID()+"-"+name;const uploaded=await uploadToBlob(pathname,file,{access:"private",handleUploadUrl:"/api/experience-upload",clientPayload:JSON.stringify({slug:window.DANCHU_TENANT.slug,sourceFileName:part.sourceFileName||part.fileName}),multipart:file.size>5*1024*1024});files.push({pathname:uploaded.pathname});onProgress?.(files.length,quoted.length);}return files;};
 function openTrialMessage(){const quoted=parts.filter(part=>part.quote);if(!quoted.length){setStatus('견적이 완료된 모델이 없습니다. 먼저 견적을 확인해 주세요.','warning');return;}document.querySelector('#quoteSendModelCount').textContent=quoted.length+'개';document.querySelector('#quoteSendTotal').textContent=formatMoney(quoted.reduce((sum,part)=>sum+part.quote.total,0));document.querySelector('#quotationCustomer').value='';document.querySelector('#quotationIssueDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'});quoteSubmission.reset();document.querySelector('#trialMessageModal').hidden=false;document.querySelector('#quotationCustomer').focus();}
 document.querySelector('#sendTrialQuote')?.addEventListener('click',openTrialMessage);
 document.querySelectorAll('[data-quote-send-close]').forEach(button=>button.addEventListener('click',()=>{document.querySelector('#trialMessageModal').hidden=true;}));
@@ -3815,7 +3830,7 @@ function fitQuotationPreview(){
 }
 window.addEventListener('resize',fitQuotationPreview);
 function renderQuotationPreview(customerName,issueDate,receipt){const target=document.querySelector('#quotationPaper');const parsedDate=new Date(issueDate+'T00:00:00+09:00');const date=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(parsedDate).replace(/\. /g,'.').replace(/\.$/,'');const quoted=parts.filter(p=>p.quote);const rows=quoted.map((p,i)=>{const q=p.quote,o=p.options||q.options||{},s=geometryBounds(p.geometry).size,thumb=isModelThumbnail(p.thumbnail)?p.thumbnail:(p.geometry?makeThumbnail(p.geometry,o.colorHex):null),support=o.support==='none'?'서포트 없음':o.support==='everywhere'?'전체 서포트':'자동 서포트',handling=o.supportHandling==='remove'?'서포트 제거':'서포트 미제거';return '<tr><td>'+(i+1)+'</td><td><div class="paper-model-cell"><span class="paper-model-thumb">'+(isModelThumbnail(thumb)?'<img src="'+escapeHtml(thumb)+'" alt="모델 미리보기">':'3D')+'</span><span class="paper-model-info"><b>'+escapeHtml(p.name)+'</b><small>'+formatNumber(s.x)+' × '+formatNumber(s.y)+' × '+formatNumber(s.z)+' mm</small></span></div></td><td>'+formatNumber(o.quantity||1)+'</td><td>'+formatMoney(q.unitPrice)+'</td><td>'+formatMoney(q.total)+'</td><td>'+escapeHtml(o.material||'PLA')+' · '+escapeHtml(o.color||'기본')+'<br>'+escapeHtml(o.density??'15')+'% · '+escapeHtml(o.layer??'0.2')+'mm<br>'+support+' · '+handling+'</td></tr>';}).join('');const grand=quoted.reduce((sum,p)=>sum+p.quote.total,0);const documentNo=receipt?.quoteNumber||'DQ-'+Date.now().toString().slice(-8);const sample=/^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname);const profile=window.DANCHU_TENANT||{},settings=profile.settings||{},doc=settings.settings?.document||{},v=doc.values||[],company=v[0]||(sample?'기업명':''),english=v[8]||(sample?'영문명':''),representative=v[1]||(sample?'대표자':''),registration=v[2]||(sample?'(사업자등록번호)':'미등록'),account=[v[6],v[7]].filter(Boolean).join(' · '),contact=[v[4],v[3],v[5]].filter(Boolean).join(' · '),logo=settings.logoUrl;const show=i=>doc.fields?.[i]!==false;const e=escapeHtml;target.innerHTML='<div class="paper-brand">'+(show(0)?'<div class="paper-company-logo"'+(logo?' style="background:transparent"':'')+'>'+(logo?'<img src="'+e(logo)+'" alt="회사 로고" style="width:100%;height:100%;object-fit:contain">':'3D')+'</div>':'')+(show(1)?'<div><b>'+e(company)+'</b><small>'+e([english,'3D PRINTING SERVICE'].filter(Boolean).join(' · '))+'</small></div>':'')+(/^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname)?'<strong class="paper-stamp">견적샘플</strong>':'')+'</div><div class="paper-rule"></div><div class="paper-title"><h1>견 적 서</h1><span>DOCUMENT · <b>'+date+'</b></span></div><div class="paper-info"><span>문서번호 <b data-receipt-number>'+e(documentNo)+'</b></span><span>발급일 <b>'+date+'</b></span><span>공급자 <b>'+e([company,show(2)?representative:''].filter(Boolean).join(' · '))+'</b></span>'+(show(2)?'<span>사업자등록번호 <b>'+e(registration)+'</b></span>':'')+'</div><div class="paper-recipient"><b>'+escapeHtml(customerName)+'</b> 귀하 <small>건명 3D 프린터 출력물 제작</small></div><table class="paper-table"><thead><tr><th>No.</th><th>품목 / 모델 미리보기</th><th>수량</th><th>단가</th><th>금액 (부가세 포함)</th><th>출력 옵션</th></tr></thead><tbody>'+rows+'</tbody></table><div class="paper-total"><strong>총 견적금액 (부가세 포함) <b data-receipt-total>'+formatMoney(receipt?.total??grand)+'</b></strong></div><div class="paper-notes"><div><b>결제 방법</b><span>'+e(sample?'(결제 방법)':'업체와 협의')+'</span></div>'+(show(8)?'<div><b>계좌 정보</b><span>'+e(account||(sample?'(은행명 · 계좌번호 · 예금주)':'미등록'))+'</span></div>':'')+'<div><b>견적 유효기간</b><span>발급일로부터 30일 이내</span></div><div><b>비고</b><span>'+(/^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname)?'체험하기에서 생성한 견적 샘플이며 실제 발송·결제 효력이 없습니다.':e(doc.note||'제작 일정은 협의 후 확정합니다.'))+'</span></div></div><footer class="paper-footer"><b>'+e(company)+'</b><span>'+e(show(3)?contact||(sample?'주소 (사업장 주소) · 전화 (연락처) · 이메일 (이메일)':''):'')+'</span><i>'+e(show(2)?representative:'')+'</i></footer>';}
-const quoteSubmission=installQuoteSubmission({render:renderQuotationPreview,profile:window.DANCHU_TENANT,sample:/^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname)});
+const quoteSubmission=installQuoteSubmission({render:renderQuotationPreview,premiumMode,profile:window.DANCHU_TENANT,sample:/^\/experience(?:\/(?:index\.html)?)?$/.test(location.pathname)});
 /* Admin settings enhancements */
 const enabledMaterialKey='slicer.quote.enabled-materials.v1';
 function getEnabledMaterials(){try{return JSON.parse(localStorage.getItem(enabledMaterialKey)||'{"PLA":true,"PETG":true,"ABS":true,"PLA-CF":true,"TPU":true}')}catch{return {PLA:true,PETG:true,ABS:true,'PLA-CF':true,TPU:true}}}

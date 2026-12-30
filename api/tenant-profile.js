@@ -1,3 +1,4 @@
+import { isPremiumPlan } from "../src/plan-access.js";
 import { rpc, json } from "./_tenant.js";
 export default async function handler(req,res){
  if(req.method!=="GET")return json(res,405,{ok:false,error:"METHOD_NOT_ALLOWED"});
@@ -6,6 +7,8 @@ export default async function handler(req,res){
  try{
   const data=await rpc("tenant_public_profile",{p_slug:slug});
   if(!data?.ok)return json(res,404,{ok:false,error:"TENANT_NOT_AVAILABLE"});
+  res.setHeader("Cache-Control","no-store");
+  if(!isPremiumPlan(data.tenant?.plan)&&data.settings?.settings)delete data.settings.settings.document;
   return json(res,200,data);
  }catch(error){
   const message=String(error?.message||"");
@@ -16,3 +19,4 @@ export default async function handler(req,res){
   return json(res,code==="RUNTIME_AUTH_REQUIRED"?503:404,{ok:false,error:code});
  }
 }
+
