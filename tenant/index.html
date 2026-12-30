@@ -259,5 +259,24 @@
 
 <div id="adminSettingsModal" class="app-dialog" hidden role="dialog" aria-modal="true"><div class="app-dialog-backdrop" data-admin-close></div><section class="app-dialog-card"><button type="button" class="app-dialog-close" data-admin-close>×</button><h2 id="adminSettingsTitle">설정</h2><div id="adminSettingsBody"></div><div class="app-dialog-actions"><button type="button" data-admin-close>닫기</button></div></section></div>
 <div id="trialMessageModal" class="app-dialog quote-send-modal" hidden role="dialog" aria-modal="true" aria-labelledby="quoteSendTitle"><div class="app-dialog-backdrop" data-quote-send-close></div><section class="app-dialog-card quote-send-card"><button type="button" id="trialMessageClose" class="app-dialog-close" aria-label="닫기">×</button><h2 id="quoteSendTitle">견적 주문 접수</h2><div class="quote-send-summary"><span>주문 모델 <b id="quoteSendModelCount">-</b></span><span>주문금액 <strong id="quoteSendTotal">-</strong></span></div><section class="order-payment-note" aria-labelledby="orderPaymentTitle"><h3 id="orderPaymentTitle">주문 접수 안내</h3><p>아래 고객 정보를 입력하고 견적을 제출하면 해당 업체 관리자에게 주문 내역이 전달됩니다.</p></section><section class="quote-issue-section" aria-labelledby="quoteIssueTitle"><div class="quote-issue-heading"><h3 id="quoteIssueTitle">고객 정보</h3></div><div class="quote-issue-fields"><label for="quotationCustomer">고객명<input id="quotationCustomer" type="text" maxlength="60" placeholder="고객명 입력"></label><label for="quotationIssueDate">발급일<input id="quotationIssueDate" type="date"></label><label for="tenantCustomerPhone">연락처<input id="tenantCustomerPhone" type="tel" maxlength="30" placeholder="연락 가능한 전화번호"></label><label for="tenantCustomerEmail">이메일<input id="tenantCustomerEmail" type="email" maxlength="254" placeholder="이메일 주소"></label><label for="tenantCustomerNotes">요청사항<textarea id="tenantCustomerNotes" rows="3" maxlength="2000" placeholder="제작 관련 요청사항 (선택)"></textarea></label></div><button type="button" id="tenantSubmitQuote" class="quote-send-primary">견적 제출하기 →</button><p id="tenantSubmitStatus" class="quote-issue-status" role="status" aria-live="polite"></p></section><div id="quotationPaper" class="quotation-paper quote-paper-export" aria-hidden="true"></div><div class="quote-send-footer"><button type="button" data-quote-send-close>닫기</button></div></section></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>\n</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>\n<script>(()=>{try{
+ const host=location.hostname,path=location.pathname.replace(/\/+$/,'')||'/';
+ let page='';
+ if((host==='danchu.me'||host==='www.danchu.me')&&path==='/')page='main';
+ if(host==='3d.danchu.me'){
+  if(path==='/')page='quote-main';
+  else if(path==='/experience')page='demo-quote';
+  else if(path==='/experience/admin')page='demo-admin';
+  else if(/^\/[a-z0-9]{5,24}$/.test(path)&&!['/subscribe','/community','/privacy','/support','/operator','/experience','/terms'].includes(path))page='tenant:'+path.slice(1);
+ }
+ if(!page)return;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const key='danchu-visit:'+page;let entry;try{entry=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+ if(entry?.day===today&&entry.sent)return;
+ if(entry?.day!==today||!entry.visitor)entry={day:today,visitor:crypto.randomUUID(),sent:false};
+ localStorage.setItem(key,JSON.stringify(entry));
+ fetch('https://danchu-operator.vercel.app/api/visit',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({page,visitor:entry.visitor}),credentials:'omit',keepalive:true}).then(r=>r.json()).then(r=>{if(r.ok){entry.sent=true;localStorage.setItem(key,JSON.stringify(entry));}}).catch(()=>{});
+}catch{}})();
+</script>
+</body>
 </html>

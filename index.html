@@ -136,4 +136,23 @@
 </main></div>
 <dialog class="site-modal" id="siteModal"><div class="modal-head"><div><span class="eyebrow purple-eyebrow">DANCHU LAB INFORMATION</span><h2 id="modalTitle">안내</h2></div><button class="modal-close" type="button" aria-label="닫기">×</button></div><div class="modal-content" id="modalContent"></div><div class="modal-actions"><button type="button" class="button button-primary modal-close">확인</button></div></dialog>
 <script type="module" src="/src/marketing.js"></script>
+<script>(()=>{try{
+ const host=location.hostname,path=location.pathname.replace(/\/+$/,'')||'/';
+ let page='';
+ if((host==='danchu.me'||host==='www.danchu.me')&&path==='/')page='main';
+ if(host==='3d.danchu.me'){
+  if(path==='/')page='quote-main';
+  else if(path==='/experience')page='demo-quote';
+  else if(path==='/experience/admin')page='demo-admin';
+  else if(/^\/[a-z0-9]{5,24}$/.test(path)&&!['/subscribe','/community','/privacy','/support','/operator','/experience','/terms'].includes(path))page='tenant:'+path.slice(1);
+ }
+ if(!page)return;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const key='danchu-visit:'+page;let entry;try{entry=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+ if(entry?.day===today&&entry.sent)return;
+ if(entry?.day!==today||!entry.visitor)entry={day:today,visitor:crypto.randomUUID(),sent:false};
+ localStorage.setItem(key,JSON.stringify(entry));
+ fetch('https://danchu-operator.vercel.app/api/visit',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({page,visitor:entry.visitor}),credentials:'omit',keepalive:true}).then(r=>r.json()).then(r=>{if(r.ok){entry.sent=true;localStorage.setItem(key,JSON.stringify(entry));}}).catch(()=>{});
+}catch{}})();
+</script>
 </body></html>
